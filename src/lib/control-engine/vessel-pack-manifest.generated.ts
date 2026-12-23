@@ -4,8 +4,8 @@ export const BROWSER_VESSEL_PACKS = [
     vessel: "destroyer-055",
     modelVersion: "research-nominal-v6",
     packUrl: new URL('../../resources/control-system/wasm/vessel_packs/destroyer-055-v6.pack.bin', import.meta.url),
-    packSha256: "aa488e52fe0c9e62fe4323f160510c53900ff6eebc00136ef47888cd4f99eaba",
-    packBytes: 1286658,
+    packSha256: "7d555f82594d7ab2675cb8951ff0adc6c68f5959562ed0be99034903aca5bd52",
+    packBytes: 100446,
     waves: [
       {
         firstOrderMetadataHash: "fnv1a-b6a664408dfee10e",
@@ -20,8 +20,8 @@ export const BROWSER_VESSEL_PACKS = [
     vessel: "cruise-adora",
     modelVersion: "research-nominal-v3",
     packUrl: new URL('../../resources/control-system/wasm/vessel_packs/cruise-adora-v3.pack.bin', import.meta.url),
-    packSha256: "2594f1cde35d079dcdabf4706760805fb8b40401df16848eddde0138075673de",
-    packBytes: 1100099,
+    packSha256: "9ab5b7e0a5ab78722d38cc9cf0b7eb97bf2edf4d43c74d3e81da86b2ae1e9193",
+    packBytes: 77281,
     waves: [
       {
         firstOrderMetadataHash: "fnv1a-67637197ea981bdf",
@@ -36,8 +36,8 @@ export const BROWSER_VESSEL_PACKS = [
     vessel: "icebreaker-xuelong2",
     modelVersion: "research-nominal-v3",
     packUrl: new URL('../../resources/control-system/wasm/vessel_packs/icebreaker-xuelong2-v3.pack.bin', import.meta.url),
-    packSha256: "124fc4988124a5763ee4f275d352e627bad023fb798805fa2d89dc5ea35273e1",
-    packBytes: 967652,
+    packSha256: "dd7d024d078cbe7b8c2a870c73f0e951a2b10d7f257669501c584dc8708dbae7",
+    packBytes: 73784,
     waves: [
       {
         firstOrderMetadataHash: "fnv1a-48d9aa4468705382",
@@ -52,8 +52,8 @@ export const BROWSER_VESSEL_PACKS = [
     vessel: "dredger-tianjing",
     modelVersion: "research-nominal-v3",
     packUrl: new URL('../../resources/control-system/wasm/vessel_packs/dredger-tianjing-v3.pack.bin', import.meta.url),
-    packSha256: "6f41d0ef0c8ae64bbe10200146f4add71dc38641b3ccfa219c537a2ed5d45ef2",
-    packBytes: 1292819,
+    packSha256: "b20520d7d7d15835db6f8d52c0cd9761fbd3a16a91a650c14ecede0274f9ac37",
+    packBytes: 107137,
     waves: [
       {
         firstOrderMetadataHash: "fnv1a-6d1b771f31fe7375",
@@ -68,8 +68,8 @@ export const BROWSER_VESSEL_PACKS = [
     vessel: "semisub-981",
     modelVersion: "research-nominal-v5",
     packUrl: new URL('../../resources/control-system/wasm/vessel_packs/semisub-981-v5.pack.bin', import.meta.url),
-    packSha256: "2cda62266fe7062d51b7b445761b81705fcc63d44f47c49193212269a7c8f602",
-    packBytes: 1618043,
+    packSha256: "14651e39b2c096c5d73818beb90d49c333630d132bcbace5c974fb8cf9587da4",
+    packBytes: 68001,
     waves: [
     ],
   },
@@ -77,8 +77,8 @@ export const BROWSER_VESSEL_PACKS = [
     vessel: "lng-changheng",
     modelVersion: "research-nominal-v3",
     packUrl: new URL('../../resources/control-system/wasm/vessel_packs/lng-changheng-v3.pack.bin', import.meta.url),
-    packSha256: "8963c25ad23605c157bbca465abc0402c2a4b3423ea17bafd2f72d862ade06df",
-    packBytes: 4911116,
+    packSha256: "3b294f79f1280a12d3fed337b7fccbd805ecb6ac5c74fa7716025c40151054cb",
+    packBytes: 221833,
     baselineLoadingRatio: 0.85,
     defaultWaterDepthM: 200,
     waves: [
@@ -160,8 +160,8 @@ export const BROWSER_VESSEL_PACKS = [
     vessel: "container-msc",
     modelVersion: "research-nominal-v3",
     packUrl: new URL('../../resources/control-system/wasm/vessel_packs/container-msc-v3.pack.bin', import.meta.url),
-    packSha256: "093536869e086910727fe252b9cbd7255d7ffba5cbbcaa39c13418fbbdb84a11",
-    packBytes: 4205025,
+    packSha256: "38d684a1a3b2b54b13d19bd88b506a0eba758afb234651942d0264f0ea3130d0",
+    packBytes: 205573,
     baselineLoadingRatio: 0.6,
     defaultWaterDepthM: 200,
     waves: [

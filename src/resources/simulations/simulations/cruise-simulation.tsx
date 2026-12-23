@@ -1670,9 +1670,14 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   const finFaultLocked = Boolean(state.time >= 180 && session.activeSeq === 19);
   const finsEnabled = Boolean(session.course?.settings.finsEnabled);
 
+  const lastObservedBucketRef = useRef<string>('');
   useEffect(() => {
     const runId = session.course?.plannedRunId;
     if (!runId || state.time <= 0) return;
+    const terminalOrPaused = Boolean(state.isCompleted || state.isPaused);
+    const bucketKey = `${runId}|${terminalOrPaused ? 'final' : Math.floor(state.time)}|${session.shownSamples.length}|${finFaultLocked ? 1 : 0}`;
+    if (!terminalOrPaused && lastObservedBucketRef.current === bucketKey) return;
+    lastObservedBucketRef.current = bucketKey;
     const finAnglesDeg: [number, number] = [state.portFinAngle, state.starboardFinAngle];
     const msiPercent = computeCruiseMultiObjectiveMetrics({
       comfort: state.comfort,
@@ -1690,7 +1695,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
         msiPercent,
         finWearIntegralDeg,
       }),
-      Boolean(state.isCompleted || state.isPaused),
+      terminalOrPaused,
     );
   }, [
     session.course?.plannedRunId,

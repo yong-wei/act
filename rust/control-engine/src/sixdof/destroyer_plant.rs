@@ -142,7 +142,7 @@ pub struct DestroyerSixDofPlant {
     sloshing: Option<std::sync::Arc<super::coupled_sloshing::CoupledSloshing>>,
     mmg: HullMmgParams,
     low: LowSpeedParams,
-    mapped_hull: Option<MappedMmgHull>,
+    mapped_hull: Option<std::sync::Arc<MappedMmgHull>>,
     component_drag: Option<std::sync::Arc<super::component_drag::ComponentDrag>>,
     prop: PropellerModel,
     propeller_installation: Option<PropellerInstallation>,
@@ -150,7 +150,7 @@ pub struct DestroyerSixDofPlant {
     shaft: PropellerShaft,
     servo: ServoModel,
     rudder_hydrodynamics: RudderHydrodynamics,
-    radiation: RadiationDynamics,
+    radiation: std::sync::Arc<RadiationDynamics>,
     state: TruthState,
     /// 上一拍电机扭矩命令（限幅后实际值）。
     motor_torque_actual_nm: f64,
@@ -330,7 +330,7 @@ impl DestroyerSixDofPlant {
                 lateral_factor: 0.66,
                 longitudinal_position_m: -0.5 * config.length_m,
             },
-            radiation: RadiationDynamics::Legacy(radiation),
+            radiation: std::sync::Arc::new(RadiationDynamics::Legacy(radiation)),
             state,
             motor_torque_actual_nm: 0.0,
             last_output: None,
@@ -393,7 +393,7 @@ impl DestroyerSixDofPlant {
         }
         if let Some(model) = &g.passive_radiation {
             plant.am.a_inf = model.added_mass();
-            plant.radiation = RadiationDynamics::Passive(model.clone());
+            plant.radiation = std::sync::Arc::new(RadiationDynamics::Passive(model.clone()));
             plant.state.radiation_states = plant.radiation.steady_state(plant.state.body_velocity);
         }
         plant.hydrostatic_hull = g.nonlinear_hydrostatics.clone().map(std::sync::Arc::new);
@@ -407,7 +407,7 @@ impl DestroyerSixDofPlant {
         }
         // 操纵系数直接来自包。
         if let super::model_pack::PackManeuvering::Mapped { mapped_mmg } = &pack.maneuvering {
-            plant.mapped_hull = Some(mapped_mmg.clone());
+            plant.mapped_hull = Some(std::sync::Arc::new(mapped_mmg.clone()));
         }
         if let super::model_pack::PackManeuvering::Components { component_drag } = &pack.maneuvering {
             plant.component_drag = Some(std::sync::Arc::new(component_drag.compile().expect("构件阻力包已通过加载校验")));
@@ -803,7 +803,7 @@ impl DestroyerSixDofPlant {
             let sloshing = self.sloshing.as_deref();
             let mmg = self.mmg;
             let low = self.low;
-            let mapped_hull = self.mapped_hull.as_ref();
+            let mapped_hull = self.mapped_hull.as_deref();
             let component_drag = self.component_drag.as_deref();
             let prop = self.prop;
             let propeller_installation = self.propeller_installation;
@@ -1026,7 +1026,7 @@ impl DestroyerSixDofPlant {
             &final_hull_nu,
             final_state.actuator_states.control_surface_angles_rad.first().copied().unwrap_or(0.0),
             thrust,
-            &final_state.quaternion, &final_state.position_ned, physical_loads, self.mapped_hull.as_ref(), self.component_drag.as_deref(),
+            &final_state.quaternion, &final_state.position_ned, physical_loads, self.mapped_hull.as_deref(), self.component_drag.as_deref(),
         );
         external.tau_wave_1 = tau_wave_1;
         external.tau_wave_2 = tau_wave_2;

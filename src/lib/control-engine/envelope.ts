@@ -104,13 +104,37 @@ export function assertFiniteNumber(value: unknown, label: string): number {
   return value;
 }
 
-export function assertFiniteTree(value: unknown, label: string): void {
+function hasNonFiniteInTree(value: unknown): boolean {
+  if (typeof value === 'number') {
+    return !Number.isFinite(value);
+  }
+  if (value === null || typeof value !== 'object') {
+    return false;
+  }
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      if (hasNonFiniteInTree(value[index])) return true;
+    }
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  for (const key in record) {
+    if (!Object.prototype.hasOwnProperty.call(record, key)) continue;
+    if (key === 'isFallback' || key === 'fallbackMessage' || key === 'source' || key === 'runtimeIdentity') {
+      continue;
+    }
+    if (hasNonFiniteInTree(record[key])) return true;
+  }
+  return false;
+}
+
+function assertFiniteTreeWithPath(value: unknown, label: string): void {
   if (typeof value === 'number') {
     assertFiniteNumber(value, label);
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((item, index) => assertFiniteTree(item, `${label}[${index}]`));
+    value.forEach((item, index) => assertFiniteTreeWithPath(item, `${label}[${index}]`));
     return;
   }
   if (value && typeof value === 'object') {
@@ -118,8 +142,14 @@ export function assertFiniteTree(value: unknown, label: string): void {
       if (key === 'isFallback' || key === 'fallbackMessage' || key === 'source' || key === 'runtimeIdentity') {
         continue;
       }
-      assertFiniteTree(nested, `${label}.${key}`);
+      assertFiniteTreeWithPath(nested, `${label}.${key}`);
     }
+  }
+}
+
+export function assertFiniteTree(value: unknown, label: string): void {
+  if (hasNonFiniteInTree(value)) {
+    assertFiniteTreeWithPath(value, label);
   }
 }
 

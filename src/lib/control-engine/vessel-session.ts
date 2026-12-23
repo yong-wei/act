@@ -652,7 +652,13 @@ export async function createVesselSimulationSessionBrowser(
   const mergedAssets: VesselSessionAssets | undefined = packAssets
     ? {
         ...assets,
-        packBundleJson: assets?.packBundleJson ?? packAssets.packBundleJson,
+        ...(assets?.packBundleBytes !== undefined
+          ? { packBundleBytes: assets.packBundleBytes }
+          : assets?.packBundleJson !== undefined
+            ? { packBundleJson: assets.packBundleJson }
+            : packAssets.packBundleBytes !== undefined
+              ? { packBundleBytes: packAssets.packBundleBytes }
+              : { packBundleJson: packAssets.packBundleJson }),
         firstOrderMetadata: assets?.firstOrderMetadata ?? waveAssets?.firstOrderMetadata ?? packAssets.firstOrderMetadata,
         firstOrderData: assets?.firstOrderData ?? waveAssets?.firstOrderData ?? packAssets.firstOrderData,
         ...(fullDifferenceMetadata !== undefined ? { fullDifferenceMetadata } : {}),
@@ -668,6 +674,14 @@ export async function createVesselSimulationSessionBrowser(
     throw mapFailure(typeof error === 'string' ? new Error(error) : error);
   }
   let disposed = false;
+  let cachedParameters: VesselSessionFrame['parameters'] | null = null;
+  let lastInputJson: string | null = null;
+  let lastInputObject: VesselSessionFrame['input'] | null = null;
+  const resetFrameCaches = () => {
+    cachedParameters = null;
+    lastInputJson = null;
+    lastInputObject = null;
+  };
   function invoke<T>(work: () => T): T {
     if (disposed) {
       throw new ControlEngineFailure({
@@ -681,16 +695,70 @@ export async function createVesselSimulationSessionBrowser(
     }
   }
   return {
-    runtimeVersion:SIMULATION_BUILD_HASH,
-    read: () => invoke(() => parseFrame(native.read())),
-    advance: (seconds, input) => invoke(() => parseFrame(native.advance(seconds, input ? JSON.stringify(input) : ''))),
+    runtimeVersion: SIMULATION_BUILD_HASH,
+    read: () => invoke(() => {
+      try {
+        const frame = parseFrame(native.read());
+        cachedParameters = frame.parameters;
+        lastInputObject = frame.input;
+        lastInputJson = JSON.stringify(frame.input);
+        return frame;
+      } catch (error) {
+        resetFrameCaches();
+        throw error;
+      }
+    }),
+    advance: (seconds, input) => invoke(() => {
+      let pendingInputJson: string | null = null;
+      let effectiveInputJson = '';
+      if (input !== undefined) {
+        const nextJson = JSON.stringify(input);
+        if (seconds > 0 && nextJson === lastInputJson) {
+          effectiveInputJson = '';
+        } else {
+          effectiveInputJson = nextJson;
+          pendingInputJson = nextJson;
+        }
+      }
+      const useCompact = cachedParameters !== null && typeof native.advanceCompact === 'function';
+      try {
+        const raw = useCompact
+          ? native.advanceCompact(seconds, effectiveInputJson)
+          : native.advance(seconds, effectiveInputJson);
+        const frame = parseFrame(raw);
+        if (useCompact && cachedParameters !== null) {
+          frame.parameters = cachedParameters;
+        } else {
+          cachedParameters = frame.parameters;
+        }
+        if (effectiveInputJson === '' && lastInputObject !== null) {
+          frame.input = lastInputObject;
+        } else {
+          lastInputObject = frame.input;
+          if (pendingInputJson !== null) {
+            lastInputJson = pendingInputJson;
+          }
+        }
+        return frame;
+      } catch (error) {
+        resetFrameCaches();
+        throw error;
+      }
+    }),
     setPaused: (paused) => invoke(() => native.setPaused(paused)),
     snapshot: () => invoke(() => native.snapshot()),
-    restore: (snapshot) => invoke(() => native.restore(snapshot)),
-    reset: () => invoke(() => native.reset()),
+    restore: (snapshot) => invoke(() => {
+      resetFrameCaches();
+      native.restore(snapshot);
+    }),
+    reset: () => invoke(() => {
+      resetFrameCaches();
+      native.reset();
+    }),
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      resetFrameCaches();
       native.free();
     },
   };

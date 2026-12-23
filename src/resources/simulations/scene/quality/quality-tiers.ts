@@ -30,10 +30,13 @@ export interface DeviceCapabilitySignals {
   readonly devicePixelRatio: number;
   /** GPU 为软件渲染（SwiftShader/llvmpipe 等）：MSAA 后处理会直接击垮上下文。 */
   readonly softwareRenderer?: boolean;
+  /** GPU 为核显/集显（如 Intel UHD/Iris 或 Radeon Graphics）：避免默认 high 档触发平面反射二次渲染抖动。 */
+  readonly integratedGpu?: boolean;
 }
 
 export function probeDefaultQualityTier(signals: DeviceCapabilitySignals): QualityTierId {
   if (signals.isMobile || signals.softwareRenderer) return 'low';
+  if (signals.integratedGpu) return 'medium';
   if (signals.hardwareConcurrency >= 8) return 'high';
   return 'medium';
 }

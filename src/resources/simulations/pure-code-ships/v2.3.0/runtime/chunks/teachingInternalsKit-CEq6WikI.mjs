@@ -1,6 +1,5 @@
 import * as V from "three";
 import { Box3 as Gt, Matrix4 as Rt, BufferAttribute as de, Vector3 as L, Line3 as At, Plane as Ae, Vector2 as Qt, Triangle as Pt, BackSide as Oo, DoubleSide as xo, REVISION as bo, Ray as ar, FrontSide as xr, Vector4 as qn, Mesh as ko, Matrix3 as $o } from "three";
-import { GLTFExporter as Ho } from "three/examples/jsm/exporters/GLTFExporter.js";
 function qo(a) {
   let e = 0;
   return a.traverse((o) => {
@@ -4715,6 +4714,7 @@ function Js(a) {
   return c.wrapS = a.wrapS, c.wrapT = a.wrapT, c.repeat.copy(a.repeat), c.offset.copy(a.offset), c.center.copy(a.center), c.rotation = a.rotation, c.flipY = a.flipY, c.colorSpace = a.colorSpace, c.needsUpdate = !0, c;
 }
 async function Sa(a) {
+  const { GLTFExporter: Ho } = await import("three/examples/jsm/exporters/GLTFExporter.js");
   const e = new Ho();
   a.root.updateMatrixWorld(!0);
   const o = [], r = /* @__PURE__ */ new Map(), s = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"];

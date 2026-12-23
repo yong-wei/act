@@ -1,8 +1,6 @@
 import { STATIC_HOSTNAME } from '@/lib/browser-delivery/types';
 import manifest from './semisub-wave-manifest.json';
 import initControlEngine, {
-  compute_analysis,
-  compute_nonlinear_analysis,
   compute_rl_training,
   compute_simulation_step,
   compute_virtual_simulation_step,
@@ -71,6 +69,7 @@ export interface VesselWaveAssets {
 }
 
 export interface VesselSessionAssets extends Partial<VesselWaveAssets> {
+  packBundleBytes?: Uint8Array;
   packBundleJson?: string;
 }
 
@@ -118,7 +117,9 @@ export async function loadVesselWaveAssets(
     if (!promise) {
       const asset = { path, sha256, bytes, localFirst };
       promise = readAsset(asset).then(async (value) => {
-        await validateVesselWaveAsset(asset, value);
+        if (readAsset !== fetchVesselWaveAsset) {
+          await validateVesselWaveAsset(asset, value);
+        }
         return value;
       });
       pending.set(sha256, promise);
@@ -157,6 +158,16 @@ export function createBrowserVesselSessionBinding(configurationJson: string, ass
   if (!assets) {
     return new VesselSimulationSession(configurationJson);
   }
+  if (assets.packBundleBytes && typeof VesselSimulationSession.withPackBytesAndWaveTables === 'function') {
+    return VesselSimulationSession.withPackBytesAndWaveTables(
+      configurationJson,
+      assets.packBundleBytes,
+      assets.firstOrderMetadata ?? '',
+      assets.firstOrderData ?? new Uint8Array(),
+      assets.fullDifferenceMetadata ?? '',
+      assets.fullDifferenceData ?? new Uint8Array(),
+    );
+  }
   if (assets.packBundleJson) {
     return VesselSimulationSession.withPackAndWaveTables(
       configurationJson,
@@ -176,7 +187,7 @@ export function createBrowserVesselSessionBinding(configurationJson: string, ass
   );
 }
 
-export function invokeBrowserWasm(exportName: 'compute_analysis' | 'compute_nonlinear_analysis' | 'compute_rl_training' | 'compute_simulation_step' | 'compute_virtual_simulation_step', requestJson: string): string {
+export function invokeBrowserWasm(exportName: 'compute_rl_training' | 'compute_simulation_step' | 'compute_virtual_simulation_step', requestJson: string): string {
   if (!ready) {
     throw new ControlEngineFailure({
       state: 'unavailable',
@@ -186,10 +197,6 @@ export function invokeBrowserWasm(exportName: 'compute_analysis' | 'compute_nonl
     });
   }
   switch (exportName) {
-    case 'compute_analysis':
-      return compute_analysis(requestJson);
-    case 'compute_nonlinear_analysis':
-      return compute_nonlinear_analysis(requestJson);
     case 'compute_rl_training':
       return compute_rl_training(requestJson);
     case 'compute_simulation_step':

@@ -1,7 +1,6 @@
 import * as R from "three";
 import { m as q1, b as l1, a as f1, o as O1, l as E1, T as V, p as L1, g as N1, E as $1, F as v1, d as z1, f as T1, G as j1, H as x1, q as H1, s as D1, x as R1, I as V1, z as K, v as k1, w as j, y as I1, A as U1, B as W1, C as J1, h as K1, S as Y1, P as X1, i as Z1, e as Q1 } from "./chunks/teachingInternalsKit-CEq6WikI.mjs";
 import { toCreasedNormals as t2 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import "three/examples/jsm/exporters/GLTFExporter.js";
 const n2 = { loa: { value: 399.99 }, beam: { value: 61.5 } }, r2 = { deck_z: 16.7, house_x: 82, bridge_floor_z: 56.2, bridge_roof_z: 59.6, bridge_span: 59, funnel_x: -125, funnel_top_z: 58.5, cargo_base_z: 18.25 }, a2 = {
   dimensions: n2,
   design: r2

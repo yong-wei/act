@@ -5,6 +5,7 @@ export class VesselSimulationSession {
     free(): void;
     [Symbol.dispose](): void;
     advance(seconds: number, input_json: string): string;
+    advanceCompact(seconds: number, input_json: string): string;
     constructor(configuration_json: string);
     read(): string;
     reset(): void;
@@ -12,12 +13,9 @@ export class VesselSimulationSession {
     setPaused(paused: boolean): void;
     snapshot(): string;
     static withPackAndWaveTables(configuration_json: string, pack_bundle_json: string, first_metadata: string, first_bytes: Uint8Array, second_metadata: string, second_bytes: Uint8Array): VesselSimulationSession;
+    static withPackBytesAndWaveTables(configuration_json: string, pack_bundle_bytes: Uint8Array, first_metadata: string, first_bytes: Uint8Array, second_metadata: string, second_bytes: Uint8Array): VesselSimulationSession;
     static withWaveTables(configuration_json: string, first_metadata: string, first_bytes: Uint8Array, second_metadata: string, second_bytes: Uint8Array): VesselSimulationSession;
 }
-
-export function compute_analysis(request_json: string): string;
-
-export function compute_nonlinear_analysis(request_json: string): string;
 
 export function compute_rl_training(request_json: string): string;
 
@@ -30,12 +28,11 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_vesselsimulationsession_free: (a: number, b: number) => void;
-    readonly compute_analysis: (a: number, b: number, c: number) => void;
-    readonly compute_nonlinear_analysis: (a: number, b: number, c: number) => void;
     readonly compute_rl_training: (a: number, b: number, c: number) => void;
     readonly compute_simulation_step: (a: number, b: number, c: number) => void;
     readonly compute_virtual_simulation_step: (a: number, b: number, c: number) => void;
     readonly vesselsimulationsession_advance: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly vesselsimulationsession_advanceCompact: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly vesselsimulationsession_new: (a: number, b: number, c: number) => void;
     readonly vesselsimulationsession_read: (a: number, b: number) => void;
     readonly vesselsimulationsession_reset: (a: number, b: number) => void;
@@ -43,6 +40,7 @@ export interface InitOutput {
     readonly vesselsimulationsession_setPaused: (a: number, b: number) => void;
     readonly vesselsimulationsession_snapshot: (a: number, b: number) => void;
     readonly vesselsimulationsession_withPackAndWaveTables: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => void;
+    readonly vesselsimulationsession_withPackBytesAndWaveTables: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => void;
     readonly vesselsimulationsession_withWaveTables: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
     readonly __wbindgen_export: (a: number, b: number) => number;

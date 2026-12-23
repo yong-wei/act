@@ -13,6 +13,7 @@ import {
   GENERATED_PACKAGE_DIR,
   IDENTITY_SCHEMA,
   REQUIRED_GENERATED_FILES,
+  SIMULATION_WASM_EXPORTS,
   WASM_EXPORTS,
 } from './types';
 
@@ -48,6 +49,7 @@ export function readGeneratedPackageIdentity(cwd = process.cwd()): GeneratedPack
     dir: generatedPackageDir(cwd),
     expectedBuildHash: CONTROL_ENGINE_BUILD_HASH,
     expectedExports: CONTROL_ENGINE_EXPORTS,
+    requiredExports: WASM_EXPORTS,
     expectedFileHashes: CONTROL_ENGINE_FILE_HASHES,
     packageLabel: 'control-engine',
     cacheSlot: 'full',
@@ -59,6 +61,7 @@ export function readSimulationPackageIdentity(cwd = process.cwd()): GeneratedPac
     dir: path.join(cwd, 'src/resources/control-system/wasm/control_simulation'),
     expectedBuildHash: SIMULATION_BUILD_HASH,
     expectedExports: SIMULATION_EXPORTS,
+    requiredExports: SIMULATION_WASM_EXPORTS,
     expectedFileHashes: SIMULATION_FILE_HASHES,
     packageLabel: 'control-simulation',
     cacheSlot: 'simulation',
@@ -69,11 +72,12 @@ function readSealedPackageIdentity(options: {
   dir: string;
   expectedBuildHash: string;
   expectedExports: readonly string[];
+  requiredExports: readonly string[];
   expectedFileHashes: Record<string, string>;
   packageLabel: string;
   cacheSlot: 'full' | 'simulation';
 }): GeneratedPackageIdentity {
-  const { dir, expectedBuildHash, expectedExports, expectedFileHashes, packageLabel, cacheSlot } = options;
+  const { dir, expectedBuildHash, expectedExports, requiredExports, expectedFileHashes, packageLabel, cacheSlot } = options;
   const cached = cacheSlot === 'simulation' ? verifiedSimulationPackage : verifiedPackage;
   const fingerprint = packageFingerprint(dir);
   if (cached?.directory === dir && cached.fingerprint === fingerprint) {
@@ -118,7 +122,7 @@ function readSealedPackageIdentity(options: {
       retryable: false,
     });
   }
-  if (WASM_EXPORTS.some((name) => !parsed.exports.includes(name)) || expectedExports.some((name) => !parsed.exports.includes(name))) {
+  if (requiredExports.some((name) => !parsed.exports.includes(name)) || expectedExports.some((name) => !parsed.exports.includes(name))) {
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'missing-export',

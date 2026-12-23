@@ -627,6 +627,7 @@ export const VesselCurve = memo(function VesselCurve({
   requestedPickSeriesId,
   onPickSample,
   onResetVisible,
+  live = false,
 }: {
   experiment: VesselExperiment;
   samples: VesselSample[];
@@ -644,6 +645,7 @@ export const VesselCurve = memo(function VesselCurve({
     detail?: { seriesId: string; timeS: number; value: number; formattedValue: string },
   ) => void;
   onResetVisible?: () => void;
+  live?: boolean;
 }) {
   const chartTheme = useSimulationChartTheme();
   const globalAi = useOptionalGlobalAI();
@@ -692,22 +694,49 @@ export const VesselCurve = memo(function VesselCurve({
     targetGroupKey && unitGroups.some((group) => group.unitKey === targetGroupKey),
   );
 
-  const anomalies = useMemo(
-    () =>
-      primarySeries
-        ? detectVesselCurveAnomalies({
-            shipKey: experiment.vesselId,
-            stepSeq,
-            stepTitle: stepTitle || experiment.title,
-            samples,
-            targetValue: targetCanPlot ? predictionTarget : null,
-            primarySignalKey: primarySeries.id,
-            primaryLabel: primarySeries.label,
-            unit: extractSeriesUnit(primarySeries),
-          })
-        : [],
-    [experiment.title, experiment.vesselId, predictionTarget, primarySeries, samples, stepSeq, stepTitle, targetCanPlot],
-  );
+  const anomalyCacheRef = useRef<{
+    key: string;
+    sampleCount: number;
+    firstSample: VesselSample | null;
+    lastSample: VesselSample | null;
+    result: ReturnType<typeof detectVesselCurveAnomalies>;
+  }>({ key: '', sampleCount: -1, firstSample: null, lastSample: null, result: [] });
+  const anomalies = useMemo(() => {
+    if (!primarySeries) return [];
+    const targetValue = targetCanPlot ? predictionTarget : null;
+    const key = `${experiment.vesselId}|${stepSeq}|${stepTitle}|${primarySeries.id}|${targetValue ?? ''}`;
+    const cache = anomalyCacheRef.current;
+    const firstSample = samples[0] ?? null;
+    const lastSample = samples[samples.length - 1] ?? null;
+    const canReuseLiveCache =
+      live
+      && cache.key === key
+      && samples.length > 0
+      && cache.sampleCount > 0
+      && samples.length >= cache.sampleCount
+      && firstSample === cache.firstSample
+      && samples[cache.sampleCount - 1] === cache.lastSample
+      && (samples.length - cache.sampleCount) < 4;
+    if (canReuseLiveCache) return cache.result;
+    const next = detectVesselCurveAnomalies({
+      shipKey: experiment.vesselId,
+      stepSeq,
+      stepTitle: stepTitle || experiment.title,
+      samples,
+      targetValue,
+      primarySignalKey: primarySeries.id,
+      primaryLabel: primarySeries.label,
+      unit: extractSeriesUnit(primarySeries),
+    });
+    anomalyCacheRef.current = {
+      key,
+      sampleCount: samples.length,
+      firstSample,
+      lastSample,
+      result: next,
+    };
+    return next;
+  }, [experiment.title, experiment.vesselId, live, predictionTarget, primarySeries, samples, stepSeq, stepTitle, targetCanPlot]);
 
   const comparisonDiagnostics = useMemo(() => {
     if (!comparison || comparison.actual.length === 0 || comparison.predicted.length === 0) return null;
@@ -1751,6 +1780,7 @@ export function VesselExperimentDocks<Settings extends object>({
                   comparison={latestComparison}
                   onPickSample={handlePickSample}
                   onResetVisible={session.resetSeriesVisible}
+                  live={Boolean(session.course?.running)}
                 />
               </div>
             ),

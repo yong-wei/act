@@ -1,7 +1,7 @@
 import { IDENTITY_SCHEMA, type ControlEngineWasmExport } from './types';
 
 export const CONTROL_ENGINE_IDENTITY_SCHEMA = IDENTITY_SCHEMA;
-export const CONTROL_ENGINE_BUILD_HASH = '7441c3913bf09e45e9ce12aad79b4868da3b3858dbd6b523739f055ac283e85e';
+export const CONTROL_ENGINE_BUILD_HASH = 'fe99c402c82818bc8a362aa1e12bf52e36f75938921caa28a2d7daf1df3724af';
 export const CONTROL_ENGINE_EXPORTS: readonly ControlEngineWasmExport[] = [
   'compute_analysis',
   'compute_nonlinear_analysis',
@@ -11,8 +11,8 @@ export const CONTROL_ENGINE_EXPORTS: readonly ControlEngineWasmExport[] = [
   'VesselSimulationSession',
 ] as const;
 export const CONTROL_ENGINE_FILE_HASHES = {
-  'index.js': '47b5d464f21e6d2a359ac440c2ae2b7ff8e8a8bf1cf7df3a1f00cfd74dc4d2e0',
-  'index.d.ts': 'c3f6d8aff61784603327933b924dd0efa02482bd18771c149b8b5b8e477a6635',
-  'index_bg.wasm': 'c55f867e5c0120853e03d1de76cdb47f33be225341290af3e4ba88221372001f',
-  'index_bg.wasm.d.ts': '5d5ca6417d55b8b05dfb4b3bc1e20e4a80f3efd195b6a512f2f05243e8ad301d',
+  'index.js': 'fced6c93ea696d4150dcca6c2a5cebe3c9b0e43c5fb439f1534fb8523c9c54fb',
+  'index.d.ts': 'a2bf3d01c0f9170bec2db45d804bf91e8008a03d09354228b8b1aba9c03a9719',
+  'index_bg.wasm': '2156143f187137c2ff4dcead94a72caf903c7114d061fe5d4ca36bf3682c8bc2',
+  'index_bg.wasm.d.ts': 'e29bf540b2013d4b41ad3e2409bfd455231d2f143be2e896e87367e01a250cb6',
 } as const;

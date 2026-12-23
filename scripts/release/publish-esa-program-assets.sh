@@ -26,7 +26,7 @@ while IFS= read -r -d '' source; do
   install -D -m 0644 "$source" "$target"
   case "$source" in
     *.js|*.css|*.wasm|*.bin)
-      gzip -n -k -6 "$target"
+      gzip -n -k -9 "$target"
       ;;
   esac
 done < <(find "$scratch/extract/static" -type f \( -name '*.js' -o -name '*.css' -o -name '*.wasm' -o -name '*.bin' -o -name '*.woff2' -o -name '*.woff' \) -print0)

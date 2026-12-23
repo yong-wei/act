@@ -21,6 +21,7 @@ pub mod sixdof;
 pub mod sixdof_runtime;
 pub mod virtual_simulation_runtime;
 
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", not(feature = "browser-simulation")))]
 use crate::analysis::{
     ControlAnalysisRequest, NonlinearAnalysisRequest, compute_analysis_inner,
     compute_nonlinear_analysis_inner,
@@ -29,6 +30,7 @@ use crate::analysis::{
 #[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 use crate::controllers::{RlTrainingRequest, compute_rl_training_inner};
 
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", not(feature = "browser-simulation")))]
 #[wasm_bindgen]
 pub fn compute_analysis(request_json: &str) -> Result<String, JsValue> {
     let request: ControlAnalysisRequest = serde_json::from_str(request_json)
@@ -42,6 +44,7 @@ pub fn compute_analysis(request_json: &str) -> Result<String, JsValue> {
     serde_json::to_string(&result).map_err(|error| JsValue::from_str(&error.to_string()))
 }
 
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", not(feature = "browser-simulation")))]
 #[wasm_bindgen]
 pub fn compute_nonlinear_analysis(request_json: &str) -> Result<String, JsValue> {
     let request: NonlinearAnalysisRequest = serde_json::from_str(request_json)
@@ -158,12 +161,42 @@ impl VesselSimulationSession {
         Ok(Self { inner })
     }
 
+    #[wasm_bindgen(js_name = withPackBytesAndWaveTables)]
+    pub fn with_pack_bytes_and_wave_tables(
+        configuration_json: &str,
+        pack_bundle_bytes: &[u8],
+        first_metadata: &str,
+        first_bytes: &[u8],
+        second_metadata: &str,
+        second_bytes: &[u8],
+    ) -> Result<VesselSimulationSession, JsValue> {
+        let pack_bundle_json = std::str::from_utf8(pack_bundle_bytes)
+            .map_err(|error| JsValue::from_str(&format!("参数包UTF-8无效 {error}")))?;
+        Self::with_pack_and_wave_tables(
+            configuration_json,
+            pack_bundle_json,
+            first_metadata,
+            first_bytes,
+            second_metadata,
+            second_bytes,
+        )
+    }
+
     pub fn advance(&mut self, seconds: f64, input_json: &str) -> Result<String, JsValue> {
         let input = if input_json.is_empty() { None } else {
             Some(serde_json::from_str(input_json).map_err(|error| JsValue::from_str(&error.to_string()))?)
         };
         self.inner.advance(seconds, input).map_err(|error| JsValue::from_str(&error))?;
         self.inner.frame_json().map_err(|error| JsValue::from_str(&error))
+    }
+
+    #[wasm_bindgen(js_name = advanceCompact)]
+    pub fn advance_compact(&mut self, seconds: f64, input_json: &str) -> Result<String, JsValue> {
+        let input = if input_json.is_empty() { None } else {
+            Some(serde_json::from_str(input_json).map_err(|error| JsValue::from_str(&error.to_string()))?)
+        };
+        self.inner.advance(seconds, input).map_err(|error| JsValue::from_str(&error))?;
+        self.inner.frame_json_compact().map_err(|error| JsValue::from_str(&error))
     }
 
     pub fn read(&self) -> Result<String, JsValue> {

@@ -1,7 +1,6 @@
 import * as A from "three";
 import { b as Tt, k as Yt, m as Zt, D as Kt, o as Xt, l as Wt, T as Y, p as Qt, g as to, E as oo, F as bt, a as $t, f as Ht, G as eo, H as Pt, q as so, s as no, x as Dt, I as ro, z as dt, w as q, v as ao, y as io, A as co, B as lo, C as fo, h as uo, S as ho, P as po, i as mo, e as bo, j as go } from "./chunks/teachingInternalsKit-CEq6WikI.mjs";
 import { toCreasedNormals as _o } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import "three/examples/jsm/exporters/GLTFExporter.js";
 const xo = { sides: { port: 1, starboard: -1 }, propeller_x: -138.6, shaft_y: 8.4, shaft_z: -7.25, shaft_front_x: -123, radius: 3.25, blades: 5, rudder_x: -145, rudder_z: -6.2, rudder_halfheight: 4.35, rudder_chord: 4.2 }, wo = { winches: [[130, -6], [130, 6], [119, -12], [119, 12], [-142, -10], [-142, 10], [-128, -18], [-128, 18]], bollards_x: [-145, -136, -98, -53, 0, 53, 110, 131, 140] }, yo = { x: -118, y: 19.1, z: 20.8, length: 9, beam: 3.2, height: 2.8 }, Mo = { x: 95, top_z: 35.3 }, So = { manifold_x: -7.8, boom_length: 10 }, Gt = {
   propulsion: xo,
   mooring: wo,

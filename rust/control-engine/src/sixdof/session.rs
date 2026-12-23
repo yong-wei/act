@@ -369,7 +369,7 @@ pub struct FleetSimulation {
     wave_assets: Option<std::sync::Arc<WaveModelAssets>>,
     wave_binding: Option<WaveModelBinding>,
     hydrodynamic_depth_m: Option<f64>,
-    parameter_summary: serde_json::Value,
+    parameter_summary: std::sync::Arc<serde_json::Value>,
     sensors: SensorSuite,
     observer: PassiveObserver,
     initialized_axes: [bool; 3],
@@ -765,7 +765,7 @@ impl FleetSimulation {
             wave_assets,
             wave_binding: pack.geometry.wave_model.clone(),
             hydrodynamic_depth_m: pack.geometry.hydrodynamic_depth_m,
-            parameter_summary,
+            parameter_summary: std::sync::Arc::new(parameter_summary),
             sensors,
             observer,
             initialized_axes: [false; 3],
@@ -1400,8 +1400,10 @@ impl FleetSimulation {
         let checkpoint = self.clone();
         if let Some(evidence) = &mut self.course_evidence { evidence.pending_window_samples.clear(); }
         if let Some(input) = input {
-            if self.course_evidence.is_some() && serde_json::to_value(&input).map_err(|error| error.to_string())?
-                != serde_json::to_value(&self.input).map_err(|error| error.to_string())? {
+            if self.course_evidence.is_some()
+                && serde_json::to_string(&input).map_err(|error| error.to_string())?
+                    != serde_json::to_string(&self.input).map_err(|error| error.to_string())?
+            {
                 self.course_evidence.as_mut().expect("细步证据已初始化").event(self.physics_ticks, "control_revision");
             }
             self.input = input;
@@ -1427,6 +1429,14 @@ impl FleetSimulation {
     }
 
     pub fn frame_json(&self) -> Result<String, String> {
+        self.frame_json_with_options(true)
+    }
+
+    pub fn frame_json_compact(&self) -> Result<String, String> {
+        self.frame_json_with_options(false)
+    }
+
+    fn frame_json_with_options(&self, include_parameters: bool) -> Result<String, String> {
         let attitude = super::state::euler_from_quaternion(self.plant.state().quaternion);
         let mut frame = serde_json::json!({
             "schema": SESSION_SCHEMA, "modelVersion": if self.heading_controller.is_some() { "sixdof-session-v2" } else { "sixdof-session-v1" }, "parameterHash": self.parameter_hash,
@@ -1435,12 +1445,14 @@ impl FleetSimulation {
             "input": self.input, "heldCommands": self.held_commands, "samples": self.last_samples,
             "liquidCargo": self.plant.liquid_diagnostics()?,
             "headingController": self.heading_controller,
-            "parameters": self.parameter_summary,
             "attitudeDeg": { "roll": attitude.roll_rad.to_degrees(),
                 "pitch": attitude.pitch_rad.to_degrees(), "heading": attitude.yaw_rad.to_degrees() },
             "waterVelocityBody": self.plant.relative_body_velocity()?,
             "controlSamples": self.last_control_samples,
         });
+        if include_parameters {
+            frame["parameters"] = (*self.parameter_summary).clone();
+        }
         if self.heading_controller.is_some() {
             frame["dynamics"] = serde_json::to_value(self.plant.last_dynamics())
                 .map_err(|error| error.to_string())?;

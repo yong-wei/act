@@ -56,9 +56,12 @@ interface SceneQualityContextValue {
 
 const SceneQualityContext = createContext<SceneQualityContextValue | null>(null);
 
-function probeClientSignals() {
+let cachedClientSignals: ReturnType<typeof readClientSignals> | null = null;
+
+function readClientSignals() {
   const nav = typeof navigator === 'undefined' ? null : navigator;
   let softwareRenderer = false;
+  let integratedGpu = false;
   if (typeof document !== 'undefined') {
     try {
       const canvas = document.createElement('canvas');
@@ -67,11 +70,13 @@ function probeClientSignals() {
         const debugInfo = gl?.getExtension('WEBGL_debug_renderer_info');
         const renderer = debugInfo ? String(gl?.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) ?? '') : '';
         softwareRenderer = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
+        integratedGpu = /\b(intel\b.*\b(uhd|iris|hd graphics)|radeon\(tm\) graphics)\b/i.test(renderer);
       } finally {
         gl?.getExtension('WEBGL_lose_context')?.loseContext();
       }
     } catch {
       softwareRenderer = false;
+      integratedGpu = false;
     }
   }
   return {
@@ -79,7 +84,16 @@ function probeClientSignals() {
     hardwareConcurrency: nav?.hardwareConcurrency ?? 4,
     devicePixelRatio: typeof window === 'undefined' ? 1 : window.devicePixelRatio,
     softwareRenderer,
+    integratedGpu,
   };
+}
+
+function probeClientSignals() {
+  if (typeof window === 'undefined') return readClientSignals();
+  if (!cachedClientSignals) {
+    cachedClientSignals = readClientSignals();
+  }
+  return cachedClientSignals;
 }
 
 /** 质量分级状态：启动探测默认档、governor 自动降档、手动覆盖。 */

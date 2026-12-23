@@ -10,7 +10,26 @@ import {
   probeModelCapability,
   type GraphicsFailureKind,
 } from '../lib/simulation-capability';
-import { publishMarineCanvasStatus } from '../lib/marine-status-store';
+import { publishMarineCanvasStatus, registerMarineTestResetter } from '../lib/marine-status-store';
+
+let cachedAutoGraphicsApiPromise: Promise<{ api: MarineGraphicsApi; fallback: boolean }> | null = null;
+
+registerMarineTestResetter(() => {
+  cachedAutoGraphicsApiPromise = null;
+});
+
+function probeAutoGraphicsApi(): Promise<{ api: MarineGraphicsApi; fallback: boolean }> {
+  if (!cachedAutoGraphicsApiPromise) {
+    // A separate canvas keeps an unsuccessful GPU context from locking the real canvas.
+    cachedAutoGraphicsApiPromise = createMarineRenderer(document.createElement('canvas'), 'webgpu')
+      .then((renderer) => {
+        renderer.dispose();
+        return { api: 'webgpu' as const, fallback: false };
+      })
+      .catch(() => ({ api: 'webgl' as const, fallback: true }));
+  }
+  return cachedAutoGraphicsApiPromise;
+}
 
 class RendererBoundary extends Component<{ children: ReactNode; onFailure: (error: Error) => void }, { failed: boolean }> {
   state = { failed: false };
@@ -178,19 +197,21 @@ export function MarineCanvas({
     let active = true;
     if (failure) return;
     if (explicit) { setApi(explicit); return; }
-    // A separate canvas keeps an unsuccessful GPU context from locking the real canvas.
-    void createMarineRenderer(document.createElement('canvas'), 'webgpu').then(renderer => {
-      renderer.dispose();
-      if (active) setApi('webgpu');
-    }).catch(() => {
-      if (active) { setFallback(true); setApi('webgl'); }
+    void probeAutoGraphicsApi().then((result) => {
+      if (!active) return;
+      if (result.fallback) setFallback(true);
+      setApi(result.api);
     });
     return () => { active = false; };
   }, [explicit, failure]);
 
   const failed = useCallback((failureError: Error, options?: { deviceLost?: boolean }) => {
     const kind = classifyGraphicsFailure(failureError, options);
+    if (options?.deviceLost && api === 'webgpu') {
+      cachedAutoGraphicsApiPromise = null;
+    }
     if (!options?.deviceLost && !explicit && api === 'webgpu' && kind === 'context-unavailable') {
+      cachedAutoGraphicsApiPromise = Promise.resolve({ api: 'webgl', fallback: true });
       setFallback(true);
       setApi('webgl');
       return;
@@ -249,15 +270,20 @@ export function MarineCanvas({
       </div>
     );
   }
-  if (!modelReady) {
-    return <div role="status" data-marine-status="preparing-model" className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">正在准备仿真模型…</div>;
-  }
   if (!api) {
-    return <div role="status" data-marine-status="preparing-graphics" className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">正在准备海面画面…</div>;
+    return (
+      <div
+        role="status"
+        data-marine-status={!modelReady ? 'preparing-model' : 'preparing-graphics'}
+        className="flex h-full w-full items-center justify-center text-sm text-muted-foreground"
+      >
+        {!modelReady ? '正在准备仿真模型…' : '正在准备海面画面…'}
+      </div>
+    );
   }
   return (
     <div
-      className="h-full w-full"
+      className="relative h-full w-full"
       data-marine-graphics={api}
       data-marine-fallback={fallback}
       data-marine-status={status}
@@ -285,6 +311,15 @@ export function MarineCanvas({
           {children}
         </Canvas>
       </RendererBoundary>
+      {!modelReady ? (
+        <div
+          role="status"
+          data-marine-status="preparing-model"
+          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-background/60 text-sm text-muted-foreground backdrop-blur-[1px]"
+        >
+          正在准备仿真模型…
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import * as full from '@/resources/control-system/wasm/control_engine/index.js';
 import * as compact from '@/resources/control-system/wasm/control_simulation/index.js';
@@ -10,6 +10,7 @@ import {
   loadBrowserVesselPackBundle,
   resolveBrowserVesselPackDescriptor,
 } from '@/lib/control-engine/vessel-pack-browser';
+import * as wasmBrowser from '@/lib/control-engine/wasm-browser';
 import {
   browserSimulationIdentity,
   loadVesselWaveAssets,
@@ -17,7 +18,7 @@ import {
 import { CONTROL_ENGINE_BUILD_HASH as FULL_BUILD_HASH } from '@/lib/control-engine/identity.generated';
 import { CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH } from '@/lib/control-engine/simulation-identity.generated';
 import { preloadServerControlEngine } from '@/lib/control-engine/wasm-server';
-import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-session';
+import { createVesselSimulationSessionBrowser, type VesselSessionConfiguration } from '@/lib/control-engine/vessel-session';
 
 const VESSEL_CASES: Array<{ name: string; config: VesselSessionConfiguration }> = [
   {
@@ -87,17 +88,18 @@ describe('compact browser simulation WASM parity & budget', () => {
     preloadServerControlEngine();
   });
 
-  it('keeps control_simulation gzipped artifact within 1 MiB and preserves all exports', () => {
+  it('keeps control_simulation gzipped artifact within 1 MiB, strips analysis exports, and preserves simulation exports', () => {
     const compactBytes = readFileSync('src/resources/control-system/wasm/control_simulation/index_bg.wasm');
     const gzBytes = gzipSync(compactBytes).length;
     expect(gzBytes).toBeLessThanOrEqual(1024 * 1024);
-    expect(typeof compact.compute_analysis).toBe('function');
-    expect(typeof compact.compute_nonlinear_analysis).toBe('function');
+    expect('compute_analysis' in compact).toBe(false);
+    expect('compute_nonlinear_analysis' in compact).toBe(false);
     expect(typeof compact.compute_rl_training).toBe('function');
     expect(typeof compact.compute_simulation_step).toBe('function');
     expect(typeof compact.compute_virtual_simulation_step).toBe('function');
     expect(typeof compact.VesselSimulationSession).toBe('function');
     expect(typeof compact.VesselSimulationSession.withPackAndWaveTables).toBe('function');
+    expect(typeof compact.VesselSimulationSession.withPackBytesAndWaveTables).toBe('function');
   });
 
   it.each(VESSEL_CASES)('matches full control_engine bit-for-bit for $name', async ({ config }) => {
@@ -106,11 +108,12 @@ describe('compact browser simulation WASM parity & budget', () => {
     expect(bundle).toBeDefined();
     expect(bundle?.firstOrderMetadata).toBeTruthy();
     expect(bundle?.firstOrderData).toBeInstanceOf(Uint8Array);
+    expect(bundle?.packBundleBytes).toBeInstanceOf(Uint8Array);
 
     const refSession = new full.VesselSimulationSession(json);
-    const simSession = compact.VesselSimulationSession.withPackAndWaveTables(
+    const simSession = compact.VesselSimulationSession.withPackBytesAndWaveTables(
       json,
-      bundle!.packBundleJson,
+      bundle!.packBundleBytes!,
       bundle!.firstOrderMetadata!,
       bundle!.firstOrderData!,
       '',
@@ -121,6 +124,11 @@ describe('compact browser simulation WASM parity & budget', () => {
       const refFrame = refSession.advance(0.5, '');
       const simFrame = simSession.advance(0.5, '');
       expect(simFrame).toBe(refFrame);
+      const simCompact = simSession.advanceCompact(0.5, '');
+      const refNext = refSession.advance(0.5, '');
+      const refNextNoParams = JSON.parse(refNext) as Record<string, unknown>;
+      delete refNextNoParams.parameters;
+      expect(JSON.parse(simCompact)).toEqual(refNextNoParams);
 
       const snapshot = simSession.snapshot();
       expect(snapshot).toBe(refSession.snapshot());
@@ -282,6 +290,50 @@ describe('compact browser simulation WASM parity & budget', () => {
         refSession.free();
         simSession.free();
       }
+    }
+  });
+
+  it('does not poison input cache when native advance rejects NaN or invalid actuators', async () => {
+    const ensureSpy = vi.spyOn(wasmBrowser, 'ensureBrowserControlEngine').mockResolvedValue(undefined);
+    const bindingSpy = vi.spyOn(wasmBrowser, 'createBrowserVesselSessionBinding').mockImplementation((cfgJson, assets) =>
+      compact.VesselSimulationSession.withPackBytesAndWaveTables(
+        cfgJson,
+        assets!.packBundleBytes!,
+        assets!.firstOrderMetadata ?? '',
+        assets!.firstOrderData ?? new Uint8Array(),
+        assets!.fullDifferenceMetadata ?? '',
+        assets!.fullDifferenceData ?? new Uint8Array(),
+      ),
+    );
+    try {
+      const session = await createVesselSimulationSessionBrowser({
+        vessel: 'destroyer-055',
+        parameterVersion: 'research-nominal-v6',
+        environment: 'P0',
+        seed: 20261106,
+      });
+      try {
+        const initial = session.read();
+        const target42 = { ...initial.input, targetHeadingDeg: 42 };
+        expect(() => session.advance(Number.NaN, target42)).toThrow();
+        const retried = session.advance(0.1, target42);
+        expect(retried.input.targetHeadingDeg).toBe(42);
+
+        const invalidActuators = {
+          ...retried.input,
+          actuators: {
+            ...retried.input.actuators,
+            surfaces: [],
+          },
+        };
+        expect(() => session.advance(0.1, invalidActuators)).toThrow();
+        expect(() => session.advance(0.1, invalidActuators)).toThrow();
+      } finally {
+        session.dispose();
+      }
+    } finally {
+      ensureSpy.mockRestore();
+      bindingSpy.mockRestore();
     }
   });
 });

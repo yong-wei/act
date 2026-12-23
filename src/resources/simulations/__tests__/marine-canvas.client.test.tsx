@@ -8,19 +8,38 @@ import { getMarineCanvasStatus, resetMarineCanvasStatusForTest } from '../lib/ma
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   created: null as null | ((state: unknown) => void),
+  glFactory: null as null | ((options: { canvas: HTMLCanvasElement }) => Promise<unknown>),
   frameloops: [] as Array<string | undefined>,
   invalidate: vi.fn(),
 }));
 vi.mock('@react-three/fiber', () => ({
-  Canvas: ({ onCreated, frameloop, children }: { onCreated: (state: unknown) => void; frameloop?: string; children?: React.ReactNode }) => {
+  Canvas: ({
+    onCreated,
+    gl,
+    frameloop,
+    children,
+  }: {
+    onCreated: (state: unknown) => void;
+    gl?: (options: { canvas: HTMLCanvasElement }) => Promise<unknown>;
+    frameloop?: string;
+    children?: React.ReactNode;
+  }) => {
     mocks.created = onCreated;
+    mocks.glFactory = gl ?? null;
     mocks.frameloops.push(frameloop);
     return <div data-canvas-fixture data-frameloop={frameloop}>{children}</div>;
   },
   useThree: (selector: (s: { invalidate: () => void }) => unknown) => selector({ invalidate: mocks.invalidate }),
 }));
 vi.mock('../scene/marine-renderer', () => ({ createMarineRenderer: mocks.create, marineRendererIdentity: () => ({ api: 'fixture' }) }));
-vi.mock('../lib/simulation-capability', () => ({ probeModelCapability: async () => ({ ok: true }), classifyGraphicsFailure: () => 'context-unavailable' }));
+vi.mock('../lib/simulation-capability', () => ({
+  probeModelCapability: async () => ({ ok: true }),
+  classifyGraphicsFailure: (error: Error, options?: { deviceLost?: boolean }) => {
+    if (options?.deviceLost) return 'device-lost';
+    if (/unavailable|timed out|WebGL|WebGPU/i.test(error.message)) return 'context-unavailable';
+    return 'init-defect';
+  },
+}));
 
 let root: Root;
 let container: HTMLDivElement;
@@ -73,6 +92,32 @@ describe('画布实际就绪状态', () => {
       window.dispatchEvent(new Event('pointerup'));
     });
     expect(wrapper.getAttribute('data-marine-frameloop')).toBe('demand');
+  });
+
+  it('WebGPU 设备丢失后失效探测缓存，下次挂载可自动回退 WebGL', async () => {
+    window.history.replaceState({}, '', '/');
+    const mockRenderer = {
+      dispose: vi.fn(),
+      onDeviceLost: () => {},
+      domElement: document.createElement('canvas'),
+    };
+    mocks.create.mockResolvedValue(mockRenderer);
+    await act(async () => { root.render(<MarineCanvas />); });
+    expect(container.querySelector('[data-marine-graphics="webgpu"]')).not.toBeNull();
+    await act(async () => { await mocks.glFactory?.({ canvas: document.createElement('canvas') }); });
+    await act(async () => { mocks.created?.({}); });
+    expect(getMarineCanvasStatus()).toBe('runnable');
+    await act(async () => { mockRenderer.onDeviceLost(); });
+    expect(getMarineCanvasStatus()).toBe('failed');
+
+    await act(async () => { root.unmount(); });
+    root = createRoot(container);
+    mocks.create.mockRejectedValue(new Error('此设备未能初始化原生 WebGPU。'));
+    await act(async () => { root.render(<MarineCanvas />); });
+    const fallbackCanvas = container.querySelector('[data-marine-graphics="webgl"]');
+    expect(fallbackCanvas?.getAttribute('data-marine-fallback')).toBe('true');
+    await act(async () => { mocks.created?.({}); });
+    expect(getMarineCanvasStatus()).toBe('runnable');
   });
 
   it('降帧状态回到前台会立即请求新画面', async () => {

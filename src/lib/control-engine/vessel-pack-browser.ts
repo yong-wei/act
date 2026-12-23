@@ -22,6 +22,7 @@ export interface BrowserVesselPackEntry {
 }
 
 export interface BrowserVesselPackBundle {
+  readonly packBundleBytes?: Uint8Array<ArrayBuffer>;
   readonly packBundleJson: string;
   readonly firstOrderMetadata?: string;
   readonly firstOrderData?: Uint8Array<ArrayBuffer>;
@@ -91,9 +92,14 @@ async function verifyAssetBytes(
   if (raw.byteLength !== expectedBytes) {
     throw new Error(`${label}长度不一致。`);
   }
-  const buffer = new ArrayBuffer(raw.byteLength);
-  const bytes = new Uint8Array(buffer);
-  bytes.set(raw);
+  let bytes: Uint8Array<ArrayBuffer>;
+  if (raw.byteOffset === 0 && raw.byteLength === raw.buffer.byteLength && raw.buffer instanceof ArrayBuffer) {
+    bytes = raw as Uint8Array<ArrayBuffer>;
+  } else {
+    const buffer = new ArrayBuffer(raw.byteLength);
+    bytes = new Uint8Array(buffer);
+    bytes.set(raw);
+  }
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const actual = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
   if (actual !== expectedSha256) {
@@ -102,13 +108,27 @@ async function verifyAssetBytes(
   return bytes;
 }
 
+async function gunzipBytesIfNeeded(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+  if (bytes.byteLength < 2 || bytes[0] !== 0x1f || bytes[1] !== 0x8b) {
+    return bytes;
+  }
+  if (typeof DecompressionStream !== 'function') {
+    throw new Error('当前环境不支持 gzip 船舶参数包解压，请升级浏览器。');
+  }
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const buffer = await new Response(stream).arrayBuffer();
+  return new Uint8Array(buffer);
+}
+
 async function readBinaryAsset(
   url: URL,
   expectedSha256: string,
   expectedBytes: number,
   label: string,
+  gunzip = false,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  let promise = pending.get(expectedSha256);
+  const cacheKey = gunzip ? `${expectedSha256}:gunzip` : expectedSha256;
+  let promise = pending.get(cacheKey);
   if (!promise) {
     promise = (async () => {
       let raw: Uint8Array;
@@ -126,10 +146,11 @@ async function readBinaryAsset(
         }
         raw = new Uint8Array(await response.arrayBuffer());
       }
-      return verifyAssetBytes(raw, expectedSha256, expectedBytes, label);
+      const verified = await verifyAssetBytes(raw, expectedSha256, expectedBytes, label);
+      return gunzip ? gunzipBytesIfNeeded(verified) : verified;
     })();
-    pending.set(expectedSha256, promise);
-    void promise.catch(() => pending.delete(expectedSha256));
+    pending.set(cacheKey, promise);
+    void promise.catch(() => pending.delete(cacheKey));
   }
   return promise;
 }
@@ -141,13 +162,20 @@ export async function loadBrowserVesselPackBundle(
   if (!descriptor) return undefined;
   const { entry, wave } = descriptor;
   const [packBytes, waveBytes] = await Promise.all([
-    readBinaryAsset(entry.packUrl, entry.packSha256, entry.packBytes, '船舶参数包'),
+    readBinaryAsset(entry.packUrl, entry.packSha256, entry.packBytes, '船舶参数包', true),
     wave
       ? readBinaryAsset(wave.dataUrl, wave.dataSha256, wave.dataBytes, '一阶波浪数据')
       : Promise.resolve(undefined),
   ]);
+  let decodedJson: string | undefined;
   return {
-    packBundleJson: textDecoder.decode(packBytes),
+    packBundleBytes: packBytes,
+    get packBundleJson() {
+      if (decodedJson === undefined) {
+        decodedJson = textDecoder.decode(packBytes);
+      }
+      return decodedJson;
+    },
     firstOrderMetadata: wave?.firstOrderMetadata,
     firstOrderData: waveBytes,
   };

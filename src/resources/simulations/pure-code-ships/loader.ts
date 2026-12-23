@@ -78,11 +78,17 @@ export function getPureCodeShipManifest(logicalId: SimulationModelId): PureCodeS
   return PURE_CODE_SHIP_MANIFESTS[resolvePureCodeShipId(logicalId)];
 }
 
-export async function loadPureCodeShip(
-  logicalId: SimulationModelId,
+let prewarmedSlot: { key: string; promise: Promise<PureCodeShipAssembly> } | null = null;
+let prewarmTimer: ReturnType<typeof setTimeout> | null = null;
+
+function buildAssemblyKey(shipId: PureCodeShipId, opts?: PureShipBuildOptions): string {
+  return `${shipId}|${opts?.qualityTier ?? 'high'}|${opts?.coatingResolution ?? ''}|${Boolean(opts?.includeTeachingInternals)}`;
+}
+
+async function buildPureCodeShipAssembly(
+  shipId: PureCodeShipId,
   opts?: PureShipBuildOptions,
 ): Promise<PureCodeShipAssembly> {
-  const shipId = resolvePureCodeShipId(logicalId);
   let assembly: PureCodeShipAssembly;
   switch (shipId) {
     case 'type055':
@@ -110,6 +116,62 @@ export async function loadPureCodeShip(
   }
   batchStaticPureCodeShipMeshes(assembly);
   return assembly;
+}
+
+function discardPrewarmedSlot(): void {
+  const prev = prewarmedSlot;
+  prewarmedSlot = null;
+  if (prev) {
+    void prev.promise.then((assembly) => assembly.dispose()).catch(() => {});
+  }
+}
+
+export function prewarmPureCodeShip(
+  logicalId: SimulationModelId,
+  opts?: PureShipBuildOptions,
+): void {
+  if (typeof window === 'undefined') return;
+  const shipId = resolvePureCodeShipId(logicalId);
+  const key = buildAssemblyKey(shipId, opts);
+  if (prewarmedSlot?.key === key) return;
+  if (prewarmTimer !== null) {
+    clearTimeout(prewarmTimer);
+    prewarmTimer = null;
+  }
+  prewarmTimer = setTimeout(() => {
+    prewarmTimer = null;
+    if (prewarmedSlot?.key === key) return;
+    discardPrewarmedSlot();
+    const promise = buildPureCodeShipAssembly(shipId, opts);
+    prewarmedSlot = { key, promise };
+    void promise.catch(() => {
+      if (prewarmedSlot?.promise === promise) {
+        prewarmedSlot = null;
+      }
+    });
+  }, 0);
+}
+
+export async function loadPureCodeShip(
+  logicalId: SimulationModelId,
+  opts?: PureShipBuildOptions,
+): Promise<PureCodeShipAssembly> {
+  const shipId = resolvePureCodeShipId(logicalId);
+  const key = buildAssemblyKey(shipId, opts);
+  if (prewarmedSlot?.key === key) {
+    const consumed = prewarmedSlot;
+    prewarmedSlot = null;
+    if (prewarmTimer !== null) {
+      clearTimeout(prewarmTimer);
+      prewarmTimer = null;
+    }
+    try {
+      return await consumed.promise;
+    } catch {
+      return buildPureCodeShipAssembly(shipId, opts);
+    }
+  }
+  return buildPureCodeShipAssembly(shipId, opts);
 }
 
 /**

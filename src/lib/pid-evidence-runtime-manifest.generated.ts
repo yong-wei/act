@@ -9,8 +9,8 @@ export const PID_EVIDENCE_BUILD_SOURCE_HASHES = {
   'src/resources/simulations/lib/replay-checksum.ts': 'f1aadcd6fa982da95f1bd3e0af28359e3c12e1151dd4f8cb997210749e84dffb',
   'src/lib/pid-evidence-runtime-attestation.ts': 'aafe95d25e0835d80feac8e4a5f9fe00a3b6b6c0e9641616fd45173c541e9117',
   'rust/control-engine/src/virtual_simulation_runtime.rs': '028ddbf6c6a509b04ed5c8009a1e89dec0bd322bfa8cfc16cc4111849e855abd',
-  'src/resources/control-system/wasm/control_engine/index.d.ts': 'c3f6d8aff61784603327933b924dd0efa02482bd18771c149b8b5b8e477a6635',
-  'src/resources/control-system/wasm/control_engine/index.js': '47b5d464f21e6d2a359ac440c2ae2b7ff8e8a8bf1cf7df3a1f00cfd74dc4d2e0',
-  'src/resources/control-system/wasm/control_engine/index_bg.wasm': 'c55f867e5c0120853e03d1de76cdb47f33be225341290af3e4ba88221372001f',
-  'src/resources/control-system/wasm/control_engine/index_bg.wasm.d.ts': '5d5ca6417d55b8b05dfb4b3bc1e20e4a80f3efd195b6a512f2f05243e8ad301d',
+  'src/resources/control-system/wasm/control_engine/index.d.ts': 'a2bf3d01c0f9170bec2db45d804bf91e8008a03d09354228b8b1aba9c03a9719',
+  'src/resources/control-system/wasm/control_engine/index.js': 'fced6c93ea696d4150dcca6c2a5cebe3c9b0e43c5fb439f1534fb8523c9c54fb',
+  'src/resources/control-system/wasm/control_engine/index_bg.wasm': '2156143f187137c2ff4dcead94a72caf903c7114d061fe5d4ca36bf3682c8bc2',
+  'src/resources/control-system/wasm/control_engine/index_bg.wasm.d.ts': 'e29bf540b2013d4b41ad3e2409bfd455231d2f143be2e896e87367e01a250cb6',
 } as const;

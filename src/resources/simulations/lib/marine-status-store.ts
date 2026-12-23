@@ -10,6 +10,11 @@ export type MarineCanvasStatus = 'preparing-model' | 'preparing-graphics' | 'run
 
 let latest: MarineCanvasStatus | null = null;
 const listeners = new Set<(status: MarineCanvasStatus | null) => void>();
+const testResetters = new Set<() => void>();
+
+export function registerMarineTestResetter(reset: () => void): void {
+  testResetters.add(reset);
+}
 
 export function publishMarineCanvasStatus(status: MarineCanvasStatus | null): void {
   latest = status;
@@ -30,4 +35,5 @@ export function getMarineCanvasStatus(): MarineCanvasStatus | null {
 export function resetMarineCanvasStatusForTest(): void {
   latest = null;
   listeners.clear();
+  for (const reset of testResetters) reset();
 }

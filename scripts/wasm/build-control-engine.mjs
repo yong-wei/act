@@ -50,14 +50,23 @@ const identityGeneratedFile = path.join(
       ? 'simulation-identity.generated.ts'
       : 'identity.generated.ts',
 );
-const wasmExports = [
-  'compute_analysis',
-  'compute_nonlinear_analysis',
-  'compute_rl_training',
-  'compute_simulation_step',
-  'compute_virtual_simulation_step',
-  'VesselSimulationSession',
-].slice(0, buildMode === 'analysis' ? 2 : undefined);
+const wasmExports = buildMode === 'analysis'
+  ? ['compute_analysis', 'compute_nonlinear_analysis']
+  : buildMode === 'simulation'
+    ? [
+        'compute_rl_training',
+        'compute_simulation_step',
+        'compute_virtual_simulation_step',
+        'VesselSimulationSession',
+      ]
+    : [
+        'compute_analysis',
+        'compute_nonlinear_analysis',
+        'compute_rl_training',
+        'compute_simulation_step',
+        'compute_virtual_simulation_step',
+        'VesselSimulationSession',
+      ];
 
 const ACTIVE_BROWSER_VESSEL_SPECS = [
   {
@@ -253,7 +262,8 @@ function generateBrowserVesselPacks(root) {
       });
     }
 
-    const packBytes = Buffer.from(JSON.stringify(packPayload), 'utf8');
+    const rawPackBytes = Buffer.from(JSON.stringify(packPayload), 'utf8');
+    const packBytes = gzipSync(rawPackBytes, { level: 9 });
     writeIfChanged(path.join(outDir, spec.packFile), packBytes);
     writtenFiles.add(spec.packFile);
 
@@ -450,7 +460,9 @@ function verifySealedIdentity() {
   const wasmBytes = readFileSync(path.join(wasmOutDir, 'index_bg.wasm'));
   const wasmModule = new WebAssembly.Module(wasmBytes);
   const actualWasmExports = new Set(WebAssembly.Module.exports(wasmModule).map((entry) => entry.name));
-  const requiredWasmExports = ['compute_analysis', 'compute_nonlinear_analysis'];
+  const requiredWasmExports = buildMode === 'simulation'
+    ? []
+    : ['compute_analysis', 'compute_nonlinear_analysis'];
   if (buildMode !== 'analysis') {
     requiredWasmExports.push(
       'compute_rl_training',
@@ -460,7 +472,11 @@ function verifySealedIdentity() {
     );
   }
   if (buildMode === 'simulation') {
-    requiredWasmExports.push('vesselsimulationsession_withPackAndWaveTables');
+    requiredWasmExports.push(
+      'vesselsimulationsession_withPackAndWaveTables',
+      'vesselsimulationsession_withPackBytesAndWaveTables',
+      'vesselsimulationsession_advanceCompact',
+    );
   }
   for (const exportName of requiredWasmExports) {
     if (!actualWasmExports.has(exportName)) {
@@ -468,8 +484,13 @@ function verifySealedIdentity() {
     }
   }
   if (buildMode === 'simulation') {
-    if (!jsSource.includes('withPackAndWaveTables')) {
-      throw new Error('SKIP_WASM_BUILD=1 校验失败：control_simulation/index.js 缺少 withPackAndWaveTables。');
+    for (const removedExport of ['compute_analysis', 'compute_nonlinear_analysis']) {
+      if (actualWasmExports.has(removedExport)) {
+        throw new Error(`SKIP_WASM_BUILD=1 校验失败：control_simulation 不应导出非仿真接口 ${removedExport}。`);
+      }
+    }
+    if (!jsSource.includes('withPackBytesAndWaveTables') || !jsSource.includes('advanceCompact')) {
+      throw new Error('SKIP_WASM_BUILD=1 校验失败：control_simulation/index.js 缺少 withPackBytesAndWaveTables 或 advanceCompact。');
     }
     const manifestPath = path.join(repoRoot, 'src/lib/control-engine/vessel-pack-manifest.generated.ts');
     if (!existsSync(manifestPath)) {

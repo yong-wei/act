@@ -77,7 +77,9 @@ async function invokeJson<TResult>(input: {
   try {
     const result = await withTimeout((async () => {
       await (analysis ? ensureBrowserAnalysis() : ensureBrowserControlEngine());
-      const raw = analysis ? computeBrowserAnalysis(nonlinear, requestJson) : invokeBrowserWasm(input.exportName, requestJson);
+      const raw = input.exportName === 'compute_analysis' || input.exportName === 'compute_nonlinear_analysis'
+        ? computeBrowserAnalysis(nonlinear, requestJson)
+        : invokeBrowserWasm(input.exportName, requestJson);
       const payload = JSON.parse(raw) as TResult;
       assertFiniteTree(payload, input.capability);
       return payload;

@@ -1,7 +1,6 @@
 import * as o from "three";
 import { q as k0, s as L0, x as i0, O as B0, z as e0, w as K, y as H0, A as U0, B as W0, C as z0, P as V0, S as Y0, i as X0, j as K0, e as q0 } from "./chunks/teachingInternalsKit-CEq6WikI.mjs";
 import { mergeGeometries as Q0 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import "three/examples/jsm/exporters/GLTFExporter.js";
 import { b as $0, a as Z0, c as w0, s as j0, d as J0, h as s0, e as D0 } from "./chunks/offsetHull-BY8jyGe0.mjs";
 function c0(n, e, a, t, s) {
   const _ = new o.Vector3(...e), l = new o.Vector3(...a), d = new o.Vector3(...t), r = new o.Vector3().subVectors(l, _).cross(new o.Vector3().subVectors(d, _));

@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { clearIlabOriginSessionStorage, stripIlabUrlParams } from '@/features/ilab/client-grant';
+import { useSimulationEntryQueueEnabled } from './_components/entry-queue-context';
+import { preloadSimulationById } from './_components/simulation-loaders';
 import {
   Anchor,
   BookOpen,
@@ -269,13 +271,48 @@ function simulationTaskFit(simulation: SimulationInfo) {
 // ============ 页面组件 ============
 
 export default function SimulationsPage() {
+  const router = useRouter();
+  const entryQueueEnabled = useSimulationEntryQueueEnabled();
   const { data: session, update: updateSession } = useSession();
   const updateSessionRef = useRef(updateSession);
   updateSessionRef.current = updateSession;
+  const hoverPrefetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefetchedIdsRef = useRef<Set<string>>(new Set());
   const searchParams = useSearchParams();
   const compatibilitySource = searchParams.get('compat');
   const arrivalTicket = searchParams.get('ticket')?.trim() ?? '';
   const [selectedSimulation, setSelectedSimulation] = useState<SimulationInfo | null>(null);
+
+  const prefetchSimulation = useCallback((simulation: SimulationInfo) => {
+    if (entryQueueEnabled) return;
+    if (prefetchedIdsRef.current.has(simulation.id)) return;
+    prefetchedIdsRef.current.add(simulation.id);
+    router.prefetch(simulation.href);
+    preloadSimulationById(simulation.id);
+  }, [entryQueueEnabled, router]);
+
+  const schedulePrefetchSimulation = useCallback((simulation: SimulationInfo) => {
+    if (hoverPrefetchTimerRef.current !== null) {
+      clearTimeout(hoverPrefetchTimerRef.current);
+    }
+    hoverPrefetchTimerRef.current = setTimeout(() => {
+      hoverPrefetchTimerRef.current = null;
+      prefetchSimulation(simulation);
+    }, 80);
+  }, [prefetchSimulation]);
+
+  const cancelScheduledPrefetch = useCallback(() => {
+    if (hoverPrefetchTimerRef.current !== null) {
+      clearTimeout(hoverPrefetchTimerRef.current);
+      hoverPrefetchTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => {
+    if (hoverPrefetchTimerRef.current !== null) {
+      clearTimeout(hoverPrefetchTimerRef.current);
+    }
+  }, []);
   const [query, setQuery] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | SimulationInfo['difficulty']>('all');
   const [mode, setMode] = useState<CatalogMode>('all');
@@ -613,7 +650,13 @@ export default function SimulationsPage() {
                   <SimulationListItem
                     key={sim.id}
                     simulation={sim}
-                    onLearnMore={() => setSelectedSimulation(sim)}
+                    onLearnMore={() => {
+                      prefetchSimulation(sim);
+                      setSelectedSimulation(sim);
+                    }}
+                    onHoverStart={() => schedulePrefetchSimulation(sim)}
+                    onHoverEnd={cancelScheduledPrefetch}
+                    onFocusLaunch={() => prefetchSimulation(sim)}
                   />
                 ))}
               </div>
@@ -624,7 +667,13 @@ export default function SimulationsPage() {
                 <SimulationCatalogCard
                   key={sim.id}
                   simulation={sim}
-                  onLearnMore={() => setSelectedSimulation(sim)}
+                  onLearnMore={() => {
+                    prefetchSimulation(sim);
+                    setSelectedSimulation(sim);
+                  }}
+                  onHoverStart={() => schedulePrefetchSimulation(sim)}
+                  onHoverEnd={cancelScheduledPrefetch}
+                  onFocusLaunch={() => prefetchSimulation(sim)}
                 />
               ))}
             </div>
@@ -775,14 +824,22 @@ function SimulationPreview({
 function SimulationListItem({
   simulation,
   onLearnMore,
+  onHoverStart,
+  onHoverEnd,
+  onFocusLaunch,
 }: {
   simulation: SimulationInfo;
   onLearnMore: () => void;
+  onHoverStart: () => void;
+  onHoverEnd: () => void;
+  onFocusLaunch: () => void;
 }) {
   return (
     <article
       className="grid gap-4 px-4 py-4 transition hover:bg-accent/35 xl:grid-cols-[minmax(24rem,1.7fr)_minmax(12rem,0.9fr)_8rem_minmax(12rem,0.9fr)_10rem] xl:items-center"
       data-simulation-scenario-row={simulation.id}
+      onPointerEnter={onHoverStart}
+      onPointerLeave={onHoverEnd}
     >
       <div className="flex min-w-0 gap-3">
         <SimulationPreview simulation={simulation} className="h-24 w-36 shrink-0" />
@@ -813,7 +870,7 @@ function SimulationListItem({
         <span className="mt-1 block text-xs text-subtle">按课程任务、控制主题与难度筛选</span>
       </div>
       <div className="flex flex-wrap gap-2 xl:justify-end">
-        <Link href={simulation.href} prefetch={false} data-simulation-canonical-launch={simulation.id}>
+        <Link href={simulation.href} prefetch={false} data-simulation-canonical-launch={simulation.id} onFocus={onFocusLaunch}>
           <Button className="cta-primary" size="sm">
             <Play className="mr-1.5 h-3.5 w-3.5" />
             打开仿真
@@ -831,12 +888,23 @@ function SimulationListItem({
 function SimulationCatalogCard({
   simulation,
   onLearnMore,
+  onHoverStart,
+  onHoverEnd,
+  onFocusLaunch,
 }: {
   simulation: SimulationInfo;
   onLearnMore: () => void;
+  onHoverStart: () => void;
+  onHoverEnd: () => void;
+  onFocusLaunch: () => void;
 }) {
   return (
-    <article className="surface-card sim-catalog-card group overflow-hidden rounded-xl" data-simulation-scenario-card={simulation.id}>
+    <article
+      className="surface-card sim-catalog-card group overflow-hidden rounded-xl"
+      data-simulation-scenario-card={simulation.id}
+      onPointerEnter={onHoverStart}
+      onPointerLeave={onHoverEnd}
+    >
       <div className="relative">
         <SimulationPreview simulation={simulation} className="h-48 w-full rounded-none border-x-0 border-t-0" />
         <span className="absolute right-3 top-3 rounded-md bg-platform-canvas/85 backdrop-blur">
@@ -863,7 +931,7 @@ function SimulationCatalogCard({
           </div>
         </dl>
         <div className="flex gap-2 pt-2">
-          <Link href={simulation.href} prefetch={false} className="flex-1" data-simulation-canonical-launch={simulation.id}>
+          <Link href={simulation.href} prefetch={false} className="flex-1" data-simulation-canonical-launch={simulation.id} onFocus={onFocusLaunch}>
             <Button className="cta-primary w-full" size="sm">
               <Play className="mr-1.5 h-3.5 w-3.5" />
               进入仿真

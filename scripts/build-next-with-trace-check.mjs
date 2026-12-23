@@ -73,12 +73,13 @@ async function packagePublicStaticAssets() {
   const directory = path.join(root, '.next', 'static');
   const entries = await fs.promises.readdir(directory, { withFileTypes: true, recursive: true });
   for (const entry of entries) {
-    if (!entry.isFile() || !/\.(js|css|wasm)$/.test(entry.name)) continue;
+    if (!entry.isFile() || !/\.(js|css|wasm|bin)$/.test(entry.name)) continue;
     const source = path.join(entry.parentPath, entry.name);
     const destination = `${source}.gz`;
     const temporary = `${destination}.tmp`;
+    const level = /\.(wasm|bin)$/.test(entry.name) ? 9 : 6;
     try {
-      await pipeline(fs.createReadStream(source), createGzip({ level: 6 }), fs.createWriteStream(temporary));
+      await pipeline(fs.createReadStream(source), createGzip({ level }), fs.createWriteStream(temporary));
       await fs.promises.rename(temporary, destination);
       const { atime, mtime } = await fs.promises.stat(source);
       await fs.promises.utimes(destination, atime, mtime);

@@ -46,6 +46,13 @@ export const WASM_EXPORTS = [
 ] as const;
 export type ControlEngineWasmExport = (typeof WASM_EXPORTS)[number];
 
+export const SIMULATION_WASM_EXPORTS = [
+  'compute_rl_training',
+  'compute_simulation_step',
+  'compute_virtual_simulation_step',
+  'VesselSimulationSession',
+] as const;
+
 export const REQUIRED_GENERATED_FILES = [
   'index.js',
   'index.d.ts',

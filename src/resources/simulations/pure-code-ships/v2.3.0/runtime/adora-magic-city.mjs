@@ -1,7 +1,6 @@
 import * as H from "three";
 import { m as Tt, c as r0, o as No, T as it, b as zo, M as u0, p as uo, a as Fo, d as To, f as ro, g as m0, h as M0, S as g0, P as A0, i as b0, e as x0, j as w0 } from "./chunks/teachingInternalsKit-CEq6WikI.mjs";
 import "three/examples/jsm/utils/BufferGeometryUtils.js";
-import "three/examples/jsm/exporters/GLTFExporter.js";
 function Gt(t, i, e) {
   const c = Math.max(0, Math.min(1, (e - t) / (i - t)));
   return c * c * (3 - 2 * c);
