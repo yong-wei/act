@@ -19,26 +19,26 @@ import tianjingManifest from './v2.3.0/manifests/tianjing.json';
 import type055Manifest from './v2.3.0/manifests/type055.json';
 import xuelong2Manifest from './v2.3.0/manifests/xue-long-2.json';
 
+import {
+  PURE_SHIP_ID_BY_LOGICAL_ID,
+  preloadPureCodeShipModule,
+  resolvePureCodeShipId,
+  type PureCodeShipId,
+} from './preload';
+
 export const PURE_CODE_SHIPS_VERSION = 'v2.3.0' as const;
 
 export type {
   ComponentEntry,
   PureCodeShipAssembly,
+  PureCodeShipId,
   PureCodeShipMetadata,
   PureShipBuildOptions,
   PureShipPropulsionAnchor,
   PureShipQualityTier,
   PureShipTelemetryPatch,
 };
-
-export type PureCodeShipId =
-  | 'type055'
-  | 'adora-magic-city'
-  | 'xue-long-2'
-  | 'lng-changheng'
-  | 'msc-tessa'
-  | 'tianjing'
-  | 'hysy981-blender';
+export { PURE_SHIP_ID_BY_LOGICAL_ID, preloadPureCodeShipModule, resolvePureCodeShipId };
 
 export interface PureCodeShipManifest {
   schema: string;
@@ -64,16 +64,6 @@ export interface PureCodeShipManifest {
   };
 }
 
-export const PURE_SHIP_ID_BY_LOGICAL_ID: Record<SimulationModelId, PureCodeShipId> = {
-  destroyer: 'type055',
-  'luxury-liner': 'adora-magic-city',
-  icebreaker: 'xue-long-2',
-  'lng-carrier': 'lng-changheng',
-  container: 'msc-tessa',
-  dredger: 'tianjing',
-  'drilling-rig': 'hysy981-blender',
-};
-
 export const PURE_CODE_SHIP_MANIFESTS: Record<PureCodeShipId, PureCodeShipManifest> = {
   type055: type055Manifest as unknown as PureCodeShipManifest,
   'adora-magic-city': adoraManifest as unknown as PureCodeShipManifest,
@@ -84,32 +74,8 @@ export const PURE_CODE_SHIP_MANIFESTS: Record<PureCodeShipId, PureCodeShipManife
   'hysy981-blender': hysy981Manifest as unknown as PureCodeShipManifest,
 };
 
-export function resolvePureCodeShipId(logicalId: SimulationModelId): PureCodeShipId {
-  return PURE_SHIP_ID_BY_LOGICAL_ID[logicalId];
-}
-
 export function getPureCodeShipManifest(logicalId: SimulationModelId): PureCodeShipManifest {
   return PURE_CODE_SHIP_MANIFESTS[resolvePureCodeShipId(logicalId)];
-}
-
-export async function preloadPureCodeShipModule(logicalId: SimulationModelId): Promise<unknown> {
-  const shipId = resolvePureCodeShipId(logicalId);
-  switch (shipId) {
-    case 'type055':
-      return import('./v2.3.0/runtime/type055.mjs');
-    case 'adora-magic-city':
-      return import('./v2.3.0/runtime/adora-magic-city.mjs');
-    case 'xue-long-2':
-      return import('./v2.3.0/runtime/xue-long-2.mjs');
-    case 'lng-changheng':
-      return import('./v2.3.0/runtime/lng-changheng.mjs');
-    case 'msc-tessa':
-      return import('./v2.3.0/runtime/msc-tessa.mjs');
-    case 'tianjing':
-      return import('./v2.3.0/runtime/tianjing.mjs');
-    case 'hysy981-blender':
-      return import('./v2.3.0/runtime/hysy981-blender.mjs');
-  }
 }
 
 export async function loadPureCodeShip(

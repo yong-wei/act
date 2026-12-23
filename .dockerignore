@@ -212,3 +212,5 @@ src/resources/control-system/wasm/control_engine/identity.json
 src/resources/control-system/wasm/control_engine/.build-hash
 src/resources/control-system/wasm/control_analysis/identity.json
 src/resources/control-system/wasm/control_analysis/.build-hash
+src/resources/control-system/wasm/control_simulation/identity.json
+src/resources/control-system/wasm/control_simulation/.build-hash

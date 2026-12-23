@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { clearIlabOriginSessionStorage, stripIlabUrlParams } from '@/features/ilab/client-grant';
 
 let browserId: string | undefined;
@@ -35,10 +35,20 @@ function holdIlabGrant(ticket: string) {
   return exchange;
 }
 
-export function ClassroomEntry({ children, ticket }: { children: (useGrant: boolean) => ReactNode; ticket?: string }) {
+export function ClassroomEntry({
+  children,
+  ticket,
+  onAdmitted,
+}: {
+  children: (useGrant: boolean) => ReactNode;
+  ticket?: string;
+  onAdmitted?: () => void;
+}) {
   const [admitted, setAdmitted] = useState(false);
   const [useGrant, setUseGrant] = useState(false);
   const [message, setMessage] = useState('正在确认入场顺序。');
+  const onAdmittedRef = useRef(onAdmitted);
+  onAdmittedRef.current = onAdmitted;
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -53,7 +63,11 @@ export function ClassroomEntry({ children, ticket }: { children: (useGrant: bool
         });
         const state = await response.json() as { admitted?: boolean; retryAfterMs?: number };
         if (controller.signal.aborted) return;
-        if (state.admitted) { setAdmitted(true); return; }
+        if (state.admitted) {
+          onAdmittedRef.current?.();
+          setAdmitted(true);
+          return;
+        }
         if (ticket && !ticketHeld) {
           try { await holdIlabGrant(ticket); }
           catch (error) {

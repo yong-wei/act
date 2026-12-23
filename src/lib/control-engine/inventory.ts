@@ -157,6 +157,31 @@ export const GENERATED_ARTIFACTS = [
     classification: 'hard',
     owner: 'Platform/Delivery',
   },
+  {
+    path: 'src/resources/control-system/wasm/control_simulation/index.js',
+    classification: 'hard',
+    owner: 'Platform/Delivery',
+  },
+  {
+    path: 'src/resources/control-system/wasm/control_simulation/index.d.ts',
+    classification: 'hard',
+    owner: 'Platform/Delivery',
+  },
+  {
+    path: 'src/resources/control-system/wasm/control_simulation/index_bg.wasm',
+    classification: 'hard',
+    owner: 'Platform/Delivery',
+  },
+  {
+    path: 'src/resources/control-system/wasm/control_simulation/index_bg.wasm.d.ts',
+    classification: 'hard',
+    owner: 'Platform/Delivery',
+  },
+  {
+    path: 'src/resources/control-system/wasm/control_simulation/.build-hash',
+    classification: 'hard',
+    owner: 'Platform/Delivery',
+  },
 ] as const;
 
 export const PROTECTED_LEGACY_PATHS = [

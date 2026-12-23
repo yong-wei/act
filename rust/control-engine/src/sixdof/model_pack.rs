@@ -407,6 +407,7 @@ pub fn embedded_destroyer_055() -> Result<PackModel, PackError> {
     )
 }
 
+#[cfg(any(not(target_arch = "wasm32"), feature = "embedded-vessel-packs"))]
 pub fn embedded_destroyer_055_v2() -> Result<PackModel, PackError> {
     load_model_pack(
         include_str!("../../model-data/destroyer-055/v2/manifest.json"),
@@ -415,6 +416,14 @@ pub fn embedded_destroyer_055_v2() -> Result<PackModel, PackError> {
         include_str!("../../model-data/destroyer-055/v2/actuators.json"),
         include_str!("../../model-data/destroyer-055/v2/provenance.json"),
     )
+}
+
+#[cfg(all(target_arch = "wasm32", not(feature = "embedded-vessel-packs")))]
+pub fn embedded_destroyer_055_v2() -> Result<PackModel, PackError> {
+    Err(PackError::SchemaMismatch {
+        expect: "external-vessel-pack-required",
+        got: "destroyer-055@research-nominal-v2".into(),
+    })
 }
 
 /// 独立源剖面湿面及经包络核验的安装修订。
@@ -429,6 +438,7 @@ pub fn embedded_destroyer_055_v3() -> Result<PackModel, PackError> {
 }
 
 /// 保留v3湿面并接入源几何自由板的非线性静水版本。
+#[cfg(any(not(target_arch = "wasm32"), feature = "embedded-vessel-packs"))]
 pub fn embedded_destroyer_055_v4() -> Result<PackModel, PackError> {
     load_model_pack(
         include_str!("../../model-data/destroyer-055/v4/manifest.json"),
@@ -439,6 +449,144 @@ pub fn embedded_destroyer_055_v4() -> Result<PackModel, PackError> {
     )
 }
 
+#[cfg(all(target_arch = "wasm32", not(feature = "embedded-vessel-packs")))]
+pub fn embedded_destroyer_055_v4() -> Result<PackModel, PackError> {
+    Err(PackError::SchemaMismatch {
+        expect: "external-vessel-pack-required",
+        got: "destroyer-055@research-nominal-v4".into(),
+    })
+}
+
+/// 海洋石油981 DP 静态能力与推进器激励所需的轻量内嵌片段（仅风载投影与执行器）。
+pub fn embedded_semisub_981_v5_dp_statics()
+-> Result<(super::vessel_wind::VesselWindModel, PackActuators), PackError> {
+    let wind: super::vessel_wind::VesselWindModel = serde_json::from_str(include_str!(
+        "../../model-data/semisub-981/v5/wind.json"
+    ))
+    .map_err(|_| PackError::SchemaMismatch {
+        expect: "wind-model",
+        got: String::new(),
+    })?;
+    wind.validate()
+        .map_err(|reason| PackError::InvalidWindGeometry { reason })?;
+    let actuators: PackActuators = serde_json::from_str(include_str!(
+        "../../model-data/semisub-981/v5/actuators.json"
+    ))
+    .map_err(|_| PackError::SchemaMismatch {
+        expect: "actuators",
+        got: String::new(),
+    })?;
+    if let PackActuators::Physical { system, initial_state } = &actuators {
+        system
+            .validate()
+            .map_err(|_| PackError::NonFiniteValue {
+                field: "actuator-system",
+            })?;
+        system
+            .validate_state(initial_state)
+            .map_err(|_| PackError::NonFiniteValue {
+                field: "initial-actuators",
+            })?;
+    }
+    Ok((wind, actuators))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExternalVesselPack {
+    pub schema: String,
+    pub vessel: String,
+    pub model_version: String,
+    pub manifest: String,
+    pub geometry: String,
+    pub maneuvering: String,
+    pub actuators: String,
+    pub provenance: String,
+    #[serde(default)]
+    pub loading_cases: Option<String>,
+    #[serde(default)]
+    pub hydrodynamic_cases: Option<String>,
+}
+
+impl ExternalVesselPack {
+    pub fn from_json(raw: &str) -> Result<Self, PackError> {
+        let pack: Self = serde_json::from_str(raw).map_err(|_| PackError::SchemaMismatch {
+            expect: "act.external-vessel-pack.v1",
+            got: "invalid-json".into(),
+        })?;
+        if pack.schema != "act.external-vessel-pack.v1" {
+            return Err(PackError::SchemaMismatch {
+                expect: "act.external-vessel-pack.v1",
+                got: pack.schema,
+            });
+        }
+        Ok(pack)
+    }
+}
+
+pub fn load_vessel_pack_from_sources(
+    pack: &ExternalVesselPack,
+    vessel: &str,
+    version: &str,
+    loading_ratio: Option<f64>,
+    water_depth_m: Option<f64>,
+) -> Result<PackModel, PackError> {
+    if pack.vessel != vessel || pack.model_version != version {
+        return Err(PackError::SchemaMismatch {
+            expect: "matching-external-vessel-pack",
+            got: format!("{}@{}!=({vessel}@{version})", pack.vessel, pack.model_version),
+        });
+    }
+    if water_depth_m.is_some()
+        && (!matches!(vessel, "lng-changheng" | "container-msc")
+            || !matches!(version, "research-nominal-v2" | "research-nominal-v3"))
+    {
+        return Err(PackError::SchemaMismatch {
+            expect: "vessel-with-finite-depth-definition",
+            got: format!("{vessel}@{version}"),
+        });
+    }
+    let model = if let Some(table) = pack.loading_cases.as_deref() {
+        load_loading_model_pack_from_sources(
+            vessel,
+            version,
+            [
+                &pack.manifest,
+                &pack.geometry,
+                &pack.maneuvering,
+                &pack.actuators,
+                &pack.provenance,
+                table,
+            ],
+            pack.hydrodynamic_cases.as_deref(),
+            loading_ratio,
+            water_depth_m,
+        )?
+    } else {
+        if loading_ratio.is_some() {
+            return Err(PackError::SchemaMismatch {
+                expect: "vessel-with-loading-definition",
+                got: format!("{vessel}@{version}"),
+            });
+        }
+        load_model_pack(
+            &pack.manifest,
+            &pack.geometry,
+            &pack.maneuvering,
+            &pack.actuators,
+            &pack.provenance,
+        )?
+    };
+    if model.manifest.vessel != vessel || model.manifest.model_version != version {
+        return Err(PackError::SchemaMismatch {
+            expect: "matching-external-manifest",
+            got: format!("{}@{}!=({vessel}@{version})", model.manifest.vessel, model.manifest.model_version),
+        });
+    }
+    Ok(model)
+}
+
+#[cfg(any(not(target_arch = "wasm32"), feature = "embedded-vessel-packs"))]
 pub fn embedded_vessel_pack(vessel: &str, version: &str) -> Result<PackModel, PackError> {
     match (vessel, version) {
         ("destroyer-055", "research-nominal-v3") => embedded_destroyer_055_v3(),
@@ -561,6 +709,17 @@ pub fn embedded_vessel_pack(vessel: &str, version: &str) -> Result<PackModel, Pa
     }
 }
 
+#[cfg(all(target_arch = "wasm32", not(feature = "embedded-vessel-packs")))]
+pub fn embedded_vessel_pack(vessel: &str, version: &str) -> Result<PackModel, PackError> {
+    match (vessel, version) {
+        ("destroyer-055", "research-nominal-v3") => embedded_destroyer_055_v3(),
+        _ => Err(PackError::SchemaMismatch {
+            expect: "external-vessel-pack-required",
+            got: format!("{vessel}@{version}"),
+        }),
+    }
+}
+
 #[derive(Deserialize)]
 struct LoadingTable {
     schema: String,
@@ -616,6 +775,7 @@ pub fn embedded_vessel_pack_with_water_depth(
     }
 }
 
+#[cfg(any(not(target_arch = "wasm32"), feature = "embedded-vessel-packs"))]
 fn loading_model_pack(vessel: &str, version: &str, ratio: Option<f64>, depth: Option<f64>) -> Result<PackModel, PackError> {
     let files = match (vessel, version) {
         ("lng-changheng", "research-nominal-v1") => [
@@ -668,7 +828,6 @@ fn loading_model_pack(vessel: &str, version: &str, ratio: Option<f64>, depth: Op
         ],
         _ => return Err(PackError::SchemaMismatch { expect: "loading-vessel", got: vessel.into() }),
     };
-    let [manifest, geometry, maneuvering, actuators, provenance, table] = files;
     let hydrodynamics = match (vessel, version) {
         ("lng-changheng", "research-nominal-v2") => Some(include_str!("../../model-data/lng-changheng/v2/hydrodynamic-cases.json")),
         ("container-msc", "research-nominal-v2") => Some(include_str!("../../model-data/container-msc/v2/hydrodynamic-cases.json")),
@@ -676,6 +835,26 @@ fn loading_model_pack(vessel: &str, version: &str, ratio: Option<f64>, depth: Op
         ("container-msc", "research-nominal-v3") => Some(include_str!("../../model-data/container-msc/v3/hydrodynamic-cases.json")),
         _ => None,
     };
+    load_loading_model_pack_from_sources(vessel, version, files, hydrodynamics, ratio, depth)
+}
+
+#[cfg(all(target_arch = "wasm32", not(feature = "embedded-vessel-packs")))]
+fn loading_model_pack(vessel: &str, version: &str, _ratio: Option<f64>, _depth: Option<f64>) -> Result<PackModel, PackError> {
+    Err(PackError::SchemaMismatch {
+        expect: "external-vessel-pack-required",
+        got: format!("{vessel}@{version}"),
+    })
+}
+
+fn load_loading_model_pack_from_sources(
+    vessel: &str,
+    version: &str,
+    files: [&str; 6],
+    hydrodynamics: Option<&str>,
+    ratio: Option<f64>,
+    depth: Option<f64>,
+) -> Result<PackModel, PackError> {
+    let [manifest, geometry, maneuvering, actuators, provenance, table] = files;
     let load_selected = |selected_geometry: &str, selected_maneuvering: &str, selected_actuators: &str, selected_provenance: &str| {
         if let Some(bank) = hydrodynamics {
             load_hydrodynamic_case([manifest, selected_geometry, selected_maneuvering, selected_actuators, selected_provenance],

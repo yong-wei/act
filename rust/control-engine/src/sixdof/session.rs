@@ -14,7 +14,9 @@ use super::instrumentation::{
 };
 use super::integrator::NOMINAL_DT;
 use super::lng_speed_control::{LngSpeedController, SpeedPiInput};
-use super::model_pack::embedded_vessel_pack_with_water_depth;
+use super::model_pack::{
+    ExternalVesselPack, embedded_vessel_pack_with_water_depth, load_vessel_pack_from_sources,
+};
 use super::passive_observer::{PassiveObserver, PassiveObserverParameters, wrap_pi};
 use super::sensor::NoiseLevel;
 use super::state::ActuatorStates;
@@ -363,6 +365,7 @@ pub struct FleetSimulation {
     configuration: SessionConfiguration,
     parameter_hash: String,
     plant: DestroyerSixDofPlant,
+    external_pack: Option<std::sync::Arc<ExternalVesselPack>>,
     wave_assets: Option<std::sync::Arc<WaveModelAssets>>,
     wave_binding: Option<WaveModelBinding>,
     hydrodynamic_depth_m: Option<f64>,
@@ -397,14 +400,64 @@ pub struct FleetSimulation {
 
 impl FleetSimulation {
     pub fn new(configuration: SessionConfiguration) -> Result<Self, String> {
-        Self::new_with_wave_assets(configuration, None)
+        Self::new_with_resources(configuration, None, None)
     }
 
     pub fn with_wave_assets(configuration: SessionConfiguration, assets: WaveModelAssets) -> Result<Self, String> {
-        Self::new_with_wave_assets(configuration, Some(std::sync::Arc::new(assets)))
+        Self::new_with_resources(configuration, None, Some(std::sync::Arc::new(assets)))
     }
 
-    fn new_with_wave_assets(configuration: SessionConfiguration, assets: Option<std::sync::Arc<WaveModelAssets>>) -> Result<Self, String> {
+    pub fn with_external_pack_and_wave_assets(
+        configuration: SessionConfiguration,
+        pack: ExternalVesselPack,
+        assets: Option<WaveModelAssets>,
+    ) -> Result<Self, String> {
+        Self::new_with_resources(
+            configuration,
+            Some(std::sync::Arc::new(pack)),
+            assets.map(std::sync::Arc::new),
+        )
+    }
+
+    fn resolve_session_pack(
+        configuration: &SessionConfiguration,
+        external_pack: Option<&ExternalVesselPack>,
+    ) -> Result<super::model_pack::PackModel, String> {
+        let depth = if configuration.vessel == "lng-changheng"
+            && matches!(configuration.parameter_version.as_str(), "research-nominal-v2" | "research-nominal-v3")
+            && configuration.berth.is_some()
+        {
+            if configuration.water_depth_m.is_some_and(|depth| (depth - 40.0).abs() > 1e-8) {
+                return Err("LNG靠泊任务需要40米水深模型".into());
+            }
+            Some(40.0)
+        } else {
+            configuration.water_depth_m
+        };
+        match external_pack {
+            Some(external) => load_vessel_pack_from_sources(
+                external,
+                &configuration.vessel,
+                &configuration.parameter_version,
+                configuration.loading_ratio,
+                depth,
+            )
+            .map_err(|error| format!("参数包无效 {error:?}")),
+            None => embedded_vessel_pack_with_water_depth(
+                &configuration.vessel,
+                &configuration.parameter_version,
+                configuration.loading_ratio,
+                depth,
+            )
+            .map_err(|error| format!("参数包无效 {error:?}")),
+        }
+    }
+
+    fn new_with_resources(
+        configuration: SessionConfiguration,
+        external_pack: Option<std::sync::Arc<ExternalVesselPack>>,
+        assets: Option<std::sync::Arc<WaveModelAssets>>,
+    ) -> Result<Self, String> {
         if !configuration.initial_heading_deg.is_finite()
             || configuration
                 .initial_position_ned
@@ -439,17 +492,7 @@ impl FleetSimulation {
             cruise.validate()?;
             if configuration.vessel != "cruise-adora" {return Err("客点统计需要邮轮配置".into());}
         }
-        let depth = if configuration.vessel == "lng-changheng"
-            && matches!(configuration.parameter_version.as_str(), "research-nominal-v2" | "research-nominal-v3")
-            && configuration.berth.is_some() {
-            if configuration.water_depth_m.is_some_and(|depth| (depth-40.0).abs() > 1e-8) {
-                return Err("LNG靠泊任务需要40米水深模型".into());
-            }
-            Some(40.0)
-        } else { configuration.water_depth_m };
-        let mut pack = embedded_vessel_pack_with_water_depth(&configuration.vessel,
-            &configuration.parameter_version, configuration.loading_ratio, depth)
-            .map_err(|error| format!("参数包无效 {error:?}"))?;
+        let mut pack = Self::resolve_session_pack(&configuration, external_pack.as_deref())?;
         if let Some(profile) = configuration.wave_table_profile.as_deref() {
             if profile != "teaching-v1" || configuration.vessel != "semisub-981"
                 || configuration.parameter_version != "research-nominal-v5" {
@@ -718,6 +761,7 @@ impl FleetSimulation {
             configuration,
             parameter_hash: pack.content_hash,
             plant,
+            external_pack,
             wave_assets,
             wave_binding: pack.geometry.wave_model.clone(),
             hydrodynamic_depth_m: pack.geometry.hydrodynamic_depth_m,
@@ -1544,23 +1588,53 @@ impl FleetSimulation {
     }
 
     pub fn from_snapshot_json(raw: &str) -> Result<Self, String> {
-        Self::from_snapshot_with_wave_assets(raw, None)
+        Self::from_snapshot_with_resources(raw, None, None)
     }
 
     pub fn restore_snapshot(&mut self, raw: &str) -> Result<(), String> {
-        *self = Self::from_snapshot_with_wave_assets(raw, self.wave_assets.clone())?;
+        *self = Self::from_snapshot_with_resources(
+            raw,
+            self.external_pack.clone(),
+            self.wave_assets.clone(),
+        )?;
         Ok(())
     }
 
-    fn from_snapshot_with_wave_assets(raw: &str, assets: Option<std::sync::Arc<WaveModelAssets>>) -> Result<Self, String> {
+    fn from_snapshot_with_resources(
+        raw: &str,
+        external_pack: Option<std::sync::Arc<ExternalVesselPack>>,
+        assets: Option<std::sync::Arc<WaveModelAssets>>,
+    ) -> Result<Self, String> {
         let mut saved: SessionCheckpoint =
             serde_json::from_str(raw).map_err(|error| format!("会话恢复点无效 {error}"))?;
-        // 装载和水深由恢复点重新选择，当前会话的内嵌数组不能跨条件复用。
+        let external_pack = external_pack.filter(|pack| {
+            pack.vessel == saved.configuration.vessel
+                && pack.model_version == saved.configuration.parameter_version
+        });
+        // 装载和水深由恢复点重新选择，仅在波浪元数据哈希完全一致时复用当前会话的波浪数组。
         let assets = if matches!(saved.configuration.vessel.as_str(), "lng-changheng" | "container-msc")
-            && saved.configuration.parameter_version == "research-nominal-v3" {
-            None
-        } else { assets };
-        let mut simulation = Self::new_with_wave_assets(saved.configuration.clone(), assets)?;
+            && saved.configuration.parameter_version == "research-nominal-v3"
+        {
+            match assets {
+                Some(candidate) => {
+                    let matches_condition = Self::resolve_session_pack(
+                        &saved.configuration,
+                        external_pack.as_deref(),
+                    )
+                    .ok()
+                    .and_then(|pack| pack.geometry.wave_model)
+                    .is_some_and(|binding| {
+                        binding.first_order_metadata_fnv1a64
+                            == candidate.first_order.metadata_bytes_hash()
+                    });
+                    if matches_condition { Some(candidate) } else { None }
+                }
+                None => None,
+            }
+        } else {
+            assets
+        };
+        let mut simulation = Self::new_with_resources(saved.configuration.clone(), external_pack, assets)?;
         let supported_checkpoint = matches!(
             (saved.schema.as_str(), saved.heading_controller.is_some()),
             (SESSION_SCHEMA, false) | (CHECKPOINT_SCHEMA_V2, true)
@@ -1737,7 +1811,11 @@ impl FleetSimulation {
     }
 
     pub fn reset(&mut self) -> Result<(), String> {
-        *self = Self::new_with_wave_assets(self.configuration.clone(), self.wave_assets.clone())?;
+        *self = Self::new_with_resources(
+            self.configuration.clone(),
+            self.external_pack.clone(),
+            self.wave_assets.clone(),
+        )?;
         Ok(())
     }
 }

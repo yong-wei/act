@@ -11,6 +11,7 @@ export class VesselSimulationSession {
     restore(snapshot: string): void;
     setPaused(paused: boolean): void;
     snapshot(): string;
+    static withPackAndWaveTables(configuration_json: string, pack_bundle_json: string, first_metadata: string, first_bytes: Uint8Array, second_metadata: string, second_bytes: Uint8Array): VesselSimulationSession;
     static withWaveTables(configuration_json: string, first_metadata: string, first_bytes: Uint8Array, second_metadata: string, second_bytes: Uint8Array): VesselSimulationSession;
 }
 
@@ -29,25 +30,24 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_vesselsimulationsession_free: (a: number, b: number) => void;
-    readonly compute_analysis: (a: number, b: number) => [number, number, number, number];
-    readonly compute_nonlinear_analysis: (a: number, b: number) => [number, number, number, number];
-    readonly compute_rl_training: (a: number, b: number) => [number, number, number, number];
-    readonly compute_simulation_step: (a: number, b: number) => [number, number, number, number];
-    readonly compute_virtual_simulation_step: (a: number, b: number) => [number, number, number, number];
-    readonly vesselsimulationsession_advance: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly vesselsimulationsession_new: (a: number, b: number) => [number, number, number];
-    readonly vesselsimulationsession_read: (a: number) => [number, number, number, number];
-    readonly vesselsimulationsession_reset: (a: number) => [number, number];
-    readonly vesselsimulationsession_restore: (a: number, b: number, c: number) => [number, number];
+    readonly compute_analysis: (a: number, b: number, c: number) => void;
+    readonly compute_nonlinear_analysis: (a: number, b: number, c: number) => void;
+    readonly compute_rl_training: (a: number, b: number, c: number) => void;
+    readonly compute_simulation_step: (a: number, b: number, c: number) => void;
+    readonly compute_virtual_simulation_step: (a: number, b: number, c: number) => void;
+    readonly vesselsimulationsession_advance: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly vesselsimulationsession_new: (a: number, b: number, c: number) => void;
+    readonly vesselsimulationsession_read: (a: number, b: number) => void;
+    readonly vesselsimulationsession_reset: (a: number, b: number) => void;
+    readonly vesselsimulationsession_restore: (a: number, b: number, c: number, d: number) => void;
     readonly vesselsimulationsession_setPaused: (a: number, b: number) => void;
-    readonly vesselsimulationsession_snapshot: (a: number) => [number, number, number, number];
-    readonly vesselsimulationsession_withWaveTables: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => [number, number, number];
-    readonly __wbindgen_externrefs: WebAssembly.Table;
-    readonly __wbindgen_malloc: (a: number, b: number) => number;
-    readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
-    readonly __externref_table_dealloc: (a: number) => void;
-    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_start: () => void;
+    readonly vesselsimulationsession_snapshot: (a: number, b: number) => void;
+    readonly vesselsimulationsession_withPackAndWaveTables: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => void;
+    readonly vesselsimulationsession_withWaveTables: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number) => void;
+    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
+    readonly __wbindgen_export: (a: number, b: number) => number;
+    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;

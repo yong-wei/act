@@ -6,6 +6,8 @@ import { useSession } from 'next-auth/react';
 
 import { stableStringify } from '@/lib/control-engine/envelope';
 import { describeClientSessionError, hasActivePlatformSession } from '@/lib/client-session-auth';
+import { preloadBrowserVesselPackBundle } from '@/lib/control-engine/vessel-pack-browser';
+import { loadVesselWaveAssets, preloadBrowserControlEngine } from '@/lib/control-engine/wasm-browser';
 import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-session';
 import type { SimulationInputSchedule } from '../lib/simulation-timing';
 import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
@@ -207,6 +209,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
   const updateSessionRef = useRef(updateSession);
   const sessionSyncTarget = useRef('');
   const originIdRef = useRef(originId);
+  const hydratedAuditOriginRef = useRef<string | null>(null);
   updateSessionRef.current = updateSession;
   originIdRef.current = originId;
   const draftStorageKey = `act-vessel-drafts:${experiment.key}`;
@@ -535,13 +538,32 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
           'warning',
         );
       }
-      if (initial && (draft?.originId || originIdRef.current)) {
-        void refreshAuditTelemetry(draft?.originId);
+      const auditTargetOrigin = draft?.originId || originIdRef.current;
+      if (initial && auditTargetOrigin) {
+        if (hydratedAuditOriginRef.current === auditTargetOrigin) {
+          hydratedAuditOriginRef.current = null;
+        } else {
+          void refreshAuditTelemetry(draft?.originId);
+        }
       }
     } finally {
       if (initial && token === activation.current) setRecovering(false);
     }
   }, [reloadCourseEvidence, courseAdapter, canUseCloudEvidence, effectiveUserId, refreshAuditTelemetry, notifyFeedback]);
+
+  useEffect(() => {
+    if (!nativeCourse) return;
+    const defaultCfg = courseAdapter.configuration(1, courseAdapter.defaultSettings(1));
+    void preloadBrowserControlEngine().catch(() => {});
+    void preloadBrowserVesselPackBundle(defaultCfg).catch(() => {});
+    if (defaultCfg.vessel === 'semisub-981') {
+      void loadVesselWaveAssets({
+        ...defaultCfg,
+        secondOrderEnabled: true,
+        waveTableProfile: 'teaching-v1',
+      }).catch(() => {});
+    }
+  }, [nativeCourse, courseAdapter]);
 
   useEffect(() => {
     if (!nativeCourse || !connectionReady || !accountReady || sessionStatus === 'loading') return;
@@ -696,6 +718,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       const mode = body.uploadMode ?? 'ilab-remote';
       setUploadMode(mode);
       if (body.auditTelemetry) {
+        hydratedAuditOriginRef.current = body.originId;
         setAuditTelemetry(body.auditTelemetry);
       }
       setSessionCompleted(body.status === 1);

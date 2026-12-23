@@ -262,12 +262,12 @@ pub fn compute(request_json: &str) -> Result<String, String> {
             use super::semisub_allocator::{allocate,AllocationMode};
             if ![8.0,12.0,18.0,24.0,30.0].contains(&wind_speed_mps) || !wind_from_deg.is_finite()
                 || ![8e6,16e6,32e6].contains(&power_budget_w) {return Err("请选择规定的风速和可用功率".into());}
-            let pack=super::model_pack::embedded_vessel_pack("semisub-981","research-nominal-v5")
+            let (wind_model, actuators) = super::model_pack::embedded_semisub_981_v5_dp_statics()
                 .map_err(|error|format!("参数包无效 {error:?}"))?;
             let direction=wind_from_deg.to_radians();
-            let load=pack.geometry.wind_model.as_ref().ok_or("缺少公开风载投影")?
+            let load=wind_model
                 .loads([-wind_speed_mps*direction.cos(),-wind_speed_mps*direction.sin()],[1.0,0.0,0.0,0.0],[0.0;6]);
-            let PackActuators::Physical {mut system,..}=pack.actuators else {return Err("缺少实际推进器参数".into());};
+            let PackActuators::Physical {mut system,..}=actuators else {return Err("缺少实际推进器参数".into());};
             system.max_positive_motor_power_w=Some(power_budget_w);
             let commands=ActuatorCommands {shafts:vec![ShaftCommand::default();8],surfaces:vec![]};
             let desired=[-load[0],-load[1],-load[5]];
@@ -286,9 +286,9 @@ pub fn compute(request_json: &str) -> Result<String, String> {
             use super::model_pack::PackActuators;
             if target_body.iter().any(|value|!value.is_finite() || value.abs()>8e6)
                 || thruster_index.is_some_and(|index|index>=8) {return Err("推进器激励无效".into());}
-            let pack=super::model_pack::embedded_vessel_pack("semisub-981","research-nominal-v5")
+            let (_, actuators)=super::model_pack::embedded_semisub_981_v5_dp_statics()
                 .map_err(|error|format!("参数包无效 {error:?}"))?;
-            let PackActuators::Physical {system,..}=pack.actuators else {return Err("缺少实际推进器".into());};
+            let PackActuators::Physical {system,..}=actuators else {return Err("缺少实际推进器".into());};
             let mut commands=ActuatorCommands {shafts:vec![ShaftCommand::default();8],surfaces:vec![]};
             if let Some(index)=thruster_index {
                 let magnitude=target_body[0].hypot(target_body[1]);

@@ -1,0 +1,235 @@
+import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import * as full from '@/resources/control-system/wasm/control_engine/index.js';
+import * as compact from '@/resources/control-system/wasm/control_simulation/index.js';
+import { loadBrowserVesselPackBundle } from '@/lib/control-engine/vessel-pack-browser';
+import { loadVesselWaveAssets } from '@/lib/control-engine/wasm-browser';
+import { preloadServerControlEngine } from '@/lib/control-engine/wasm-server';
+import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-session';
+
+const VESSEL_CASES: Array<{ name: string; config: VesselSessionConfiguration }> = [
+  {
+    name: 'destroyer-055@v6',
+    config: { vessel: 'destroyer-055', parameterVersion: 'research-nominal-v6', environment: 'V1', seed: 20261106 },
+  },
+  {
+    name: 'cruise-adora@v3',
+    config: { vessel: 'cruise-adora', parameterVersion: 'research-nominal-v3', environment: 'V1', seed: 20261106 },
+  },
+  {
+    name: 'icebreaker-xuelong2@v3',
+    config: { vessel: 'icebreaker-xuelong2', parameterVersion: 'research-nominal-v3', environment: 'P0', seed: 20261106 },
+  },
+  {
+    name: 'dredger-tianjing@v3',
+    config: { vessel: 'dredger-tianjing', parameterVersion: 'research-nominal-v3', environment: 'P0', seed: 20261106 },
+  },
+  {
+    name: 'lng-changheng@v3 (0.85, 200m)',
+    config: { vessel: 'lng-changheng', parameterVersion: 'research-nominal-v3', loadingRatio: 0.85, waterDepthM: 200, environment: 'V1', seed: 20261106 },
+  },
+  {
+    name: 'lng-changheng@v3 (0.30, 40m berth)',
+    config: {
+      vessel: 'lng-changheng',
+      parameterVersion: 'research-nominal-v3',
+      loadingRatio: 0.3,
+      waterDepthM: 40,
+      berth: { stopLineNorthM: 0, initialBowDistanceM: 1500 },
+      environment: 'P0',
+      seed: 20261106,
+    },
+  },
+  {
+    name: 'lng-changheng@v3 (0.70, 40m berth)',
+    config: {
+      vessel: 'lng-changheng',
+      parameterVersion: 'research-nominal-v3',
+      loadingRatio: 0.7,
+      waterDepthM: 40,
+      berth: { stopLineNorthM: 0, initialBowDistanceM: 1500 },
+      environment: 'P0',
+      seed: 20261106,
+    },
+  },
+  {
+    name: 'lng-changheng@v3 (0.95, 200m)',
+    config: { vessel: 'lng-changheng', parameterVersion: 'research-nominal-v3', loadingRatio: 0.95, waterDepthM: 200, environment: 'V1', seed: 20261106 },
+  },
+  {
+    name: 'container-msc@v3 (0.20, 200m)',
+    config: { vessel: 'container-msc', parameterVersion: 'research-nominal-v3', loadingRatio: 0.2, waterDepthM: 200, environment: 'V1', seed: 20261106 },
+  },
+  {
+    name: 'container-msc@v3 (0.60, 200m)',
+    config: { vessel: 'container-msc', parameterVersion: 'research-nominal-v3', loadingRatio: 0.6, waterDepthM: 200, environment: 'V1', seed: 20261106 },
+  },
+  {
+    name: 'container-msc@v3 (0.90, 200m)',
+    config: { vessel: 'container-msc', parameterVersion: 'research-nominal-v3', loadingRatio: 0.9, waterDepthM: 200, environment: 'V1', seed: 20261106 },
+  },
+];
+
+describe('compact browser simulation WASM parity & budget', () => {
+  beforeAll(() => {
+    preloadServerControlEngine();
+  });
+
+  it('keeps control_simulation gzipped artifact within 1 MiB and preserves all exports', () => {
+    const compactBytes = readFileSync('src/resources/control-system/wasm/control_simulation/index_bg.wasm');
+    const gzBytes = gzipSync(compactBytes).length;
+    expect(gzBytes).toBeLessThanOrEqual(1024 * 1024);
+    expect(typeof compact.compute_analysis).toBe('function');
+    expect(typeof compact.compute_nonlinear_analysis).toBe('function');
+    expect(typeof compact.compute_rl_training).toBe('function');
+    expect(typeof compact.compute_simulation_step).toBe('function');
+    expect(typeof compact.compute_virtual_simulation_step).toBe('function');
+    expect(typeof compact.VesselSimulationSession).toBe('function');
+    expect(typeof compact.VesselSimulationSession.withPackAndWaveTables).toBe('function');
+  });
+
+  it.each(VESSEL_CASES)('matches full control_engine bit-for-bit for $name', async ({ config }) => {
+    const json = JSON.stringify(config);
+    const bundle = await loadBrowserVesselPackBundle(config);
+    expect(bundle).toBeDefined();
+    expect(bundle?.firstOrderMetadata).toBeTruthy();
+    expect(bundle?.firstOrderData).toBeInstanceOf(Uint8Array);
+
+    const refSession = new full.VesselSimulationSession(json);
+    const simSession = compact.VesselSimulationSession.withPackAndWaveTables(
+      json,
+      bundle!.packBundleJson,
+      bundle!.firstOrderMetadata!,
+      bundle!.firstOrderData!,
+      '',
+      new Uint8Array(),
+    );
+    try {
+      expect(simSession.read()).toBe(refSession.read());
+      const refFrame = refSession.advance(0.5, '');
+      const simFrame = simSession.advance(0.5, '');
+      expect(simFrame).toBe(refFrame);
+
+      const snapshot = simSession.snapshot();
+      expect(snapshot).toBe(refSession.snapshot());
+      const refAfter = refSession.advance(0.5, '');
+      simSession.advance(0.5, '');
+      simSession.restore(snapshot);
+      expect(simSession.advance(0.5, '')).toBe(refAfter);
+
+      refSession.reset();
+      simSession.reset();
+      expect(simSession.read()).toBe(refSession.read());
+    } finally {
+      refSession.free();
+      simSession.free();
+    }
+  });
+
+  it('matches full control_engine bit-for-bit for semisub-981@v5 with external wave tables', async () => {
+    const config: VesselSessionConfiguration = {
+      vessel: 'semisub-981',
+      parameterVersion: 'research-nominal-v5',
+      environment: 'V1',
+      secondOrderEnabled: true,
+      waveTableProfile: 'teaching-v1',
+      seed: 20261106,
+    };
+    const json = JSON.stringify(config);
+    const [bundle, waveAssets] = await Promise.all([
+      loadBrowserVesselPackBundle(config),
+      loadVesselWaveAssets(config, async (asset) => {
+        return new Uint8Array(await readFile(path.join(process.cwd(), 'public', 'assets', asset.path)));
+      }),
+    ]);
+    expect(bundle).toBeDefined();
+    expect(waveAssets?.fullDifferenceMetadata).toBeTruthy();
+
+    const refSession = full.VesselSimulationSession.withWaveTables(
+      json,
+      waveAssets!.firstOrderMetadata,
+      waveAssets!.firstOrderData,
+      waveAssets!.fullDifferenceMetadata!,
+      waveAssets!.fullDifferenceData!,
+    );
+    const simSession = compact.VesselSimulationSession.withPackAndWaveTables(
+      json,
+      bundle!.packBundleJson,
+      waveAssets!.firstOrderMetadata,
+      waveAssets!.firstOrderData,
+      waveAssets!.fullDifferenceMetadata!,
+      waveAssets!.fullDifferenceData!,
+    );
+    try {
+      expect(simSession.read()).toBe(refSession.read());
+      expect(simSession.advance(0.5, '')).toBe(refSession.advance(0.5, ''));
+      simSession.reset();
+      refSession.reset();
+      expect(simSession.read()).toBe(refSession.read());
+    } finally {
+      refSession.free();
+      simSession.free();
+    }
+  });
+
+  it('fails closed when restoring a snapshot from a different LNG loading condition', async () => {
+    const cfg85: VesselSessionConfiguration = {
+      vessel: 'lng-changheng',
+      parameterVersion: 'research-nominal-v3',
+      loadingRatio: 0.85,
+      waterDepthM: 200,
+      environment: 'V1',
+      seed: 20261106,
+    };
+    const cfg30: VesselSessionConfiguration = {
+      vessel: 'lng-changheng',
+      parameterVersion: 'research-nominal-v3',
+      loadingRatio: 0.3,
+      waterDepthM: 200,
+      environment: 'V1',
+      seed: 20261106,
+    };
+    const [bundle85, bundle30] = await Promise.all([
+      loadBrowserVesselPackBundle(cfg85),
+      loadBrowserVesselPackBundle(cfg30),
+    ]);
+    const session85 = compact.VesselSimulationSession.withPackAndWaveTables(
+      JSON.stringify(cfg85),
+      bundle85!.packBundleJson,
+      bundle85!.firstOrderMetadata!,
+      bundle85!.firstOrderData!,
+      '',
+      new Uint8Array(),
+    );
+    const session30 = compact.VesselSimulationSession.withPackAndWaveTables(
+      JSON.stringify(cfg30),
+      bundle30!.packBundleJson,
+      bundle30!.firstOrderMetadata!,
+      bundle30!.firstOrderData!,
+      '',
+      new Uint8Array(),
+    );
+    try {
+      const snap30 = session30.snapshot();
+      expect(() => session85.restore(snap30)).toThrow(/波浪数据尚未加载|身份不符/);
+    } finally {
+      session85.free();
+      session30.free();
+    }
+  });
+
+  it('retains single-arg destroyer-055@v3 default fallback in control_simulation', () => {
+    const refSession = new full.VesselSimulationSession(JSON.stringify({}));
+    const simSession = new compact.VesselSimulationSession(JSON.stringify({}));
+    try {
+      expect(simSession.read()).toBe(refSession.read());
+    } finally {
+      refSession.free();
+      simSession.free();
+    }
+  });
+});

@@ -82,7 +82,7 @@ describe('control-engine wasm facade', () => {
         return false;
       }
       const source = readFileSync(filePath, 'utf8');
-      return /(?:from|import)\s*\(?['"][^'"]*control_engine\/index\.js['"]/.test(source);
+      return /(?:from|import)\s*\(?['"][^'"]*(?:control_engine|control_simulation)\/index\.js['"]/.test(source);
     });
     expect(offenders.map((filePath) => path.relative(repoRoot, filePath))).toEqual([]);
   });

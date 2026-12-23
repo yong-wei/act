@@ -12,24 +12,44 @@ import {
   VesselSimulationSession,
 } from '@/resources/control-system/wasm/control_engine/index.js';
 
+import { initSync as initSimulationSync } from '@/resources/control-system/wasm/control_simulation/index.js';
+
 import { ControlEngineFailure } from './envelope';
 import { GENERATED_PACKAGE_DIR } from './types';
 import { fetchVesselWaveAsset, loadVesselWaveAssets } from './wasm-browser';
 import type { VesselSessionConfiguration } from './vessel-session';
 
+const SIMULATION_PACKAGE_DIR = 'src/resources/control-system/wasm/control_simulation';
+const nodeReaderHost = globalThis as { __ACT_NODE_READ_FILE_URL__?: (url: URL) => Promise<Uint8Array> };
+if (!nodeReaderHost.__ACT_NODE_READ_FILE_URL__) {
+  nodeReaderHost.__ACT_NODE_READ_FILE_URL__ = async (url: URL) => new Uint8Array(await readFile(url));
+}
+
 let ready = false;
+let simulationReady = false;
 
 export function getControlEngineWasmPath(cwd = process.cwd()): string {
   return path.join(cwd, GENERATED_PACKAGE_DIR, 'index_bg.wasm');
 }
 
+export function getControlSimulationWasmPath(cwd = process.cwd()): string {
+  return path.join(cwd, SIMULATION_PACKAGE_DIR, 'index_bg.wasm');
+}
+
 export function preloadServerControlEngine(cwd = process.cwd()): void {
-  if (ready) return;
+  if (ready && simulationReady) return;
   try {
-    initSync({ module: readFileSync(getControlEngineWasmPath(cwd)) });
-    ready = true;
+    if (!ready) {
+      initSync({ module: readFileSync(getControlEngineWasmPath(cwd)) });
+      ready = true;
+    }
+    if (!simulationReady) {
+      initSimulationSync({ module: readFileSync(getControlSimulationWasmPath(cwd)) });
+      simulationReady = true;
+    }
   } catch (error) {
     ready = false;
+    simulationReady = false;
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'wasm-init',

@@ -43,6 +43,7 @@ pub struct WaveModelAssets {
     pub full_difference: Option<FullDifferenceQtf>,
 }
 
+#[cfg(any(not(target_arch = "wasm32"), feature = "embedded-vessel-packs"))]
 pub fn embedded_teaching_assets(
     vessel: &str,
     version: &str,
@@ -104,6 +105,15 @@ pub fn embedded_teaching_assets(
     }).ok_or("当前装载与水深的一阶波浪资产身份不符")?;
     let first_order = FirstOrderExcitation::from_json_and_bytes(metadata, data)?;
     Ok(Some(std::sync::Arc::new(WaveModelAssets { first_order, full_difference: None })))
+}
+
+#[cfg(all(target_arch = "wasm32", not(feature = "embedded-vessel-packs")))]
+pub fn embedded_teaching_assets(
+    _vessel: &str,
+    _version: &str,
+    _binding: Option<&WaveModelBinding>,
+) -> Result<Option<std::sync::Arc<WaveModelAssets>>, String> {
+    Ok(None)
 }
 
 fn validate_rigid(

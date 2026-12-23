@@ -1,7 +1,13 @@
 import { assertFiniteTree, ControlEngineFailure, mapFailure } from './envelope';
 import { CONTROL_ENGINE_BUILD_HASH } from './identity.generated';
-import { createBrowserVesselSessionBinding, ensureBrowserControlEngine, loadVesselWaveAssets, type VesselWaveAssets } from './wasm-browser';
-export type { VesselWaveAssets } from './wasm-browser';
+import { loadBrowserVesselPackBundle } from './vessel-pack-browser';
+import {
+  createBrowserVesselSessionBinding,
+  ensureBrowserControlEngine,
+  loadVesselWaveAssets,
+  type VesselSessionAssets,
+} from './wasm-browser';
+export type { VesselSessionAssets, VesselWaveAssets } from './wasm-browser';
 
 export interface VesselSensorInstallations {
   gnss_body_m: [number, number, number];
@@ -634,13 +640,29 @@ function parseFrame(raw: string): VesselSessionFrame {
 
 export async function createVesselSimulationSessionBrowser(
   configuration: VesselSessionConfiguration = {},
-  assets?: VesselWaveAssets,
+  assets?: VesselSessionAssets,
 ): Promise<VesselSession> {
-  await ensureBrowserControlEngine();
-  assets ??= await loadVesselWaveAssets(configuration);
+  const [, waveAssets, packAssets] = await Promise.all([
+    ensureBrowserControlEngine(),
+    assets?.firstOrderMetadata !== undefined ? Promise.resolve(undefined) : loadVesselWaveAssets(configuration),
+    assets?.packBundleJson !== undefined ? Promise.resolve(undefined) : loadBrowserVesselPackBundle(configuration),
+  ]);
+  const fullDifferenceMetadata = assets?.fullDifferenceMetadata ?? waveAssets?.fullDifferenceMetadata;
+  const fullDifferenceData = assets?.fullDifferenceData ?? waveAssets?.fullDifferenceData;
+  const mergedAssets: VesselSessionAssets | undefined = packAssets
+    ? {
+        ...assets,
+        packBundleJson: assets?.packBundleJson ?? packAssets.packBundleJson,
+        firstOrderMetadata: assets?.firstOrderMetadata ?? waveAssets?.firstOrderMetadata ?? packAssets.firstOrderMetadata,
+        firstOrderData: assets?.firstOrderData ?? waveAssets?.firstOrderData ?? packAssets.firstOrderData,
+        ...(fullDifferenceMetadata !== undefined ? { fullDifferenceMetadata } : {}),
+        ...(fullDifferenceData !== undefined ? { fullDifferenceData } : {}),
+      }
+    : (assets ?? waveAssets);
   let native: ReturnType<typeof createBrowserVesselSessionBinding>;
   try {
-    native = assets ? createBrowserVesselSessionBinding(JSON.stringify(configuration), assets)
+    native = mergedAssets
+      ? createBrowserVesselSessionBinding(JSON.stringify(configuration), mergedAssets)
       : createBrowserVesselSessionBinding(JSON.stringify(configuration));
   } catch (error) {
     throw mapFailure(typeof error === 'string' ? new Error(error) : error);

@@ -13,20 +13,52 @@ import { getHandoutLessonMeta, HANDOUT_BOOK_VOLUMES, HANDOUT_LESSON_META } from 
 const RUNTIME_ROOT = path.join(/*turbopackIgnore: true*/ process.cwd(), 'course-content', 'runtime');
 const AUTHORING_LESSONS_ROOT = path.join(/*turbopackIgnore: true*/ process.cwd(), 'course-content', 'authoring', 'lessons');
 
+const TRANSIENT_OR_STORAGE_ERROR_CODES = new Set([
+  'EACCES',
+  'EPERM',
+  'EIO',
+  'ESTALE',
+  'ENOTCONN',
+]);
+
+function isMissingFileError(error: unknown): boolean {
+  return (
+    typeof error === 'object'
+    && error !== null
+    && 'code' in error
+    && (error as NodeJS.ErrnoException).code === 'ENOENT'
+  );
+}
+
+function handleReadFailure(filePath: string, error: unknown): null {
+  if (isMissingFileError(error)) {
+    return null;
+  }
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as NodeJS.ErrnoException).code ?? '')
+      : '';
+  if (TRANSIENT_OR_STORAGE_ERROR_CODES.has(code)) {
+    console.error(`[interactive-handout] storage read failed (${code}): ${filePath}`, error);
+    throw error;
+  }
+  throw error;
+}
+
 async function readJsonIfExists<T>(filePath: string): Promise<T | null> {
   try {
     const raw = await fs.readFile(filePath, 'utf8');
     return JSON.parse(raw) as T;
-  } catch {
-    return null;
+  } catch (error) {
+    return handleReadFailure(filePath, error);
   }
 }
 
 async function readTextIfExists(filePath: string): Promise<string | null> {
   try {
     return await fs.readFile(filePath, 'utf8');
-  } catch {
-    return null;
+  } catch (error) {
+    return handleReadFailure(filePath, error);
   }
 }
 

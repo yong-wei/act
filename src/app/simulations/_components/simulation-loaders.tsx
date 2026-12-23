@@ -1,15 +1,60 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
+import type { SimulationModelId } from '@/lib/browser-delivery/types';
+import type { BrowserVesselPackQuery } from '@/lib/control-engine/vessel-pack-browser';
+import { preloadPureCodeShipModule } from '@/resources/simulations/pure-code-ships/preload';
 import { ClassroomEntry } from './classroom-entry';
 
-function withClassroomEntry<Props extends { ticket?: string }>(Simulation: ComponentType<Props>) {
+interface VesselPreloadSpec {
+  readonly loadModule: () => Promise<unknown>;
+  readonly logicalModelId: SimulationModelId;
+  readonly packConfig: BrowserVesselPackQuery;
+  readonly preloadDrillingWaves?: boolean;
+}
+
+function createVesselPreloader(spec: VesselPreloadSpec) {
+  return () => {
+    void spec.loadModule().catch(() => {});
+    void preloadPureCodeShipModule(spec.logicalModelId).catch(() => {});
+    void import('@/lib/control-engine/wasm-browser')
+      .then((wasm) => {
+        void wasm.preloadBrowserControlEngine().catch(() => {});
+        if (spec.preloadDrillingWaves) {
+          void wasm.loadVesselWaveAssets({
+            ...spec.packConfig,
+            secondOrderEnabled: true,
+            waveTableProfile: 'teaching-v1',
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {});
+    void import('@/lib/control-engine/vessel-pack-browser')
+      .then((pack) => pack.preloadBrowserVesselPackBundle(spec.packConfig))
+      .catch(() => {});
+  };
+}
+
+function withClassroomEntry<Props extends { ticket?: string }>(
+  Simulation: ComponentType<Props>,
+  preloadAll: () => void,
+) {
   return function GatedSimulation(props: Props & { classroomEntry?: boolean }) {
+    useEffect(() => {
+      if (!props.classroomEntry) {
+        preloadAll();
+      }
+    }, [props.classroomEntry]);
+
     if (!props.classroomEntry) return <Simulation {...props} />;
-    return <ClassroomEntry ticket={props.ticket}>{useGrant =>
-      <Simulation {...props} ticket={useGrant ? undefined : props.ticket} />
-    }</ClassroomEntry>;
+    return (
+      <ClassroomEntry ticket={props.ticket} onAdmitted={preloadAll}>
+        {(useGrant) => (
+          <Simulation {...props} ticket={useGrant ? undefined : props.ticket} />
+        )}
+      </ClassroomEntry>
+    );
   };
 }
 
@@ -40,58 +85,95 @@ function SimulationBootScreen({ title, detail }: { title: string; detail: string
   );
 }
 
-export const ContainerSimulation = withClassroomEntry(dynamic(
-  () => import('@/resources/simulations/simulations/container-simulation'),
-  {
+const loadContainer = () => import('@/resources/simulations/simulations/container-simulation');
+export const ContainerSimulation = withClassroomEntry(
+  dynamic(loadContainer, {
     ssr: false,
     loading: () => <SimulationBootScreen title=" MSC 集装箱船航速与准点" detail="正在准备航线、海况与推进系统" />,
-  },
-));
+  }),
+  createVesselPreloader({
+    loadModule: loadContainer,
+    logicalModelId: 'container',
+    packConfig: { vessel: 'container-msc', parameterVersion: 'research-nominal-v3' },
+  }),
+);
 
-export const CruiseSimulation = withClassroomEntry(dynamic(
-  () => import('@/resources/simulations/simulations/cruise-simulation'),
-  {
+const loadCruise = () => import('@/resources/simulations/simulations/cruise-simulation');
+export const CruiseSimulation = withClassroomEntry(
+  dynamic(loadCruise, {
     ssr: false,
     loading: () => <SimulationBootScreen title="爱达·魔都号邮轮横摇控制" detail="正在准备波浪谱与减摇鳍" />,
-  },
-));
+  }),
+  createVesselPreloader({
+    loadModule: loadCruise,
+    logicalModelId: 'luxury-liner',
+    packConfig: { vessel: 'cruise-adora', parameterVersion: 'research-nominal-v3' },
+  }),
+);
 
-export const DestroyerSimulation = withClassroomEntry(dynamic(
-  () => import('@/resources/simulations/simulations/destroyer-simulation'),
-  {
+const loadDestroyer = () => import('@/resources/simulations/simulations/destroyer-simulation');
+export const DestroyerSimulation = withClassroomEntry(
+  dynamic(loadDestroyer, {
     ssr: false,
     loading: () => <SimulationBootScreen title=" 055 型驱逐舰航向控制" detail="正在准备舰体模型与航向控制器" />,
-  },
-));
+  }),
+  createVesselPreloader({
+    loadModule: loadDestroyer,
+    logicalModelId: 'destroyer',
+    packConfig: { vessel: 'destroyer-055', parameterVersion: 'research-nominal-v6' },
+  }),
+);
 
-export const DrillingSimulation = withClassroomEntry(dynamic(
-  () => import('@/resources/simulations/simulations/drilling-simulation'),
-  {
+const loadDrilling = () => import('@/resources/simulations/simulations/drilling-simulation');
+export const DrillingSimulation = withClassroomEntry(
+  dynamic(loadDrilling, {
     ssr: false,
     loading: () => <SimulationBootScreen title="海洋石油981动力定位" detail="正在准备推进器布置与环境载荷" />,
-  },
-));
+  }),
+  createVesselPreloader({
+    loadModule: loadDrilling,
+    logicalModelId: 'drilling-rig',
+    packConfig: { vessel: 'semisub-981', parameterVersion: 'research-nominal-v5' },
+    preloadDrillingWaves: true,
+  }),
+);
 
-export const LNGSimulation = withClassroomEntry(dynamic(
-  () => import('@/resources/simulations/simulations/lng-simulation'),
-  {
+const loadLng = () => import('@/resources/simulations/simulations/lng-simulation');
+export const LNGSimulation = withClassroomEntry(
+  dynamic(loadLng, {
     ssr: false,
     loading: () => <SimulationBootScreen title="长恒号 LNG 大惯性操纵" detail="正在准备大惯性船体与液货舱" />,
-  },
-));
+  }),
+  createVesselPreloader({
+    loadModule: loadLng,
+    logicalModelId: 'lng-carrier',
+    packConfig: { vessel: 'lng-changheng', parameterVersion: 'research-nominal-v3' },
+  }),
+);
 
-export const DredgerSimulation = withClassroomEntry(dynamic(
-  () => import('@/resources/simulations/simulations/dredger-simulation').then((module) => module.DredgerSimulation),
-  {
+const loadDredger = () =>
+  import('@/resources/simulations/simulations/dredger-simulation').then((module) => module.DredgerSimulation);
+export const DredgerSimulation = withClassroomEntry(
+  dynamic(loadDredger, {
     ssr: false,
     loading: () => <SimulationBootScreen title="天鲸号工况切换与作业定位" detail="正在准备钢桩、锚缆与切削机构" />,
-  },
-));
+  }),
+  createVesselPreloader({
+    loadModule: loadDredger,
+    logicalModelId: 'dredger',
+    packConfig: { vessel: 'dredger-tianjing', parameterVersion: 'research-nominal-v3' },
+  }),
+);
 
-export const IcebreakerSimulation = withClassroomEntry(dynamic(
-  () => import('@/resources/simulations/simulations/icebreaker-simulation'),
-  {
+const loadIcebreaker = () => import('@/resources/simulations/simulations/icebreaker-simulation');
+export const IcebreakerSimulation = withClassroomEntry(
+  dynamic(loadIcebreaker, {
     ssr: false,
     loading: () => <SimulationBootScreen title="雪龙2号吊舱与冰区控制" detail="吊舱推进与冰阻力模型初始化中" />,
-  },
-));
+  }),
+  createVesselPreloader({
+    loadModule: loadIcebreaker,
+    logicalModelId: 'icebreaker',
+    packConfig: { vessel: 'icebreaker-xuelong2', parameterVersion: 'research-nominal-v3' },
+  }),
+);

@@ -24,10 +24,14 @@ while IFS= read -r -d '' source; do
   relative="${source#"$scratch/extract/static/"}"
   target="$scratch/publish/static/$relative"
   install -D -m 0644 "$source" "$target"
-  gzip -n -k -6 "$target"
-done < <(find "$scratch/extract/static" -type f \( -name '*.js' -o -name '*.css' \) -print0)
+  case "$source" in
+    *.js|*.css|*.wasm|*.bin)
+      gzip -n -k -6 "$target"
+      ;;
+  esac
+done < <(find "$scratch/extract/static" -type f \( -name '*.js' -o -name '*.css' -o -name '*.wasm' -o -name '*.bin' -o -name '*.woff2' -o -name '*.woff' \) -print0)
 
-for extension in js css; do
+for extension in js css wasm bin; do
   find "$scratch/publish/static" -type f -name "*.$extension" -print -quit | grep -q .
 done
 
@@ -39,7 +43,7 @@ else
   mv -T "$scratch/publish/static" "$destination/static"
 fi
 
-for extension in js css; do
+for extension in js css wasm bin; do
   sample="$(find "$destination/static" -type f -name "*.$extension" -print -quit)"
   asset_url="$static_host/app-static/$revision/_next/${sample#"$destination/"}"
   curl -fsS --compressed --retry 2 --max-time 25 "$asset_url" -o "$scratch/probe"
@@ -51,8 +55,8 @@ if [[ -f "$current_rules" ]]; then
   cp -p "$current_rules" "$config_scratch/rules.before"
 fi
 
-# Only staged public JS/CSS can match. The worker guards and retained revisions
-# in the enclosing location still handle same-origin workers and old clients.
+# Only staged public assets (JS/CSS/WASM/BIN/WOFF2/WOFF) can match. The worker guards
+# and retained revisions in the enclosing location still handle same-origin workers and old clients.
 cat > "$config_scratch/rules" <<EOF
 if (-f $public_root/$revision\$uri) {
     expires off;
@@ -63,6 +67,7 @@ EOF
 
 python3 - "$site_config" "$current_rules" "$config_scratch/site" <<'PY_CONFIG'
 from pathlib import Path
+import re
 import sys
 
 site, rules, candidate = map(Path, sys.argv[1:])
@@ -71,7 +76,12 @@ marker = f"        include {rules};\n"
 guard = '        if ($uri ~ "(/turbopack-worker-|\\.worker\\.)") { break; }\n'
 if data.count(marker) > 1 or (marker not in data and data.count(guard) != 1):
     raise SystemExit("ACT static location worker guard missing or ambiguous")
-candidate.write_text(data if marker in data else data.replace(guard, guard + marker, 1))
+updated = data if marker in data else data.replace(guard, guard + marker, 1)
+legacy_wasm_block = re.compile(
+    r'\n[ \t]*if \(\$uri = /_next/static/media/index_bg\.3vh7rj01drfyh\.wasm\) \{[^{}]*\}\n',
+)
+updated = legacy_wasm_block.sub('\n', updated)
+candidate.write_text(updated)
 PY_CONFIG
 
 [[ "$(podman exec "$container" cat /app/.app-revision)" == "$revision" ]]

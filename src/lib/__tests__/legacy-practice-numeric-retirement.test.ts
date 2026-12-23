@@ -46,9 +46,8 @@ describe('legacy practice numeric retirement', () => {
       'src/lib/control-engine/wasm-browser.ts',
       'src/lib/control-engine/wasm-server.ts',
     ]);
-    for (const relative of FACADE_GENERATED_IMPORT_ALLOWLIST) {
-      expect(readRepo(relative)).toMatch(/control_engine\/index\.js/);
-    }
+    expect(readRepo('src/lib/control-engine/wasm-browser.ts')).toMatch(/control_simulation\/index\.js/);
+    expect(readRepo('src/lib/control-engine/wasm-server.ts')).toMatch(/control_engine\/index\.js/);
   });
 
   it('removes retired TypeScript stepper exports from original modules', () => {

@@ -25,11 +25,18 @@ export default async function RootLayout({
   textbookModal: React.ReactNode
 }) {
   const session = await getRenderAuthSession()
+  const preconnectStatic = process.env.APP_DOMAIN === 'act.adapt-learn.online'
 
   return (
     <html lang="zh-CN" data-app-version={APP_VERSION} suppressHydrationWarning>
       <head>
         <meta name="app-version" content={APP_VERSION} />
+        {preconnectStatic && (
+          <>
+            <link rel="preconnect" href="https://static.adapt-learn.online" crossOrigin="anonymous" />
+            <link rel="dns-prefetch" href="https://static.adapt-learn.online" />
+          </>
+        )}
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: buildThemeInitScript() }} />
       </head>
       <body>

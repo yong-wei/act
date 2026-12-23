@@ -1,14 +1,14 @@
 import { IDENTITY_SCHEMA, type ControlEngineWasmExport } from './types';
 
 export const CONTROL_ENGINE_IDENTITY_SCHEMA = IDENTITY_SCHEMA;
-export const CONTROL_ENGINE_BUILD_HASH = '24d1f03bd3bb82c3b61b7a492ce3e4ffb4eafda871a4d8c164ace5fe83e27a7c';
+export const CONTROL_ENGINE_BUILD_HASH = '031c034b589b143c5b020c941a88abdd5738420b2d7e4a72b81f467bc9b613f1';
 export const CONTROL_ENGINE_EXPORTS: readonly ControlEngineWasmExport[] = [
   'compute_analysis',
   'compute_nonlinear_analysis',
 ] as const;
 export const CONTROL_ENGINE_FILE_HASHES = {
-  'index.js': 'ec6d955f1afa9ef9f5111270c98a212904d7e516f3e16d987842082bde88f6a0',
-  'index.d.ts': '774218a2bf97faed5aaac847e5bd76f41a013b029760aafaa6d5f5812df2494f',
-  'index_bg.wasm': '5877b783b19afb030d5c33518d1e424eead775228cb15d238d888906f0423b30',
-  'index_bg.wasm.d.ts': 'c496e2143f2ff72855f7bd648c387555494301c96fa0ee45f46a7f9f6a28c250',
+  'index.js': '4421d9effab7d76c07f2eacc0c46150103964a59f90f0f94dd39c6cc131197e7',
+  'index.d.ts': 'beeab653be0c0c5e913ec3607361370d9b9aa3beb163d5a41535b4f88a16fd41',
+  'index_bg.wasm': 'e8fd8b7dc4e819f2899a920ac292272dfa1d303faedacece6bbd88f055f82d7a',
+  'index_bg.wasm.d.ts': '98dfd2fd5ed6856e4be83d9f5542553a382933a87db921234034e02226c7d031',
 } as const;

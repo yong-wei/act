@@ -26,7 +26,7 @@ use crate::analysis::{
     compute_nonlinear_analysis_inner,
 };
 
-#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 use crate::controllers::{RlTrainingRequest, compute_rl_training_inner};
 
 #[wasm_bindgen]
@@ -53,7 +53,7 @@ pub fn compute_nonlinear_analysis(request_json: &str) -> Result<String, JsValue>
     serde_json::to_string(&result).map_err(|error| JsValue::from_str(&error.to_string()))
 }
 
-#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 #[wasm_bindgen]
 pub fn compute_rl_training(request_json: &str) -> Result<String, JsValue> {
     let request: RlTrainingRequest = serde_json::from_str(request_json)
@@ -62,27 +62,27 @@ pub fn compute_rl_training(request_json: &str) -> Result<String, JsValue> {
     serde_json::to_string(&result).map_err(|error| JsValue::from_str(&error.to_string()))
 }
 
-#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 #[wasm_bindgen]
 pub fn compute_simulation_step(request_json: &str) -> Result<String, JsValue> {
     control_odyssey_runtime::compute_simulation_step_json(request_json)
         .map_err(|error| JsValue::from_str(&error))
 }
 
-#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 #[wasm_bindgen]
 pub fn compute_virtual_simulation_step(request_json: &str) -> Result<String, JsValue> {
     virtual_simulation_runtime::compute_virtual_simulation_step_json(request_json)
         .map_err(|error| JsValue::from_str(&error))
 }
 
-#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 #[wasm_bindgen]
 pub struct VesselSimulationSession {
     inner: sixdof::session::FleetSimulation,
 }
 
-#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 #[wasm_bindgen]
 impl VesselSimulationSession {
     #[wasm_bindgen(constructor)]
@@ -109,6 +109,52 @@ impl VesselSimulationSession {
         let inner = sixdof::session::FleetSimulation::with_wave_assets(configuration,
             sixdof::vessel_wave::WaveModelAssets { first_order, full_difference })
             .map_err(|error| JsValue::from_str(&error))?;
+        Ok(Self { inner })
+    }
+
+    #[wasm_bindgen(js_name = withPackAndWaveTables)]
+    pub fn with_pack_and_wave_tables(
+        configuration_json: &str,
+        pack_bundle_json: &str,
+        first_metadata: &str,
+        first_bytes: &[u8],
+        second_metadata: &str,
+        second_bytes: &[u8],
+    ) -> Result<VesselSimulationSession, JsValue> {
+        let configuration = serde_json::from_str(configuration_json)
+            .map_err(|error| JsValue::from_str(&error.to_string()))?;
+        let pack_bundle = sixdof::model_pack::ExternalVesselPack::from_json(pack_bundle_json)
+            .map_err(|error| JsValue::from_str(&format!("参数包无效 {error:?}")))?;
+        let assets = if first_metadata.is_empty() && first_bytes.is_empty() {
+            None
+        } else {
+            let first_order = sixdof::first_order_wave::FirstOrderExcitation::from_json_and_bytes(
+                first_metadata,
+                first_bytes,
+            )
+            .map_err(|error| JsValue::from_str(&error))?;
+            let full_difference = if second_metadata.is_empty() && second_bytes.is_empty() {
+                None
+            } else {
+                Some(
+                    sixdof::full_qtf::FullDifferenceQtf::from_json_and_bytes(
+                        second_metadata,
+                        second_bytes,
+                    )
+                    .map_err(|error| JsValue::from_str(&error))?,
+                )
+            };
+            Some(sixdof::vessel_wave::WaveModelAssets {
+                first_order,
+                full_difference,
+            })
+        };
+        let inner = sixdof::session::FleetSimulation::with_external_pack_and_wave_assets(
+            configuration,
+            pack_bundle,
+            assets,
+        )
+        .map_err(|error| JsValue::from_str(&error))?;
         Ok(Self { inner })
     }
 

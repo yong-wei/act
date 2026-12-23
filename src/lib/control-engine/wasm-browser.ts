@@ -7,7 +7,7 @@ import initControlEngine, {
   compute_simulation_step,
   compute_virtual_simulation_step,
   VesselSimulationSession,
-} from '@/resources/control-system/wasm/control_engine/index.js';
+} from '@/resources/control-system/wasm/control_simulation/index.js';
 
 import { ControlEngineFailure } from './envelope';
 
@@ -55,6 +55,10 @@ export interface VesselWaveAssets {
   firstOrderData: Uint8Array;
   fullDifferenceMetadata?: string;
   fullDifferenceData?: Uint8Array;
+}
+
+export interface VesselSessionAssets extends Partial<VesselWaveAssets> {
+  packBundleJson?: string;
 }
 
 export interface VesselWaveAsset {
@@ -130,17 +134,33 @@ export async function loadVesselWaveAssets(
   return assets;
 }
 
-export function createBrowserVesselSessionBinding(configurationJson: string, assets?: VesselWaveAssets): VesselSimulationSession {
+export function createBrowserVesselSessionBinding(configurationJson: string, assets?: VesselSessionAssets): VesselSimulationSession {
   if (!ready) {
     throw new ControlEngineFailure({
       state: 'unavailable', category: 'wasm-not-ready',
       message: '仿真尚未加载完成。', retryable: true,
     });
   }
-  return assets ? VesselSimulationSession.withWaveTables(configurationJson,
-    assets.firstOrderMetadata, assets.firstOrderData,
-    assets.fullDifferenceMetadata ?? '', assets.fullDifferenceData ?? new Uint8Array())
-    : new VesselSimulationSession(configurationJson);
+  if (!assets) {
+    return new VesselSimulationSession(configurationJson);
+  }
+  if (assets.packBundleJson) {
+    return VesselSimulationSession.withPackAndWaveTables(
+      configurationJson,
+      assets.packBundleJson,
+      assets.firstOrderMetadata ?? '',
+      assets.firstOrderData ?? new Uint8Array(),
+      assets.fullDifferenceMetadata ?? '',
+      assets.fullDifferenceData ?? new Uint8Array(),
+    );
+  }
+  return VesselSimulationSession.withWaveTables(
+    configurationJson,
+    assets.firstOrderMetadata ?? '',
+    assets.firstOrderData ?? new Uint8Array(),
+    assets.fullDifferenceMetadata ?? '',
+    assets.fullDifferenceData ?? new Uint8Array(),
+  );
 }
 
 export function invokeBrowserWasm(exportName: 'compute_analysis' | 'compute_nonlinear_analysis' | 'compute_rl_training' | 'compute_simulation_step' | 'compute_virtual_simulation_step', requestJson: string): string {
