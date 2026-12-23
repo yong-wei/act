@@ -43,9 +43,8 @@ const textDecoder = new TextDecoder();
 export function resolveBrowserVesselPackDescriptor(
   configuration: BrowserVesselPackQuery,
 ): { entry: BrowserVesselPackEntry; wave?: BrowserVesselPackWaveEntry } | undefined {
-  const vessel = configuration.vessel;
-  const modelVersion = configuration.parameterVersion;
-  if (!vessel || !modelVersion) return undefined;
+  const vessel = configuration.vessel ?? 'destroyer-055';
+  const modelVersion = configuration.parameterVersion ?? 'research-nominal-v3';
   const entry = (BROWSER_VESSEL_PACKS as readonly BrowserVesselPackEntry[]).find(
     (candidate) => candidate.vessel === vessel && candidate.modelVersion === modelVersion,
   );

@@ -3,6 +3,11 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import { CONTROL_ENGINE_BUILD_HASH, CONTROL_ENGINE_EXPORTS, CONTROL_ENGINE_FILE_HASHES } from './identity.generated';
+import {
+  CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH,
+  CONTROL_ENGINE_EXPORTS as SIMULATION_EXPORTS,
+  CONTROL_ENGINE_FILE_HASHES as SIMULATION_FILE_HASHES,
+} from './simulation-identity.generated';
 import { ControlEngineFailure } from './envelope';
 import {
   GENERATED_PACKAGE_DIR,
@@ -21,6 +26,7 @@ export interface GeneratedPackageIdentity {
 }
 
 let verifiedPackage: { directory: string; fingerprint: string; identity: GeneratedPackageIdentity } | undefined;
+let verifiedSimulationPackage: { directory: string; fingerprint: string; identity: GeneratedPackageIdentity } | undefined;
 
 function packageFingerprint(directory: string): string {
   return [...REQUIRED_GENERATED_FILES, 'identity.json', '.build-hash'].map((file) => {
@@ -38,10 +44,40 @@ export function generatedPackageDir(cwd = process.cwd()): string {
 }
 
 export function readGeneratedPackageIdentity(cwd = process.cwd()): GeneratedPackageIdentity {
-  const dir = generatedPackageDir(cwd);
+  return readSealedPackageIdentity({
+    dir: generatedPackageDir(cwd),
+    expectedBuildHash: CONTROL_ENGINE_BUILD_HASH,
+    expectedExports: CONTROL_ENGINE_EXPORTS,
+    expectedFileHashes: CONTROL_ENGINE_FILE_HASHES,
+    packageLabel: 'control-engine',
+    cacheSlot: 'full',
+  });
+}
+
+export function readSimulationPackageIdentity(cwd = process.cwd()): GeneratedPackageIdentity {
+  return readSealedPackageIdentity({
+    dir: path.join(cwd, 'src/resources/control-system/wasm/control_simulation'),
+    expectedBuildHash: SIMULATION_BUILD_HASH,
+    expectedExports: SIMULATION_EXPORTS,
+    expectedFileHashes: SIMULATION_FILE_HASHES,
+    packageLabel: 'control-simulation',
+    cacheSlot: 'simulation',
+  });
+}
+
+function readSealedPackageIdentity(options: {
+  dir: string;
+  expectedBuildHash: string;
+  expectedExports: readonly string[];
+  expectedFileHashes: Record<string, string>;
+  packageLabel: string;
+  cacheSlot: 'full' | 'simulation';
+}): GeneratedPackageIdentity {
+  const { dir, expectedBuildHash, expectedExports, expectedFileHashes, packageLabel, cacheSlot } = options;
+  const cached = cacheSlot === 'simulation' ? verifiedSimulationPackage : verifiedPackage;
   const fingerprint = packageFingerprint(dir);
-  if (verifiedPackage?.directory === dir && verifiedPackage.fingerprint === fingerprint) {
-    return structuredClone(verifiedPackage.identity);
+  if (cached?.directory === dir && cached.fingerprint === fingerprint) {
+    return structuredClone(cached.identity);
   }
   const identityPath = path.join(dir, 'identity.json');
   const hashPath = path.join(dir, '.build-hash');
@@ -50,7 +86,7 @@ export function readGeneratedPackageIdentity(cwd = process.cwd()): GeneratedPack
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'partial-generated-package',
-      message: `Generated control-engine package is incomplete: ${missing.join(', ')}`,
+      message: `Generated ${packageLabel} package is incomplete: ${missing.join(', ')}`,
       retryable: false,
     });
   }
@@ -59,53 +95,58 @@ export function readGeneratedPackageIdentity(cwd = process.cwd()): GeneratedPack
     ? JSON.parse(readFileSync(identityPath, 'utf8')) as GeneratedPackageIdentity
     : {
       schemaVersion: IDENTITY_SCHEMA,
-      buildHash: CONTROL_ENGINE_BUILD_HASH,
+      buildHash: expectedBuildHash,
       wasmPack: 'unknown',
       rustc: 'unknown',
-      exports: [...CONTROL_ENGINE_EXPORTS],
-      files: { ...CONTROL_ENGINE_FILE_HASHES },
+      exports: [...expectedExports],
+      files: { ...expectedFileHashes },
     };
-  const buildHash = existsSync(hashPath) ? readFileSync(hashPath, 'utf8').trim() : CONTROL_ENGINE_BUILD_HASH;
+  const buildHash = existsSync(hashPath) ? readFileSync(hashPath, 'utf8').trim() : expectedBuildHash;
   if (parsed.schemaVersion !== IDENTITY_SCHEMA) {
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'identity-schema',
-      message: 'Generated control-engine identity schema is not supported.',
+      message: `Generated ${packageLabel} identity schema is not supported.`,
       retryable: false,
     });
   }
-  if (parsed.buildHash !== buildHash || parsed.buildHash !== CONTROL_ENGINE_BUILD_HASH) {
+  if (parsed.buildHash !== buildHash || parsed.buildHash !== expectedBuildHash) {
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'stale-generated-package',
-      message: 'Generated control-engine identity does not match the build hash.',
+      message: `Generated ${packageLabel} identity does not match the build hash.`,
       retryable: false,
     });
   }
-  if (WASM_EXPORTS.some((name) => !parsed.exports.includes(name)) || CONTROL_ENGINE_EXPORTS.some((name) => !parsed.exports.includes(name))) {
+  if (WASM_EXPORTS.some((name) => !parsed.exports.includes(name)) || expectedExports.some((name) => !parsed.exports.includes(name))) {
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'missing-export',
-      message: 'Generated control-engine export manifest is incomplete.',
+      message: `Generated ${packageLabel} export manifest is incomplete.`,
       retryable: false,
     });
   }
 
   for (const file of REQUIRED_GENERATED_FILES) {
     const actual = sha256File(path.join(dir, file));
-    const expected = parsed.files[file] ?? CONTROL_ENGINE_FILE_HASHES[file as keyof typeof CONTROL_ENGINE_FILE_HASHES];
+    const expected = parsed.files[file] ?? expectedFileHashes[file];
     if (!expected || expected === 'pending-build' || actual !== expected) {
       throw new ControlEngineFailure({
         state: 'unavailable',
         category: 'hand-edited-generated-package',
-        message: `Generated control-engine file ${file} does not match the sealed identity.`,
+        message: `Generated ${packageLabel} file ${file} does not match the sealed identity.`,
         retryable: false,
       });
     }
   }
 
   if (packageFingerprint(dir) === fingerprint) {
-    verifiedPackage = { directory: dir, fingerprint, identity: structuredClone(parsed) };
+    const entry = { directory: dir, fingerprint, identity: structuredClone(parsed) };
+    if (cacheSlot === 'simulation') {
+      verifiedSimulationPackage = entry;
+    } else {
+      verifiedPackage = entry;
+    }
   }
   return parsed;
 }

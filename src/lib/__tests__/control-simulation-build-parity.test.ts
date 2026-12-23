@@ -6,8 +6,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import * as full from '@/resources/control-system/wasm/control_engine/index.js';
 import * as compact from '@/resources/control-system/wasm/control_simulation/index.js';
-import { loadBrowserVesselPackBundle } from '@/lib/control-engine/vessel-pack-browser';
-import { loadVesselWaveAssets } from '@/lib/control-engine/wasm-browser';
+import {
+  loadBrowserVesselPackBundle,
+  resolveBrowserVesselPackDescriptor,
+} from '@/lib/control-engine/vessel-pack-browser';
+import {
+  browserSimulationIdentity,
+  loadVesselWaveAssets,
+} from '@/lib/control-engine/wasm-browser';
+import { CONTROL_ENGINE_BUILD_HASH as FULL_BUILD_HASH } from '@/lib/control-engine/identity.generated';
+import { CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH } from '@/lib/control-engine/simulation-identity.generated';
 import { preloadServerControlEngine } from '@/lib/control-engine/wasm-server';
 import type { VesselSessionConfiguration } from '@/lib/control-engine/vessel-session';
 
@@ -230,6 +238,50 @@ describe('compact browser simulation WASM parity & budget', () => {
     } finally {
       refSession.free();
       simSession.free();
+    }
+  });
+
+  it('reports control_simulation runtime identity separately from full control_engine', () => {
+    const simIdentity = browserSimulationIdentity();
+    expect(simIdentity.packageDir).toBe('src/resources/control-system/wasm/control_simulation');
+    expect(simIdentity.buildHash).toBe(SIMULATION_BUILD_HASH);
+    expect(simIdentity.buildHash).not.toBe(FULL_BUILD_HASH);
+  });
+
+  it('fills Rust SessionConfiguration defaults when resolving omitted vessel or parameterVersion', async () => {
+    const lngDefault = resolveBrowserVesselPackDescriptor({ vessel: 'lng-changheng' });
+    expect(lngDefault?.entry.vessel).toBe('lng-changheng');
+    expect(lngDefault?.entry.modelVersion).toBe('research-nominal-v3');
+    expect(lngDefault?.wave).toBeDefined();
+
+    const destroyerV6Default = resolveBrowserVesselPackDescriptor({ parameterVersion: 'research-nominal-v6' });
+    expect(destroyerV6Default?.entry.vessel).toBe('destroyer-055');
+    expect(destroyerV6Default?.entry.modelVersion).toBe('research-nominal-v6');
+    expect(destroyerV6Default?.wave).toBeDefined();
+
+    for (const cfg of [
+      { vessel: 'lng-changheng', environment: 'V1' } satisfies VesselSessionConfiguration,
+      { parameterVersion: 'research-nominal-v6', environment: 'V1' } satisfies VesselSessionConfiguration,
+    ]) {
+      const json = JSON.stringify(cfg);
+      const bundle = await loadBrowserVesselPackBundle(cfg);
+      expect(bundle?.firstOrderMetadata).toBeTruthy();
+      expect(bundle?.firstOrderData).toBeInstanceOf(Uint8Array);
+      const refSession = new full.VesselSimulationSession(json);
+      const simSession = compact.VesselSimulationSession.withPackAndWaveTables(
+        json,
+        bundle!.packBundleJson,
+        bundle!.firstOrderMetadata!,
+        bundle!.firstOrderData!,
+        '',
+        new Uint8Array(),
+      );
+      try {
+        expect(simSession.read()).toBe(refSession.read());
+      } finally {
+        refSession.free();
+        simSession.free();
+      }
     }
   });
 });

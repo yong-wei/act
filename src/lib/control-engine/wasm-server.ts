@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -15,6 +16,8 @@ import {
 import { initSync as initSimulationSync } from '@/resources/control-system/wasm/control_simulation/index.js';
 
 import { ControlEngineFailure } from './envelope';
+import { readSimulationPackageIdentity } from './identity';
+import { CONTROL_ENGINE_FILE_HASHES as SIMULATION_FILE_HASHES } from './simulation-identity.generated';
 import { GENERATED_PACKAGE_DIR } from './types';
 import { fetchVesselWaveAsset, loadVesselWaveAssets } from './wasm-browser';
 import type { VesselSessionConfiguration } from './vessel-session';
@@ -44,12 +47,26 @@ export function preloadServerControlEngine(cwd = process.cwd()): void {
       ready = true;
     }
     if (!simulationReady) {
-      initSimulationSync({ module: readFileSync(getControlSimulationWasmPath(cwd)) });
+      readSimulationPackageIdentity(cwd);
+      const simBytes = readFileSync(getControlSimulationWasmPath(cwd));
+      const actualSimHash = createHash('sha256').update(simBytes).digest('hex');
+      if (actualSimHash !== SIMULATION_FILE_HASHES['index_bg.wasm']) {
+        throw new ControlEngineFailure({
+          state: 'unavailable',
+          category: 'hand-edited-generated-package',
+          message: 'Generated control-simulation file index_bg.wasm does not match the sealed identity.',
+          retryable: false,
+        });
+      }
+      initSimulationSync({ module: simBytes });
       simulationReady = true;
     }
   } catch (error) {
     ready = false;
     simulationReady = false;
+    if (error instanceof ControlEngineFailure) {
+      throw error;
+    }
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'wasm-init',

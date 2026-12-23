@@ -25,7 +25,13 @@ import {
   assertArenaPreviewSummaryWithinBaseline,
   resolveArenaCruiseRollPlantParameters,
 } from './arena-preview-support';
-import { ensureBrowserControlEngine, invokeBrowserWasm, isBrowserControlEngineReady, preloadBrowserControlEngine } from './wasm-browser';
+import {
+  browserSimulationIdentity,
+  ensureBrowserControlEngine,
+  invokeBrowserWasm,
+  isBrowserControlEngineReady,
+  preloadBrowserControlEngine,
+} from './wasm-browser';
 import { browserAnalysisIdentity, computeBrowserAnalysis, ensureBrowserAnalysis, isBrowserAnalysisReady } from './analysis-wasm-browser';
 
 export { isBrowserControlEngineReady, preloadBrowserControlEngine };
@@ -84,7 +90,7 @@ async function invokeJson<TResult>(input: {
       canonicalRequestHash: await canonicalRequestHash(input.request),
       result,
       persisted: false,
-      runtimeIdentity: analysis ? browserAnalysisIdentity() : undefined,
+      runtimeIdentity: analysis ? browserAnalysisIdentity() : browserSimulationIdentity(),
     });
   } catch (error) {
     throw mapFailure(error);

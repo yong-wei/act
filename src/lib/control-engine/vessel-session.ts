@@ -1,5 +1,5 @@
 import { assertFiniteTree, ControlEngineFailure, mapFailure } from './envelope';
-import { CONTROL_ENGINE_BUILD_HASH } from './identity.generated';
+import { CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH } from './simulation-identity.generated';
 import { loadBrowserVesselPackBundle } from './vessel-pack-browser';
 import {
   createBrowserVesselSessionBinding,
@@ -681,7 +681,7 @@ export async function createVesselSimulationSessionBrowser(
     }
   }
   return {
-    runtimeVersion:CONTROL_ENGINE_BUILD_HASH,
+    runtimeVersion:SIMULATION_BUILD_HASH,
     read: () => invoke(() => parseFrame(native.read())),
     advance: (seconds, input) => invoke(() => parseFrame(native.advance(seconds, input ? JSON.stringify(input) : ''))),
     setPaused: (paused) => invoke(() => native.setPaused(paused)),

@@ -398,23 +398,96 @@ ${fileHashLines}
   );
 }
 
-if (process.env.SKIP_WASM_BUILD === '1') {
-  const missing = wasmPackageFiles.filter((file) => !existsSync(path.join(wasmOutDir, file)));
-  if (missing.length) {
-    throw new Error(`SKIP_WASM_BUILD=1 但缺少已生成的控制分析 Wasm 文件：${missing.join(', ')}`);
+function verifySealedIdentity() {
+  if (!existsSync(identityGeneratedFile)) {
+    throw new Error(`SKIP_WASM_BUILD=1 但缺少密封身份清单：${identityGeneratedFile}`);
+  }
+  const source = readFileSync(identityGeneratedFile, 'utf8');
+  const fileHashesMatch = source.match(/export const CONTROL_ENGINE_FILE_HASHES = \{([\s\S]*?)\} as const;/);
+  if (!fileHashesMatch) {
+    throw new Error(`无法解析密封身份文件哈希表：${identityGeneratedFile}`);
+  }
+  const expectedEntries = [...fileHashesMatch[1].matchAll(/'([^']+)':\s*'([a-f0-9]{64})'/g)];
+  if (!expectedEntries.length) {
+    throw new Error(`密封身份文件哈希表为空：${identityGeneratedFile}`);
+  }
+  for (const [, fileName, expectedHash] of expectedEntries) {
+    const filePath = path.join(wasmOutDir, fileName);
+    if (!existsSync(filePath)) {
+      throw new Error(`SKIP_WASM_BUILD=1 但缺少受控 Wasm 产物：${filePath}`);
+    }
+    const actualHash = sha256File(filePath);
+    if (actualHash !== expectedHash) {
+      throw new Error(
+        `SKIP_WASM_BUILD=1 校验失败：${path.relative(repoRoot, filePath)} 摘要不匹配（expected=${expectedHash}, got=${actualHash}）。`,
+      );
+    }
+  }
+  const jsSource = readFileSync(path.join(wasmOutDir, 'index.js'), 'utf8');
+  for (const name of wasmExports) {
+    if (!new RegExp(`\\b${name}\\b`).test(jsSource)) {
+      throw new Error(`SKIP_WASM_BUILD=1 校验失败：${wasmOutDir}/index.js 缺少导出 ${name}。`);
+    }
+  }
+  const wasmBytes = readFileSync(path.join(wasmOutDir, 'index_bg.wasm'));
+  const wasmModule = new WebAssembly.Module(wasmBytes);
+  const actualWasmExports = new Set(WebAssembly.Module.exports(wasmModule).map((entry) => entry.name));
+  const requiredWasmExports = ['compute_analysis', 'compute_nonlinear_analysis'];
+  if (buildMode !== 'analysis') {
+    requiredWasmExports.push(
+      'compute_rl_training',
+      'compute_simulation_step',
+      'compute_virtual_simulation_step',
+      'vesselsimulationsession_new',
+    );
   }
   if (buildMode === 'simulation') {
+    requiredWasmExports.push('vesselsimulationsession_withPackAndWaveTables');
+  }
+  for (const exportName of requiredWasmExports) {
+    if (!actualWasmExports.has(exportName)) {
+      throw new Error(`SKIP_WASM_BUILD=1 校验失败：${path.relative(repoRoot, wasmOutDir)}/index_bg.wasm 缺少 WASM 导出 ${exportName}。`);
+    }
+  }
+  if (buildMode === 'simulation') {
+    if (!jsSource.includes('withPackAndWaveTables')) {
+      throw new Error('SKIP_WASM_BUILD=1 校验失败：control_simulation/index.js 缺少 withPackAndWaveTables。');
+    }
     const manifestPath = path.join(repoRoot, 'src/lib/control-engine/vessel-pack-manifest.generated.ts');
     if (!existsSync(manifestPath)) {
       throw new Error('SKIP_WASM_BUILD=1 但缺少 vessel-pack-manifest.generated.ts。');
     }
+    const manifestSource = readFileSync(manifestPath, 'utf8');
     const packDir = path.join(repoRoot, 'src/resources/control-system/wasm/vessel_packs');
     for (const spec of ACTIVE_BROWSER_VESSEL_SPECS) {
       if (!existsSync(path.join(packDir, spec.packFile))) {
         throw new Error(`SKIP_WASM_BUILD=1 但缺少浏览器船舶参数包：${spec.packFile}`);
       }
     }
+    const packEntries = [...manifestSource.matchAll(/vessel_packs\/([^'",\s]+)',\s*import\.meta\.url\),\s*(?:packSha256|dataSha256):\s*"([a-f0-9]{64})",\s*(?:packBytes|dataBytes):\s*(\d+)/g)];
+    if (!packEntries.length) {
+      throw new Error('SKIP_WASM_BUILD=1 校验失败：无法解析 vessel-pack-manifest.generated.ts 摘要。');
+    }
+    for (const [, fileName, expectedSha, expectedBytesStr] of packEntries) {
+      const filePath = path.join(packDir, fileName);
+      if (!existsSync(filePath)) {
+        throw new Error(`SKIP_WASM_BUILD=1 校验失败：缺少船舶参数包资产 ${fileName}。`);
+      }
+      const bytes = readFileSync(filePath);
+      const expectedBytes = Number(expectedBytesStr);
+      if (bytes.length !== expectedBytes || sha256Buffer(bytes) !== expectedSha) {
+        throw new Error(`SKIP_WASM_BUILD=1 校验失败：${fileName} 大小或摘要与清单不一致。`);
+      }
+    }
   }
+}
+
+if (process.env.SKIP_WASM_BUILD === '1') {
+  const missing = wasmPackageFiles.filter((file) => !existsSync(path.join(wasmOutDir, file)));
+  if (missing.length) {
+    throw new Error(`SKIP_WASM_BUILD=1 但缺少已生成的控制分析 Wasm 文件：${missing.join(', ')}`);
+  }
+  verifySealedIdentity();
   assertCompactBudget();
   console.log(`[wasm] SKIP_WASM_BUILD=1，复用已生成的控制分析 Wasm 包：${wasmOutDir}`);
   buildBrowserSubpackages();

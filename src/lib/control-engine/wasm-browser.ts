@@ -9,7 +9,20 @@ import initControlEngine, {
   VesselSimulationSession,
 } from '@/resources/control-system/wasm/control_simulation/index.js';
 
-import { ControlEngineFailure } from './envelope';
+import { ControlEngineFailure, runtimeIdentity } from './envelope';
+import {
+  CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH,
+  CONTROL_ENGINE_EXPORTS as SIMULATION_EXPORTS,
+} from './simulation-identity.generated';
+
+export function browserSimulationIdentity() {
+  return {
+    ...runtimeIdentity(),
+    packageDir: 'src/resources/control-system/wasm/control_simulation' as const,
+    buildHash: SIMULATION_BUILD_HASH,
+    exports: SIMULATION_EXPORTS,
+  };
+}
 
 let initPromise: Promise<void> | null = null;
 let ready = false;

@@ -15,6 +15,7 @@ vi.mock('../control-engine/wasm-browser', () => ({
   loadVesselWaveAssets: vi.fn().mockResolvedValue(undefined),
 }));
 
+import { CONTROL_ENGINE_BUILD_HASH as SIMULATION_BUILD_HASH } from '../control-engine/simulation-identity.generated';
 import { createVesselSimulationSessionBrowser } from '../control-engine/vessel-session';
 
 describe('常驻仿真浏览器入口', () => {
@@ -31,6 +32,7 @@ describe('常驻仿真浏览器入口', () => {
     const session = await createVesselSimulationSessionBrowser({ noiseLevel: 'N2' });
     expect(bindings.ensure).toHaveBeenCalledOnce();
     expect(bindings.create).toHaveBeenCalledWith('{"noiseLevel":"N2"}');
+    expect(session.runtimeVersion).toBe(SIMULATION_BUILD_HASH);
     expect(session.snapshot()).toBe(snapshot);
     session.restore(snapshot);
     expect(bindings.native.restore).toHaveBeenCalledWith(snapshot);
