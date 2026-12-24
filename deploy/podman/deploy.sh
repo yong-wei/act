@@ -317,7 +317,7 @@ if [ "$MODE" = "--runtime-cutover-app-only" ]; then
   RUN_MIGRATIONS_ON_START=0
 fi
 RUNTIME_DELIVERY_MODE="${RUNTIME_DELIVERY_MODE:-ossfs-blob-view}"
-if [ "$RUNTIME_DELIVERY_MODE" = "ossfs-blob-view" ]; then
+if [ "$RUNTIME_DELIVERY_MODE" = "ossfs-blob-view" ] || [ "$RUNTIME_DELIVERY_MODE" = "local-blob-view" ]; then
   RUNTIME_CONTENT_DIR="${RUNTIME_CONTENT_DIR:-${PROJECT_DIR}/data/runtime/blob-views/current}"
 else
   RUNTIME_CONTENT_DIR="${RUNTIME_CONTENT_DIR:-${PROJECT_DIR}/course-content/runtime}"
@@ -356,7 +356,7 @@ ACT_LATEST_CUTOVER_CANDIDATE_ROOT="${ACT_LATEST_CUTOVER_CANDIDATE_ROOT:-/app/cou
 # An ossfs release is the complete runtime source.  A path persisted by the
 # legacy runtime environment would otherwise create a nested bind mount from
 # the retired local tree and mask this release's projection subtree.
-if [ "$RUNTIME_DELIVERY_MODE" = "ossfs-release" ] || [ "$RUNTIME_DELIVERY_MODE" = "ossfs-blob-view" ]; then
+if [ "$RUNTIME_DELIVERY_MODE" = "ossfs-release" ] || [ "$RUNTIME_DELIVERY_MODE" = "ossfs-blob-view" ] || [ "$RUNTIME_DELIVERY_MODE" = "local-blob-view" ]; then
   TEACHING_PROJECTION_STORE_DIR="${RUNTIME_CONTENT_DIR}/knowledge/projection"
 fi
 HOT_INDEX_HOST_DIR="${HOT_INDEX_HOST_DIR:-${PROJECT_DIR}/data/runtime/hot-index}"
@@ -461,8 +461,46 @@ require_runtime_delivery_mount() {
         fi
       fi
       ;;
+    local-blob-view)
+      if [ "$MODE" = "--db-only" ]; then
+        return 0
+      fi
+      require_cmd findmnt
+      if [ ! -f "$RUNTIME_CONTENT_DIR/.act-runtime-release.v2.json" ] || [ ! -f "$RUNTIME_CONTENT_DIR/.act-runtime-release-materialization.v1.json" ]; then
+        echo "ERROR: local-blob-view 缺少已物化的 v2 runtime 身份工件: $RUNTIME_CONTENT_DIR" >&2
+        exit 1
+      fi
+      local helper_root="$RUNTIME_CONTENT_DIR/.act-runtime-blobs"
+      if [ ! -d "$helper_root" ] || [ -L "$helper_root" ]; then
+        echo "ERROR: local-blob-view 缺少真实 blob helper 目录: $helper_root" >&2
+        exit 1
+      fi
+      local resolved_helper
+      resolved_helper="$(readlink -f "$helper_root")"
+      if ! findmnt -rn -M "$resolved_helper" -o TARGET | grep -Fxq "$resolved_helper"; then
+        echo "ERROR: local-blob-view helper 目录未 bind 挂载: $resolved_helper" >&2
+        exit 1
+      fi
+      if ! findmnt -rn -M "$resolved_helper" -o OPTIONS | grep -Eq '(^|,)ro(,|$)'; then
+        echo "ERROR: local-blob-view helper 挂载必须只读: $resolved_helper" >&2
+        exit 1
+      fi
+      local expected_blob_root="${ACT_RUNTIME_BLOB_ROOT:-${PROJECT_DIR}/data/runtime/blob-store/sha256}"
+      if [ ! -d "$expected_blob_root" ] || [ -L "$expected_blob_root" ]; then
+        echo "ERROR: local-blob-view 缺少真实 blob store 目录: $expected_blob_root" >&2
+        exit 1
+      fi
+      local resolved_blob_root expected_id helper_id
+      resolved_blob_root="$(readlink -f "$expected_blob_root")"
+      expected_id="$(stat -c '%d:%i' "$resolved_blob_root")"
+      helper_id="$(stat -c '%d:%i' "$resolved_helper")"
+      if [ "$expected_id" != "$helper_id" ]; then
+        echo "ERROR: local-blob-view helper 挂载来源不匹配: $resolved_helper ($helper_id != $expected_id)" >&2
+        exit 1
+      fi
+      ;;
     *)
-      echo "ERROR: RUNTIME_DELIVERY_MODE 必须为 legacy-rsync、ossfs-release 或 ossfs-blob-view，实际为: $RUNTIME_DELIVERY_MODE" >&2
+      echo "ERROR: RUNTIME_DELIVERY_MODE 必须为 legacy-rsync、ossfs-release、ossfs-blob-view 或 local-blob-view，实际为: $RUNTIME_DELIVERY_MODE" >&2
       exit 1
       ;;
   esac
@@ -1463,11 +1501,12 @@ if [ "$RUNTIME_CUTOVER_APP_ONLY" != "1" ] && [[ "${MATH_DOCUMENT_GRADING_WORKER_
 fi
 
 RUNTIME_HELPER_MOUNT_ARGS=()
-if [ "$RUNTIME_DELIVERY_MODE" = "ossfs-blob-view" ]; then
+if [ "$RUNTIME_DELIVERY_MODE" = "ossfs-blob-view" ] || [ "$RUNTIME_DELIVERY_MODE" = "local-blob-view" ]; then
   RUNTIME_HELPER_MOUNT_ARGS+=(
     -v "${RUNTIME_CONTENT_DIR}/.act-runtime-blobs:/app/course-content/runtime/.act-runtime-blobs:ro"
   )
-  if [ -d "${RUNTIME_CONTENT_DIR}/.act-runtime-public-media" ] \
+  if [ "$RUNTIME_DELIVERY_MODE" = "ossfs-blob-view" ] \
+    && [ -d "${RUNTIME_CONTENT_DIR}/.act-runtime-public-media" ] \
     && findmnt -rn -M "${RUNTIME_CONTENT_DIR}/.act-runtime-public-media" -o FSTYPE | grep -Eq '^fuse(\.|$)'; then
     RUNTIME_HELPER_MOUNT_ARGS+=(
       -v "${RUNTIME_CONTENT_DIR}/.act-runtime-public-media:/app/course-content/runtime/.act-runtime-public-media:ro"

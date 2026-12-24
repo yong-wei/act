@@ -10,6 +10,7 @@ import {
 import { readActiveRuntimeReleaseManifest, RuntimeActiveReleaseError } from '@/lib/runtime-active-release';
 
 export const RUNTIME_READINESS_BLOB_VIEW_MODE = 'ossfs-blob-view';
+export const RUNTIME_READINESS_LOCAL_BLOB_VIEW_MODE = 'local-blob-view';
 export const RUNTIME_CONSUMER_VERIFICATION_FILENAME = '.act-runtime-consumer-verification.json';
 export const RUNTIME_DEV_DELIVERY_FILENAME = '.act-runtime-dev-delivery.json';
 // 与 scripts/runtime-release/developer-oss/runtime_requirements.json 呼应的有界探测文件；
@@ -36,7 +37,9 @@ export type RuntimeReadinessProjection = {
 export function isBlobViewRuntimeRequired(
   deliveryMode = process.env.RUNTIME_DELIVERY_MODE,
 ): boolean {
-  return deliveryMode?.trim() === RUNTIME_READINESS_BLOB_VIEW_MODE;
+  const normalized = deliveryMode?.trim();
+  return normalized === RUNTIME_READINESS_BLOB_VIEW_MODE
+    || normalized === RUNTIME_READINESS_LOCAL_BLOB_VIEW_MODE;
 }
 
 export function projectRuntimeIdentity(
@@ -163,7 +166,15 @@ export async function verifyConsumerFilesystem(
   devDeliveryMarkerPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'course-content', RUNTIME_DEV_DELIVERY_FILENAME),
 ): Promise<RuntimeFilesystemReadiness> {
   const marker = await readDevDeliveryMarker(devDeliveryMarkerPath);
-  if (marker === 'absent') return { ready: true };
+  if (marker === 'absent') {
+    if (process.env.RUNTIME_DELIVERY_MODE?.trim() === RUNTIME_READINESS_LOCAL_BLOB_VIEW_MODE) {
+      const target = path.join(runtimeRoot, probePath ?? RUNTIME_FILESYSTEM_PROBE_PATH);
+      if (!await probeReadableFile(target)) {
+        return { ready: false, failureClass: 'required-artifact-unreadable' };
+      }
+    }
+    return { ready: true };
+  }
   if (marker === 'unreadable') return { ready: false, failureClass: 'dev-delivery-unreadable' };
   const { receipt, exists } = await readConsumerVerificationReceipt(receiptPath);
   if (!exists) return { ready: false, failureClass: 'consumer-verification-missing' };

@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -389,9 +390,45 @@ def assert_blobs_visible(store, manifest, paths, blob_root=None, media_locations
         try:
             size = blob.stat().st_size
         except OSError:
-            raise MaterializeError("delta blob is not visible: %s" % item["objectKey"])
+            raise MaterializeError("delta blob is not visible for %s (%s): %s" % (item["path"], item["sha256"], item["objectKey"]))
         if size != item["sizeBytes"]:
-            raise MaterializeError("delta blob size mismatch: %s" % item["objectKey"])
+            raise MaterializeError(
+                "delta blob size mismatch for %s (%s): expected %d, got %d (%s)"
+                % (item["path"], item["sha256"], item["sizeBytes"], size, item["objectKey"])
+            )
+
+
+def verify_blob_digests(store, manifest, paths=None, blob_root=None, media_locations=None, media_root=None):
+    bindings = file_bindings(manifest)
+    target_paths = list(paths) if paths is not None else [item["path"] for item in manifest["files"]]
+    verified = set()
+    for relative in target_paths:
+        item = bindings[relative]
+        MEDIA_STORAGE.location_for(item, media_locations or {})
+        blob = blob_path(store, item["sha256"], blob_root=blob_root, media_locations=media_locations, media_root=media_root)
+        key = (str(blob), item["sha256"])
+        if key in verified:
+            continue
+        try:
+            with blob.open("rb") as handle:
+                digest = hashlib.sha256()
+                size = 0
+                while True:
+                    chunk = handle.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    digest.update(chunk)
+                    size += len(chunk)
+        except OSError:
+            raise MaterializeError("blob is not visible for %s (%s)" % (item["path"], item["sha256"]))
+        actual_sha256 = digest.hexdigest()
+        if size != item["sizeBytes"] or actual_sha256 != item["sha256"]:
+            raise MaterializeError(
+                "blob digest mismatch for %s: expected %s (size %d), got %s (size %d)"
+                % (item["path"], item["sha256"], item["sizeBytes"], actual_sha256, size)
+            )
+        verified.add(key)
+    return len(verified)
 
 
 def resolve_view_destination(view, relative):
@@ -458,11 +495,94 @@ def write_materialization_artifacts(view, manifest):
     media_helper.mkdir(parents=True, exist_ok=True)
 
 
+def is_exact_mountpoint(path):
+    target = Path(path)
+    if not target.exists() and not target.is_symlink():
+        return False
+    resolved = os.path.realpath(str(target))
+    findmnt = shutil.which("findmnt")
+    if findmnt:
+        try:
+            proc = subprocess.run(
+                [findmnt, "-rn", "-M", resolved, "-o", "TARGET"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                return False
+            lines = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+            return resolved in lines
+        except OSError:
+            pass
+    return os.path.ismount(resolved)
+
+
+def assert_no_symlink_components(base_dir, target_dir):
+    base = Path(os.path.abspath(str(base_dir)))
+    target = Path(os.path.abspath(str(target_dir)))
+    try:
+        relative = target.relative_to(base)
+    except ValueError:
+        raise MaterializeError("path escapes allowed root (%s): %s" % (base, target))
+    current = base
+    if current.is_symlink():
+        raise MaterializeError("symlink not allowed in root path: %s" % current)
+    for part in relative.parts:
+        current = current / part
+        if current.is_symlink():
+            raise MaterializeError("symlink not allowed in path: %s" % current)
+    resolved_base = os.path.realpath(str(base))
+    resolved_target = os.path.realpath(str(target))
+    if resolved_target != resolved_base and not resolved_target.startswith(resolved_base.rstrip("/") + "/"):
+        raise MaterializeError("resolved path escapes allowed root (%s): %s" % (resolved_base, resolved_target))
+    return current
+
+
+def verify_view_entries(view, manifest, use_helper_leaves=False, blob_root=None, store=None, media_locations=None, media_root=None):
+    if not view.is_dir() or view.is_symlink():
+        return False
+    view_root = view.resolve()
+    for item in manifest["files"]:
+        rel = item["path"]
+        destination = view / rel
+        if not destination.parent.exists():
+            return False
+        try:
+            parent_resolved = destination.parent.resolve()
+            parent_resolved.relative_to(view_root)
+        except ValueError:
+            return False
+        if not destination.exists() and not destination.is_symlink():
+            return False
+        if use_helper_leaves:
+            if not destination.is_symlink():
+                return False
+            location = MEDIA_STORAGE.location_for(item, media_locations or {})
+            helper_leaf = (
+                (view / MEDIA_STORAGE.MEDIA_HELPER).joinpath(*location["objectKey"][len(MEDIA_STORAGE.MEDIA_PREFIX):].split("/"))
+                if location else view / HELPER_NAME / item["sha256"]
+            )
+            expected_link = os.path.relpath(str(helper_leaf), str(parent_resolved))
+            if os.readlink(str(destination)) != expected_link:
+                return False
+        else:
+            if destination.is_symlink() or not destination.is_file():
+                return False
+            try:
+                if destination.stat().st_size != item["sizeBytes"]:
+                    return False
+            except OSError:
+                return False
+    return True
+
+
 def view_matches_manifest(view, manifest):
     marker = view / MATERIALIZED_MANIFEST
     receipt = view / MATERIALIZATION_RECEIPT
     helper = view / HELPER_NAME
-    if not view.is_dir() or not marker.is_file() or not receipt.is_file():
+    if not view.is_dir() or view.is_symlink() or not marker.is_file() or marker.is_symlink() or not receipt.is_file() or receipt.is_symlink():
         return False
     if not helper.is_dir() or helper.is_symlink():
         return False
@@ -472,6 +592,8 @@ def view_matches_manifest(view, manifest):
 
 def prepare_view(view, manifest):
     validate_manifest(manifest)
+    if view.is_symlink():
+        raise MaterializeError("view path must not be a symlink: %s" % view)
     view.mkdir(parents=True, exist_ok=True)
     write_materialization_artifacts(view, manifest)
     return view
@@ -493,6 +615,87 @@ def materialize_view(store, manifest, view, blob_root=None, media_locations=None
     return view
 
 
+def materialize_view_staging(
+    store,
+    manifest,
+    final_view,
+    blob_root=None,
+    use_helper_leaves=False,
+    media_locations=None,
+    media_root=None,
+    verify_digests=False,
+    protected_release_ids=None,
+    state_root=None,
+):
+    validate_manifest(manifest)
+    trusted_base = Path(state_root) if state_root is not None else final_view.parent.parent
+    assert_no_symlink_components(trusted_base, final_view)
+    if verify_digests:
+        verify_blob_digests(store, manifest, blob_root=blob_root, media_locations=media_locations, media_root=media_root)
+    if view_matches_manifest(final_view, manifest) and verify_view_entries(
+        final_view,
+        manifest,
+        use_helper_leaves=use_helper_leaves,
+        blob_root=blob_root,
+        store=store,
+        media_locations=media_locations,
+        media_root=media_root,
+    ):
+        return final_view
+    if final_view.exists() and manifest["releaseId"] in (protected_release_ids or set()):
+        raise MaterializeError(
+            "refusing to replace protected active/previous view with invalid entries: %s" % final_view
+        )
+    if final_view.exists() and (is_exact_mountpoint(final_view / HELPER_NAME) or is_exact_mountpoint(final_view / MEDIA_STORAGE.MEDIA_HELPER)):
+        raise MaterializeError("refusing to replace view with mounted helper: %s" % final_view)
+    final_view.parent.mkdir(parents=True, exist_ok=True)
+    if final_view.parent.is_symlink():
+        raise MaterializeError("views root must not be a symlink: %s" % final_view.parent)
+    staging = final_view.parent / (".%s.staging.%d" % (manifest["releaseId"], os.getpid()))
+    if staging.exists() or staging.is_symlink():
+        if staging.is_symlink() or staging.is_file():
+            staging.unlink()
+        else:
+            shutil.rmtree(str(staging))
+    staging.mkdir(parents=True, exist_ok=True)
+    os.chmod(str(staging), 0o755)
+    try:
+        helper = staging / HELPER_NAME
+        helper.mkdir(parents=True, exist_ok=True)
+        os.chmod(str(helper), 0o755)
+        media_helper = staging / MEDIA_STORAGE.MEDIA_HELPER
+        media_helper.mkdir(parents=True, exist_ok=True)
+        os.chmod(str(media_helper), 0o755)
+        populate_view(
+            store,
+            manifest,
+            staging,
+            blob_root=blob_root,
+            use_helper_leaves=use_helper_leaves,
+            media_locations=media_locations,
+            media_root=media_root,
+        )
+        write_materialization_artifacts(staging, manifest)
+        if final_view.exists() or final_view.is_symlink():
+            if final_view.is_symlink() or final_view.is_file():
+                final_view.unlink()
+            else:
+                if is_exact_mountpoint(final_view / HELPER_NAME):
+                    raise MaterializeError("refusing to replace view with mounted helper: %s" % final_view)
+                if is_exact_mountpoint(final_view / MEDIA_STORAGE.MEDIA_HELPER):
+                    raise MaterializeError("refusing to replace view with mounted media helper: %s" % final_view)
+                shutil.rmtree(str(final_view))
+        os.rename(str(staging), str(final_view))
+    except Exception:
+        if staging.exists() or staging.is_symlink():
+            if staging.is_symlink() or staging.is_file():
+                staging.unlink()
+            else:
+                shutil.rmtree(str(staging))
+        raise
+    return final_view
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description="Materialize a runtime view from a v2 blob manifest.")
     parser.add_argument("--store-dir", required=True)
@@ -502,6 +705,9 @@ def build_parser():
     parser.add_argument("--manifest")
     parser.add_argument("--media-directory")
     parser.add_argument("--media-root")
+    parser.add_argument("--verify-digests", action="store_true")
+    parser.add_argument("--use-helper-leaves", action="store_true")
+    parser.add_argument("--staging", action="store_true")
     return parser
 
 
@@ -526,7 +732,43 @@ def main(argv=None):
             raise MaterializeError("manifest releaseId does not match --release-id")
         catalog, canonical = MEDIA_STORAGE.load_catalog(args.media_directory, required=bool(args.media_directory))
         locations = MEDIA_STORAGE.object_map(catalog) if canonical else {}
-        materialize_view(store, manifest, Path(args.view), blob_root=args.blob_root, media_locations=locations, media_root=args.media_root)
+        if args.staging:
+            materialize_view_staging(
+                store,
+                manifest,
+                Path(args.view),
+                blob_root=args.blob_root,
+                use_helper_leaves=args.use_helper_leaves,
+                media_locations=locations,
+                media_root=args.media_root,
+                verify_digests=args.verify_digests,
+            )
+        else:
+            if args.verify_digests:
+                verify_blob_digests(store, manifest, blob_root=args.blob_root, media_locations=locations, media_root=args.media_root)
+            if args.use_helper_leaves:
+                view = Path(args.view)
+                validate_manifest(manifest)
+                if not view_matches_manifest(view, manifest):
+                    prepare_view(view, manifest)
+                    populate_view(
+                        store,
+                        manifest,
+                        view,
+                        blob_root=args.blob_root,
+                        use_helper_leaves=True,
+                        media_locations=locations,
+                        media_root=args.media_root,
+                    )
+            else:
+                materialize_view(
+                    store,
+                    manifest,
+                    Path(args.view),
+                    blob_root=args.blob_root,
+                    media_locations=locations,
+                    media_root=args.media_root,
+                )
     except (MaterializeError, MEDIA_STORAGE.MediaStorageError) as error:
         sys.stderr.write("%s\n" % error)
         return error.code

@@ -1,0 +1,15 @@
+[Unit]
+Description=ACT campus local blob-view helper bind
+After=local-fs.target
+Before=podman.service podman-restart.service act-obe-stack.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=ACT_RUNTIME_BLOB_ROOT=/home/projects/act/data/runtime/blob-store/sha256
+Environment=ACT_RUNTIME_BLOB_VIEW_CURRENT=/home/projects/act/data/runtime/blob-views/current
+ExecStart=/home/projects/act/scripts/runtime-release/bind-runtime-local-blob-view-helper.sh
+ExecStop=/bin/sh -c 'if [ -L /home/projects/act/data/runtime/blob-views/current ]; then view=$(readlink -f /home/projects/act/data/runtime/blob-views/current); helper="$view/.act-runtime-blobs"; if [ -d "$helper" ] && findmnt -rn -M "$helper" >/dev/null 2>&1; then umount "$helper"; fi; fi'
+
+[Install]
+WantedBy=multi-user.target

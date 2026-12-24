@@ -88,12 +88,49 @@ afterEach(async () => {
 describe('runtime readiness projector', () => {
   it('keeps ordinary local mode compatible and does not fabricate an identity', async () => {
     expect(isBlobViewRuntimeRequired(undefined)).toBe(false);
+    expect(isBlobViewRuntimeRequired('ossfs-blob-view')).toBe(true);
+    expect(isBlobViewRuntimeRequired('local-blob-view')).toBe(true);
     await expect(projectRuntimeReadiness()).resolves.toEqual({
       required: false,
       ready: true,
       identity: null,
       filesystem: { ready: true },
     });
+  });
+
+  it('requires verified blob-view identity under local-blob-view mode', async () => {
+    vi.stubEnv('RUNTIME_DELIVERY_MODE', 'local-blob-view');
+    const { root, manifest } = await blobView();
+    const verificationReceiptPath = await writeConsumerVerification(root, manifest);
+    const projection = await projectRuntimeReadiness(root, undefined, undefined, undefined, verificationReceiptPath);
+    expect(projection).toEqual({
+      required: true,
+      ready: true,
+      identity: {
+        schemaVersion: 'act-runtime-release.v2',
+        releaseId: manifest.releaseId,
+        manifestSha256: manifest.manifestSha256,
+        treeSha256: manifest.treeSha256,
+      },
+      filesystem: { ready: true },
+    });
+  });
+
+  it('probes local-blob-view filesystem readability even without dev-delivery marker', async () => {
+    vi.stubEnv('RUNTIME_DELIVERY_MODE', 'local-blob-view');
+    const { root } = await blobView();
+    const missingProbe = await projectRuntimeReadiness(
+      root,
+      undefined,
+      undefined,
+      undefined,
+      path.join(root, 'missing-verification.json'),
+      null,
+      'resource-governance/missing-probe.json',
+      path.join(root, 'absent-dev-marker.json'),
+    );
+    expect(missingProbe.ready).toBe(false);
+    expect(missingProbe.filesystem).toEqual({ ready: false, failureClass: 'required-artifact-unreadable' });
   });
 
   it('projects only the allowlisted active identity when blob-view binding is valid', async () => {

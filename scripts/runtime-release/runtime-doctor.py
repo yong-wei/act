@@ -49,30 +49,47 @@ def hash_file(path):
 
 
 def audit(args):
-    store = Path(args.store_dir)
-    release_id = args.release_id
-    if not release_id:
-        if not args.state_dir:
-            raise DoctorError("--release-id is required unless --state-dir has a current pointer")
-        pointers = read_pointers(Path(args.state_dir))
-        if pointers["current"] is None:
-            raise DoctorError("no current release to audit")
-        release_id = pointers["current"]
     pointers = read_pointers(Path(args.state_dir)) if args.state_dir else {"current": None, "previous": None}
-    if args.manifest:
+    if args.manifest and args.blob_root and not args.store_dir:
         manifest = MATERIALIZE.load_manifest(Path(args.manifest))
+        if args.release_id:
+            release_id = args.release_id
+        elif args.state_dir:
+            if pointers["current"] is None:
+                raise DoctorError("no current release to audit")
+            release_id = pointers["current"]
+        else:
+            release_id = manifest["releaseId"]
+        store = Path(args.manifest).parent
     else:
-        manifest = MATERIALIZE.load_manifest(MATERIALIZE.manifest_path(store, release_id))
+        if not args.store_dir:
+            raise DoctorError("--store-dir is required unless both --manifest and --blob-root are supplied")
+        store = Path(args.store_dir)
+        release_id = args.release_id
+        if not release_id:
+            if not args.state_dir:
+                raise DoctorError("--release-id is required unless --state-dir has a current pointer")
+            if pointers["current"] is None:
+                raise DoctorError("no current release to audit")
+            release_id = pointers["current"]
+        if args.manifest:
+            manifest = MATERIALIZE.load_manifest(Path(args.manifest))
+        else:
+            manifest = MATERIALIZE.load_manifest(MATERIALIZE.manifest_path(store, release_id))
     if manifest["releaseId"] != release_id:
         raise DoctorError("manifest releaseId does not match the requested release")
     checked = 0
     hashed = 0
-    directory = MATERIALIZE.MEDIA_STORAGE.catalog_path(args.state_dir, args.media_directory) if args.state_dir else args.media_directory
-    catalog, canonical = MATERIALIZE.MEDIA_STORAGE.load_catalog(directory, required=bool(args.media_directory))
-    locations = MATERIALIZE.MEDIA_STORAGE.object_map(catalog) if canonical else {}
-    media_root = args.media_root or os.environ.get('ACT_RUNTIME_PUBLIC_MEDIA_ROOT')
-    if not media_root and args.state_dir and Path(args.state_dir).name == 'blob-views':
-        media_root = Path(args.state_dir).parent / 'ossfs' / 'public-media'
+    if args.no_media_catalog:
+        locations = {}
+        media_root = None
+    else:
+        directory = MATERIALIZE.MEDIA_STORAGE.catalog_path(args.state_dir, args.media_directory) if args.state_dir else args.media_directory
+        catalog, canonical = MATERIALIZE.MEDIA_STORAGE.load_catalog(directory, required=bool(args.media_directory))
+        locations = MATERIALIZE.MEDIA_STORAGE.object_map(catalog) if canonical else {}
+        media_root = args.media_root or os.environ.get('ACT_RUNTIME_PUBLIC_MEDIA_ROOT')
+        if not media_root and args.state_dir and Path(args.state_dir).name == 'blob-views':
+            media_root = Path(args.state_dir).parent / 'ossfs' / 'public-media'
     for item in manifest["files"]:
         MATERIALIZE.MEDIA_STORAGE.location_for(item, locations)
         blob = MATERIALIZE.blob_path(store, item["sha256"], blob_root=args.blob_root, media_locations=locations, media_root=media_root)
@@ -91,6 +108,10 @@ def audit(args):
     return {
         "action": "doctor",
         "releaseId": release_id,
+        "manifestSha256": manifest["manifestSha256"],
+        "treeSha256": manifest["treeSha256"],
+        "fileCount": manifest["fileCount"],
+        "totalBytes": manifest["totalBytes"],
         "full": bool(args.full),
         "checked": checked,
         "hashed": hashed,
@@ -101,13 +122,14 @@ def audit(args):
 
 def build_parser():
     parser = argparse.ArgumentParser(description="Audit a published runtime release without changing pointers.")
-    parser.add_argument("--store-dir", required=True)
+    parser.add_argument("--store-dir")
     parser.add_argument("--state-dir")
     parser.add_argument("--release-id")
     parser.add_argument("--manifest")
     parser.add_argument("--blob-root")
     parser.add_argument("--media-directory")
     parser.add_argument("--media-root")
+    parser.add_argument("--no-media-catalog", action="store_true")
     parser.add_argument("--full", action="store_true")
     return parser
 
