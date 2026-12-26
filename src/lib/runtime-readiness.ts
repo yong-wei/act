@@ -168,7 +168,7 @@ export async function verifyConsumerFilesystem(
   const marker = await readDevDeliveryMarker(devDeliveryMarkerPath);
   if (marker === 'absent') {
     if (process.env.RUNTIME_DELIVERY_MODE?.trim() === RUNTIME_READINESS_LOCAL_BLOB_VIEW_MODE) {
-      const target = path.join(runtimeRoot, probePath ?? RUNTIME_FILESYSTEM_PROBE_PATH);
+      const target = path.join(/*turbopackIgnore: true*/ runtimeRoot, probePath ?? RUNTIME_FILESYSTEM_PROBE_PATH);
       if (!await probeReadableFile(target)) {
         return { ready: false, failureClass: 'required-artifact-unreadable' };
       }
