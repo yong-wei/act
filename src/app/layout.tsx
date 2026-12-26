@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/components/providers/theme-provider'
 import { PageFloatingControlsProvider } from '@/components/shared/page-floating-controls'
 import { getRenderAuthSession } from '@/lib/render-auth-session'
 import { buildThemeInitScript } from '@/lib/theme-config'
+import { buildBrowserCompatInitScript } from '@/lib/browser-compatibility'
 import { GlobalAIProvider } from '@/components/providers/global-ai-provider'
 import { GlobalAIFloatingButton } from '@/components/ai/global-ai-button'
 import { GlobalAISidebar } from '@/components/ai/global-ai-sidebar'
@@ -38,6 +39,7 @@ export default async function RootLayout({
           </>
         )}
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: buildThemeInitScript() }} />
+        <script id="browser-compat-init" dangerouslySetInnerHTML={{ __html: buildBrowserCompatInitScript() }} />
       </head>
       <body>
         <ThemeProvider>

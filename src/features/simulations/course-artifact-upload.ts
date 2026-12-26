@@ -1,4 +1,11 @@
 import type { VesselCourseKey } from '@/resources/simulations/experiments/course-catalog';
+import {
+  classifyBrowserCompatibilityFailure,
+  createBrowserUuid,
+  createTimeoutSignal,
+  isBrowserCompatibilityError,
+  type TimeoutSignalHandle,
+} from '@/lib/browser-compatibility';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
 import { recoverLngBerthingSettings } from '@/resources/simulations/experiments/lng-course';
 import type { VesselReportSections } from '@/features/ilab/course-artifact-contract';
@@ -53,10 +60,16 @@ export async function fetchCourseSessionRecovery(
       if (saveId) params.set('knownSave', saveId);
     } catch { /* IndexedDB recovery does not require this cache hint. */ }
   }
-  const response = await fetch(`/api/ilab/course-session-recovery?${params.toString()}`, {
-    cache: 'no-store',
-    signal: round?.localScope ? AbortSignal.timeout(3000) : undefined,
-  });
+  const timeoutSignal = round?.localScope ? createTimeoutSignal(3000) : null;
+  let response: Response;
+  try {
+    response = await fetch(`/api/ilab/course-session-recovery?${params.toString()}`, {
+      cache: 'no-store',
+      signal: timeoutSignal?.signal,
+    });
+  } finally {
+    timeoutSignal?.cleanup();
+  }
   if (!response.ok) {
     const payload = await response.json() as { error?: string };
     throw new Error(payload.error ?? '云端进度暂时无法读取，请稍后重试。');
@@ -439,7 +452,7 @@ export async function saveVesselCourseDraftToPlatform(courseKey: VesselCourseKey
   const advances = activeSeq !== draft.stepSequence;
   const advancesWithBerthPlan = courseKey === 'lng' && draft.stepSequence === 7 && activeSeq === 8;
   const clearPlan = advances && !advancesWithBerthPlan;
-  const platformSaveId = crypto.randomUUID();
+  const platformSaveId = createBrowserUuid();
   const response = await fetch(`/api/ilab/${courseKey === 'destroyer' ? 'destroyer' : 'vessel'}/session/${encodeURIComponent(target)}`, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json' },
@@ -485,15 +498,22 @@ async function waitForVerification(attempt: VesselLocalStepAttempt, initial?: Ve
     }
     await new Promise(resolve => setTimeout(resolve, Math.min(5_000, 400 + poll++ * 500) + Math.random() * 250));
     if (signal?.aborted) return;
+    let timeoutSignal: TimeoutSignalHandle | null = null;
     try {
+      timeoutSignal = createTimeoutSignal(8000, [signal]);
       const response = await fetch(`/api/ilab/experiment-reports?verification=${encodeURIComponent(attempt.id)}`,
-        { cache: 'no-store', signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(8000)]) });
+        { cache: 'no-store', signal: timeoutSignal.signal });
       if (!response.ok) throw new Error();
       receipt = await response.json() as VerificationReceipt;
       failures = 0;
-    } catch {
+    } catch (error) {
       if (signal?.aborted) return;
+      if (isBrowserCompatibilityError(error)) throw error;
+      const issue = classifyBrowserCompatibilityFailure(error, 'simulation');
+      if (issue) throw new Error(issue.message);
       if (++failures >= 3) throw new Error('核验回执暂时无法读取，本机记录已保留。');
+    } finally {
+      timeoutSignal?.cleanup();
     }
   }
 }

@@ -25,6 +25,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AppShell } from '@/components/platform/app-shell';
+import { BrowserUpgradeNotice } from '@/components/shared/browser-upgrade-notice';
+import { checkBrowserCompatibility, type BrowserCompatibilityReport } from '@/lib/browser-compatibility';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -320,6 +322,14 @@ export default function SimulationsPage() {
   const [ilabStatus, setIlabStatus] = useState<'idle' | 'exchanging' | 'connected' | 'error'>('idle');
   const [ilabStudentName, setIlabStudentName] = useState('');
   const [ilabMessage, setIlabMessage] = useState('');
+  const [browserCompat, setBrowserCompat] = useState<BrowserCompatibilityReport | null>(null);
+
+  useEffect(() => {
+    const report = checkBrowserCompatibility('simulation');
+    if (!report.supported) {
+      setBrowserCompat(report);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -445,6 +455,15 @@ export default function SimulationsPage() {
         data-simulation-entry-map="scenario-fleet"
         data-simulation-catalog-source="canonical"
       >
+        {browserCompat && !browserCompat.supported ? (
+          <BrowserUpgradeNotice
+            headline={browserCompat.headline}
+            advice={browserCompat.advice}
+            missingLabels={browserCompat.missingLabels}
+            variant="banner"
+          />
+        ) : null}
+
         {ilabStatus === 'exchanging' ? (
           <section className="surface-card rounded-lg border-platform-action-primary/35 p-4 text-sm text-subtle">
             正在确认实验空间身份信息，请稍候……

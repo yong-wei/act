@@ -1,3 +1,4 @@
+import { assertBrowserCapabilities, createTimeoutSignal } from '@/lib/browser-compatibility';
 import { BROWSER_VESSEL_PACKS } from './vessel-pack-manifest.generated';
 
 export interface BrowserVesselPackWaveEntry {
@@ -100,6 +101,7 @@ async function verifyAssetBytes(
     bytes = new Uint8Array(buffer);
     bytes.set(raw);
   }
+  assertBrowserCapabilities('simulation', ['crypto-subtle']);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const actual = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, '0')).join('');
   if (actual !== expectedSha256) {
@@ -112,9 +114,7 @@ async function gunzipBytesIfNeeded(bytes: Uint8Array<ArrayBuffer>): Promise<Uint
   if (bytes.byteLength < 2 || bytes[0] !== 0x1f || bytes[1] !== 0x8b) {
     return bytes;
   }
-  if (typeof DecompressionStream !== 'function') {
-    throw new Error('当前环境不支持 gzip 船舶参数包解压，请升级浏览器。');
-  }
+  assertBrowserCapabilities('simulation', ['compression']);
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const buffer = await new Response(stream).arrayBuffer();
   return new Uint8Array(buffer);
@@ -140,11 +140,16 @@ async function readBinaryAsset(
         }
         raw = await nodeReader(url);
       } else {
-        const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-        if (!response.ok) {
-          throw new Error(`${label}加载失败（${response.status}）。`);
+        const timeoutSignal = createTimeoutSignal(30_000);
+        try {
+          const response = await fetch(url, { signal: timeoutSignal.signal });
+          if (!response.ok) {
+            throw new Error(`${label}加载失败（${response.status}）。`);
+          }
+          raw = new Uint8Array(await response.arrayBuffer());
+        } finally {
+          timeoutSignal.cleanup();
         }
-        raw = new Uint8Array(await response.arrayBuffer());
       }
       const verified = await verifyAssetBytes(raw, expectedSha256, expectedBytes, label);
       return gunzip ? gunzipBytesIfNeeded(verified) : verified;

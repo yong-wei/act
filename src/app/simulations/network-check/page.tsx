@@ -1,8 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppShell } from '@/components/platform/app-shell';
+import { BrowserUpgradeNotice } from '@/components/shared/browser-upgrade-notice';
+import {
+  checkBrowserCompatibility,
+  classifyBrowserCompatibilityFailure,
+  createTimeoutSignal,
+  isBrowserCompatibilityError,
+  type BrowserCompatibilityReport,
+} from '@/lib/browser-compatibility';
 
 type BandwidthResult = {
   applicationMbps: number;
@@ -17,17 +25,22 @@ const SAMPLE_PATH = '/api/simulations/network/sample';
 const RUNTIME_SAMPLE_PATH = '/api/simulations/network/sample?channel=runtime';
 
 async function readDownload(url: string) {
-  const response = await fetch(url, {
-    cache: 'no-store',
-    credentials: 'omit',
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!response.ok) throw new Error('测试数据暂时无法读取。');
-  const body = await response.arrayBuffer();
-  const declaredBytes = Number(response.headers.get('content-length'));
-  const bytes = declaredBytes > 0 ? declaredBytes : body.byteLength;
-  if (!bytes) throw new Error('测试数据为空。');
-  return { bytes, finishedAt: performance.now(), url };
+  const timeoutSignal = createTimeoutSignal(30000);
+  try {
+    const response = await fetch(url, {
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: timeoutSignal.signal,
+    });
+    if (!response.ok) throw new Error('测试数据暂时无法读取。');
+    const body = await response.arrayBuffer();
+    const declaredBytes = Number(response.headers.get('content-length'));
+    const bytes = declaredBytes > 0 ? declaredBytes : body.byteLength;
+    if (!bytes) throw new Error('测试数据为空。');
+    return { bytes, finishedAt: performance.now(), url };
+  } finally {
+    timeoutSignal.cleanup();
+  }
 }
 
 async function measureOnce(): Promise<BandwidthResult> {
@@ -54,6 +67,11 @@ export default function NetworkCheckPage() {
   const [probe, setProbe] = useState<ProbeRow[]>([]);
   const [dependenciesReady, setDependenciesReady] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const [browserCompat, setBrowserCompat] = useState<BrowserCompatibilityReport | null>(null);
+
+  useEffect(() => {
+    setBrowserCompat(checkBrowserCompatibility('simulation'));
+  }, []);
 
   async function runBandwidth() {
     setBusy(true);
@@ -68,7 +86,12 @@ export default function NetworkCheckPage() {
       );
     } catch (error) {
       setBandwidth(null);
-      setBandwidthNote(error instanceof Error ? error.message : '带宽测试没有完成。');
+      const compatIssue = isBrowserCompatibilityError(error)
+        ? { message: error.message }
+        : classifyBrowserCompatibilityFailure(error, 'simulation');
+      setBandwidthNote(
+        compatIssue?.message ?? (error instanceof Error ? error.message : '带宽测试没有完成。'),
+      );
     } finally {
       setBusy(false);
     }
@@ -79,19 +102,29 @@ export default function NetworkCheckPage() {
     setProbe([]);
     setDependenciesReady(null);
     try {
-      const dependencies = fetch('/api/readyz', { cache: 'no-store', signal: AbortSignal.timeout(15000) })
-        .then(async (response) => {
+      const dependencies = (async () => {
+        const timeoutSignal = createTimeoutSignal(15000);
+        try {
+          const response = await fetch('/api/readyz', { cache: 'no-store', signal: timeoutSignal.signal });
           const value = await response.json() as { app?: boolean; db?: boolean; redis?: boolean };
           return response.ok && Boolean(value.app && value.db && value.redis);
-        }).catch(() => false);
+        } catch {
+          return false;
+        } finally {
+          timeoutSignal.cleanup();
+        }
+      })();
       const rows = await Promise.all(Array.from({ length: total }, async () => {
         const started = performance.now();
+        const timeoutSignal = createTimeoutSignal(15000);
         try {
-          const response = await fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+          const response = await fetch('/api/health', { cache: 'no-store', signal: timeoutSignal.signal });
           const value = await response.json() as { status?: string };
           return { status: response.status, ready: response.ok && value.status === 'ok', ms: Math.round(performance.now() - started) };
         } catch {
           return { status: 0, ready: false, ms: Math.round(performance.now() - started) };
+        } finally {
+          timeoutSignal.cleanup();
         }
       }));
       setProbe(rows);
@@ -119,6 +152,30 @@ export default function NetworkCheckPage() {
       breadcrumbs={[{ label: '首页', href: '/' }, { label: '虚拟仿真', href: '/simulations' }, { label: '网络检查' }]}
     >
       <main className="mx-auto max-w-5xl space-y-5">
+        <section className="surface-card rounded-lg p-5" data-browser-compatibility-check>
+          <h2 className="text-xl font-semibold">浏览器环境检查</h2>
+          <p className="mt-2 text-sm leading-6 text-subtle">
+            检查当前浏览器是否具备运行虚拟仿真实验与课堂同步所需的本地计算、存档、压缩传输与图形渲染能力。
+          </p>
+          {browserCompat ? (
+            browserCompat.supported ? (
+              <p className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-300" role="status">
+                当前浏览器环境满足虚拟仿真实验与互动课堂运行要求。
+              </p>
+            ) : (
+              <div className="mt-3">
+                <BrowserUpgradeNotice
+                  headline={browserCompat.headline}
+                  advice={browserCompat.advice}
+                  missingLabels={browserCompat.missingLabels}
+                  variant="banner"
+                />
+              </div>
+            )
+          ) : (
+            <p className="mt-3 text-sm text-subtle" role="status">正在检测当前浏览器环境…</p>
+          )}
+        </section>
         <section className="surface-card rounded-lg p-5" data-network-bandwidth>
           <h2 className="text-xl font-semibold">平台与仿真模块综合带宽</h2>
           <p className="mt-2 text-sm leading-6 text-subtle">

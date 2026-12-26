@@ -1,3 +1,4 @@
+import { assertBrowserCapabilities } from '@/lib/browser-compatibility';
 import { canonicalJson } from '@/lib/student-model-artifact-contract';
 import { MAX_VESSEL_EVIDENCE_BYTES as MAX_BYTES, VESSEL_TRACE_COLUMNS, simulationOssLocation, simulationOssReference } from './evidence-reference';
 import { decodeVesselTraceColumns, encodeVesselTraceColumns } from './evidence-chunk-columns';
@@ -14,6 +15,7 @@ export type PreparedVesselOssSave = {
 };
 
 async function checksum(bytes: Uint8Array<ArrayBuffer>) {
+  assertBrowserCapabilities('simulation', ['crypto-subtle']);
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
@@ -21,6 +23,7 @@ async function encode(value: unknown, compact?: Uint8Array<ArrayBuffer>) {
   const bytes = compact ?? new TextEncoder().encode(canonicalJson(value));
   if (bytes.byteLength > MAX_BYTES) throw new Error('单份实验记录过大，请保留本机记录后重试。');
   const hash = await checksum(bytes);
+  assertBrowserCapabilities('simulation', ['compression']);
   const body = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
   if (body.size > MAX_BYTES) throw new Error('单份实验记录过大，请保留本机记录后重试。');
   return { checksum: hash, body, uncompressedBytes: bytes.byteLength, storedBytes: body.size };
@@ -144,6 +147,7 @@ export async function decodeVesselOssObject(reference: string, body: Blob) {
   if (body.size > MAX_BYTES || (location.storedBytes !== undefined && body.size !== location.storedBytes)) {
     throw new Error('下载的实验记录长度不一致，请重新读取进度。');
   }
+  assertBrowserCapabilities('simulation', ['compression']);
   const bytes = await readBounded(body.stream().pipeThrough(new DecompressionStream('gzip')));
   if (await checksum(bytes) !== location.checksum) {
     throw new Error('实验记录内容校验失败，请重新读取进度。');

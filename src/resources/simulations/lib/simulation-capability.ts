@@ -6,6 +6,10 @@
  * 探测结果进程内缓存；`?graphics=webgl|webgpu` 的显式覆盖行为由 MarineCanvas 负责。
  */
 
+import {
+  classifyBrowserCompatibilityFailure,
+  isBrowserCompatibilityError,
+} from '@/lib/browser-compatibility';
 import { createMarineRenderer } from '../scene/marine-renderer';
 import { preloadVirtualSimulationRuntime } from '../physics/simulation-engine-facade';
 
@@ -22,6 +26,7 @@ export interface GraphicsCapability {
 export interface ModelCapability {
   ok: boolean;
   detail?: string;
+  browserIncompatible?: boolean;
 }
 
 /** 按异常特征归类图形失败，供学生面板选择文案。 */
@@ -92,10 +97,14 @@ export function probeModelCapability(): Promise<ModelCapability> {
   if (!modelProbe) {
     modelProbe = preloadVirtualSimulationRuntime()
       .then(() => ({ ok: true }) as ModelCapability)
-      .catch((error: unknown) => ({
-        ok: false,
-        detail: error instanceof Error ? error.message : String(error),
-      }));
+      .catch((error: unknown) => {
+        const compat = classifyBrowserCompatibilityFailure(error, 'simulation');
+        return {
+          ok: false,
+          detail: error instanceof Error ? error.message : String(error),
+          browserIncompatible: isBrowserCompatibilityError(error) || compat !== null,
+        };
+      });
   }
   return modelProbe;
 }

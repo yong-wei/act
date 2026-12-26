@@ -1,4 +1,11 @@
 import { STATIC_HOSTNAME } from '@/lib/browser-delivery/types';
+import {
+  assertBrowserCapabilities,
+  classifyBrowserCompatibilityFailure,
+  createTimeoutSignal,
+  isBrowserCompatibilityError,
+  type TimeoutSignalHandle,
+} from '@/lib/browser-compatibility';
 import manifest from './semisub-wave-manifest.json';
 import initControlEngine, {
   compute_rl_training,
@@ -31,13 +38,20 @@ export function isBrowserControlEngineReady(): boolean {
 
 export function preloadBrowserControlEngine(): Promise<void> {
   if (!initPromise) {
-    initPromise = initControlEngine()
+    initPromise = Promise.resolve()
+      .then(() => {
+        assertBrowserCapabilities('simulation', ['wasm']);
+        return initControlEngine();
+      })
       .then(() => {
         ready = true;
       })
       .catch((error) => {
         ready = false;
         initPromise = null;
+        if (isBrowserCompatibilityError(error)) {
+          throw error;
+        }
         throw new ControlEngineFailure({
           state: 'unavailable',
           category: 'wasm-init',
@@ -87,14 +101,21 @@ export async function fetchVesselWaveAsset(asset: VesselWaveAsset): Promise<Uint
   const urls = asset.localFirst ? [`/assets${asset.path}`, `https://${STATIC_HOSTNAME}${asset.path}`]
     : [`https://${STATIC_HOSTNAME}${asset.path}`, `/assets${asset.path}`];
   for (const url of urls) {
+    let timeoutSignal: TimeoutSignalHandle | null = null;
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      timeoutSignal = createTimeoutSignal(30_000);
+      const response = await fetch(url, { signal: timeoutSignal.signal });
       if (!response.ok) continue;
       const bytes = new Uint8Array(await response.arrayBuffer());
       await validateVesselWaveAsset(asset, bytes);
       return bytes;
-    } catch {
+    } catch (error) {
+      if (isBrowserCompatibilityError(error)) throw error;
+      const issue = classifyBrowserCompatibilityFailure(error, 'simulation');
+      if (issue) throw new Error(issue.message);
       // 同一不可变内容可以从应用镜像副本继续读取。
+    } finally {
+      timeoutSignal?.cleanup();
     }
   }
   throw new Error('本实验的波浪数据尚未加载完成，请重试。');
@@ -102,6 +123,7 @@ export async function fetchVesselWaveAsset(asset: VesselWaveAsset): Promise<Uint
 
 export async function validateVesselWaveAsset(asset: VesselWaveAsset, bytes: Uint8Array<ArrayBuffer>) {
   if (asset.bytes !== undefined && bytes.byteLength !== asset.bytes) throw new Error('波浪数据长度不一致。');
+  assertBrowserCapabilities('simulation', ['crypto-subtle']);
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   const actual = Array.from(new Uint8Array(hash), (value) => value.toString(16).padStart(2, '0')).join('');
   if (actual !== asset.sha256) throw new Error('波浪数据校验失败，请重新加载。');

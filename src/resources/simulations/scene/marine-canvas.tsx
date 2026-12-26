@@ -40,9 +40,9 @@ class RendererBoundary extends Component<{ children: ReactNode; onFailure: (erro
 
 const FAILURE_COPY: Record<GraphicsFailureKind, { title: string; cause: string; advice: string }> = {
   'context-unavailable': {
-    title: '当前浏览器环境不支持本实验的三维画面',
-    cause: '浏览器未开启硬件加速，或 WebGL/WebGPU 被浏览器或系统禁用，常见于云端浏览器与虚拟桌面。',
-    advice: '请在支持 WebGL2 的桌面浏览器（Chrome/Edge/Firefox 近年版本）中打开本实验，并确认浏览器开启了硬件加速；机房设备可联系教师确认环境。',
+    title: '当前浏览器环境不支持本实验的三维画面或计算环境',
+    cause: '浏览器版本过低、未开启硬件加速，或三维图形与计算能力被浏览器或系统禁用。',
+    advice: '请升级当前浏览器，或改用最新版 Edge、Firefox 或 Chrome 打开本实验，并确认开启了硬件加速；机房设备可联系教师确认环境。',
   },
   'device-lost': {
     title: '三维画面连接中断',
@@ -188,7 +188,10 @@ export function MarineCanvas({
     void probeModelCapability().then((result) => {
       if (!active) return;
       if (result.ok) setModelReady(true);
-      else setFailure({kind:'init-defect',detail:result.detail});
+      else setFailure({
+        kind: result.browserIncompatible ? 'context-unavailable' : 'init-defect',
+        detail: result.detail,
+      });
     });
     return () => { active = false; };
   }, []);

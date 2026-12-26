@@ -1,3 +1,5 @@
+import { createBrowserUuid, createTimeoutSignal } from '@/lib/browser-compatibility';
+
 const endpoint = '/api/ilab/course-save-admission';
 
 function pendingSaveKey(scopeKey: string, roundRef: string) {
@@ -14,17 +16,22 @@ export async function withVesselCourseSaveAdmission<T>(roundRef: string, onWaiti
   const pendingKey = pendingSaveKey(scopeKey, roundRef);
   try { sessionStorage.setItem(pendingKey, '1'); }
   catch { /* The original evidence is still available in IndexedDB. */ }
-  const worker = crypto.randomUUID();
+  const worker = createBrowserUuid();
   const request = async (action: 'reserve' | 'renew' | 'release') => {
-    const response = await fetch(endpoint, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ roundRef, worker, action }),
-      signal: AbortSignal.any([AbortSignal.timeout(5000), ...(signal && action !== 'release' ? [signal] : [])]),
-    });
-    if (!response.ok && response.status !== 429 && response.status !== 503) {
-      throw new Error('平台保存许可暂不可用，本机记录已保留。');
+    const timeoutSignal = createTimeoutSignal(5000, action !== 'release' ? [signal] : []);
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ roundRef, worker, action }),
+        signal: timeoutSignal.signal,
+      });
+      if (!response.ok && response.status !== 429 && response.status !== 503) {
+        throw new Error('平台保存许可暂不可用，本机记录已保留。');
+      }
+      return await response.json() as { admitted: boolean; retryAfterMs: number };
+    } finally {
+      timeoutSignal.cleanup();
     }
-    return response.json() as Promise<{ admitted: boolean; retryAfterMs: number }>;
   };
 
   for (;;) {

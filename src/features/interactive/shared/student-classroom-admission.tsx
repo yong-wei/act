@@ -2,7 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { BrowserUpgradeNotice } from '@/components/shared/browser-upgrade-notice';
 import { classroomWaitFragment, studentEntryTarget } from '@/features/classroom/session/student-entry-target';
+import {
+  checkBrowserCompatibility,
+  classifyBrowserCompatibilityFailure,
+  createTimeoutSignal,
+  type TimeoutSignalHandle,
+} from '@/lib/browser-compatibility';
 import { admissionRetryDelay } from '../session-framework/admission-retry-delay';
 
 function subscribeToFragment(changed: () => void) {
@@ -41,8 +48,22 @@ export function StudentClassroomAdmission({ sessionId, entryHref, retryAfterMs, 
 }) {
   const router = useRouter();
   const [rejected, setRejected] = useState(false);
+  const [compatibilityIssue, setCompatibilityIssue] = useState<{
+    headline: string;
+    advice: string;
+    missingLabels: readonly string[];
+  } | null>(null);
 
   useEffect(() => {
+    const compat = checkBrowserCompatibility('classroom');
+    if (!compat.supported) {
+      setCompatibilityIssue({
+        headline: compat.headline,
+        advice: compat.advice,
+        missingLabels: compat.missingLabels,
+      });
+      return;
+    }
     const lifetime = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     function schedule(delay: number) {
@@ -50,10 +71,12 @@ export function StudentClassroomAdmission({ sessionId, entryHref, retryAfterMs, 
     }
     async function poll() {
       let delay = 2500;
+      let timeoutSignal: TimeoutSignalHandle | null = null;
       try {
+        timeoutSignal = createTimeoutSignal(7000, [lifetime.signal]);
         const response = await fetch(`/api/session/${encodeURIComponent(sessionId)}?admission=only`, {
           cache: 'no-store',
-          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(7000)]),
+          signal: timeoutSignal.signal,
         });
         if (lifetime.signal.aborted) return;
         if (response.status === 401 || response.status === 403 || response.status === 404) {
@@ -75,8 +98,16 @@ export function StudentClassroomAdmission({ sessionId, entryHref, retryAfterMs, 
             delay = admission.retryAfterMs;
           }
         }
-      } catch {
+      } catch (error) {
+        if (lifetime.signal.aborted) return;
+        const issue = classifyBrowserCompatibilityFailure(error, 'classroom');
+        if (issue) {
+          setCompatibilityIssue(issue);
+          return;
+        }
         // A transient failure should keep the student in the classroom queue.
+      } finally {
+        timeoutSignal?.cleanup();
       }
       if (!lifetime.signal.aborted) schedule(delay);
     }
@@ -88,6 +119,20 @@ export function StudentClassroomAdmission({ sessionId, entryHref, retryAfterMs, 
       clearTimeout(timer);
     };
   }, [entryHref, readyHref, retryAfterMs, router, sessionId]);
+
+  if (compatibilityIssue) {
+    return (
+      <main className="mx-auto flex min-h-[50vh] max-w-xl flex-col justify-center px-6" data-classroom-admission="incompatible">
+        <BrowserUpgradeNotice
+          headline={compatibilityIssue.headline}
+          advice={compatibilityIssue.advice}
+          missingLabels={compatibilityIssue.missingLabels}
+          variant="card"
+          action={<a href={entryHref} className="underline">返回课程入口</a>}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto flex min-h-[50vh] max-w-lg flex-col justify-center gap-3 px-6"
