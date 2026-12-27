@@ -14,6 +14,18 @@ export REMOTE_APP_IMAGE=localhost/act-obe-platform:1.3.0-1111111111
 export LOCAL_IMAGE_TAR="$fixture/image.tar" LOCAL_PROVENANCE_FILE="$fixture/receipt.json"
 export PATH="$fixture/bin:$PATH"
 mkdir "$fixture/bin" "$fixture/images"
+mkdir -p "$fixture/deploy/podman"
+cat > "$fixture/deploy/podman/deploy.sh" <<'PODMAN'
+#!/usr/bin/env bash
+set -eu
+[[ "$APP_IMAGE" == "$REMOTE_APP_IMAGE" && "$#" == 1 && "$1" == --runtime-cutover-app-only ]]
+if [[ "${SKIP_WOLFRAM_READY_CHECK:-}" != 1 ]]; then
+  echo 'campus fixture: Wolfram Cloud MCP unreachable' >&2
+  exit 82
+fi
+touch "$FIXTURE/activated"
+PODMAN
+chmod +x "$fixture/deploy/podman/deploy.sh"
 cat > "$fixture/bin/ssh" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -31,7 +43,14 @@ if [[ "$1" == bash ]]; then
     [[ "$4" == /home/projects/act/images/act-obe-1.3.0-1111111111.tar ]]
     [[ "$5" == /home/projects/act/images/act-obe-runner-os-2026-08-01.1.tar ]]
     [[ "$6" == "$REMOTE_APP_IMAGE" && "$8" == 1111111111111111111111111111111111111111 ]]
-    touch "$FIXTURE/activated"
+    # 从 SSH 下发的脚本取出激活命令，在禁外网夹具中检查传给部署入口的环境与参数。
+    launch="$(printf '%s\n' "$script" | grep -E '^([A-Z_]+=1 )*APP_IMAGE="\$image" deploy/podman/deploy\.sh --runtime-cutover-app-only$')"
+    [[ -n "$launch" && "$launch" != *$'\n'* ]]
+    (
+      cd "$FIXTURE"
+      unset SKIP_WOLFRAM_READY_CHECK
+      image="$6" bash -eu -c "$launch"
+    )
   else
     [[ "$4" == preflight && "$script" == *local-blob-view* && "$script" == *sha256sum* ]]
     test ! -f "$FIXTURE/wrong-mode"

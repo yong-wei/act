@@ -44,7 +44,9 @@ test "$(podman image inspect "$image" --format '{{ index .Labels "org.opencontai
 test "$(podman inspect act-obe-app --format '{{.Image}}')" = "$previous"
 test "$(podman inspect act-obe-worker --format '{{.Image}}')" = "$previous"
 test "$(readlink -f data/runtime/blob-views/current)" = "$runtime"
-APP_IMAGE="$image" deploy/podman/deploy.sh --runtime-cutover-app-only
+# 校内 local-blob-view 无公网出口。只在这次激活中传入校内的外部探测设置，
+# 防止旧容器停止后因无法访问 Wolfram Cloud 而中断。保留其余就绪校验。
+SKIP_WOLFRAM_READY_CHECK=1 APP_IMAGE="$image" deploy/podman/deploy.sh --runtime-cutover-app-only
 test "$(readlink -f data/runtime/blob-views/current)" = "$runtime"
 expected=$(podman image inspect "$image" --format '{{.Id}}')
 for service in act-obe-app act-obe-worker; do
