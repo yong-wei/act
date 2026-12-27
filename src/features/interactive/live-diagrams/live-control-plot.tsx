@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 
 import type { ControlAnalysisResult } from '@/resources/control-system/analysis/types';
 import { computeAnalysisBrowser } from '@/lib/control-engine/client';
@@ -1593,10 +1593,22 @@ export function LiveControlPlot({
     return Array.from(map.entries());
   }, [spec.panels]);
 
+  const allCurves = useMemo(() => {
+    const seen = new Map<string, WasmPlotCurveSpec>();
+    for (const p of spec.panels ?? []) {
+      for (const c of p.curves) {
+        if (!seen.has(c.id)) seen.set(c.id, c);
+      }
+    }
+    return Array.from(seen.values());
+  }, [spec.panels]);
+
+  // 按请求集触发计算。读取最新命中项时，避免因结果写回而再次请求失败项。
+  const hasResult = useEffectEvent((key: string) => Boolean(results[key]));
   useEffect(() => {
     if (isPrint || spec.engine !== 'wasm-control' || typeof window === 'undefined') return;
     let cancelled = false;
-    const missing = uniqueRequests.filter(([key]) => !results[key]);
+    const missing = uniqueRequests.filter(([key]) => !hasResult(key));
     if (missing.length === 0) return;
 
     void Promise.all(
@@ -1636,16 +1648,6 @@ export function LiveControlPlot({
       </div>
     );
   }
-
-  const allCurves = useMemo(() => {
-    const seen = new Map<string, WasmPlotCurveSpec>();
-    for (const p of spec.panels ?? []) {
-      for (const c of p.curves) {
-        if (!seen.has(c.id)) seen.set(c.id, c);
-      }
-    }
-    return Array.from(seen.values());
-  }, [spec.panels]);
 
   const cols = spec.columns === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1';
 
