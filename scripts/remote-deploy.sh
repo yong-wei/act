@@ -169,6 +169,15 @@ remote_sha256() {
   remote "if command -v sha256sum >/dev/null 2>&1; then sha256sum '${1}' | awk '{print \$1}'; else shasum -a 256 '${1}' | awk '{print \$1}'; fi"
 }
 
+verify_remote_projections() {
+  log "- 核验 ActKG Release 与 CourseCoverage Overlay 部署投影"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-authoritative-actkg-release.ts --verify-only"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-course-coverage-overlay.ts --verify-only"
+  log "- 登记当前应用修订的资源绑定治理库存（不修改内容或绑定决策）"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts --verify-only"
+}
+
 check_remote_textbook_v2_files() {
   local runtime_dir="${1:-${REMOTE_RUNTIME_DIR}}"
   remote "bash -lc '
@@ -582,6 +591,7 @@ if [[ "${CAMPUS_APP}" == 1 ]]; then
   REMOTE_PROVENANCE_FILE="${REMOTE_IMAGE_TAR}.provenance.json"
   REMOTE_TMP_TAR="${REMOTE_IMAGE_TAR}.tmp-$$"
   REMOTE_TMP_PROVENANCE_FILE="${REMOTE_PROVENANCE_FILE}.tmp-$$"
+  [[ "$APP_NAME_HINT" == act-obe-app ]] || fail "校内只支持当前应用容器"
   CAMPUS_OPERATOR="${ROOT_DIR}/scripts/release/deploy-campus-app.sh"
   CAMPUS_DEPLOY_SHA="$(local_sha256 "${LOCAL_APP_DEPLOY_SCRIPT}")"
   CAMPUS_PREVIOUS="$(remote bash -s -- preflight "${CAMPUS_DEPLOY_SHA}" < "${CAMPUS_OPERATOR}")"
@@ -699,6 +709,7 @@ if [[ "${CAMPUS_APP}" == 1 ]]; then
   log "[4/5] 校内装配并切换应用，保留本地运行时挂载"
   remote bash -s -- activate "${CAMPUS_DEPLOY_SHA}" "${REMOTE_IMAGE_TAR}" "${REMOTE_RUNNER_OS_TAR}" \
     "${REMOTE_APP_IMAGE}" "${LOCAL_SHA}" "${PROVENANCE_APP_REVISION}" "${CAMPUS_PREVIOUS}" < "${CAMPUS_OPERATOR}"
+  verify_remote_projections
   log "[5/5] 校内应用与 worker 已切换，运行时保持原选择，应用修订 ${PROVENANCE_APP_REVISION}"
   exit 0
 fi
@@ -786,12 +797,7 @@ export PGPASSWORD=\"\${DB_PASSWORD_REAL}\"
 podman exec \"\${DB_CONTAINER_REAL}\" psql -U \"\${DB_USER_REAL}\" -d \"\${DB_NAME_REAL}\" -tAc \"select 1;\" | grep -qx 1
 '"
 
-log "- 核验 ActKG Release 与 CourseCoverage Overlay 部署投影"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-authoritative-actkg-release.ts --verify-only"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-course-coverage-overlay.ts --verify-only"
-log "- 登记当前应用修订的资源绑定治理库存（不修改内容或绑定决策）"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts --verify-only"
+verify_remote_projections
 
 log "- 校验 runtime 知识图谱已同步到数据库"
 remote "bash -lc '

@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { handleMarineTour, startMarineLesson } from './fixtures/marine-lesson';
 import type {} from '../src/resources/simulations/scene/water/shared-ocean-surface';
+
+test.beforeEach(async ({ page }) => handleMarineTour(page));
 
 const routes = ['destroyer', 'lng', 'container', 'icebreaker', 'cruise', 'drilling', 'dredger'] as const;
 for (const graphics of ['webgl', 'auto'] as const) for (const route of routes) {
@@ -12,13 +15,11 @@ for (const graphics of ['webgl', 'auto'] as const) for (const route of routes) {
     const identity = await page.evaluate(() => window.__comparisonOcean!.identity());
     expect(identity.backend).toBe('fft');
     expect(identity.api).toBe(graphics === 'webgl' ? 'WebGLBackend' : 'WebGPUBackend');
-    const restore = page.locator('[data-simulation-panel-restore-handle="right"]');
-    if (await restore.count()) await restore.click();
-    await page.locator('[data-sound-start]').first().click();
+    await startMarineLesson(page);
     await page.waitForFunction(time => window.__comparisonOcean!.identity().time > time + 1, identity.time);
     expect(await page.evaluate(() => window.__comparisonOcean!.identity().readbacks)).toBe(0);
     expect(await page.evaluate(() => window.__comparisonOcean!.history()?.steps)).toBeGreaterThan(30);
-    for (const name of ['收起状态监控', '收起控制与探究']) {
+    for (const name of ['收起实验状态', '收起控制与探究']) {
       const button = page.getByRole('button', { name, exact: true });
       if (await button.count()) await button.click();
     }
@@ -27,6 +28,28 @@ for (const graphics of ['webgl', 'auto'] as const) for (const route of routes) {
     await page.waitForTimeout(500);
     await page.screenshot({ path: testInfo.outputPath(`${route}-${graphics}.png`) });
     expect(errors).toEqual([]);
+  });
+}
+
+for (const manual of [true, false]) {
+  test(`intro hands the grid back to the course and honours manual selection: ${manual}`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/simulations/destroyer?graphics=webgl');
+    await page.waitForSelector('[data-ship-visual="full"]', { state: 'attached' });
+    const trigger = page.locator('[data-chrome-popover-trigger="annotations"]');
+    const grid = page.locator('[data-grid-toggle="true"]');
+    await trigger.click();
+    await expect(grid).toHaveAttribute('aria-checked', 'false');
+    if (manual) {
+      await grid.click();
+      await expect(grid).toHaveAttribute('aria-checked', 'true');
+      await grid.click();
+    }
+    await trigger.click();
+    await page.getByRole('button', { name: '视图', exact: true }).click();
+    await page.getByText('战术', { exact: true }).click();
+    await trigger.click();
+    await expect(grid).toHaveAttribute('aria-checked', String(!manual));
   });
 }
 
@@ -51,11 +74,40 @@ for (const failure of ['missing', 'adapter', 'device'] as const) {
 }
 
 for (const graphics of ['webgl', 'webgpu'] as const) {
+  test(`preset switches retain the live wave history and GPU attribution: ${graphics}`, async ({page}) => {
+    test.setTimeout(90000);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text().slice(0, 120)); });
+    await page.goto(`/simulations/destroyer?graphics=${graphics}&qa=marine-performance`);
+    await page.waitForFunction(() => (window.__comparisonOcean?.identity().frames ?? 0) > 5);
+    await startMarineLesson(page);
+    await page.waitForFunction(() => (window.__comparisonOcean?.history()?.steps ?? 0) > 30);
+    const metrics = await page.evaluate(() => window.__marinePerformanceEvidence!.read().context);
+    expect(metrics.drawingBufferWidth).toBeGreaterThan(200);
+    expect(metrics.drawingBufferHeight).toBeGreaterThan(100);
+    const initial = await page.evaluate(() => window.__comparisonOcean!.identity());
+    for (const preset of ['dawn-haze', 'sunset-warm', 'overcast', 'storm-blue', 'open-sea']) {
+      const old = await page.evaluate(() => window.__comparisonOcean!.history()!.steps);
+      await page.locator('[data-chrome-popover-trigger="environment"]').click();
+      await page.locator(`[data-environment-preset="${preset}"]`).click();
+      await page.waitForFunction(old => (window.__comparisonOcean?.history()?.steps ?? 0) > old, old);
+      const result = await page.evaluate(() => {
+        const ocean = window.__comparisonOcean!;
+        return { generation: ocean.identity().resourceGeneration, ibl: ocean.features().ibl };
+      });
+      expect(result).toEqual({ generation: initial.resourceGeneration, ibl: true });
+    }
+    expect(errors).toEqual([]);
+  });
+
   test(`quality changes preserve surface history: ${graphics}`, async ({ page }) => {
     test.setTimeout(90000);
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`/simulations/destroyer?graphics=${graphics}`);
+    await page.waitForFunction(() => (window.__comparisonOcean?.identity().frames ?? 0) > 5);
+    await startMarineLesson(page);
     await page.waitForFunction(() => (window.__comparisonOcean?.identity().time ?? 0) > 2);
     const before = await page.evaluate(() => window.__comparisonOcean!.identity());
     const histories = await page.evaluate(async () => Promise.all([
@@ -65,6 +117,7 @@ for (const graphics of ['webgl', 'webgpu'] as const) {
     for (const tier of ['low', 'medium', 'high']) {
       await page.getByRole('button', { name: '画质档位', exact: true }).click();
       await page.locator(`[data-quality-tier="${tier}"]`).click();
+      await expect(page.locator('[data-scene-quality-tier]').first()).toHaveAttribute('data-scene-quality-tier', tier);
       await page.waitForFunction(({ time, generation }) => {
         const current = window.__comparisonOcean?.identity();
         return current && current.time > time && current.resourceGeneration === generation;

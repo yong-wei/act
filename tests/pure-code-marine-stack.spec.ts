@@ -2,8 +2,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
+import type {} from '../src/app/simulations/fft-ocean-comparison/comparison-client';
+import type {} from '../src/resources/simulations/ship-model-preview';
 
-const ARTIFACT_DIR = path.join(process.cwd(), 'artifacts/pure-code-marine-stack');
+const ARTIFACT_DIR = process.env.MARINE_QA_OUTPUT_DIR || path.join(process.cwd(), 'artifacts/pure-code-marine-stack');
 const BENCHMARK_DIR = path.join(ARTIFACT_DIR, 'benchmark');
 const SCREENSHOT_DIR = path.join(ARTIFACT_DIR, 'screenshots');
 
@@ -127,6 +129,61 @@ test.describe('pure-code marine stack dual-backend & visual acceptance', () => {
     expect(ledger.pageErrors).toEqual([]);
     mkdirSync(SCREENSHOT_DIR, { recursive: true });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'home-dynamic.png') });
+  });
+
+  test('homepage pauses WebGL and the carousel out of view, then reuses one canvas across ships', async ({ page }) => {
+    const ledger = attachLedgers(page);
+    await page.route('/api/platform/settings', route =>
+      route.fulfill({ json: { homeDynamicModelEnabled: true } }),
+    );
+    await page.addInitScript(() => {
+      const proto = WebGL2RenderingContext.prototype;
+      const original = proto.drawElements;
+      proto.drawElements = function (...args) {
+        const canvas = this.canvas;
+        if (canvas instanceof HTMLCanvasElement) {
+          const observed = canvas as HTMLCanvasElement & { modelDraws?: number };
+          observed.modelDraws = (observed.modelDraws ?? 0) + 1;
+        }
+        return original.apply(this, args);
+      };
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const host = page.locator('[data-home-ship-preview]');
+    await host.scrollIntoViewIfNeeded();
+    const fresh = () => page.waitForFunction(() => window.__homeShipPreviewPerf?.ready === true);
+    await fresh();
+    const canvas = await host.locator('canvas').elementHandle();
+    if (!canvas) throw new Error('Missing ship canvas');
+    const draws = () => canvas.evaluate(node => (node as HTMLCanvasElement & { modelDraws?: number }).modelDraws ?? 0);
+    await expect.poll(draws).toBeGreaterThan(0);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(host).toHaveAttribute('data-home-ship-preview', 'paused');
+    await page.waitForTimeout(200);
+    const before = await draws();
+    const currentShip = await page.evaluate(() => window.__homeShipPreviewPerf!.logicalId);
+    await page.waitForTimeout(6250);
+    expect(await draws()).toBe(before);
+    expect(await page.evaluate(() => window.__homeShipPreviewPerf!.logicalId)).toBe(currentShip);
+    await host.scrollIntoViewIfNeeded();
+    await expect(host).toHaveAttribute('data-home-ship-preview', 'active');
+    await expect.poll(draws).toBeGreaterThan(before);
+    const menu = page.locator('[data-commercial-entry-intent-map="homepage"]');
+    for (const [label, id] of [
+      ['MSC 集装箱船航速与准点', 'container'],
+      ['天鲸号挖泥船动力定位', 'dredger'],
+      ['爱达·魔都号邮轮横摇控制', 'luxury-liner'],
+    ]) {
+      await menu.getByRole('button', { name: label }).click();
+      await host.scrollIntoViewIfNeeded();
+      await page.waitForFunction(id => window.__homeShipPreviewPerf?.ready && window.__homeShipPreviewPerf.logicalId === id, id);
+      expect(await canvas.evaluate(node => node.isConnected)).toBe(true);
+    }
+    const text = await host.innerText();
+    expect(text).not.toContain('加载失败');
+    expect(ledger.glbUrls).toEqual([]);
+    expect(ledger.sceneWebpUrls).toEqual([]);
+    expect(ledger.pageErrors).toEqual([]);
   });
 
   test('network-check stays non-3D diagnostic page with zero GLBs', async ({ page }) => {

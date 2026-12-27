@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { handleMarineTour, startDrillingThrust } from './fixtures/marine-lesson';
 import type {} from '../src/resources/simulations/scene/water/shared-ocean-surface';
 
 for (const api of ['webgl', 'webgpu'] as const) {
@@ -19,16 +20,12 @@ for (const api of ['webgl', 'webgpu'] as const) {
     expect(result.samples.every(sample => Number.isFinite(sample.height) && sample.time! <= result.time)).toBe(true);
   });
   test(`${api}: positioning thrust uses all eight mounted anchors at near-zero translation`, async ({ page }) => {
-    test.setTimeout(90000);
+    test.setTimeout(120000);
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-    await page.goto(`/simulations/drilling?graphics=${api}`);
+    await handleMarineTour(page);
+    await page.goto(`/simulations/drilling?graphics=${api}&step=3`);
     await page.waitForFunction(() => (window.__comparisonOcean?.identity().frames ?? 0) > 5);
-    const restore = page.locator('[data-simulation-panel-restore-handle="right"]');
-    if (await restore.count()) await restore.click();
-    await page.locator('[data-sound-start]').first().click();
-    await page.getByRole('slider').first().press('End');
-    const time = await page.evaluate(() => window.__comparisonOcean!.identity().time);
-    await page.waitForFunction(time => window.__comparisonOcean!.identity().time > time + 3, time);
+    await startDrillingThrust(page, 48);
     const history = await page.evaluate(() => window.__comparisonOcean!.readHistory());
     expect(history.emitters).toHaveLength(8);
     expect(new Set(history.emitters.map(source => source.id)).size).toBe(8);

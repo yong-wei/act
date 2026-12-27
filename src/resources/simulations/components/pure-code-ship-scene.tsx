@@ -13,13 +13,11 @@ import {
   type PureShipTelemetryPatch,
 } from '../pure-code-ships/loader';
 import {
-  ACTUATOR_NAME_RE,
-  SHELL_NAME_RE,
   classifyShipMeshRenderPolicy,
   isNodeShellCandidate,
-  isTeachingInternalNode,
   type ShipMeshRenderPolicy,
 } from '../pure-code-ships/ship-mesh-policy';
+import { prepareShipForRendering, updateProjectedShipDetail } from '../pure-code-ships/ship-render-policy';
 import { useOptionalTeachingAnnotations } from '../scene/annotations';
 import {
   createFocusHighlightSession,
@@ -58,9 +56,6 @@ const DESTROYER_SHOWCASE_IDS = [
 
 export { classifyShipMeshRenderPolicy, type ShipMeshRenderPolicy };
 
-const _POLICY_SYMBOLS_KEEP = [ACTUATOR_NAME_RE, SHELL_NAME_RE];
-void _POLICY_SYMBOLS_KEEP;
-
 export function PureCodeShipScene({
   logicalId,
   simRef,
@@ -90,12 +85,14 @@ export function PureCodeShipScene({
   onAssemblyReadyRef.current = onAssemblyReady;
   const telemetryPayloadRef = useRef<PureShipTelemetryPatch>({});
   const thrustersBufferRef = useRef<Array<{ id: number; azimuthDeg: number; rpm: number }>>([]);
+  const detailRef = useRef<typeof tier | undefined>(undefined);
   const elapsedRef = useRef(0);
   const lastAttainedRef = useRef(0);
   const showcaseRef = useRef<{ id: string; elapsed: number; duration: number } | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    detailRef.current = undefined;
     let mounted: PureCodeShipAssembly | null = null;
     setAssembly(null);
     elapsedRef.current = 0;
@@ -105,50 +102,25 @@ export function PureCodeShipScene({
     void loadPureCodeShip(logicalId, {
       qualityTier: tierRef.current,
       includeTeachingInternals: allowTeachingInternals,
-    })
+    }, controller.signal)
       .then((loaded) => {
-        if (cancelled) {
+        if (controller.signal.aborted) {
           loaded.dispose();
           return;
         }
-        loaded.root.traverse((obj) => {
-          const mesh = obj as THREE.Mesh;
-          if (obj instanceof THREE.Mesh || mesh.isMesh === true) {
-            const isInternal = isTeachingInternalNode(mesh);
-            const policy = classifyShipMeshRenderPolicy(mesh);
-            obj.userData.__baseCastShadow = policy.castShadow;
-            mesh.castShadow = policy.castShadow;
-            mesh.receiveShadow = !isInternal;
-            const isBatchedStatic = /^Batched(?:Static|Shell)\./.test(mesh.name || '');
-            if (isBatchedStatic && mesh.geometry && !mesh.geometry.boundingSphere) {
-              mesh.geometry.computeBoundingSphere();
-            }
-            const sphere = mesh.geometry?.boundingSphere;
-            if (isBatchedStatic && sphere && Number.isFinite(sphere.radius) && sphere.radius > 0) {
-              mesh.frustumCulled = true;
-            } else {
-              mesh.frustumCulled = false;
-            }
-            if (policy.skipReflection) {
-              obj.userData.marineSkipReflection = true;
-            } else {
-              delete obj.userData.marineSkipReflection;
-            }
-          }
-        });
-        loaded.rig.setQualityTier(tierRef.current);
+        prepareShipForRendering(loaded);
         setTeachingInternalsVisible(loaded, effectiveXRayRef.current);
         mounted = loaded;
         setAssembly(loaded);
       })
       .catch((err) => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           console.error(`[pure-code-ship] failed to load "${logicalId}":`, err);
         }
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
       if (mounted) {
         mounted.dispose();
         mounted = null;
@@ -157,6 +129,7 @@ export function PureCodeShipScene({
   }, [logicalId, allowTeachingInternals]);
 
   useEffect(() => {
+    detailRef.current = undefined;
     assembly?.rig.setQualityTier(tier);
   }, [assembly, tier]);
 
@@ -250,6 +223,9 @@ export function PureCodeShipScene({
 
   useFrame((state, delta) => {
     if (!assembly) return;
+    detailRef.current = updateProjectedShipDetail(
+      assembly, state.camera, state.gl.domElement.height, tier, detailRef.current, effectiveXRay,
+    );
     // 在调用 applyTelemetry 前先还原未故障的聚焦自发光基线，确保船模 rig 捕获故障基准时不被青蓝脉冲污染
     focusSessionRef.current?.restoreBaseline();
     const sim = simRef.current;
@@ -315,6 +291,7 @@ export function PureCodeShipScene({
     patch.rudderDeg = sim.rudderDeg;
     patch.rudderPortDeg = sim.rudderPortDeg;
     patch.rudderStarboardDeg = sim.rudderStarboardDeg;
+    patch.propRpm = sim.propRpm;
     patch.propPortRpm = sim.propPortRpm ?? podPort?.rpm;
     patch.propStarboardRpm = sim.propStarboardRpm ?? podStbd?.rpm;
     patch.ambientActive = sim.ambientActive ?? true;

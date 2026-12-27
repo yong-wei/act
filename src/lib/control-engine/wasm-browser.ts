@@ -98,7 +98,9 @@ const prefix = '/model-releases/semisub-981-hydrodynamics/v5.0.0';
 const pending = new Map<string, Promise<Uint8Array<ArrayBuffer>>>();
 
 export async function fetchVesselWaveAsset(asset: VesselWaveAsset): Promise<Uint8Array<ArrayBuffer>> {
-  const urls = asset.localFirst ? [`/assets${asset.path}`, `https://${STATIC_HOSTNAME}${asset.path}`]
+  // 校内与云端沿用既有分发策略。本机预览优先读取镜像内的同版文件，避免在环回域上等待跨域失败。
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname ?? '');
+  const urls = asset.localFirst || loopback ? [`/assets${asset.path}`, `https://${STATIC_HOSTNAME}${asset.path}`]
     : [`https://${STATIC_HOSTNAME}${asset.path}`, `/assets${asset.path}`];
   for (const url of urls) {
     let timeoutSignal: TimeoutSignalHandle | null = null;

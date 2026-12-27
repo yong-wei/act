@@ -1,5 +1,5 @@
 'use client';
-import { MarineGrid as Grid } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
 
 /**
@@ -501,7 +501,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
   const [frame, setFrame] = useState<VesselSessionFrame | null>(null);
   const [trail, setTrail] = useState<Vector2[]>([]);
   const [cameraMode, setCameraMode] = useState('chase');
-  const [showGrid, setShowGrid] = useState(true);
+  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [resetCount, setResetCount] = useState(0);
   const [viewResetCount, setViewResetCount] = useState(0);
   const [speedScale, setSpeedScale] = useState(8);
@@ -515,6 +515,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
   const sceneTheme = useSimulationSceneTheme();
 
   const handleHeroIntroComplete = useCallback(() => {
+    finishGridIntro();
     if (typeof window === 'undefined') return;
     if (new URLSearchParams(window.location.search).get('embed') === '1') return;
     let stored: string | null = null;
@@ -526,7 +527,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
     if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
       setOnboardingOpen(true);
     }
-  }, []);
+  }, [finishGridIntro]);
 
   const syncLivePose = useCallback((next: VesselSessionFrame) => {
     livePoseRef.current = {
@@ -703,7 +704,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
           )} />
         <CameraViewSwitcher currentMode={cameraMode} onModeChange={setCameraMode}
           onViewReset={() => setViewResetCount((value) => value + 1)} views={CAMERA_SHOT_VIEWS}
-          gridEnabled={showGrid} onToggleGrid={() => setShowGrid((value) => !value)} speedScale={speedScale}
+          gridEnabled={showGrid} onToggleGrid={toggleGrid} speedScale={speedScale}
           onSpeedChange={setSpeedScale} maxSpeedScale={8} actualSpeedScale={actualSpeedScale}
           fastComputeMode={fastComputeMode} onToggleFastCompute={toggleFastComputeMode}
           className={simulationUi.cameraSwitcherPosition} />

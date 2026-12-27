@@ -4,18 +4,20 @@
  * 055 型驱逐舰（101 南昌舰）纯代码 QA 验收页。
  *
  * 不进入任何导航；仅供 Playwright / 人工验收：
- * - 加载纯代码 `type055@v2.3.0` 并按 `?lod=0|1|2` 映射至 `high|medium|low`；
+ * - 加载纯代码 `type055@v2.4.1` 并按 `?lod=0|1|2` 映射至 `high|medium|low`；
  * - 首屏不自动启动武器/弹药演示，仅通过 `window.__type055Qa` 按需触发；
  * - 完整保持包围盒入镜检查、语义关节采样、程序化标识材质检查与零 GLB 模型请求。
  */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { prepareShipForRendering } from '@/resources/simulations/pure-code-ships/ship-render-policy';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 
 import {
   loadPureCodeShip,
+  pureCodeShipUrl,
   type PureCodeShipAssembly,
   type PureShipQualityTier,
 } from '@/resources/simulations/pure-code-ships/loader';
@@ -147,34 +149,32 @@ function QaPureCodeShip({
   const activeClipRef = useRef<string | null>(null);
   const activeDemoRef = useRef<string | null>(null);
   const elapsedRef = useRef(0);
-  const shipUrl = `pure-code://type055@v2.3.0?tier=${tier}`;
+  const shipUrl = `${pureCodeShipUrl('destroyer')}?tier=${tier}`;
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     let mounted: PureCodeShipAssembly | null = null;
     setAssembly(null);
     activeClipRef.current = null;
     elapsedRef.current = 0;
 
-    void loadPureCodeShip('destroyer', { qualityTier: tier })
+    void loadPureCodeShip('destroyer', { qualityTier: tier }, controller.signal)
       .then((loaded) => {
-        if (cancelled) {
+        if (controller.signal.aborted) {
           loaded.dispose();
           return;
         }
-        loaded.root.traverse((child) => {
-          if (child instanceof THREE.Mesh) child.frustumCulled = false;
-        });
+        prepareShipForRendering(loaded);
         loaded.rig.setQualityTier(tier);
         mounted = loaded;
         setAssembly(loaded);
       })
       .catch((error) => {
-        console.error('[type055-qa] pure-code load failed:', error);
+        if (!controller.signal.aborted) console.error('[type055-qa] pure-code load failed:', error);
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
       mounted?.dispose();
       mounted = null;
     };

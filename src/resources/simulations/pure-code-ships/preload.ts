@@ -1,3 +1,4 @@
+import type { PureCodeShipAssembly, PureShipBuildOptions } from './v2.4.1/runtime/index';
 import type { SimulationModelId } from '@/lib/browser-delivery/types';
 
 export type PureCodeShipId =
@@ -23,22 +24,29 @@ export function resolvePureCodeShipId(logicalId: SimulationModelId): PureCodeShi
   return PURE_SHIP_ID_BY_LOGICAL_ID[logicalId];
 }
 
-export async function preloadPureCodeShipModule(logicalId: SimulationModelId): Promise<unknown> {
+type Factory = (options?: PureShipBuildOptions) => PureCodeShipAssembly;
+
+// All imports stay literal so a route can warm exactly one factory. Share code
+// promises only. Mutable assemblies and texture lifetimes belong to each mount.
+const factories: Record<PureCodeShipId, () => Promise<Factory>> = {
+  type055: () => import('./v2.4.1/runtime/type055.mjs').then((m) => m.createPureType055Ship),
+  'adora-magic-city': () => import('./v2.4.1/runtime/adora-magic-city.mjs').then((m) => m.createPureAdoraShip),
+  'xue-long-2': () => import('./v2.4.1/runtime/xue-long-2.mjs').then((m) => m.createPureXuelong2Ship),
+  'lng-changheng': () => import('./v2.4.1/runtime/lng-changheng.mjs').then((m) => m.createPureLngShip),
+  'msc-tessa': () => import('./v2.4.1/runtime/msc-tessa.mjs').then((m) => m.createPureMscTessaShip),
+  tianjing: () => import('./v2.4.1/runtime/tianjing.mjs').then((m) => m.createPureTianjingShip),
+  'hysy981-blender': () => import('./v2.4.1/runtime/hysy981-blender.mjs').then((m) => m.createPureHysy981Ship),
+};
+const modules = new Map<PureCodeShipId, Promise<Factory>>();
+
+export function preloadPureCodeShipModule(logicalId: SimulationModelId): Promise<Factory> {
   const shipId = resolvePureCodeShipId(logicalId);
-  switch (shipId) {
-    case 'type055':
-      return import('./v2.3.0/runtime/type055.mjs');
-    case 'adora-magic-city':
-      return import('./v2.3.0/runtime/adora-magic-city.mjs');
-    case 'xue-long-2':
-      return import('./v2.3.0/runtime/xue-long-2.mjs');
-    case 'lng-changheng':
-      return import('./v2.3.0/runtime/lng-changheng.mjs');
-    case 'msc-tessa':
-      return import('./v2.3.0/runtime/msc-tessa.mjs');
-    case 'tianjing':
-      return import('./v2.3.0/runtime/tianjing.mjs');
-    case 'hysy981-blender':
-      return import('./v2.3.0/runtime/hysy981-blender.mjs');
-  }
+  const cached = modules.get(shipId);
+  if (cached) return cached;
+  const pending = factories[shipId]().catch((error) => {
+    modules.delete(shipId);
+    throw error;
+  });
+  modules.set(shipId, pending);
+  return pending;
 }

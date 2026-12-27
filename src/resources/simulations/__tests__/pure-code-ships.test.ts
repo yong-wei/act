@@ -14,6 +14,7 @@ import {
   PURE_CODE_SHIP_MANIFESTS,
   PURE_SHIP_ID_BY_LOGICAL_ID,
   getPureCodeShipManifest,
+  pureCodeShipUrl,
   loadPureCodeShip,
   setTeachingInternalsVisible,
 } from '../pure-code-ships/loader';
@@ -24,21 +25,24 @@ import {
 } from '../pure-code-ships/ship-mesh-policy';
 
 const ROOT = process.cwd();
-const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.3.0');
+const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.4.1');
 
 function sha256File(filePath: string): string {
   return createHash('sha256').update(readFileSync(filePath)).digest('hex');
 }
 
-describe('vendored pure-code-ships v2.3.0 integration', () => {
-  it('covers all seven SimulationModelId routes and matches v2.3.0 release checksums', () => {
+describe('vendored pure-code-ships v2.4.1 integration', () => {
+  it('covers all seven SimulationModelId routes and matches v2.4.1 release checksums', () => {
     const logicalIds = Object.keys(SIMULATION_MODEL_REGISTRY).sort() as SimulationModelId[];
     expect(Object.keys(PURE_SHIP_ID_BY_LOGICAL_ID).sort()).toEqual(logicalIds);
-    expect(PURE_CODE_SHIPS_VERSION).toBe('v2.3.0');
+    expect(PURE_CODE_SHIPS_VERSION).toBe('v2.4.1');
+    for (const id of logicalIds as SimulationModelId[]) {
+      expect(pureCodeShipUrl(id)).toBe(`pure-code://${getPureCodeShipManifest(id).metadata.shipId}@v2.4.1`);
+    }
 
     expect(existsSync(RELEASE_DIR)).toBe(true);
     const release = JSON.parse(readFileSync(path.join(RELEASE_DIR, 'release.json'), 'utf8'));
-    expect(release.version).toBe('2.3.0');
+    expect('v' + release.version).toBe(PURE_CODE_SHIPS_VERSION);
     expect(release.ships).toHaveLength(7);
 
     const shaLines = readFileSync(path.join(RELEASE_DIR, 'SHA256SUMS'), 'utf8')

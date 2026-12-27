@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -88,7 +88,10 @@ describe('sample experiment quality wiring', () => {
     const post = readFileSync(
       path.join(process.cwd(), 'src/resources/simulations/scene/post/scene-post-effects.tsx'), 'utf8'
     );
-    expect(post).toContain('@react-three/postprocessing');
+    expect(post).toContain('if (!params.postEnabled) return null');
+    expect(post).toContain('new RenderPipeline(renderer)');
+    expect(post).toContain('bundle.pipeline.render()');
+    expect(post).toContain('else renderer.render(scene, camera)');
   });
 });
 
@@ -99,7 +102,9 @@ describe('model optimization pipeline', () => {
     expect(pkg.scripts.build).not.toContain('models:produce');
     expect(pkg.scripts.build).toContain('models:validate');
     expect(pkg.scripts['models:produce']).toContain('tools/glb-model-optimizer');
-    expect(pkg.scripts['models:validate']).toContain('validate-optimized-models.mjs');
+    expect(pkg.scripts['models:validate']).toContain('validate-pure-code-ships.mjs');
+    const ci = readFileSync(path.join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
+    expect(ci).toContain('validate-optimized-models.mjs');
     expect(rootDependencies).not.toHaveProperty('@gltf-transform/core');
     expect(rootDependencies).not.toHaveProperty('@gltf-transform/extensions');
     expect(rootDependencies).not.toHaveProperty('@gltf-transform/functions');
@@ -121,29 +126,17 @@ describe('model optimization pipeline', () => {
     expect(syncScript).toContain('public/assets/models-opt');
   });
 
-  it('uses independently produced meshopt assets and wires the decoder at runtime', () => {
-    const simulationDirectory = path.join(process.cwd(), 'src/resources/simulations/simulations');
-    const runtimeSources = readdirSync(simulationDirectory)
-      .filter((name) => name.endsWith('.tsx'))
-      .map((name) => readFileSync(path.join(simulationDirectory, name), 'utf8'))
-      .join('\n');
-    const modelNames = readdirSync(path.join(process.cwd(), 'public/assets'))
-      .filter((name) => name.endsWith('.glb'));
-
-    const registry = readFileSync(
-      path.join(process.cwd(), 'src/lib/browser-delivery/registry.generated.ts'), 'utf8'
-    );
-    for (const modelName of modelNames) {
-      expect(registry).toContain(`/assets/models-opt/${modelName}`);
-      expect(runtimeSources).toContain('resolveRegisteredSimulationModel');
+  it('mounts pure-code assemblies on all seven routes without loading a GLB decoder', () => {
+    const root = path.join(process.cwd(), 'src/resources/simulations');
+    const sources = ['container', 'cruise', 'dredger', 'icebreaker', 'lng', 'drilling', 'destroyer'];
+    for (const ship of sources) {
+      const source = readFileSync(path.join(root, 'simulations', `${ship}-simulation.tsx`), 'utf8');
+      expect(source, ship).toContain(ship === 'destroyer' ? '<PureCodeShipScene' : '<VersionedFleetShip');
+      expect(source, ship).not.toMatch(/\b(?:useGLTF|VersionedShipModel)\b|\.glb\b/i);
     }
-
-    const destroyer = readFileSync(
-      path.join(simulationDirectory, 'destroyer-simulation.tsx'), 'utf8'
-    );
-    expect(destroyer).toContain("resolveRegisteredSimulationModel('destroyer')");
-    expect(destroyer).toContain('useGLTF(url, true, true)');
-    expect(destroyer).toContain('VersionedShipModel');
+    const adapter = readFileSync(path.join(root, 'components/versioned-fleet-ship.tsx'), 'utf8');
+    expect(adapter).toContain('<PureCodeShipScene');
+    expect(adapter).not.toContain('useGLTF');
   });
 
   it('keeps the original GLB as a documented fallback when optimization fails', () => {

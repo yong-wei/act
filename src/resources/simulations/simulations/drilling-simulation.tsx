@@ -6,8 +6,9 @@ import { OrbitControls, Html, PerspectiveCamera } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { Anchor, ArrowDownFromLine, Compass, Crosshair, Gauge, Orbit, Target, Video, Waves } from 'lucide-react';
-import { MarineGrid as Grid } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
 import { MarineCanvas } from '../scene/marine-canvas';
+import { vesselWaterlineY } from '../scene/water/water-datum';
 import { MarineWater } from '../scene/water/marine-water';
 import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
 import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
@@ -91,7 +92,7 @@ function DrillingPlatformModel(props: {
         simRef={props.simRef}
         poseRef={props.poseRef}
         position={props.position}
-        waterY={-(props.frame?.truth.position_ned[2] ?? 0)}
+        waterY={vesselWaterlineY(-(props.frame?.truth.position_ned[2] ?? 0))}
         extraEuler={{ x: toRadians(props.frame?.attitudeDeg.pitch ?? 0), z: toRadians(props.frame?.attitudeDeg.roll ?? 0) }}
         headingRad={props.heading}
         sceneLengthMeters={HYSY981_PLATFORM_PARAMS.LENGTH}
@@ -718,7 +719,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   const [frame, setFrame] = useState<VesselSessionFrame | null>(null);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
   const [cameraMode, setCameraMode] = useState('chase');
-  const [showGrid, setShowGrid] = useState(true);
+  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [showWellheadEnvelope, setShowWellheadEnvelope] = useState(true);
   const [speedScale, setSpeedScale] = useState(8);
   const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
@@ -733,6 +734,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   const sceneTheme = useSimulationSceneTheme();
 
   const handleHeroIntroComplete = useCallback(() => {
+    finishGridIntro();
     if (typeof window === 'undefined') return;
     let stored: string | null = null;
     try {
@@ -743,12 +745,12 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
       setOnboardingOpen(true);
     }
-  }, []);
+  }, [finishGridIntro]);
   const platformStateRef = useRef<PlatformViewState>({ x: 0, y: 0, psi: 0, u: 0, v: 0, thrusters: [] });
   const livePoseRef = useRef<FleetShipLivePose>({
     position: { x: 0, z: 0 },
     headingRad: 0,
-    waterY: 0,
+    waterY: vesselWaterlineY(),
     pitchRad: 0,
     rollRad: 0,
   });
@@ -792,7 +794,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     livePoseRef.current = {
       position: { x: current.truth.position_ned[0], z: current.truth.position_ned[1] },
       headingRad,
-      waterY: -current.truth.position_ned[2],
+      waterY: vesselWaterlineY(-current.truth.position_ned[2]),
       pitchRad: toRadians(current.attitudeDeg.pitch),
       rollRad: toRadians(current.attitudeDeg.roll),
     };
@@ -945,7 +947,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
         onViewReset={() => setViewResetCount((previous) => previous + 1)}
         views={CAMERA_SHOT_VIEWS}
         gridEnabled={showGrid}
-        onToggleGrid={() => setShowGrid((previous) => !previous)}
+        onToggleGrid={toggleGrid}
         speedScale={speedScale}
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}

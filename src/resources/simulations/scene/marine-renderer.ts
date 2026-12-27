@@ -36,7 +36,28 @@ export function marineRendererIdentity(renderer: WebGPURenderer) {
   return identities.get(renderer) ?? { api: marineBackendName(renderer.backend), hardware: null };
 }
 
-export async function createMarineRenderer(canvas: HTMLCanvasElement, api: MarineGraphicsApi) {
+// Fiber 会在上一轮异步 configure 尚未完成时因布局变化再次 configure。
+// 多个设备若先后写入同一 canvas，晚到的场景会覆盖已挂载的船体。
+const canvasRenderers = new WeakMap<HTMLCanvasElement, {
+  api: MarineGraphicsApi; ready: Promise<WebGPURenderer>;
+}>();
+
+export function createMarineRenderer(canvas: HTMLCanvasElement, api: MarineGraphicsApi): Promise<WebGPURenderer> {
+  const active = canvasRenderers.get(canvas);
+  if (active) {
+    if (active.api !== api) return Promise.reject(new Error('切换图形接口需要新的画布。'));
+    return active.ready;
+  }
+  const forget = () => {
+    if (canvasRenderers.get(canvas)?.ready === ready) canvasRenderers.delete(canvas);
+  };
+  const ready = initializeRenderer(canvas, api, forget);
+  canvasRenderers.set(canvas, { api, ready });
+  void ready.catch(forget);
+  return ready;
+}
+
+async function initializeRenderer(canvas: HTMLCanvasElement, api: MarineGraphicsApi, forget: () => void) {
   let device: RendererDevice | undefined;
   let hardware: string | null = null;
   if (api === 'webgpu') {
@@ -52,18 +73,32 @@ export async function createMarineRenderer(canvas: HTMLCanvasElement, api: Marin
     device = await initializeWithinDeadline(adapter.requestDevice({ requiredFeatures: [...adapter.features] }),
       (lateDevice) => lateDevice.destroy());
   }
-  const renderer = new WebGPURenderer({ canvas, device, forceWebGL: api === 'webgl', antialias: true });
+  let renderer: WebGPURenderer;
+  try {
+    renderer = new WebGPURenderer({ canvas, device, forceWebGL: api === 'webgl', antialias: true });
+  } catch (error) {
+    device?.destroy();
+    throw error;
+  }
   const release = renderer.dispose.bind(renderer);
   let disposed = false;
   renderer.dispose = () => {
     if (disposed) return;
     disposed = true;
+    forget();
     renderer.onDeviceLost = () => {};
-    release();
-    // Three.js 不销毁外部传入的 device，由创建它的适配器负责释放。
-    device?.destroy();
     identities.delete(renderer);
+    try {
+      release();
+    } finally {
+      // Three.js 不销毁外部传入的 device，由创建它的适配器负责释放。
+      device?.destroy();
+    }
   };
+  // Fiber 卸载根节点时调用此可选清理入口。开发模式的模拟卸载不能销毁仍在用的画布。
+  Object.assign(renderer, { forceContextLoss: () => {
+    if (!canvas.isConnected) renderer.dispose();
+  } });
   try {
     await initializeWithinDeadline(renderer.init(), () => release());
     const backend = marineBackendName(renderer.backend);

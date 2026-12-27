@@ -5,6 +5,8 @@ import { Line as LegacyLine, type LineProps } from '@react-three/drei';
 import { Line2NodeMaterial } from 'three/webgpu';
 import { Line2 } from 'three/addons/lines/webgpu/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineSegments2 } from 'three/addons/lines/webgpu/LineSegments2.js';
 
 function flattenLinePoints(points: LineProps['points']): number[] {
   return points.flatMap((point) =>
@@ -16,7 +18,7 @@ function flattenLinePoints(points: LineProps['points']): number[] {
   );
 }
 
-function NodeLine({ points, color = 'white', lineWidth = 1, dashed = false, dashSize = 1, gapSize = 1, opacity = 1, transparent = false, ...props }: LineProps) {
+function NodeLine({ points, segments = false, color = 'white', lineWidth = 1, dashed = false, dashSize = 1, gapSize = 1, opacity = 1, transparent = false, ...props }: LineProps) {
   const material = useMemo(() => new Line2NodeMaterial({
     color,
     linewidth: lineWidth,
@@ -41,12 +43,20 @@ function NodeLine({ points, color = 'white', lineWidth = 1, dashed = false, dash
   const line = useMemo(() => {
     const coordinates = flattenLinePoints(points);
     if (coordinates.length < 6 || !coordinates.every(Number.isFinite)) return null;
+    if (segments) {
+      if (coordinates.length % 6 !== 0) return null;
+      const geometry = new LineSegmentsGeometry();
+      geometry.setPositions(coordinates);
+      const next = new LineSegments2(geometry, material);
+      if (dashed) next.computeLineDistances();
+      return next;
+    }
     const geometry = new LineGeometry();
     geometry.setPositions(coordinates);
     const next = new Line2(geometry, material);
     next.computeLineDistances();
     return next;
-  }, [points, material]);
+  }, [points, material, segments, dashed]);
   useEffect(() => () => { line?.geometry.dispose(); }, [line]);
 
   if (!line) return null;

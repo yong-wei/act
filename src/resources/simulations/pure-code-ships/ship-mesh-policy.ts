@@ -51,10 +51,10 @@ export function classifyShipMeshRenderPolicy(obj: THREE.Object3D): ShipMeshRende
     return { castShadow: false, skipReflection: true };
   }
   const name = obj.name || '';
-  if (FINE_OUTFITTING_NAME_RE.test(name)) {
+  if (obj.userData.marineDetail || FINE_OUTFITTING_NAME_RE.test(name) || /^Cargo\.marks\./.test(name)) {
     return { castShadow: false, skipReflection: true };
   }
-  if (SHELL_NAME_RE.test(name)) {
+  if (SHELL_NAME_RE.test(name) || /^Cargo\.instances\.exterior\./.test(name)) {
     return { castShadow: true, skipReflection: false };
   }
   const tris = estimateMeshTriangleCount(obj);

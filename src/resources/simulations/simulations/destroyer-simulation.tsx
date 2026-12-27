@@ -1,5 +1,6 @@
 'use client';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
+import { useMarineGridVisibility } from '../scene/lines/marine-grid';
 
 /**
  * 055型驱逐舰航向控制仿真
@@ -14,6 +15,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { ArrowDownFromLine, Compass, Crosshair, Orbit, Video } from 'lucide-react';
 import { MarineCanvas } from '../scene/marine-canvas';
+import { vesselWaterlineY } from '../scene/water/water-datum';
 import { MarineWater } from '../scene/water/marine-water';
 import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
 import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
@@ -25,7 +27,7 @@ import {
   type AttainmentState,
 } from '../lib/heading-attainment';
 import { PureCodeShipScene } from '@/resources/simulations/components/pure-code-ship-scene';
-import { getPureCodeShipManifest, type PureCodeShipAssembly } from '@/resources/simulations/pure-code-ships/loader';
+import { getPureCodeShipManifest, pureCodeShipUrl, type PureCodeShipAssembly } from '@/resources/simulations/pure-code-ships/loader';
 import { TYPE055_NANCHANG_101_V2 } from '@/resources/simulations/model-packages/type055-nanchang-101-v2';
 import { boxProjectsInsideNdc } from '@/resources/simulations/scene/camera';
 import type { VesselSessionFrame } from '@/lib/control-engine/vessel-session';
@@ -160,7 +162,7 @@ function applyPhysicalFrame(sim: SimulationState, frame: VesselSessionFrame) {
   sim.rudderDeg = toDegrees(truth.actuator_states.control_surface_angles_rad[0] ?? 0);
   sim.manualRudderDeg = toDegrees(frame.input.actuators.surfaces[0]?.angle_rad ?? 0);
   sim.speedMps = frame.waterVelocityBody[0];
-  sim.waveY = -truth.position_ned[2];
+  sim.waveY = vesselWaterlineY(-truth.position_ned[2]);
   sim.waveRoll = toRadians(attitudeDeg.roll);
   sim.wavePitch = toRadians(attitudeDeg.pitch);
   sim.physicalQuaternion = truth.quaternion;
@@ -364,26 +366,18 @@ function GridHelper({ simRef, sceneTheme }: { simRef: React.MutableRefObject<Sim
   const gridSize = 100;
   const gridExtent = 50;
 
+  // 保留 100 m 间距、4 m 高程与整格吸附。两端点一组，整面网格共用一次绘制。
   const lines = useMemo(() => {
-    const linePoints: THREE.Vector3[][] = [];
-    const halfExtent = gridExtent / 2;
-    const gridHeight = 4;
-
-    for (let x = -halfExtent; x <= halfExtent; x++) {
-      linePoints.push([
-        new THREE.Vector3(x * gridSize, gridHeight, -halfExtent * gridSize),
-        new THREE.Vector3(x * gridSize, gridHeight, halfExtent * gridSize),
-      ]);
+    const points: THREE.Vector3[] = [];
+    const edge = gridExtent * gridSize / 2;
+    for (let i = 0; i <= gridExtent; i++) {
+      const p = i * gridSize - edge;
+      points.push(
+        new THREE.Vector3(p, 4, -edge), new THREE.Vector3(p, 4, edge),
+        new THREE.Vector3(-edge, 4, p), new THREE.Vector3(edge, 4, p),
+      );
     }
-
-    for (let z = -halfExtent; z <= halfExtent; z++) {
-      linePoints.push([
-        new THREE.Vector3(-halfExtent * gridSize, gridHeight, z * gridSize),
-        new THREE.Vector3(halfExtent * gridSize, gridHeight, z * gridSize),
-      ]);
-    }
-
-    return linePoints;
+    return points;
   }, []);
 
   useFrame(() => {
@@ -396,9 +390,7 @@ function GridHelper({ simRef, sceneTheme }: { simRef: React.MutableRefObject<Sim
 
   return (
     <group ref={gridRef}>
-      {lines.map((points, i) => (
-        <Line name="marine-annotations" key={i} points={points} color={sceneTheme.gridCellColor} lineWidth={1.0} transparent opacity={sceneTheme.gridOpacity} />
-      ))}
+      <Line name="marine-grid" segments points={lines} color={sceneTheme.gridCellColor} lineWidth={1} transparent opacity={sceneTheme.gridOpacity} />
     </group>
   );
 }
@@ -484,7 +476,7 @@ function DestroyerModel({
 
   const manifest = getPureCodeShipManifest('destroyer');
   const scale = shipDimensions.length / (manifest.metadata.loaM || shipDimensions.length);
-  const modelUrl = 'pure-code://type055@v2.3.0';
+  const modelUrl = pureCodeShipUrl('destroyer');
   const designSpeedMps = TYPE055_NANCHANG_101_V2.telemetryScale?.designSpeedMps ?? 15;
 
   const handleAssemblyReady = useCallback((assembly: PureCodeShipAssembly | null) => {
@@ -617,7 +609,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
 
   const [cameraMode, setCameraMode] = useState<string>('chase');
   const [viewResetCount, setViewResetCount] = useState(0);
-  const [showGrid, setShowGrid] = useState(true);
+  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [speedScale, setSpeedScale] = useState(8);
   const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
     running: Boolean(session.course?.running),
@@ -664,7 +656,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     rudderDeg: 0,
     manualRudderDeg: 0,
     speedMps: REF_SPEED,
-    waveY: 0,
+    waveY: vesselWaterlineY(),
     wavePitch: 0,
     waveRoll: 0,
     attainedCount: 0,
@@ -716,7 +708,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
       rudderDeg: toDegrees(frame.truth.actuator_states.control_surface_angles_rad[0] ?? 0),
       manualRudderDeg: toDegrees(frame.input.actuators.surfaces[0]?.angle_rad ?? 0),
       speedMps: frame.waterVelocityBody[0],
-      waveY: -frame.truth.position_ned[2],
+      waveY: vesselWaterlineY(-frame.truth.position_ned[2]),
       wavePitch: toRadians(frame.attitudeDeg.pitch),
       waveRoll: toRadians(frame.attitudeDeg.roll),
       attainedCount: 0,
@@ -861,6 +853,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   }, [session.course?.running, simulationStep, hudFromFrame]);
 
   const handleHeroIntroComplete = useCallback(() => {
+    finishGridIntro();
     if (typeof window === 'undefined') return;
     if (new URLSearchParams(window.location.search).get('embed') === '1') return;
     let stored: string | null = null;
@@ -872,7 +865,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
       setOnboardingOpen(true);
     }
-  }, []);
+  }, [finishGridIntro]);
 
   const destroyerWaveVisual = useMemo(
     () => resolveExperimentWaveVisual(session.course?.configuration ?? activeStep.configuration, 3),
@@ -967,7 +960,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                   onViewReset={() => setViewResetCount((previous) => previous + 1)}
                   views={CAMERA_SHOT_VIEWS}
                   gridEnabled={showGrid}
-                  onToggleGrid={() => setShowGrid((previous) => !previous)}
+                  onToggleGrid={toggleGrid}
                   speedScale={speedScale}
                   onSpeedChange={setSpeedScale}
                   maxSpeedScale={8}

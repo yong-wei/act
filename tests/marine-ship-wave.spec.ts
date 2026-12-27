@@ -9,15 +9,15 @@ test.beforeAll(async () => {
     write: false, minify: true, format: 'esm', platform: 'browser', alias: { '@': path.resolve('src') } });
   bundle = result.outputFiles[0].text;
 });
-async function setup(page: Page, api: 'webgl' | 'webgpu', speed = 12, path: 'straight' | 'circle' = 'straight') {
+async function setup(page: Page, api: 'webgl' | 'webgpu', speed = 12, path: 'straight' | 'circle' = 'straight', forceManual = false) {
   await page.route('**/__ship-wave-probe', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
   await page.route('**/__ship-wave-probe.js', route => route.fulfill({ contentType: 'application/javascript', body: bundle }));
   await page.goto('/__ship-wave-probe');
-  await page.evaluate(async ({ api, speed, path }) => {
+  await page.evaluate(async ({ api, speed, path, forceManual }) => {
     const url = '/__ship-wave-probe.js', probeModule = await import(url);
-    window.__shipHistoryFixture = await probeModule.create(api, speed, path);
+    window.__shipHistoryFixture = await probeModule.create(api, speed, path, forceManual);
     window.__shipHistoryFixture!.setSources(true, false);
-  }, { api, speed, path });
+  }, { api, speed, path, forceManual });
 }
 
 // 独立连续时间积分，只核验首次边缘吸收前的实际压力响应；不复用 GPU 递推。
@@ -30,12 +30,14 @@ function pressureMode(x: number, z: number, time: number) {
     const t = (i + 0.5) * dt, angle = t * 12 / 300;
     const px = 300 * (Math.cos(angle) - 1), pz = 300 * Math.sin(angle);
     const along = -kx * Math.sin(angle) + kz * Math.cos(angle), across = kx * Math.cos(angle) + kz * Math.sin(angle);
-    const force = -k * (12 * 12 * 0.10 / 2) * (2 * Math.PI * 6.3 * 4.6 * 512 * 512 / (768 * 768))
+    // 固定 180 m 参考船，动压系数 0.18，艏、艉压力中心在 0.46 L 和 -0.40 L。
+    // 仍使用连续时间积分独立核对着色器的离散结果。
+    const force = -k * (12 * 12 * 0.18 / 2) * (2 * Math.PI * 6.3 * 4.6 * 512 * 512 / (768 * 768))
       * Math.exp(-0.5 * ((along * 6.3) ** 2 + (across * 4.6) ** 2));
     const phase = -(kx * (px + 384) + kz * (pz + 384));
     const weight = Math.exp(-damping * (time - t)) * Math.sin(omega * (time - t)) / omega * dt;
-    re += force * (0.9 * Math.cos(phase - along * 75.6) + 0.65 * Math.cos(phase + along * 72)) * weight;
-    im += force * (0.9 * Math.sin(phase - along * 75.6) + 0.65 * Math.sin(phase + along * 72)) * weight;
+    re += force * (0.9 * Math.cos(phase - along * 82.8) + 0.65 * Math.cos(phase + along * 72)) * weight;
+    im += force * (0.9 * Math.sin(phase - along * 82.8) + 0.65 * Math.sin(phase + along * 72)) * weight;
   }
   return { re, im };
 }
@@ -101,8 +103,8 @@ for (const api of ['webgl', 'webgpu'] as const) {
       expect(Number.isFinite(late.energy)).toBe(true);
       expect(late.energy).toBeGreaterThan(1e-6);
     });
-    test('zero-speed propulsor wash has its own lifetime and pause never clears history', async ({ page }) => {
-      await setup(page, api, 0);
+    for (const manual of [false, true]) test(`zero-speed propulsor wash decays while stopped and survives pause, manual filtering=${manual}`, async ({ page }) => {
+      await setup(page, api, 0, 'straight', manual);
       await page.evaluate(() => {
         const f = window.__shipHistoryFixture!;
         f.setJets([{ id: 'port', x: -5, z: -40, headingRad: 0, activity: 1, diameterMeters: 4, depthMeters: 2 },

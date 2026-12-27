@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test';
+import { handleMarineTour, setMarineTier, startMarineLesson } from './fixtures/marine-lesson';
 import type {} from '../src/resources/simulations/simulations/destroyer-simulation';
 
 for (const api of ['webgl', 'webgpu']) {
-  test(`${api}: paused propeller phase survives a prepared LOD replacement`, async ({ page }) => {
+  test(`${api}: paused propeller phase survives pure-code quality changes`, async ({ page }) => {
     test.setTimeout(90000);
+    await handleMarineTour(page);
     await page.goto(`/simulations/destroyer?graphics=${api}`);
-    await page.getByRole('button', { name: '画质档位', exact: true }).click();
-    await page.locator('[data-quality-tier="low"]').click();
-    await page.waitForFunction(() => window.__destroyerModelVisual?.url.endsWith('ship-lod2.glb'));
+    await page.waitForFunction(() => window.__destroyerModelVisual?.url === 'pure-code://type055@v2.4.1'
+      && window.__destroyerModelVisual.propPortQuat);
+    await setMarineTier(page, 'low');
     const initial = await page.evaluate(() => window.__destroyerModelVisual!.propPortQuat!);
-    const restore = page.locator('[data-simulation-panel-restore-handle="right"]');
-    if (await restore.count()) await restore.click();
-    await page.locator('[data-sound-start]').first().click();
+    await startMarineLesson(page);
     await page.waitForFunction(initial => {
       const current = window.__destroyerModelVisual;
       return current?.advancing && current.propPortQuat && Math.hypot(...current.propPortQuat.map((v, i) => v - initial[i])) > 0.1;
@@ -31,9 +31,9 @@ for (const api of ['webgl', 'webgpu']) {
     const alignment = (a: number[], b: number[]) => Math.abs(a.reduce((sum, value, i) => sum + value * b[i], 0))
       / (Math.hypot(...a) * Math.hypot(...b));
     expect(alignment(before, paused[2])).toBeCloseTo(1, 5);
-    await page.getByRole('button', { name: '画质档位', exact: true }).click();
-    await page.locator('[data-quality-tier="medium"]').click();
-    await page.waitForFunction(() => window.__destroyerModelVisual?.url.endsWith('ship-lod1.glb'));
+    await setMarineTier(page, 'medium');
+    await setMarineTier(page, 'high');
+    expect(await page.evaluate(() => window.__destroyerModelVisual!.url)).toBe('pure-code://type055@v2.4.1');
     const after = (await settledPhase())[3];
     expect(alignment(after, before)).toBeCloseTo(1, 5);
   });

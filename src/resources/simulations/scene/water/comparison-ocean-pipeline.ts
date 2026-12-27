@@ -130,16 +130,19 @@ export function createComparisonOceanPipeline(
     stats: () => ({ frames, readbacks, disposed, generation }),
     run(timeSeconds: number) {
       if (disposed || lastTime === timeSeconds) return;
+      if (isZeroSpectrum && zeroCleared) {
+        lastTime = timeSeconds;
+        frames += 1;
+        return;
+      }
       const previous = renderer.getRenderTarget();
       try {
         if (isZeroSpectrum) {
-          if (!zeroCleared) {
-            pass(clearZero, height);
-            pass(clearZero, dxz);
-            pass(clearZero, packedSurface);
-            pass(clearUp, packedNormal);
-            zeroCleared = true;
-          }
+          pass(clearZero, height);
+          pass(clearZero, dxz);
+          pass(clearZero, packedSurface);
+          pass(clearUp, packedNormal);
+          zeroCleared = true;
           lastTime = timeSeconds;
           frames += 1;
           return;

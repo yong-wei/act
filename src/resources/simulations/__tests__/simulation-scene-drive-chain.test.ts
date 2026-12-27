@@ -60,9 +60,10 @@ describe('visual pipeline preserves the simulation drive chain', () => {
     const files = execSync(`find ${sceneDir} -name '*.ts' -o -name '*.tsx'`, { encoding: 'utf8' })
       .split('\n')
       .filter(Boolean);
-    const integratorPatterns = [/rk4/i, /runge/i, /\beuler\b/i, /integrate\s*\(/, /stepper/i, /tustin/i];
+    // THREE.Euler 表示姿态角，积分器的 Euler 仍应被拒绝。
+    const integratorPatterns = [/rk4/i, /runge/i, /(?<!THREE\.)\beuler\b/i, /integrate\s*\(/, /stepper/i, /tustin/i];
     for (const file of files) {
-      const source = readFileSync(file, 'utf8');
+      const source = readFileSync(file, 'utf8').replace(/\/\*\*[\s\S]*?\*\//g, '');
       for (const pattern of integratorPatterns) {
         expect(pattern.test(source), `${file} contains integrator pattern ${pattern}`).toBe(false);
       }

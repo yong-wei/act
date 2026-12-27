@@ -4,6 +4,7 @@ import {
 } from '../../src/resources/simulations/scene/marine-renderer';
 import { createComparisonOceanPipeline } from '../../src/resources/simulations/scene/water/comparison-ocean-pipeline';
 import { fftOceanStaticSpectrum, fftOceanSnapshot } from '../../src/resources/simulations/scene/water/fft-ocean';
+import { createMarineFarGeometry, createMarineSurfaceGeometry } from '../../src/resources/simulations/scene/water/marine-surface-geometry';
 import { createComparisonWaterMaterial } from '../../src/resources/simulations/scene/water/comparison-water-material';
 import {
   DataTexture,
@@ -11,7 +12,6 @@ import {
   RGBAFormat,
   Scene,
   Mesh,
-  PlaneGeometry,
   OrthographicCamera,
   RenderTarget,
 } from 'three/webgpu';
@@ -24,9 +24,9 @@ export async function probe(api: 'webgl' | 'webgpu') {
   const field = await pipeline.readField();
   const reference = fftOceanSnapshot(spectrum, 2048, 1.25);
   const fftMaxError = Math.max(...field.heights.map((value, i) => Math.abs(value - reference.heights[i])));
-  const tex = (value: number) => {
+  const tex = (value: number, y = 0) => {
     const t = new DataTexture(
-      new Float32Array([value, 0, 0, 1]),
+      new Float32Array([value, y, 0, 1]),
       1,
       1,
       RGBAFormat,
@@ -35,13 +35,15 @@ export async function probe(api: 'webgl' | 'webgpu') {
     t.needsUpdate = true;
     return t;
   };
-  const h = tex(-2),
-    z = tex(0);
+  // 生产路径优先读取打包位移的 Y 通道，单独覆盖 heightTexture 不能构造浪谷。
+  const h = tex(-2), z = tex(0), displacement = tex(0, -2), normal = tex(0, 1);
   const b = createComparisonWaterMaterial({
     pipeline: {
       ...pipeline,
       resolution: 1,
       heightTexture: h,
+      packedSurfaceTexture: displacement,
+      packedNormalTexture: normal,
       displacementXTexture: z,
       displacementZTexture: z,
     },
@@ -55,8 +57,8 @@ export async function probe(api: 'webgl' | 'webgpu') {
     worldSpace: true,
   });
   const s = new Scene(),
-    g = new PlaneGeometry(2048, 2048, 16, 16).rotateX(-Math.PI / 2),
-    fg = new PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2);
+    g = createMarineSurfaceGeometry(2048, 128),
+    fg = createMarineFarGeometry(2048, 128);
   const near = new Mesh(g, b.material),
     far = new Mesh(fg, b.createFarMaterial());
   near.position.y = far.position.y = -1;
@@ -80,6 +82,7 @@ export async function probe(api: 'webgl' | 'webgpu') {
   const result = {
     identity: marineRendererIdentity(r),
     fftMaxError,
+    uncoveredPixels: withFar.filter((a, i) => i % 4 === 3 && a !== 255).length,
     centerWithFar: at(withFar, 32, 32),
     centerWithoutFar: at(withoutFar, 32, 32),
     outsideWithFar: at(withFar, 2, 32),
@@ -94,6 +97,8 @@ export async function probe(api: 'webgl' | 'webgpu') {
   pipeline.dispose();
   h.dispose();
   z.dispose();
+  displacement.dispose();
+  normal.dispose();
   r.dispose();
   return result;
 }

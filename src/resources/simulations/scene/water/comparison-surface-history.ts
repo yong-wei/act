@@ -5,7 +5,7 @@ import { ClampToEdgeWrapping, FloatType, HalfFloatType, LinearFilter, NearestFil
 import { Fn, uv, uniform, texture, vec2, vec4, float, dot, exp, smoothstep, max, abs, mix } from 'three/tsl';
 import { SimulationClock } from '@/lib/simulation/clock';
 import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS } from '../../lib/simulation-timing';
-import { sampleLinearHistory } from './comparison-texture-sampling';
+import { sampleBilinearHistory, sampleLinearHistory } from './comparison-texture-sampling';
 import { FOAM_HALF_LIFE_SECONDS } from './foam-history';
 import { createOceanGpuTransform } from './ocean-gpu-transform';
 import { SHIP_WAVE_DOMAIN_METERS, SHIP_WAVE_RESOLUTION, SHIP_WAVE_MIN_WAVELENGTH_METERS, SHIP_PRESSURE_SPEED_HEAD_SCALE, shipPressureShape } from './ship-wave-config';
@@ -18,6 +18,12 @@ export const SURFACE_FOAM_RESOLUTION = 512;
 export const SURFACE_FOAM_DRIFT = [0.65, 0.22] as const;
 const FOAM_STEP_STRIDE = 4;
 const FOAM_DT = SIMULATION_FIXED_STEP_SECONDS * FOAM_STEP_STRIDE;
+
+export function supportsFloatHistoryFiltering(renderer: WebGPURenderer): boolean {
+  return marineBackendName(renderer.backend) === 'WebGLBackend'
+    ? Boolean((renderer.getContext() as WebGL2RenderingContext).getExtension('OES_texture_float_linear'))
+    : renderer.hasFeature('float32-filterable');
+}
 
 export function createComparisonSurfaceHistory(
   renderer: WebGPURenderer, background: ComparisonOceanPipeline,
@@ -35,12 +41,15 @@ export function createComparisonSurfaceHistory(
   const target = (size: number) => new RenderTarget(size, size, {
     type: FloatType, format: RGBAFormat, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false, stencilBuffer: false,
   });
-  const halfTarget = (size: number) => new RenderTarget(size, size, {
-    type: HalfFloatType, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter,
+  // 历史场每秒反复写回 15 次。保持密度为 32 位，避免逐步损失白沫质量。
+  // 不支持浮点线性过滤的设备按纹素中心采样，再显式插值。
+  const filteredTarget = (size: number, type: typeof HalfFloatType | typeof FloatType) => new RenderTarget(size, size, {
+    type, format: RGBAFormat, minFilter: LinearFilter, magFilter: LinearFilter,
     wrapS: ClampToEdgeWrapping, wrapT: ClampToEdgeWrapping, depthBuffer: false, stencilBuffer: false,
   });
-  const spectral = [target(n), target(n)], foam = [halfTarget(foamN), halfTarget(foamN)], wash = [halfTarget(n), halfTarget(n)];
-  const wake = halfTarget(n), absorbed = target(n);
+  const historyTarget = (size: number) => water.linearHistory ? filteredTarget(size, FloatType) : target(size);
+  const spectral = [target(n), target(n)], foam = [historyTarget(foamN), historyTarget(foamN)], wash = [historyTarget(n), historyTarget(n)];
+  const wake = filteredTarget(n, HalfFloatType), absorbed = target(n);
   const waveInput = texture(spectral[0].texture), foamInput = texture(foam[0].texture), washInput = texture(wash[0].texture);
   const boat = uniform(new Vector4()), vesselSource = uniform(1), naturalSource = uniform(1), pulse = uniform(new Vector4(0, 0, 8, 0));
   const emitters = Array.from({ length: 8 }, () => ({ pose: uniform(new Vector4()), geometry: uniform(new Vector2(3, 2)) }));
@@ -81,7 +90,11 @@ export function createComparisonSurfaceHistory(
   const absorb = material(texture(wake.texture).sample(uv()).mul(exp(smoothstep(256, localDomain / 2,
     max(abs(uv().x.sub(0.5)), abs(uv().y.sub(0.5))).mul(localDomain)).mul(-6))));
   const advect = (input: ReturnType<typeof texture>, at: Node<'vec2'>, size: number, fieldCell: number, diffusivity: number) => {
-    const linear = (p: Node<'vec2'>) => sampleLinearHistory(input, p);
+    // 自然白沫每步漂移仅约百分之一个纹素。硬件插值会把该位移量化为
+    // 1/256 的倍数，连续十秒会漂过半米。仅低频历史更新使用显式插值。
+    const linear = (p: Node<'vec2'>) => input === foamInput || !water.linearHistory
+      ? sampleBilinearHistory(input, p, size)
+      : sampleLinearHistory(input, p);
     const history = linear(at), unit = 1 / size;
     const average = linear(at.add(vec2(unit, 0))).add(linear(at.sub(vec2(unit, 0))))
       .add(linear(at.add(vec2(0, unit)))).add(linear(at.sub(vec2(0, unit)))).mul(0.25);
@@ -162,19 +175,23 @@ export function createComparisonSurfaceHistory(
   const clock = new SimulationClock({ dt, maxSubSteps: SIMULATION_MAX_SUB_STEPS });
   const backgroundIsZeroSpectrum = Boolean((background as { isZeroSpectrum?: boolean }).isZeroSpectrum);
   let steps = 0, requested = 0, waveIndex = 0, foamIndex = 0, washIndex = 0, resolvedWaveStep = 0;
-  let disposed = false, reads = 0, waveStarted = false, washStarted = false, wavePasses = 0, foamEverInjected = false;
+  let disposed = false, reads = 0, waveStarted = false, washStarted = false, wavePasses = 0, foamStarted = false;
   let lastEmitters: readonly MarineFoamEmitter[] = [];
   const resolveWake = () => {
     if (!waveStarted || resolvedWaveStep === steps) return;
     transform.run(spectral[waveIndex], wake); resolvedWaveStep = steps;
   };
   const reset = () => {
+    if (disposed) return;
     const previous = renderer.getRenderTarget();
     try { for (const dest of [...spectral, ...foam, ...wash, wake, absorbed]) draw(clear, dest); }
     finally { renderer.setRenderTarget(previous); }
     foamOrigin.value.set(0, 0); previousFoamOrigin.value.set(0, 0); wakeOrigin.value.set(0, 0); washOrigin.value.set(0, 0); shift.value.set(0, 0);
     steps = 0; requested = 0; resolvedWaveStep = 0; waveIndex = foamIndex = washIndex = 0; clock.reset();
-    waveStarted = washStarted = foamEverInjected = false; wavePasses = 0; lastEmitters = [];
+    waveStarted = washStarted = foamStarted = false;
+    pulse.value.w = 0;
+    wavePasses = 0; lastEmitters = [];
+    water.historyEnabled.value = 0;
     water.wakeTexture.value = wake.texture; water.historyTexture.value = foam[0].texture; water.washTexture.value = wash[0].texture;
   };
   reset();
@@ -183,7 +200,7 @@ export function createComparisonSurfaceHistory(
       wakeOrigin: [wakeOrigin.value.x, wakeOrigin.value.y], waveResolution: n, waveDomainMeters: localDomain, wavePasses,
       vesselSource: vesselSource.value > 0, naturalSource: naturalSource.value > 0 }),
     setSources(vessel: boolean, natural: boolean) { vesselSource.value = Number(vessel); naturalSource.value = Number(natural); },
-    injectFoam(x: number, z: number, radius = 16) { foamEverInjected = true; pulse.value.set(x, z, radius, 30); },
+    injectFoam(x: number, z: number, radius = 16) { foamStarted = true; pulse.value.set(x, z, radius, 30); },
     advance(seconds: number) {
       if (disposed) return;
       if (seconds < requested - 1e-6) reset();
@@ -217,8 +234,9 @@ export function createComparisonSurfaceHistory(
           }
           if (steps % FOAM_STEP_STRIDE === 0) {
             resolveWake(); updateBase(steps * dt); water.time.value = steps * dt;
-            const needFoamPass = naturalSource.value > 0 && (!backgroundIsZeroSpectrum || foamEverInjected);
-            if (needFoamPass) {
+            // 关闭源只停止注入。已有白沫及显式脉冲仍要随流漂移、扩散和消散。
+            foamStarted ||= naturalSource.value > 0 && !backgroundIsZeroSpectrum;
+            if (foamStarted) {
               previousFoamOrigin.value.copy(foamOrigin.value);
               if (options.followFoam && Math.max(Math.abs(pose.x - foamOrigin.value.x), Math.abs(pose.z - foamOrigin.value.y)) > domain / 4) {
                 const foamCell = domain / foamN;
@@ -234,7 +252,9 @@ export function createComparisonSurfaceHistory(
             }
           }
         });
-        resolveWake(); water.historyEnabled.value = 1;
+        resolveWake();
+        // 静水待机没有尾流或白沫时，跳过整屏历史采样。激活后保留历史直至重设，残迹仍正常衰减。
+        water.historyEnabled.value = Number(foamStarted || waveStarted || washStarted);
       } finally { renderer.setRenderTarget(previous); }
     },
     reset,

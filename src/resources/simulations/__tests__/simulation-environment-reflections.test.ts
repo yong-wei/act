@@ -111,8 +111,8 @@ describe('controlled high-tier planar reflection (#2118)', () => {
   it('names overlays with the marine- prefix across the fleet', () => {
     const annotations = readSource('scene/annotations/teaching-annotations.tsx');
     // 公共父组整体命名（含 WorldLabel sprite——逐子件命名会漏新增子件）。
-    expect(annotations).toContain('<group name="marine-annotations" position={[snapshot.x, snapshot.y, snapshot.z]}>');
-    expect(readSource('scene/lines/index.tsx')).toContain('name="marine-trail"');
+    expect(annotations).toMatch(/<group\b[^>]*name="marine-annotations"[^>]*position=\{\[snapshot\.x, snapshot\.y, snapshot\.z\]\}/);
+    expect(readSource('scene/lines/index.tsx')).toContain("line.name = 'marine-trail'");
     for (const sim of ['container', 'cruise', 'lng', 'dredger']) {
       const source = readSource(`simulations/${sim}-simulation.tsx`);
       expect(source, sim).toContain('name="marine-annotations"');

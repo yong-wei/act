@@ -12,13 +12,14 @@ import {
   type RefObject,
 } from 'react'
 import Image from 'next/image'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import * as THREE from 'three'
+import { fitPreviewToWaterline, PreviewWater, PREVIEW_DISTANCE, PREVIEW_FOV, PREVIEW_POLAR_ANGLE } from './ship-preview-water'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { SimulationModelId } from '@/lib/browser-delivery/types'
 import { shouldForceStaticByConnection, type ConnectionHint } from '@/lib/model-render-policy'
 import {
+  getPureCodeShipManifest,
   loadPureCodeShip,
   preloadPureCodeShipModule,
   type PureCodeShipAssembly,
@@ -28,6 +29,7 @@ import { getShipModelPosterPath } from '@/resources/simulations/ship-model-asset
 type ShipModelPreviewProps = {
   logicalId?: SimulationModelId
   modelPath: string
+  active?: boolean
   fallbackPath?: string
   onInteractionStart?: () => void
   onInteractionEnd?: () => void
@@ -35,13 +37,8 @@ type ShipModelPreviewProps = {
 
 type PreloadPriority = 'high' | 'idle'
 
-const CAMERA_DISTANCE = 2.6
-const CAMERA_POSITION: [number, number, number] = [
-  -CAMERA_DISTANCE * 0.5,
-  CAMERA_DISTANCE * 0.7071,
-  -CAMERA_DISTANCE * 0.5,
-]
-const ORBIT_POLAR_ANGLE = Math.PI / 4
+const diagonal = PREVIEW_DISTANCE * Math.sin(PREVIEW_POLAR_ANGLE) / Math.SQRT2
+const CAMERA_POSITION: [number, number, number] = [-diagonal, PREVIEW_DISTANCE * Math.cos(PREVIEW_POLAR_ANGLE), -diagonal]
 const AUTO_ORBIT_SPEED = 0.35
 
 const preloadRequested = new Set<string>()
@@ -141,6 +138,18 @@ class ModelLoadBoundary extends Component<{
   }
 }
 
+function PreviewScene({ logicalId, children }: { logicalId: SimulationModelId, children: ReactNode }) {
+  const aspect = useThree(({ size }) => size.width / Math.max(1, size.height))
+  const manifest = getPureCodeShipManifest(logicalId)
+  const fit = useMemo(() => fitPreviewToWaterline(manifest, aspect), [manifest, aspect])
+  return (
+    <>
+      <PreviewWater manifest={manifest} {...fit} />
+      <group position={fit.offset} scale={fit.scale}>{children}</group>
+    </>
+  )
+}
+
 function CenteredPureCodeShip({
   logicalId,
   onReady,
@@ -152,49 +161,40 @@ function CenteredPureCodeShip({
 }) {
   const [assembly, setAssembly] = useState<PureCodeShipAssembly | null>(null)
   const elapsedRef = useRef(0)
+  const startedAt = useRef(0)
+  const readyFrame = useRef<number | null>(null)
   const readyCallbackRef = useRef(onReady)
   readyCallbackRef.current = onReady
   const errorCallbackRef = useRef(onError)
   errorCallbackRef.current = onError
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
     let mounted: PureCodeShipAssembly | null = null
-    const t0 = performance.now()
-    setAssembly(null)
+    startedAt.current = performance.now()
+    if (typeof window !== 'undefined') window.__homeShipPreviewPerf = { logicalId, totalMs: 0, ready: false }
     elapsedRef.current = 0
 
-    void loadPureCodeShip(logicalId, { qualityTier: 'medium' })
+    void loadPureCodeShip(logicalId, { qualityTier: 'low', geometryTier: 'low' }, controller.signal)
       .then((loaded) => {
-        if (cancelled) {
+        if (controller.signal.aborted) {
           loaded.dispose()
           return
         }
-        loaded.root.traverse((child) => {
-          if (child instanceof THREE.Mesh) {
-            child.castShadow = true
-            child.receiveShadow = true
-          }
-        })
         mounted = loaded
         setAssembly(loaded)
-        if (typeof window !== 'undefined') {
-          window.__homeShipPreviewPerf = {
-            logicalId,
-            totalMs: Math.round((performance.now() - t0) * 10) / 10,
-            ready: true,
-          }
-        }
-        readyCallbackRef.current()
       })
       .catch(() => {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           errorCallbackRef.current()
         }
       })
 
     return () => {
-      cancelled = true
+      controller.abort()
+      if (readyFrame.current !== null) cancelAnimationFrame(readyFrame.current)
+      readyFrame.current = null
+      if (window.__homeShipPreviewPerf?.logicalId === logicalId) delete window.__homeShipPreviewPerf
       if (mounted) {
         mounted.dispose()
         mounted = null
@@ -202,26 +202,17 @@ function CenteredPureCodeShip({
     }
   }, [logicalId])
 
-  const { scale, offset } = useMemo(() => {
-    if (!assembly) {
-      return { scale: 1, offset: [0, 0, 0] as [number, number, number] }
-    }
-    assembly.root.updateMatrixWorld(true)
-    const box = new THREE.Box3().setFromObject(assembly.root)
-    const size = new THREE.Vector3()
-    const center = new THREE.Vector3()
-    box.getSize(size)
-    box.getCenter(center)
-    const maxDim = Math.max(size.x, size.y, size.z) || 1
-    const normalizedScale = 1.6 / maxDim
-    return {
-      scale: normalizedScale,
-      offset: [-center.x * normalizedScale, -center.y * normalizedScale, -center.z * normalizedScale] as [number, number, number],
-    }
-  }, [assembly])
-
   useFrame((_, delta) => {
     if (!assembly) return
+    // 真实首帧提交后再隐藏海报；离屏时 frameloop=never 不会提前宣布可见。
+    if (readyFrame.current === null) {
+      readyFrame.current = requestAnimationFrame(() => {
+        window.__homeShipPreviewPerf = {
+          logicalId, totalMs: Math.round((performance.now() - startedAt.current) * 10) / 10, ready: true,
+        }
+        readyCallbackRef.current()
+      })
+    }
     const dt = Math.min(Math.max(delta, 0), 0.1)
     elapsedRef.current += dt
     assembly.rig.applyTelemetry({
@@ -235,34 +226,15 @@ function CenteredPureCodeShip({
     })
   })
 
-  if (!assembly) return null
-  return (
-    <group position={offset} scale={scale}>
-      <primitive object={assembly.root} />
-    </group>
-  )
+  return assembly ? <primitive object={assembly.root} /> : null
 }
 
-export function ShipModelPreview({
-  logicalId,
-  modelPath,
-  fallbackPath,
-  onInteractionStart,
-  onInteractionEnd,
-}: ShipModelPreviewProps) {
-  return (
-    <ShipModelPreviewSession
-      key={modelPath}
-      logicalId={logicalId}
-      modelPath={modelPath}
-      fallbackPath={fallbackPath}
-      onInteractionStart={onInteractionStart}
-      onInteractionEnd={onInteractionEnd}
-    />
-  )
+export function ShipModelPreview(props: ShipModelPreviewProps) {
+  return <ShipModelPreviewSession {...props} />
 }
 
 function ShipModelPreviewSession({
+  active = true,
   logicalId,
   modelPath,
   onInteractionStart,
@@ -270,34 +242,15 @@ function ShipModelPreviewSession({
 }: ShipModelPreviewProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
   const isInteractingRef = useRef(false)
-  const [showCanvas, setShowCanvas] = useState(false)
-  const [isModelReady, setIsModelReady] = useState(false)
-  const [loadFailed, setLoadFailed] = useState(false)
+  const [status, setStatus] = useState<{ path: string, ready: boolean } | null>(null)
+  const isModelReady = status?.path === modelPath && status.ready
+  const loadFailed = status?.path === modelPath && !status.ready
 
   const resolvedLogicalId = logicalId ?? resolveLogicalIdFromPreviewToken(modelPath)
   const posterPath = getShipModelPosterPath(modelPath)
   const isStaticOnly = shouldForceStaticByConnection(getConnectionHint())
 
-  useEffect(() => {
-    if (isStaticOnly) {
-      return
-    }
-
-    const timer = window.setTimeout(() => {
-      preloadShipModel(resolvedLogicalId, 'high')
-      setShowCanvas(true)
-    }, 120)
-
-    return () => {
-      window.clearTimeout(timer)
-    }
-  }, [isStaticOnly, resolvedLogicalId])
-
-  const handleModelError = () => {
-    setIsModelReady(false)
-    setShowCanvas(false)
-    setLoadFailed(true)
-  }
+  const handleModelError = () => setStatus({ path: modelPath, ready: false })
 
   const handleInteractionStart = () => {
     isInteractingRef.current = true
@@ -321,27 +274,26 @@ function ShipModelPreviewSession({
         }`}
       />
 
-      {showCanvas && !isStaticOnly && !loadFailed ? (
+      {!isStaticOnly && !loadFailed ? (
         <Canvas
-          key={resolvedLogicalId}
+          frameloop={active ? 'always' : 'never'}
           className={`h-full w-full transition-opacity duration-500 ${isModelReady ? 'opacity-100' : 'opacity-60'}`}
-          camera={{ position: CAMERA_POSITION, fov: 35 }}
+          camera={{ position: CAMERA_POSITION, fov: PREVIEW_FOV, near: 0.07, far: 60 }}
           onPointerDown={handleInteractionStart}
           onPointerUp={handleInteractionEnd}
           onPointerLeave={handleInteractionEnd}
           dpr={[1, 1.5]}
         >
-          <ambientLight intensity={0.85} />
-          <directionalLight position={[2.5, 4, 4]} intensity={1.35} />
-          <directionalLight position={[-3, 1.5, -2]} intensity={0.55} />
           <AutoOrbit controlsRef={controlsRef} isInteractingRef={isInteractingRef} />
-          <ModelLoadBoundary onError={handleModelError}>
-            <CenteredPureCodeShip
-              logicalId={resolvedLogicalId}
-              onReady={() => setIsModelReady(true)}
-              onError={handleModelError}
-            />
-          </ModelLoadBoundary>
+          <PreviewScene logicalId={resolvedLogicalId}>
+            <ModelLoadBoundary key={modelPath} onError={handleModelError}>
+              <CenteredPureCodeShip
+                logicalId={resolvedLogicalId}
+                onReady={() => setStatus({ path: modelPath, ready: true })}
+                onError={handleModelError}
+              />
+            </ModelLoadBoundary>
+          </PreviewScene>
           <OrbitControls
             ref={controlsRef}
             enableZoom={false}
@@ -349,8 +301,8 @@ function ShipModelPreviewSession({
             enableDamping
             dampingFactor={0.12}
             rotateSpeed={0.8}
-            minPolarAngle={ORBIT_POLAR_ANGLE}
-            maxPolarAngle={ORBIT_POLAR_ANGLE}
+            minPolarAngle={PREVIEW_POLAR_ANGLE}
+            maxPolarAngle={PREVIEW_POLAR_ANGLE}
             onStart={handleInteractionStart}
             onEnd={handleInteractionEnd}
           />
@@ -385,7 +337,7 @@ function AutoOrbit({
       return
     }
 
-    controls.setAzimuthalAngle(controls.getAzimuthalAngle() + delta * AUTO_ORBIT_SPEED)
+    controls.setAzimuthalAngle(controls.getAzimuthalAngle() + Math.min(delta, 0.1) * AUTO_ORBIT_SPEED)
     controls.update()
   })
 

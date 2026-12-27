@@ -1,5 +1,5 @@
 'use client';
-import { MarineGrid as Grid } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
 
 /**
@@ -15,6 +15,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { ArrowDownFromLine, Compass, Crosshair, Navigation, Orbit, Timer, Video, Waves } from 'lucide-react';
 import { MarineCanvas } from '../scene/marine-canvas';
+import { vesselWaterlineY } from '../scene/water/water-datum';
 import { MarineWater } from '../scene/water/marine-water';
 import { resolveStepVisualLinkage } from '../scene';
 import { SimulationClock } from '@/lib/simulation';
@@ -253,7 +254,7 @@ function CruiseShipModel(props: {
         simRef={props.simRef}
         poseRef={props.poseRef}
         position={props.position}
-        waterY={props.heaveM}
+        waterY={vesselWaterlineY(props.heaveM)}
         headingRad={props.heading}
         extraEuler={{ x: props.pitchAngle, z: props.rollAngle }}
         sceneLengthMeters={CRUISE_ADORA_PARAMS.LENGTH}
@@ -1357,7 +1358,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   const livePoseRef = useRef<FleetShipLivePose>({
     position: { x: 0, z: 0 },
     headingRad: 0,
-    waterY: 0,
+    waterY: vesselWaterlineY(),
     pitchRad: 0,
     rollRad: 0,
   });
@@ -1373,7 +1374,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   });
   const liveSpeedRef = useRef(8);
   const [cameraMode, setCameraMode] = useState('chase');
-  const [showGrid, setShowGrid] = useState(true);
+  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [showForceVectors, setShowForceVectors] = useState(true);
   const [finWearIntegralDeg, setFinWearIntegralDeg] = useState(0);
   const finWearRef = useRef({ lastPort: 0, lastStbd: 0, total: 0 });
@@ -1391,6 +1392,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   const isEmbedded = searchParams.get('embed') === '1';
 
   const handleHeroIntroComplete = useCallback(() => {
+    finishGridIntro();
     if (isEmbedded || typeof window === 'undefined') return;
     let stored: string | null = null;
     try {
@@ -1401,7 +1403,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
       setOnboardingOpen(true);
     }
-  }, [isEmbedded]);
+  }, [isEmbedded, finishGridIntro]);
   const desiredRoutePoints = useMemo(
     () => buildCruiseDesiredRoute([11, 12, 16, 17, 18, 19].includes(session.activeSeq)),
     [session.activeSeq],
@@ -1444,7 +1446,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     livePoseRef.current = {
       position: initialNext.position,
       headingRad: toRadians(initialNext.heading),
-      waterY: initialNext.heaveM,
+      waterY: vesselWaterlineY(initialNext.heaveM),
       pitchRad: initialNext.pitchAngle,
       rollRad: initialNext.rollAngle,
     };
@@ -1578,7 +1580,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
       livePoseRef.current = {
         position: { x: frame.truth.position_ned[0], z: frame.truth.position_ned[1] },
         headingRad: toRadians(frame.attitudeDeg.heading),
-        waterY: -frame.truth.position_ned[2],
+        waterY: vesselWaterlineY(-frame.truth.position_ned[2]),
         pitchRad: toRadians(frame.attitudeDeg.pitch),
         rollRad: toRadians(frame.attitudeDeg.roll),
       };
@@ -1642,7 +1644,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
         livePoseRef.current = {
           position: pausedNext.position,
           headingRad: toRadians(pausedNext.heading),
-          waterY: pausedNext.heaveM,
+          waterY: vesselWaterlineY(pausedNext.heaveM),
           pitchRad: pausedNext.pitchAngle,
           rollRad: pausedNext.rollAngle,
         };
@@ -1815,7 +1817,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
                 onViewReset={() => setViewResetCount((value) => value + 1)}
                 views={CAMERA_SHOT_VIEWS}
                 gridEnabled={showGrid}
-                onToggleGrid={() => setShowGrid((value) => !value)}
+                onToggleGrid={toggleGrid}
                 speedScale={speedScale}
                 actualSpeedScale={actualSpeedScale}
                 fastComputeMode={lightScene}

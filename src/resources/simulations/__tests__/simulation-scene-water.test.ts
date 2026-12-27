@@ -106,7 +106,10 @@ describe('gerstner water material and component', () => {
     const comparisonMat = readSource('comparison-water-material.ts');
     const gerstnerWater = readSource('gerstner-water.tsx');
     const fftSurface = readSource('fft-ocean-surface.tsx');
-    expect(comparisonMat).toContain('mx_noise_float');
+    expect(comparisonMat).toContain('texture(getWaterTileNoiseTexture())');
+    const generator = readSource('procedural-foam-noise.ts');
+    expect(generator).toContain('new THREE.DataTexture');
+    expect(generator).not.toContain('TextureLoader');
     for (const [name, src] of [
       ['shared-ocean-surface.tsx', sharedSurface],
       ['comparison-water-material.ts', comparisonMat],

@@ -26,8 +26,10 @@ import { useMarineVisualTime } from '../frame/marine-frame-provider';
 import { DEFAULT_ENVIRONMENT_PRESET_ID, getEnvironmentPreset } from '../environment/environment-presets';
 import { simulationScenePalette } from '../../components/simulation-theme';
 
+import { MARINE_WATER_BASE_Y } from './water-datum';
+
 /** 水面网格的世界基准高度（mesh position.y）：贴水覆盖层（折线/尾迹）必须叠加同一基准。 */
-export const GERSTNER_WATER_BASE_Y = -1;
+export const GERSTNER_WATER_BASE_Y = MARINE_WATER_BASE_Y;
 
 /** 场景默认海况（GerstnerWater 未显式传入时使用）；CPU 采样必须复用同一海况与振幅倍率。 */
 export const DEFAULT_GERSTNER_SEA_STATE = 3;

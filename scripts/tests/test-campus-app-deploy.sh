@@ -39,6 +39,11 @@ if [[ "$1" == bash ]]; then
   fi
   exit 0
 fi
+if [[ "$1" == "podman exec 'act-obe-app' ./node_modules/.bin/tsx scripts/db/"* ]]; then
+  test -f "$FIXTURE/activated"
+  printf '%s\n' "$1" >> "$FIXTURE/projections"
+  exit 0
+fi
 [[ "$1" == *"/home/projects/act/images/"* ]]
 command="$(printf '%s' "$1" | sed "s|/home/projects/act/images/|$FIXTURE/images/|g")"
 bash -eu -c "$command"
@@ -82,6 +87,11 @@ grep -q '远端临时文件 SHA256 不一致' "$fixture/run.log"
 rm "$fixture/corrupt"
 deploy || { cat "$fixture/run.log" >&2; exit 1; }
 test -e "$fixture/activated"
+test "$(wc -l < "$fixture/projections")" -eq 4
+grep -Fq 'import-authoritative-actkg-release.ts --verify-only' "$fixture/projections"
+grep -Fq 'import-course-coverage-overlay.ts --verify-only' "$fixture/projections"
+grep -q 'import-canonical-resource-binding-shadow.ts$' "$fixture/projections"
+tail -1 "$fixture/projections" | grep -Fq 'import-canonical-resource-binding-shadow.ts --verify-only'
 cmp "$LOCAL_IMAGE_TAR" "$fixture/images/act-obe-1.3.0-1111111111.tar"
 rm "$fixture/activated"
 printf different > "$fixture/images/act-obe-1.3.0-1111111111.tar"

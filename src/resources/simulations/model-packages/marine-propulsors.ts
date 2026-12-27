@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { MARINE_WATER_BASE_Y } from '../scene/water/water-datum';
 import type { BindingTelemetrySource } from '../components/semantic-bindings-rig';
 import type { LiveSpinBinding, VersionedModelPackageDescriptor } from './types';
 import type { MarineFoamEmitter, SurfaceHistoryPose } from '../scene/water/comparison-surface-history';
-import type { PureShipPropulsionAnchor } from '../pure-code-ships/v2.3.0/runtime/index';
+import type { PureShipPropulsionAnchor } from '../pure-code-ships/v2.4.1/runtime/index';
 
 /** 只读取已显示模型的语义锚点。演示 clip 只用于确定轴，不能充当推进遥测。 */
 export function createMarinePropulsors(model: THREE.Object3D, animations: readonly THREE.AnimationClip[],
@@ -78,7 +79,7 @@ export function createMarinePropulsors(model: THREE.Object3D, animations: readon
           z: pose.z + Math.cos(pose.headingRad) * along + Math.sin(pose.headingRad) * side,
           headingRad: pose.headingRad + Math.atan2(-axisSide, axisAlong) + (ratio < 0 ? Math.PI : 0),
           activity: Math.min(1.5, ratio * ratio), diameterMeters: source.diameter,
-          depthMeters: -1 - location.y, estimated: true };
+          depthMeters: MARINE_WATER_BASE_Y - location.y, estimated: true };
       });
     },
   };
@@ -140,7 +141,7 @@ function createPublishedPropulsors(model: THREE.Object3D, descriptor: VersionedM
           z: pose.z + Math.cos(pose.headingRad) * along + Math.sin(pose.headingRad) * side,
           headingRad: pose.headingRad + Math.atan2(-axisSide, axisAlong) + (ratio < 0 ? Math.PI : 0),
           activity: Math.min(1.5, ratio * ratio), diameterMeters: anchor.diameterM * Math.abs(scale.x),
-          depthMeters: -1 - location.y, estimated: true };
+          depthMeters: MARINE_WATER_BASE_Y - location.y, estimated: true };
       });
     },
   };
@@ -217,7 +218,8 @@ export function createPureCodeMarinePropulsors(
         }
         axis.multiplyScalar(directionSign);
         const slotRpm = pod?.rpm
-          ?? (anchor.side === 'port' ? sim.propPortRpm : anchor.side === 'starboard' ? sim.propStarboardRpm : undefined);
+          ?? (anchor.side === 'center' ? sim.propRpm ?? sim.propPortRpm
+            : anchor.side === 'port' ? sim.propPortRpm : anchor.side === 'starboard' ? sim.propStarboardRpm : undefined);
         const hasRpm = typeof slotRpm === 'number' && Number.isFinite(slotRpm);
         const designRpm = anchor.designRpm ?? 90;
         const ratio = hasRpm
@@ -236,7 +238,7 @@ export function createPureCodeMarinePropulsors(
           headingRad: pose.headingRad + Math.atan2(-axisSide, axisAlong) + (ratio < 0 ? Math.PI : 0),
           activity: Math.min(1.5, ratio * ratio),
           diameterMeters: anchor.diameterM * Math.abs(scale.x),
-          depthMeters: -1 - location.y,
+          depthMeters: MARINE_WATER_BASE_Y - location.y,
           estimated: true,
         };
       });

@@ -147,7 +147,7 @@ export function resolveStepVisualLinkage(
         bindingPatch: {
           rudderDeg,
           speedMps,
-          propPortRpm: input.shaftRpm ?? input.propPortRpm,
+          propRpm: input.shaftRpm ?? input.propPortRpm,
           attainedCount: input.attainedCount ?? 0,
           advancing,
           ambientActive: true,

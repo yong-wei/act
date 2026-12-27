@@ -19,6 +19,8 @@ type Props = {
 const failedPreparations = new Set<string>();
 class ParsedShipLodError extends Error {}
 
+const markerOwner = new WeakMap<Element, HTMLCanvasElement>();
+
 /** 完整船体出现后通知页面。代理网格仍算加载中，录屏和截图可以等这个标记。 */
 export function ShipVisualMarker({ mode }: { mode: 'full' | 'loading' }) {
   const gl = useThree((state) => state.gl);
@@ -27,7 +29,13 @@ export function ShipVisualMarker({ mode }: { mode: 'full' | 'loading' }) {
     if (!canvas || typeof canvas.closest !== 'function') return;
     const root = canvas.closest('[data-sim-ui]');
     if (!(root instanceof Element)) return;
+    markerOwner.set(root, canvas);
     root.setAttribute('data-ship-visual', mode);
+    return () => {
+      if (markerOwner.get(root) !== canvas) return;
+      markerOwner.delete(root);
+      root.removeAttribute('data-ship-visual');
+    };
   }, [gl, mode]);
   return null;
 }

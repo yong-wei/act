@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { createMarineSurfaceGeometry } from '../scene/water/marine-surface-geometry';
 import { fftOceanStaticSpectrum } from '../scene/water/fft-ocean';
@@ -97,8 +98,11 @@ describe('Marine visual quality & performance upgrade', () => {
     const sharedOcean = readSim('scene/water/shared-ocean-surface.tsx');
 
     expect(envScene).toContain('useMemo');
-    expect(postEffects).toContain('multisampling={0}');
-    expect(sharedOcean).toContain('const materialTier = tier');
+    expect(readSim('scene/marine-renderer.ts')).toContain('antialias: true');
+    expect(postEffects).not.toMatch(/\bsmaa\(|<SMAA\b/i);
+    expect(postEffects).toContain('gaussianBlur(color, null, 1');
+    expect(sharedOcean).toContain('bundle.opticalOctaves.value');
+    expect(sharedOcean).toContain('bundle.rippleBands.value');
     expect(SCENE_QUALITY_TIERS.high.dprCap).toBe(1.5);
     expect(SCENE_QUALITY_TIERS.medium.dprCap).toBe(1.25);
     expect(SCENE_QUALITY_TIERS.low.dprCap).toBe(1);
@@ -223,7 +227,9 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(tourSrc).not.toContain('boxes.push(rect)');
     expect(uiSrc).toContain('xl:w-[min(28rem,calc(100%-50rem))]');
     expect(panelsSrc).toContain('data-step1-replay-onboarding="true"');
-    expect(destroyerSrc).toContain('data-step1-replay-onboarding="true"');
+    expect(destroyerSrc).toContain('<VesselExperimentDocks');
+    expect(destroyerSrc).toContain('<SimulationOnboardingBridge');
+    expect(destroyerSrc).toContain('onOpenReplay={() => setOnboardingOpen(true)}');
   });
 
   it('maps experiment wave presets and Cruise step configurations directly to visual wave parameters', () => {
@@ -362,7 +368,8 @@ describe('Marine visual quality & performance upgrade', () => {
     const waterSrc = readSim('scene/water/marine-water.tsx');
     expect(waterSrc).toContain('lastRawSeconds: NaN');
     expect(waterSrc).toContain('Math.min(0.1, rawStep)');
-    expect(waterSrc).toContain('effectiveTier, oceanResolution');
+    expect(waterSrc).toContain('const [oceanResolution] = useState<128 | 256>');
+    expect(waterSrc).not.toContain('sampling, effectiveTier, oceanResolution');
     expect(waterSrc).toContain('BowBreakingSpray');
 
     const spraySrc = readSim('scene/effects/bow-breaking-spray.tsx');
@@ -387,7 +394,6 @@ describe('Marine visual quality & performance upgrade', () => {
   });
 
   it('Stage 1 perf: classifies tiny ship props out of shadows/reflection, packs ocean XZ IFFT, and trims calm-water overhead', async () => {
-    const THREE = await import('three');
     const { classifyShipMeshRenderPolicy } = await import('../components/pure-code-ship-scene');
 
     const smallBoxGeo = new THREE.BoxGeometry(0.4, 0.4, 0.4);
@@ -427,7 +433,8 @@ describe('Marine visual quality & performance upgrade', () => {
     const spraySrc = readFileSync(resolve(rootDir, 'effects/bow-breaking-spray.tsx'), 'utf8');
     const pureSceneSrc = readFileSync(resolve(__dirname, '../components/pure-code-ship-scene.tsx'), 'utf8');
 
-    expect(pureSceneSrc).toContain('obj.userData.marineSkipReflection = true');
+    expect(pureSceneSrc).toContain('prepareShipForRendering(loaded)');
+    expect(readSim('pure-code-ships/ship-render-policy.ts')).toContain('obj.userData.marineSkipReflection = true');
     expect(pipelineSrc).toContain('chopXZ');
     expect(pipelineSrc).toContain('isZeroSpectrum');
     expect(pipelineSrc).toContain('displacementXZTexture: dxz.texture');
@@ -442,7 +449,6 @@ describe('Marine visual quality & performance upgrade', () => {
   });
 
   it('Stage 2 perf: culls occluded container interior faces while preserving bay aisles & bounds, batches static ship meshes, and trims IceContactField', async () => {
-    const THREE = await import('three');
     const { resolve } = await import('node:path');
     const { readFileSync } = await import('node:fs');
     const { loadPureCodeShip, getPureCodeShipManifest } = await import('../pure-code-ships/loader');
@@ -635,7 +641,15 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(iceSrc).toContain('memo(function IceContactField');
     expect(iceSrc).not.toContain('computeBoundingSphere()');
     expect(iceSrc).not.toContain('castShadow');
-    expect(pureSceneSrc).toContain('obj.userData.__baseCastShadow = policy.castShadow');
+    expect(pureSceneSrc).toContain('prepareShipForRendering(loaded)');
+    const { prepareShipForRendering } = await import('../pure-code-ships/ship-render-policy');
+    const prepared = await loadPureCodeShip('destroyer', {qualityTier:'high'});
+    try {
+      prepareShipForRendering(prepared);
+      prepared.root.traverse(obj=>{
+        if (obj instanceof THREE.Mesh) expect(obj.userData.__baseCastShadow).toBe(obj.castShadow);
+      });
+    } finally { prepared.dispose(); }
   }, 20_000);
 
   it('Stage 3 perf: gates history sampling inside explicit-LOD If blocks, skips calm foam passes, and adds shader early-outs', async () => {
@@ -652,18 +666,18 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(samplingSrc).toContain('textureLevel(');
     expect(pipelineSrc).toContain('isZeroSpectrum,');
     expect(historySrc).toContain('backgroundIsZeroSpectrum');
-    expect(historySrc).toContain('foamEverInjected');
-    expect(historySrc).toContain('needFoamPass');
+    expect(historySrc).toContain('foamStarted ||= naturalSource.value > 0 && !backgroundIsZeroSpectrum');
+    expect(historySrc).toContain('if (foamStarted)');
     expect(waterMatSrc).toContain('inBowEnvelope');
-    expect(waterMatSrc).toContain('farSurface.lessThan(0.5)');
+    expect(waterMatSrc).toContain('If(historyEnabled.greaterThan(0.5)');
+    expect(historySrc).toContain('foamStarted || waveStarted || washStarted');
     expect(waterMatSrc).toContain('foamSignal.greaterThan(0.002)');
     expect(waterMatSrc).toContain('textureLevel(planarTexture, clampedUv, float(0))');
   });
 
-  it('Waves P0/P1/P2 perf: verifies packed water pipeline, v2.3.0 ship reductions & instancing, and sky/readback/preload optimizations', async () => {
+  it('Waves P0/P1/P2 perf: verifies packed water pipeline, v2.4.1 ship reductions & instancing, and sky/readback/preload optimizations', async () => {
     const { resolve } = await import('node:path');
     const { readFileSync } = await import('node:fs');
-    const THREE = await import('three');
     const { loadPureCodeShip } = await import('../pure-code-ships/loader');
     const { getWaterTileNoiseTexture } = await import('../scene/water/procedural-foam-noise');
     const {
@@ -698,7 +712,7 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(tileNoise.image.width).toBe(256);
     expect(tileNoise.image.height).toBe(256);
 
-    // Wave P1 runtime verification on v2.3.0 pure-code ships
+    // Wave P1 runtime verification on v2.4.1 pure-code ships
     const countTris = (root: THREE.Object3D): number => {
       let total = 0;
       root.traverse((obj) => {
@@ -791,7 +805,7 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(getProceduralCloudNoiseTexture()).toBe(cloudNoise1);
 
     const skyTex = createProceduralSkyRadianceTexture(SCENE_ENVIRONMENT_PRESETS[0]!, 32, 16);
-    expect(skyTex.image.data.length).toBe(32 * 16 * 4);
+    expect(skyTex.image.data).toHaveLength(32 * 16 * 4);
     skyTex.dispose();
 
     const cloudMat = createProceduralCloudMaterial(SCENE_ENVIRONMENT_PRESETS[0]!);

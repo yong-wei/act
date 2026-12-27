@@ -1,19 +1,20 @@
 import { createMarineRenderer, marineRendererIdentity } from '../../src/resources/simulations/scene/marine-renderer';
 import { createComparisonOceanPipeline } from '../../src/resources/simulations/scene/water/comparison-ocean-pipeline';
 import { createComparisonWaterMaterial } from '../../src/resources/simulations/scene/water/comparison-water-material';
-import { createComparisonSurfaceHistory, type SurfaceHistoryPose, type MarineFoamEmitter } from '../../src/resources/simulations/scene/water/comparison-surface-history';
+import { createComparisonSurfaceHistory, supportsFloatHistoryFiltering, type SurfaceHistoryPose, type MarineFoamEmitter } from '../../src/resources/simulations/scene/water/comparison-surface-history';
 import { createMarineSurfaceGeometry } from '../../src/resources/simulations/scene/water/marine-surface-geometry';
 import { fftOceanStaticSpectrum } from '../../src/resources/simulations/scene/water/fft-ocean';
 import { createOceanGpuTransform } from '../../src/resources/simulations/scene/water/ocean-gpu-transform';
 import { DataTexture, FloatType, RGBAFormat, RenderTarget, Vector2, Scene, Mesh, OrthographicCamera, MeshBasicNodeMaterial, QuadMesh } from 'three/webgpu';
 import { uniform, vec4 } from 'three/tsl';
 
-export async function create(api: 'webgl' | 'webgpu', speed = 12, path: 'straight' | 'circle' = 'straight') {
+export async function create(api: 'webgl' | 'webgpu', speed = 12, path: 'straight' | 'circle' = 'straight', forceManual = false) {
   const renderer = await createMarineRenderer(document.createElement('canvas'), api); renderer.setSize(128, 128);
   const zero = new DataTexture(new Float32Array(4), 1, 1, RGBAFormat, FloatType); zero.needsUpdate = true;
   const spectrum = fftOceanStaticSpectrum({ resolution: 16, domainMeters: 2048, windSpeedMps: 12, windDirectionRad: 0.2, seaState: 4, seed: 17 });
   const background = createComparisonOceanPipeline(renderer, spectrum, 2048);
   const water = createComparisonWaterMaterial({ pipeline: { ...background, heightTexture: zero, displacementXTexture: zero, displacementZTexture: zero },
+    linearHistory: !forceManual && supportsFloatHistoryFiltering(renderer),
     domain: 2048, wakeResolution: 512, neutral: true, tier: 'low', foamNoise: zero, environment: zero, amplitudeScale: 1 });
   let poseOverride: SurfaceHistoryPose | null = null, jets: readonly MarineFoamEmitter[] = [];
   const poseAt = (t: number): SurfaceHistoryPose => poseOverride ?? (path === 'straight'
