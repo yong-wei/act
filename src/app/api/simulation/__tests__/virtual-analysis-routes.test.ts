@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   computeVirtualSimulationServerStep: vi.fn(),
+  getServerAuthSession: vi.fn(),
+}));
+
+vi.mock('@/lib/auth', () => ({
+  getServerAuthSession: mocks.getServerAuthSession,
 }));
 
 vi.mock('@/lib/control-engine/server', () => ({
@@ -23,6 +28,7 @@ function jsonRequest(body: unknown) {
 describe('virtual simulation analysis routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.getServerAuthSession.mockResolvedValue({ user: { id: 'stu-test-1', role: 'STUDENT' } });
   });
 
   it('returns the facade result for cruise comfort analysis', async () => {

@@ -42,6 +42,9 @@ export async function POST(
     const { classId, studentId } = await params;
     const authorization = await authorize(classId, studentId);
     if ('response' in authorization) return authorization.response;
+    if (authorization.access.accessMode === 'HISTORICAL') {
+      return NextResponse.json({ error: '历史班级快照已冻结，不可重算' }, { status: 409 });
+    }
     if (!await hasOnlyEmptyJsonPayload(request)) {
       return NextResponse.json({ error: '更新画像不接受业务参数' }, { status: 400 });
     }

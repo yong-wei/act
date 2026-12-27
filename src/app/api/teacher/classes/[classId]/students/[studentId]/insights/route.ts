@@ -22,6 +22,14 @@ import {
   viewerFromSession,
 } from '@/features/learning-record/consumers/public-api';
 import { resolveTeacherStudentPortraitAccess } from '@/lib/data-governance/portrait-reconciliation-access';
+import {
+  buildWindowClampedGrowthRecordWhere,
+  buildWindowClampedLearningFactWhere,
+  buildWindowClampedSessionReportWhere,
+  buildWindowClampedStepResponseWhere,
+  parseFrozenStudentMeta,
+} from '@/lib/class-enrollment-window';
+import { isLearningFactInClassWindow } from '@/lib/data-governance/cumulative-portrait-read-model';
 import { summarizeSubmissionEvidencePayload } from '@/lib/data-governance/submission-evidence-quality';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
@@ -168,7 +176,7 @@ export interface TeacherStudentInsightsPayload {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ classId: string; studentId: string }> },
 ) {
   try {
@@ -178,20 +186,32 @@ export async function GET(
     }
 
     const { classId, studentId } = await params;
+    const windowId = new URL(request.url).searchParams.get('windowId')?.trim() || null;
     const access = await resolveTeacherStudentPortraitAccess(prisma, {
       actorId: session.user.id,
       actorRole: session.user.role,
       classId,
       studentId,
+      windowId,
+      allowHistorical: true,
     });
     if (!access.ok) {
       return NextResponse.json({ error: access.error }, { status: access.status });
     }
     const { classData, studentProfile } = access;
+    const hasWindow = Boolean(access.window);
+    const classSessions = hasWindow
+      ? await prisma.classSession.findMany({
+          where: { classId },
+          select: { id: true },
+        })
+      : [];
+    const classSessionIds = classSessions.map((item) => item.id);
+    const classSessionIdSet = new Set(classSessionIds);
 
     const [
       evidencePort,
-      latestFacts,
+      rawLatestFacts,
       durableSubmissions,
       sessionReports,
       growthRecords,
@@ -201,11 +221,20 @@ export async function GET(
         viewer: viewerFromSession(session, [classId]),
         classId,
         studentId,
+        allowHistorical: true,
+        windowId,
       }),
       prisma.learningFact.findMany({
-        where: { userId: studentId },
+        where: hasWindow
+          ? buildWindowClampedLearningFactWhere({
+              userId: studentId,
+              windowStart: access.windowStart,
+              windowEnd: access.windowEnd,
+              classSessionIds,
+            })
+          : { userId: studentId },
         orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
-        take: 8,
+        take: hasWindow ? 24 : 8,
         select: {
           id: true,
           factType: true,
@@ -217,10 +246,18 @@ export async function GET(
           startedAt: true,
           finishedAt: true,
           timeSpent: true,
+          ...(hasWindow ? { contextJson: true } : {}),
         },
       }),
       prisma.studentStepResponse.findMany({
-        where: { userId: studentId },
+        where: hasWindow
+          ? buildWindowClampedStepResponseWhere({
+              userId: studentId,
+              classId,
+              windowStart: access.windowStart,
+              windowEnd: access.windowEnd,
+            })
+          : { userId: studentId },
         orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
         take: 8,
         select: {
@@ -236,7 +273,14 @@ export async function GET(
         },
       }),
       prisma.studentSessionReport.findMany({
-        where: { userId: studentId, reportType: 'student-summary' },
+        where: hasWindow
+          ? buildWindowClampedSessionReportWhere({
+              userId: studentId,
+              classId,
+              windowStart: access.windowStart,
+              windowEnd: access.windowEnd,
+            })
+          : { userId: studentId, reportType: 'student-summary' },
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         take: 6,
         select: {
@@ -251,7 +295,13 @@ export async function GET(
         },
       }),
       prisma.growthRecord.findMany({
-        where: { userId: studentId, invalidations: { none: {} } },
+        where: hasWindow
+          ? buildWindowClampedGrowthRecordWhere({
+              userId: studentId,
+              windowStart: access.windowStart,
+              windowEnd: access.windowEnd,
+            })
+          : { userId: studentId, invalidations: { none: {} } },
         orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
         take: 12,
         select: {
@@ -263,6 +313,19 @@ export async function GET(
         },
       }),
     ]);
+
+    const latestFacts = hasWindow
+      ? rawLatestFacts
+          .filter((fact) =>
+            isLearningFactInClassWindow(fact as { startedAt: Date; sessionId?: string | null; contextJson?: unknown }, {
+              classId,
+              windowStart: access.windowStart,
+              windowEnd: access.windowEnd,
+              classSessionIds: classSessionIdSet,
+            }),
+          )
+          .slice(0, 8)
+      : rawLatestFacts;
     const portrait = evidencePort.student.portrait;
     const classPortrait = evidencePort.classPortrait;
 
@@ -451,7 +514,35 @@ export async function GET(
       },
       goalSpecificDiagnosis,
     };
-    return NextResponse.json(payload);
+    const frozenMeta = access.accessMode === 'HISTORICAL'
+      ? parseFrozenStudentMeta(access.snapshot?.studentSnapshotMeta)
+      : null;
+
+    return NextResponse.json({
+      ...payload,
+      ...(hasWindow
+        ? {
+            scopeMode: access.accessMode === 'HISTORICAL' ? 'historical-window' : 'active-window',
+            windowScope: {
+              mode: access.accessMode,
+              windowId: access.window?.id ?? null,
+              enrollmentStatus: access.window?.status ?? 'ACTIVE',
+              windowStart: access.windowStart.toISOString(),
+              windowEnd: access.windowEnd.toISOString(),
+              frozenAt: access.snapshot?.frozenAt ? new Date(access.snapshot.frozenAt).toISOString() : null,
+            },
+            ...(frozenMeta
+              ? {
+                  frozenSlices: {
+                    knowledgeProgress: frozenMeta.knowledgeProgressSnapshot,
+                    missionProgress: frozenMeta.missionProgressSnapshot,
+                    riskFlags: frozenMeta.riskFlagsSnapshot,
+                  },
+                }
+              : {}),
+          }
+        : {}),
+    });
   } catch (error) {
     rethrowIfNextDynamicError(error);
     if (isConsumerUnauthorized(error)) {

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { ChevronDown, KeyRound, LogOut, User } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -13,6 +13,8 @@ type UserMenuProps = {
     name?: string | null;
     email?: string | null;
     role?: string | null;
+    authTrack?: 'CENTRAL_OIDC' | 'LOCAL_CREDENTIALS' | string | null;
+    mustChangePassword?: boolean;
   };
   variant?: 'default' | 'admin';
   accountHref?: string;
@@ -20,6 +22,7 @@ type UserMenuProps = {
 };
 
 export function UserMenu({ user, variant = 'default', accountHref, accountLabel = '个人中心' }: UserMenuProps) {
+  const sessionData = useSession();
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -30,6 +33,11 @@ export function UserMenu({ user, variant = 'default', accountHref, accountLabel 
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [oidcEnabled, setOidcEnabled] = useState(false);
+
+  const effectiveRole = user.role ?? sessionData?.data?.user?.role ?? null;
+  const effectiveAuthTrack = user.authTrack ?? sessionData?.data?.user?.authTrack ?? null;
+  const canChangeLocalPassword = effectiveAuthTrack === 'LOCAL_CREDENTIALS';
+  const isCentralOidc = effectiveAuthTrack === 'CENTRAL_OIDC';
 
   const displayName = user.name || user.email || '用户';
   const initials = displayName.charAt(0).toUpperCase();
@@ -177,17 +185,30 @@ export function UserMenu({ user, variant = 'default', accountHref, accountLabel 
               {accountLabel}
             </Link>
           )}
-          {!oidcEnabled ? (
-            <button type="button"
-              onClick={() => {
-                closeMenu();
-                setPasswordOpen(true);
-              }}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 transition hover:bg-accent hover:text-accent-foreground"
-            >
-              <KeyRound className="h-4 w-4" />
-              修改密码
-            </button>
+          {canChangeLocalPassword ? (
+            effectiveRole === 'TEACHER' || effectiveRole === 'ADMIN' ? (
+              <button type="button"
+                onClick={() => {
+                  closeMenu();
+                  setPasswordOpen(true);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 transition hover:bg-accent hover:text-accent-foreground"
+              >
+                <KeyRound className="h-4 w-4" />
+                修改密码
+              </button>
+            ) : (
+              <Link
+                href="/profile#security"
+                onClick={closeMenu}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 transition hover:bg-accent hover:text-accent-foreground"
+              >
+                <KeyRound className="h-4 w-4" />
+                修改密码
+              </Link>
+            )
+          ) : isCentralOidc ? (
+            <p className="px-3 py-1.5 text-xs text-subtle">密码由统一身份中心管理</p>
           ) : null}
           <button type="button"
             onClick={() => void handleSignOut(false)}

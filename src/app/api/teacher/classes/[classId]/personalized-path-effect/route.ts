@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 
 import { getServerAuthSession } from '@/lib/auth';
+import {
+  hasClassEnrollmentWindowModel,
+  listClassWindowRoster,
+} from '@/lib/class-enrollment-window';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
 import {
@@ -25,12 +29,15 @@ export async function GET(
     }
 
     const { classId } = await params;
-    const requestedGoalId = new URL(request.url).searchParams.get('goalId')?.trim() || null;
+    const url = new URL(request.url);
+    const requestedGoalId = url.searchParams.get('goalId')?.trim() || null;
+    const includeHistoricalParam = url.searchParams.get('includeHistorical');
     const classData = await prisma.class.findUnique({
       where: { id: classId },
       select: {
         id: true,
         teacherId: true,
+        isActive: true,
         students: { select: { userId: true } },
       },
     });
@@ -41,8 +48,29 @@ export async function GET(
       return NextResponse.json({ error: '权限不足' }, { status: 403 });
     }
 
-    const studentIds = classData.students.map((student) => student.userId);
-    const [paths, batches, competencySnapshots] = studentIds.length
+    const includeHistorical = includeHistoricalParam === 'true'
+      ? true
+      : includeHistoricalParam === 'false'
+        ? false
+        : !classData.isActive;
+    const roster = hasClassEnrollmentWindowModel(prisma)
+      ? await listClassWindowRoster(prisma, classId, { includeHistorical })
+      : null;
+
+    const studentIds = roster
+      ? roster.map((entry) => entry.userId)
+      : classData.students.map((student) => student.userId);
+    const now = new Date();
+    const windowBoundsByUser = roster
+      ? new Map(
+          roster.map((entry) => [
+            entry.userId,
+            { start: entry.joinedAt.getTime(), end: (entry.leftAt ?? now).getTime() },
+          ]),
+        )
+      : null;
+
+    const [rawPaths, rawBatches, rawSnapshots] = studentIds.length
       ? await Promise.all([
         prisma.learningPath.findMany({
           where: { classId, userId: { in: studentIds } },
@@ -62,6 +90,23 @@ export async function GET(
         }),
       ])
       : [[], [], []];
+
+    const inBounds = (userId: string, at: Date): boolean => {
+      const bounds = windowBoundsByUser?.get(userId);
+      if (!bounds) return true;
+      const ts = at.getTime();
+      return ts >= bounds.start && ts <= bounds.end;
+    };
+
+    const paths = windowBoundsByUser
+      ? rawPaths.filter((item) => inBounds(item.userId, item.createdAt))
+      : rawPaths;
+    const batches = windowBoundsByUser
+      ? rawBatches.filter((item) => inBounds(item.userId, item.createdAt))
+      : rawBatches;
+    const competencySnapshots = windowBoundsByUser
+      ? rawSnapshots.filter((item) => inBounds(item.userId, item.snapshotAt))
+      : rawSnapshots;
 
     const records = recordsFromPathAndBatchSources({ paths, batches, competencySnapshots });
     const goalCounts = new Map<string, number>();

@@ -8,12 +8,19 @@ const mocks = vi.hoisted(() => {
     },
     user: {
       findFirst: vi.fn(),
+      findUnique: vi.fn(),
+    },
+    classEnrollmentWindow: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
     },
     studentProfile: {
       findFirst: vi.fn(),
       findUnique: vi.fn(),
       upsert: vi.fn(),
-      update: vi.fn(),
+      updateMany: vi.fn(),
       findMany: vi.fn(),
     },
     $transaction: vi.fn(),
@@ -55,12 +62,61 @@ describe('/api/teacher/classes/[classId]/students membership writes', () => {
       id: 'class-new',
       name: '自动化 2401',
       teacherId: 'teacher-1',
+      schoolId: 'school-1',
+      isActive: true,
+      teacher: { schoolId: 'school-1' },
     });
     mocks.prisma.user.findFirst.mockResolvedValue({
       id: 'student-1',
       name: '张同学',
-      role: 'STUDENT',
-      profile: { classId: 'class-old' },
+      schoolId: 'school-1',
+    });
+    mocks.prisma.user.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) => {
+      if (where.id === 'student-1') {
+        return { id: 'student-1', name: '张同学', schoolId: 'school-1', role: 'STUDENT' };
+      }
+      return { id: where.id, schoolId: 'school-1', role: 'TEACHER' };
+    });
+    mocks.prisma.classEnrollmentWindow.findMany.mockResolvedValue([
+      {
+        id: 'win-old',
+        classId: 'class-old',
+        studentUserId: 'student-1',
+        teacherId: 'teacher-1',
+        schoolId: 'school-1',
+        status: 'ACTIVE',
+        joinedAt: new Date('2026-09-01T00:00:00.000Z'),
+        leftAt: null,
+      },
+    ]);
+    mocks.prisma.classEnrollmentWindow.findFirst.mockResolvedValue({
+      id: 'win-new',
+      classId: 'class-new',
+      studentUserId: 'student-1',
+      teacherId: 'teacher-1',
+      schoolId: 'school-1',
+      status: 'ACTIVE',
+      joinedAt: new Date('2026-10-01T00:00:00.000Z'),
+      leftAt: null,
+    });
+    mocks.prisma.classEnrollmentWindow.update.mockImplementation(async ({ where, data }) => ({
+      id: where.id,
+      classId: 'class-old',
+      studentUserId: 'student-1',
+      teacherId: 'teacher-1',
+      schoolId: 'school-1',
+      joinedAt: new Date('2026-09-01T00:00:00.000Z'),
+      ...data,
+    }));
+    mocks.prisma.classEnrollmentWindow.create.mockResolvedValue({
+      id: 'win-new',
+      classId: 'class-new',
+      studentUserId: 'student-1',
+      teacherId: 'teacher-1',
+      schoolId: 'school-1',
+      status: 'ACTIVE',
+      joinedAt: new Date('2026-10-01T00:00:00.000Z'),
+      leftAt: null,
     });
     mocks.prisma.studentProfile.findUnique.mockResolvedValue({
       classId: 'class-old',
@@ -74,12 +130,12 @@ describe('/api/teacher/classes/[classId]/students membership writes', () => {
     mocks.requestCumulativeLearnerReconciliation.mockResolvedValue(1);
   });
 
-  it('persists old and new class reconciliation with a teacher transfer', async () => {
+  it('persists old and new class reconciliation with a same-teacher transfer', async () => {
     const response = await POST(
       new Request('http://localhost/api/teacher/classes/class-new/students', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: 'student-1' }),
+        body: JSON.stringify({ userId: 'student-1', allowSameTeacherTransfer: true }),
       }),
       context,
     );
@@ -104,6 +160,36 @@ describe('/api/teacher/classes/[classId]/students membership writes', () => {
     );
   });
 
+  it('rejects cross-teacher stealing with 409 when student is active in another teacher class', async () => {
+    mocks.prisma.classEnrollmentWindow.findMany.mockResolvedValue([
+      {
+        id: 'win-foreign',
+        classId: 'class-foreign',
+        studentUserId: 'student-1',
+        teacherId: 'teacher-other',
+        schoolId: 'school-1',
+        status: 'ACTIVE',
+        joinedAt: new Date('2026-09-01T00:00:00.000Z'),
+        leftAt: null,
+      },
+    ]);
+
+    const response = await POST(
+      new Request('http://localhost/api/teacher/classes/class-new/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: 'student-1', allowSameTeacherTransfer: true }),
+      }),
+      context,
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({
+      code: 'cross-teacher-stealing-forbidden',
+    });
+    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
+  });
+
   it('fails a teacher transfer when the durable request cannot be written', async () => {
     mocks.requestCumulativeLearnerReconciliation.mockRejectedValue(
       new Error('durable request unavailable'),
@@ -113,7 +199,7 @@ describe('/api/teacher/classes/[classId]/students membership writes', () => {
       new Request('http://localhost/api/teacher/classes/class-new/students', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: 'student-1' }),
+        body: JSON.stringify({ userId: 'student-1', allowSameTeacherTransfer: true }),
       }),
       context,
     );
@@ -132,8 +218,8 @@ describe('/api/teacher/classes/[classId]/students membership writes', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(mocks.prisma.studentProfile.update).toHaveBeenCalledWith({
-      where: { userId: 'student-1' },
+    expect(mocks.prisma.studentProfile.updateMany).toHaveBeenCalledWith({
+      where: { userId: 'student-1', classId: 'class-new' },
       data: { classId: null, className: null },
     });
     expect(mocks.requestCumulativeLearnerReconciliation).toHaveBeenCalledWith(

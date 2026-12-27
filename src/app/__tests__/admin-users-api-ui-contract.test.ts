@@ -184,4 +184,53 @@ describe('admin users API/UI query contract', () => {
     expect(mocks.tx.class.deleteMany).not.toHaveBeenCalled();
     expect(mocks.prisma.$transaction).not.toHaveBeenCalled();
   });
+
+  it('supports schoolId filtering and exposes loginName, authTrack, and school metadata in GET /api/admin/users', async () => {
+    mocks.prisma.user.count.mockResolvedValueOnce(1);
+    mocks.prisma.user.findMany.mockResolvedValueOnce([
+      {
+        id: 'ext-u-1',
+        name: '外校生',
+        email: null,
+        employeeNumber: null,
+        loginName: 'hd20240001',
+        authTrack: 'LOCAL_CREDENTIALS',
+        isActive: true,
+        mustChangePassword: true,
+        schoolId: 'school-hd',
+        school: {
+          id: 'school-hd',
+          code: 'hd',
+          name: '海大合作学院',
+          prefix: 'hd',
+          authTrack: 'LOCAL_CREDENTIALS',
+        },
+        role: 'STUDENT',
+        accountSource: 'PLATFORM',
+        createdAt: new Date('2026-12-01T00:00:00.000Z'),
+        profile: { studentNumber: '20240001', className: null },
+      },
+    ]);
+
+    const response = await getAdminUsers(new Request(
+      'http://localhost/api/admin/users?schoolId=school-hd&q=hd20240001',
+    ) as never);
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.query.schoolId).toBe('school-hd');
+    expect(payload.users[0]).toMatchObject({
+      id: 'ext-u-1',
+      loginName: 'hd20240001',
+      authTrack: 'LOCAL_CREDENTIALS',
+      isActive: true,
+      schoolId: 'school-hd',
+    });
+    expect(mocks.prisma.user.count).toHaveBeenCalledWith({
+      where: {
+        schoolId: 'school-hd',
+        OR: expect.any(Array),
+      },
+    });
+  });
 });

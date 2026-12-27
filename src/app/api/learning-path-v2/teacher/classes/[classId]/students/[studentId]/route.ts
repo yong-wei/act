@@ -30,5 +30,12 @@ export async function GET(
     student: result.student,
     paths: result.paths,
     signals: result.signals,
+    ...(result.scopeMode
+      ? {
+          scopeMode: result.scopeMode,
+          windowStart: result.windowStart,
+          windowEnd: result.windowEnd,
+        }
+      : {}),
   });
 }

@@ -3,10 +3,10 @@
   "sourceTree": "fa07941f2425754a75127b0e274d66376c9a1994",
   "counts": {
     "migration-repair": 3,
-    "historical-backfill": 79,
+    "historical-backfill": 80,
     "competition-material": 8
   },
-  "commandCount": 90,
+  "commandCount": 91,
   "commands": [
     {
       "path": "scripts/migrations/001-seed-event-dictionary.ts",
@@ -95,6 +95,14 @@
       "oneOffClass": "historical-backfill",
       "safetyMode": "apply-gated",
       "contentHash": "d8a7ef3b0baf19c8cdc95004399e2a6fdf12066df92f32113994f3b7511c1a1b"
+    },
+    {
+      "path": "scripts/db/backfill-school-isolation-and-snapshots.ts",
+      "commandId": "oneoff:historical-backfill:scripts/db/backfill-school-isolation-and-snapshots.ts",
+      "owner": "learning-record",
+      "oneOffClass": "historical-backfill",
+      "safetyMode": "apply-gated",
+      "contentHash": "b289c01a145c5de2988e77ccfe062a8551d961964e6fb89c2b2c842c653d43f3"
     },
     {
       "path": "scripts/db/backfill-unit-4-1-growth-governance.ts",

@@ -4,9 +4,11 @@ import { NextResponse } from 'next/server';
 
 const { state, mocks } = vi.hoisted(() => {
   const hoistedState = {
+    schools: new Map<string, Record<string, unknown>>(),
     users: new Map<string, Record<string, unknown>>(),
     profiles: new Map<string, Record<string, unknown>>(),
     accounts: new Map<string, Record<string, unknown>>(),
+    ilabIdentityLinks: new Map<string, Record<string, unknown>>(),
     ilabRuns: new Map<string, Record<string, unknown>>(),
     reports: new Map<string, Record<string, unknown>>(),
     attempts: new Array<Record<string, unknown>>(),
@@ -19,7 +21,26 @@ const { state, mocks } = vi.hoisted(() => {
   }
 
   const tx = {
+    $executeRaw: vi.fn(async () => 0),
     $queryRaw: vi.fn(async () => Array.from(hoistedState.ilabRuns.values(), (run) => ({ id: run.id }))),
+    school: {
+      findFirst: vi.fn(async ({ where }: { where?: Record<string, unknown> }) => {
+        const matches = Array.from(hoistedState.schools.values()).filter((s) => {
+          if (where?.isActive !== undefined && s.isActive !== where.isActive) return false;
+          if (Array.isArray(where?.OR)) {
+            return where.OR.some((clause: Record<string, unknown>) => {
+              const nameCond = clause.name as { equals?: string } | undefined;
+              const codeCond = clause.code as { equals?: string } | undefined;
+              if (nameCond?.equals && String(s.name ?? '').toLowerCase() === nameCond.equals.toLowerCase()) return true;
+              if (codeCond?.equals && String(s.code ?? '').toLowerCase() === codeCond.equals.toLowerCase()) return true;
+              return false;
+            });
+          }
+          return true;
+        });
+        return matches[0] ?? null;
+      }),
+    },
     account: {
       findUnique: vi.fn(async ({ where }: { where: { provider_providerAccountId?: { provider: string; providerAccountId: string } } }) => {
         const key = `${where.provider_providerAccountId?.provider}:${where.provider_providerAccountId?.providerAccountId}`;
@@ -29,6 +50,24 @@ const { state, mocks } = vi.hoisted(() => {
         if (!user) return null;
         const profile = Array.from(hoistedState.profiles.values()).find((p) => p.userId === user.id) ?? null;
         return { ...acc, user: { ...user, profile } };
+      }),
+      findFirst: vi.fn(async ({ where }: { where: { userId?: string; provider?: string; providerAccountId?: string | { not?: string } } }) => {
+        return Array.from(hoistedState.accounts.values()).find((acc) => {
+          if (where.userId && acc.userId !== where.userId) return false;
+          if (where.provider && acc.provider !== where.provider) return false;
+          if (typeof where.providerAccountId === 'string' && acc.providerAccountId !== where.providerAccountId) return false;
+          if (where.providerAccountId && typeof where.providerAccountId === 'object' && where.providerAccountId.not !== undefined) {
+            if (acc.providerAccountId === where.providerAccountId.not) return false;
+          }
+          return true;
+        }) ?? null;
+      }),
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const id = nextId('acc');
+        const created = { id, ...data };
+        const key = `${data.provider}:${data.providerAccountId}`;
+        hoistedState.accounts.set(key, created);
+        return created;
       }),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
         for (const [k, acc] of hoistedState.accounts.entries()) {
@@ -41,13 +80,57 @@ const { state, mocks } = vi.hoisted(() => {
         return null;
       }),
     },
+    ilabIdentityLink: {
+      upsert: vi.fn(async ({ where, create, update }: { where: { providerAccountId: string }; create: Record<string, unknown>; update: Record<string, unknown> }) => {
+        const existing = hoistedState.ilabIdentityLinks.get(where.providerAccountId);
+        if (existing) {
+          const updated = { ...existing, ...update, updatedAt: new Date() };
+          hoistedState.ilabIdentityLinks.set(where.providerAccountId, updated);
+          return updated;
+        }
+        const created = { id: nextId('ilink'), pairedAt: new Date(), updatedAt: new Date(), ...create };
+        hoistedState.ilabIdentityLinks.set(where.providerAccountId, created);
+        return created;
+      }),
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        const created = { id: nextId('ilink'), pairedAt: new Date(), updatedAt: new Date(), ...data };
+        hoistedState.ilabIdentityLinks.set(String(data.providerAccountId), created);
+        return created;
+      }),
+    },
     user: {
-      findUnique: vi.fn(async ({ where }: { where: { id?: string; email?: string } }) => {
+      findUnique: vi.fn(async ({ where }: { where: { id?: string; email?: string; loginName?: string } }) => {
         if (where.id) return hoistedState.users.get(where.id) ?? null;
         if (where.email) {
           return Array.from(hoistedState.users.values()).find((u) => u.email === where.email) ?? null;
         }
+        if (where.loginName) {
+          return Array.from(hoistedState.users.values()).find((u) => u.loginName === where.loginName) ?? null;
+        }
         return null;
+      }),
+      findMany: vi.fn(async ({ where, take }: { where?: Record<string, unknown>; take?: number }) => {
+        let list = Array.from(hoistedState.users.values()).filter((u) => {
+          if (!where) return true;
+          if (where.schoolId !== undefined && u.schoolId !== where.schoolId) return false;
+          if (where.role !== undefined && u.role !== where.role) return false;
+          const nameCond = where.name as { equals?: string } | undefined;
+          if (nameCond?.equals && String(u.name ?? '').toLowerCase() !== nameCond.equals.toLowerCase()) return false;
+          const profCond = (where.profile as { is?: { studentNumber?: { equals?: string } } } | undefined)?.is;
+          if (profCond?.studentNumber?.equals) {
+            const prof = Array.from(hoistedState.profiles.values()).find((p) => p.userId === u.id);
+            if (!prof || String(prof.studentNumber ?? '').toLowerCase() !== profCond.studentNumber.equals.toLowerCase()) {
+              return false;
+            }
+          }
+          return true;
+        }).map((u) => ({
+          ...u,
+          profile: Array.from(hoistedState.profiles.values()).find((p) => p.userId === u.id) ?? null,
+          accounts: Array.from(hoistedState.accounts.values()).filter((a) => a.userId === u.id && a.provider === 'ilab-x'),
+        }));
+        if (typeof take === 'number') list = list.slice(0, take);
+        return list;
       }),
       update: vi.fn(async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
         const cur = hoistedState.users.get(where.id)!;
@@ -65,6 +148,9 @@ const { state, mocks } = vi.hoisted(() => {
           email: data.email ?? null,
           role: data.role ?? 'STUDENT',
           accountSource: data.accountSource ?? 'PLATFORM',
+          authTrack: data.authTrack ?? 'LOCAL_CREDENTIALS',
+          schoolId: data.schoolId ?? null,
+          loginName: data.loginName ?? null,
         };
         hoistedState.users.set(id, userRecord);
         if (profileInput) {
@@ -80,11 +166,16 @@ const { state, mocks } = vi.hoisted(() => {
       }),
     },
     studentProfile: {
-      findFirst: vi.fn(async ({ where }: { where: { studentNumber?: string; userId?: string } }) => {
-        return Array.from(hoistedState.profiles.values()).find(
-          (p) => (where.studentNumber && p.studentNumber === where.studentNumber)
-            || (where.userId && p.userId === where.userId),
-        ) ?? null;
+      findFirst: vi.fn(async ({ where }: { where: { studentNumber?: string; userId?: string; user?: { is?: { schoolId?: string } } } }) => {
+        return Array.from(hoistedState.profiles.values()).find((p) => {
+          if (where.studentNumber && p.studentNumber !== where.studentNumber) return false;
+          if (where.userId && p.userId !== where.userId) return false;
+          if (where.user?.is?.schoolId) {
+            const owner = hoistedState.users.get(String(p.userId));
+            if (!owner || owner.schoolId !== where.user.is.schoolId) return false;
+          }
+          return Boolean(where.studentNumber || where.userId);
+        }) ?? null;
       }),
       findUnique: vi.fn(async ({ where }: { where: { studentNumber?: string; userId?: string } }) => {
         return Array.from(hoistedState.profiles.values()).find(
@@ -309,7 +400,7 @@ vi.mock('@/lib/lru-cache', () => ({
   sessionProfileCache: new Map(),
 }));
 
-import { emptyAiLedger, isAiUsageLedger } from '@/features/ilab/ai-data';
+import { emptyAiLedger, buildAiData, isAiUsageLedger } from '@/features/ilab/ai-data';
 import {
   ACCOUNT_SOURCE_ILAB,
   applyIlabNextAuthSessionCookie,
@@ -344,9 +435,11 @@ function encodeUnsignedJwt(payload: Record<string, unknown>): string {
 
 describe('iLab auth, Konling AI registration/ledger, and state recovery', () => {
   beforeEach(() => {
+    state.schools.clear();
     state.users.clear();
     state.profiles.clear();
     state.accounts.clear();
+    state.ilabIdentityLinks.clear();
     state.ilabRuns.clear();
     state.reports.clear();
     state.attempts.length = 0;
@@ -366,7 +459,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
   it('requires the active account to own iLab records and rejects a stale grant from another account', async () => {
     const run = { userId: 'ilab-owner', appId: 'app-test-1', ilabUsername: 'ilab_u1' };
     const grant = { v: 1 as const, appId: run.appId, username: run.ilabUsername,
-      displayName: '实验空间同学', accessToken: 'test-token', issuedAtMs: Date.now(), bypass: false };
+      displayName: '实验空间同学', accessToken: 'test-token', issuedAtMs: Date.now(), expiresAtMs: null, bypass: false };
     await expect(assertIlabRunAccess(run, { userId: run.userId, grant })).resolves.toBeUndefined();
     await expect(assertIlabRunAccess(run, {})).rejects.toMatchObject({ status: 403 });
     await expect(assertIlabRunAccess(run, { userId: 'another-account', grant })).rejects.toMatchObject({ status: 403 });
@@ -923,7 +1016,7 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
         kind: 'ilab',
         userId: 'user-1',
         displayName: '张敏',
-        user: { id: 'user-1', email: 'mj@example.com', name: '张敏', role: 'USER', accountSource: ACCOUNT_SOURCE_ILAB },
+        user: { id: 'user-1', email: 'mj@example.com', name: '张敏', role: 'STUDENT', accountSource: ACCOUNT_SOURCE_ILAB },
         grantToSet: {
           v: 1,
           appId: '110382',
@@ -1908,33 +2001,31 @@ describe('iLab auth, Konling AI registration/ledger, and state recovery', () => 
 
     const { safeUploadWithAutoRefresh } = await import('../session-shared');
     let scoreCalls = 0;
+    const baseUpload = {
+      originId: run.originId,
+      username: run.ilabUsername,
+      title: 't',
+      childProjectTitle: 't',
+      status: 1 as const,
+      score: 90,
+      startTime: now - 600_000,
+      endTime: now - 1000,
+      timeUsed: 599,
+      appid: '110382',
+      steps: [{ seq: 1, title: 's1', startTime: now - 600_000, endTime: now - 1000, timeUsed: 599, expectTime: 180, maxScore: 5, score: 5, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: '' }],
+      ai_data: buildAiData(emptyAiLedger()),
+    };
     const result = await safeUploadWithAutoRefresh({
       run: run as never,
       config: { appId: '110382', secret: 'sec', baseUrl: 'https://ilab.example', devBypass: false },
-      upload: {
-        originId: run.originId,
-        username: run.ilabUsername,
-        title: 't',
-        status: 1,
-        score: 90,
-        startTime: now - 600_000,
-        endTime: now - 1000,
-        timeUsed: 599,
-        appid: 110382,
-        steps: [{ seq: 1, title: 's1', startTime: now - 600_000, endTime: now - 1000, timeUsed: 599, expectTime: 180, maxScore: 5, score: 5, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: '' }],
-      },
+      upload: baseUpload,
       prepareScoreUpload: (_expiresAt, grant) => {
         const floor = grant?.upstreamCreatedAtMs ?? now - 600_000;
         return {
-          originId: run.originId,
-          username: run.ilabUsername,
-          title: 't',
-          status: 1,
-          score: 90,
+          ...baseUpload,
           startTime: floor,
           endTime: floor + 60_000,
           timeUsed: 60,
-          appid: 110382,
           steps: [{ seq: 1, title: 's1', startTime: floor, endTime: floor + 60_000, timeUsed: 60, expectTime: 180, maxScore: 5, score: 5, repeatCount: 1, evaluation: 'ok', scoringModel: 'm', remarks: '' }],
         };
       },

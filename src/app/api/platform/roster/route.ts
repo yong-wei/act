@@ -39,7 +39,11 @@ export async function GET(request: Request) {
       name: true,
       role: true,
       employeeNumber: true,
+      loginName: true,
+      authTrack: true,
+      isActive: true,
       updatedAt: true,
+      school: { select: { code: true } },
       profile: { select: { studentNumber: true } },
       accounts: {
         where: { provider: 'platform' },
@@ -59,12 +63,15 @@ export async function GET(request: Request) {
       employeeId,
       studentId,
       identifierType: employeeId ? 'employee_no' : studentId ? 'student_no' : null,
-      status: 'active',
-      eligible: true,
+      status: user.isActive === false ? 'disabled' : 'active',
+      eligible: user.isActive !== false,
       roles: [user.role],
       displayName: user.name,
       exception: !employeeId && !studentId ? 'act-only' : null,
       identityLink: identity,
+      ...(user.school?.code ? { schoolCode: user.school.code } : {}),
+      ...(user.loginName ? { loginName: user.loginName } : {}),
+      ...(user.authTrack ? { authTrack: user.authTrack } : {}),
     };
   });
   const adminMappings = page.flatMap((user) => {

@@ -46,17 +46,18 @@
 
 ### Requirement: 迁移账号旧凭据收紧
 
-启用收紧开关后，已建立中央映射的用户 MUST NOT 再通过本地密码登录；未启用时本地凭据保留用于灰度。拒绝 MUST NOT 泄露用户存在性。本地认证账号创建、全局启停和密码写入口 MUST 返回退役状态，不得生成平行的第二套凭据。
+启用收紧开关后，已建立中央映射的用户及已迁入 `CENTRAL_OIDC` 轨道的账号 MUST NOT 再通过本地密码登录；尚未建立中央映射的存量历史本地密码账号在回填中保留 `LOCAL_CREDENTIALS` 轨道且默认保留校内唯一旧学号/工号兼容登录（可通过 `ALLOW_LEGACY_UNPREFIXED_LOGIN=false` 显式关闭），直至完成可信中央绑定。拒绝 MUST NOT 泄露用户存在性。独立 iLab 账号由 OIDC 认领时 MUST 具备显式可信三要素（同校、显式学号、姓名一致），禁止以展示回退用户名触发自动并号。物理删除接口 `DELETE /api/admin/users/[id]` MUST 保持 `410 Gone` 退役状态；校内 `CENTRAL_OIDC` 账号的管理端建号、改密与启停 MUST 返回 `410 Gone`。外校 `LOCAL_CREDENTIALS` 轨道由学校前缀规则治理，支持管理员或授权代理按学校前缀开通、启停（`PATCH /api/admin/users/[id]` `isActive`，停用后既有会话与 iLab 通道同步失效）、导入与重置密码，登录名严格为 `<prefix><memberId>`（禁用下划线 `_`）且与展示学号解耦；外校前缀之间 MUST 满足互不为前缀的非歧义约束。
 
 #### Scenario: 收紧后旧密码拒绝
 
-- **WHEN** ENFORCED=true 且已映射用户提交正确本地密码
+- **WHEN** ENFORCED=true 且已映射用户或校内 CENTRAL_OIDC 账号提交正确本地密码
 - **THEN** 认证失败且原因不可区分
 
-#### Scenario: 本地写凭据入口退役
+#### Scenario: 校内与外校管理端双轨写边界
 
-- **WHEN** 管理端调用本地建号、密码修改或全局启停接口
-- **THEN** 返回退役状态且不写入认证凭据；业务角色和班级管理不受影响
+- **WHEN** 管理端调用 `DELETE /api/admin/users/[id]`，或对 `CENTRAL_OIDC` 账号调用本地建号、改密或启停接口
+- **THEN** 返回 `410 Gone` 且不写入认证凭据
+- **AND** 对 `LOCAL_CREDENTIALS` 外校轨道调用建号、批量导入、`PATCH /api/admin/users/[id]`（`isActive`）或重置密码时，按学校前缀规则写入并生效
 
 ### Requirement: 角色以后端数据库为准
 

@@ -1,29 +1,78 @@
 import { NextResponse } from 'next/server';
 import { generateText } from 'ai';
+import { z } from 'zod';
 import { getConfiguredAIModel, isConfiguredAIServiceAvailable } from '@/lib/ai/provider-runtime';
+import { getServerAuthSession } from '@/lib/auth';
+import { buildRateLimitKey, checkRateLimitOrQuota } from '@/lib/rate-limiter';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const {
-      score,
-      overshootPass,
-      settlePass,
-      accelPass,
-      target,
-      result,
-    } = body as {
-      score: number;
-      overshootPass: boolean;
-      settlePass: boolean;
-      accelPass: boolean;
-      target: { overshoot: number; settlingTime: number; maxLateralAccel: number };
-      result: { overshoot: number; settlingTime: number; accel: number };
-    };
+const consistencyCommentSchema = z.object({
+  score: z.number().finite(),
+  overshootPass: z.boolean(),
+  settlePass: z.boolean(),
+  accelPass: z.boolean(),
+  target: z.object({
+    overshoot: z.number().finite(),
+    settlingTime: z.number().finite(),
+    maxLateralAccel: z.number().finite(),
+  }),
+  result: z.object({
+    overshoot: z.number().finite(),
+    settlingTime: z.number().finite(),
+    accel: z.number().finite(),
+  }),
+});
 
+export async function POST(request: Request) {
+  const session = await getServerAuthSession();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: '未授权' }, { status: 401 });
+  }
+
+  const quota = await checkRateLimitOrQuota({
+    key: buildRateLimitKey('cruise-consistency-comment', request, session.user.id),
+    windowMs: 60 * 1000,
+    maxRequests: Number(process.env.CRUISE_COMMENT_RATE_LIMIT_MAX || 20),
+    dailyQuota: Number(process.env.CRUISE_COMMENT_DAILY_QUOTA || 120),
+    blockDuration: 60 * 1000,
+  });
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { error: 'RATE_LIMIT_EXCEEDED', retryAfter: quota.retryAfter ?? 60 },
+      {
+        status: 429,
+        headers: quota.retryAfter ? { 'Retry-After': String(quota.retryAfter) } : undefined,
+      },
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
+  }
+
+  const parsed = consistencyCommentSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: 'Invalid payload', details: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
+
+  const {
+    score,
+    overshootPass,
+    settlePass,
+    accelPass,
+    target,
+    result,
+  } = parsed.data;
+
+  try {
     if (!(await isConfiguredAIServiceAvailable())) {
       const fallback = score >= 80
         ? '目标与调参行为整体一致，建议围绕舒适约束做小范围参数微调。'

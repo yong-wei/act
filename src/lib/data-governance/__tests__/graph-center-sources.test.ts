@@ -169,12 +169,11 @@ describe('graph center production sources', () => {
     });
     expect(mocks.classFindUnique).toHaveBeenCalledWith({
       where: { id: 'class-1' },
-      select: { id: true, teacherId: true },
+      select: { id: true, teacherId: true, isActive: true },
     });
-    expect(mocks.studentProfileFindMany).toHaveBeenCalledWith({
+    expect(mocks.studentProfileFindMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { classId: 'class-1' },
-      select: { userId: true },
-    });
+    }));
     expect(mocks.readLearnerState).toHaveBeenCalledTimes(2);
     expect(mocks.readLearnerState).toHaveBeenNthCalledWith(1, {
       userId: 'student-1',
@@ -266,7 +265,7 @@ describe('graph center production sources', () => {
     });
     expect(mocks.classFindUnique).toHaveBeenCalledWith({
       where: { id: 'class-1' },
-      select: { id: true, teacherId: true },
+      select: { id: true, teacherId: true, isActive: true },
     });
     expect(mocks.studentProfileFindMany).not.toHaveBeenCalled();
     expect(mocks.readLearnerState).not.toHaveBeenCalled();

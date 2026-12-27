@@ -17,9 +17,14 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const plan = await prisma.lessonPlan.findUnique({
       where: { id: params.id },
       include: {
@@ -35,7 +40,20 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
       return NextResponse.json({ error: 'Lesson plan not found' }, { status: 404 });
     }
 
-    return NextResponse.json(plan);
+    const isOwner = plan.authorId === session.user.id;
+    const isAdmin = session.user.role === 'ADMIN';
+    if (!isOwner && !isAdmin && !plan.isPublic && !plan.isPreset) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const safePlan = isOwner || isAdmin
+      ? plan
+      : {
+          ...plan,
+          author: plan.author ? { name: plan.author.name } : null,
+        };
+
+    return NextResponse.json(safePlan);
   } catch (error) {
     rethrowIfNextDynamicError(error);
     console.error('Error fetching lesson plan:', error);
@@ -108,6 +126,46 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
       }
       if (itemType === LessonItemType.KNOWLEDGE_NODE && !item.knowledgeNodeId) {
         return NextResponse.json({ error: 'Missing knowledgeNodeId for KNOWLEDGE_NODE item' }, { status: 400 });
+      }
+    }
+
+    const requestedResourceIds = Array.from(
+      new Set(
+        rawItems
+          .filter((item: any) => {
+            const inferredType = item.knowledgeNodeId
+              ? LessonItemType.KNOWLEDGE_NODE
+              : LessonItemType.RESOURCE;
+            const itemType = (item.itemType as LessonItemType | undefined) ?? inferredType;
+            return itemType === LessonItemType.RESOURCE;
+          })
+          .map((item: any) => item.resourceId)
+          .filter((id): id is string => typeof id === 'string' && id.trim().length > 0),
+      ),
+    );
+    const teachingResourceModel = (prisma as unknown as {
+      teachingResource?: {
+        findMany?: (args: unknown) => Promise<Array<{ id: string; teacherOnly: boolean; authorId: string | null }>>;
+      };
+    }).teachingResource;
+    if (requestedResourceIds.length > 0 && typeof teachingResourceModel?.findMany === 'function') {
+      const resources = await teachingResourceModel.findMany({
+        where: { id: { in: requestedResourceIds } },
+        select: { id: true, teacherOnly: true, authorId: true },
+      });
+      const resourceById = new Map(resources.map((resource) => [resource.id, resource]));
+      const isAdmin = session.user.role === 'ADMIN';
+      for (const resId of requestedResourceIds) {
+        const resource = resourceById.get(resId);
+        if (!resource) {
+          return NextResponse.json({ error: 'Teaching resource not found' }, { status: 404 });
+        }
+        if (resource.teacherOnly && !isAdmin && resource.authorId !== session.user.id) {
+          return NextResponse.json(
+            { error: 'Forbidden: cannot attach another teacher private resource' },
+            { status: 403 },
+          );
+        }
       }
     }
 

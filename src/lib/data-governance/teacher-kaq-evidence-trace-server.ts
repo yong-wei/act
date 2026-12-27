@@ -9,6 +9,7 @@ import {
   type TeacherKaqEvidenceTracePayload,
   type TeacherKaqEvidenceTraceQuery,
 } from './teacher-kaq-evidence-trace';
+import { resolveTeacherClassStudentWindow } from '@/lib/class-enrollment-window';
 import { prisma } from '@/lib/prisma';
 
 export class TeacherKaqEvidenceTraceRequestError extends Error {
@@ -53,25 +54,36 @@ export async function loadTeacherKaqEvidenceTracePayloadForUser(input: {
     throw new TeacherKaqEvidenceTraceRequestError(403, '权限不足');
   }
 
-  const student = query.studentId
-    ? await prisma.studentProfile.findFirst({
-        where: {
-          classId: input.classId,
-          userId: query.studentId,
-        },
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-            },
-          },
-        },
-      })
-    : null;
+  let student: {
+    userId: string;
+    studentNumber: string | null;
+    user: { id: string; name: string | null };
+  } | null = null;
+  let windowRange: { start: Date; end: Date; accessMode: 'ACTIVE' | 'HISTORICAL' } | undefined;
 
-  if (query.studentId && !student) {
-    throw new TeacherKaqEvidenceTraceRequestError(404, '学生不在该班级中');
+  if (query.studentId) {
+    const access = await resolveTeacherClassStudentWindow(prisma, {
+      actorId: input.sessionUser.id,
+      actorRole: input.sessionUser.role ?? '',
+      classId: input.classId,
+      studentId: query.studentId,
+    });
+    if (!access.ok) {
+      throw new TeacherKaqEvidenceTraceRequestError(access.status, access.error);
+    }
+    student = {
+      userId: access.studentProfile.userId,
+      studentNumber: access.studentProfile.studentNumber,
+      user: {
+        id: access.studentProfile.user.id,
+        name: access.studentProfile.user.name,
+      },
+    };
+    windowRange = {
+      start: access.windowStart,
+      end: access.windowEnd,
+      accessMode: access.accessMode,
+    };
   }
 
   const coverageSources = await buildGraphCenterCoverageSources({
@@ -79,6 +91,7 @@ export async function loadTeacherKaqEvidenceTracePayloadForUser(input: {
     viewerUserId: input.sessionUser.id,
     requestedLearnerId: query.studentId,
     requestedClassId: input.classId,
+    windowRange,
   });
   const graphPayload = buildGraphCenterPayload({
     domain: query.domain,

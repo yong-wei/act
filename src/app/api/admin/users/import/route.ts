@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
-import { UserRole, type Prisma } from '@prisma/client';
+import { hash } from 'bcryptjs';
+import { AuthTrack, UserRole, type Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAdminSession } from '@/lib/admin';
 import { initializeUserProgress } from '@/lib/user-sync';
@@ -12,6 +13,7 @@ import {
   minimizeFailedImportRows,
 } from '@/lib/admin-operation-ledger';
 import { persistAdminOperationLedger } from '@/lib/admin-operation-ledger-runtime';
+import { buildLoginName, SchoolIdentityError } from '@/lib/school-identity';
 
 type ImportRow = {
   account: string;
@@ -22,6 +24,7 @@ type ImportRow = {
   major: string;
   year: string;
   password: string;
+  schoolRef: string;
 };
 
 type ImportError = {
@@ -51,7 +54,34 @@ type ImportUserWithProfile = Prisma.UserGetPayload<{
   };
 }>;
 
-type PlannedImportOperation = {
+type ResolvedSchool = {
+  id: string;
+  code: string;
+  prefix: string;
+  authTrack: AuthTrack;
+  isActive: boolean;
+  updatedAt?: Date | null;
+};
+
+class ImportPreviewDriftError extends Error {
+  constructor(message = '导入预览对应的学校配置已变更，请重新预览后再提交') {
+    super(message);
+    this.name = 'ImportPreviewDriftError';
+  }
+}
+
+type PlannedImportOperation =
+  | {
+      type: 'create';
+      rowNumber: number;
+      schoolId: string;
+      loginName: string;
+      mustChangePassword: boolean;
+      row: ImportRow;
+      role: UserRole;
+      passwordHash: string;
+    }
+  | {
       type: 'update';
       rowNumber: number;
       userId: string;
@@ -65,7 +95,7 @@ class ImportWriteError extends Error {
   constructor(
     readonly row: number,
     readonly account: string,
-    readonly cause: unknown
+    readonly cause: unknown,
   ) {
     super('导入写入失败，请检查该行账号、邮箱或学生档案是否与现有数据冲突');
   }
@@ -94,6 +124,7 @@ const HEADER_ALIASES = {
   major: ['专业', 'major'],
   year: ['年级', 'year'],
   password: ['初始密码', '密码', 'password', 'defaultpassword', 'initialpassword'],
+  schoolRef: ['学校前缀', '学校代码', '学校', 'schoolprefix', 'schoolcode', 'school'],
 } as const;
 
 const REQUIRED_HEADERS: Array<keyof Pick<ImportRow, 'account' | 'name' | 'roleRaw'>> = [
@@ -139,6 +170,7 @@ function buildHeaderIndexes(headerRow: unknown[]) {
     major: findIndexByAliases(HEADER_ALIASES.major),
     year: findIndexByAliases(HEADER_ALIASES.year),
     password: findIndexByAliases(HEADER_ALIASES.password),
+    schoolRef: findIndexByAliases(HEADER_ALIASES.schoolRef),
   } satisfies Record<keyof ImportRow, number>;
 }
 
@@ -167,13 +199,53 @@ function pickNonEmptyProfileUpdate(row: ImportRow): Prisma.StudentProfileUpdateI
   return data;
 }
 
+async function createLocalUserByAccount(
+  db: ImportDb,
+  operation: Extract<PlannedImportOperation, { type: 'create' }>,
+) {
+  const { row, role, schoolId, loginName, passwordHash, mustChangePassword } = operation;
+  const user = await db.user.create({
+    data: {
+      name: row.name,
+      role,
+      email: row.email || null,
+      schoolId,
+      loginName,
+      authTrack: AuthTrack.LOCAL_CREDENTIALS,
+      accountSource: 'PLATFORM',
+      employeeNumber: role === UserRole.STUDENT ? null : row.account,
+      passwordHash,
+      isActive: true,
+      mustChangePassword,
+      ...(role === UserRole.STUDENT
+        ? {
+            profile: {
+              create: {
+                studentNumber: row.account,
+                className: row.className || null,
+                major: row.major || null,
+                year: row.year || null,
+                techScore: 0,
+                ethicsScore: 100,
+              },
+            },
+          }
+        : {}),
+    },
+  });
+
+  if (role === UserRole.STUDENT) {
+    await initializeUserProgress(user.id, db);
+  }
+}
+
 async function updateUserByAccount(
   db: ImportDb,
   userId: string,
   hasProfile: boolean,
   row: ImportRow,
   role: UserRole,
-  passwordHash: string | null
+  passwordHash: string | null,
 ) {
   const userUpdateData: Prisma.UserUpdateInput = {
     name: row.name,
@@ -234,6 +306,16 @@ export async function POST(request: Request) {
   const formData = await request.formData();
   const file = formData.get('file');
   const mode = formData.get('mode') === 'preview' ? 'preview' : 'commit';
+  const defaultSchoolIdRaw = formData.get('schoolId');
+  const defaultSchoolPrefixRaw = formData.get('schoolPrefix');
+  const previewBindingDigestRaw = formData.get('previewBindingDigest');
+  const defaultSchoolId = typeof defaultSchoolIdRaw === 'string' ? defaultSchoolIdRaw.trim() : '';
+  const defaultSchoolPrefix = typeof defaultSchoolPrefixRaw === 'string'
+    ? defaultSchoolPrefixRaw.trim().toLowerCase()
+    : '';
+  const expectedPreviewBindingDigest = typeof previewBindingDigestRaw === 'string'
+    ? previewBindingDigestRaw.trim()
+    : '';
 
   if (!(file instanceof File)) {
     return NextResponse.json({ error: '请上传 Excel 文件' }, { status: 400 });
@@ -248,7 +330,7 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: '无法解析 Excel 文件，请使用官方模板重新填写' },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -264,7 +346,7 @@ export async function POST(request: Request) {
   const headerIndexes = buildHeaderIndexes(headerRow);
 
   const missingRequiredHeaders = REQUIRED_HEADERS.filter(
-    (field) => headerIndexes[field] === -1
+    (field) => headerIndexes[field] === -1,
   );
   if (missingRequiredHeaders.length > 0) {
     return NextResponse.json(
@@ -272,8 +354,85 @@ export async function POST(request: Request) {
         error: '模板列名不匹配，请使用官方模板',
         missing: missingRequiredHeaders,
       },
-      { status: 400 }
+      { status: 400 },
     );
+  }
+
+  const schoolCache = new Map<string, ResolvedSchool | 'AMBIGUOUS' | null>();
+  const resolveSchool = async (ref: { schoolId?: string; refText?: string }): Promise<ResolvedSchool | 'AMBIGUOUS' | null> => {
+    const prismaSchool = (prisma as unknown as {
+      school?: {
+        findFirst?: (args: Prisma.SchoolFindFirstArgs) => Promise<ResolvedSchool | null>;
+        findMany?: (args: Prisma.SchoolFindManyArgs) => Promise<ResolvedSchool[]>;
+      };
+    }).school;
+    if (!prismaSchool) return null;
+
+    if (ref.schoolId) {
+      const cacheKey = `id:${ref.schoolId}`;
+      if (schoolCache.has(cacheKey)) return schoolCache.get(cacheKey) ?? null;
+      const found = typeof prismaSchool.findFirst === 'function'
+        ? await prismaSchool.findFirst({
+            where: { id: ref.schoolId },
+            select: { id: true, code: true, prefix: true, authTrack: true, isActive: true, updatedAt: true },
+          })
+        : null;
+      schoolCache.set(cacheKey, found);
+      return found;
+    }
+
+    const rawText = ref.refText?.trim() ?? '';
+    const token = rawText.toLowerCase();
+    if (!token) return null;
+    const cacheKey = `ref:${token}`;
+    if (schoolCache.has(cacheKey)) return schoolCache.get(cacheKey) ?? null;
+    let candidates: ResolvedSchool[] = [];
+    if (typeof prismaSchool.findMany === 'function') {
+      candidates = await prismaSchool.findMany({
+        where: {
+          OR: [
+            { prefix: token },
+            { code: token },
+            { name: { equals: rawText, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, code: true, prefix: true, authTrack: true, isActive: true, updatedAt: true },
+        take: 2,
+      });
+    } else if (typeof prismaSchool.findFirst === 'function') {
+      const found = await prismaSchool.findFirst({
+        where: {
+          OR: [
+            { prefix: token },
+            { code: token },
+            { name: { equals: rawText, mode: 'insensitive' } },
+          ],
+        },
+        select: { id: true, code: true, prefix: true, authTrack: true, isActive: true, updatedAt: true },
+      });
+      if (found) candidates = [found];
+    }
+    const distinct = new Map(candidates.map((item) => [item.id, item]));
+    if (distinct.size > 1) {
+      schoolCache.set(cacheKey, 'AMBIGUOUS');
+      return 'AMBIGUOUS';
+    }
+    const resolved = [...distinct.values()][0] ?? null;
+    schoolCache.set(cacheKey, resolved);
+    return resolved;
+  };
+
+  const defaultSchoolResolution = defaultSchoolId
+    ? await resolveSchool({ schoolId: defaultSchoolId })
+    : defaultSchoolPrefix
+      ? await resolveSchool({ refText: defaultSchoolPrefix })
+      : null;
+  if (defaultSchoolResolution === 'AMBIGUOUS') {
+    return NextResponse.json({ error: '目标学校标识存在多校歧义，请通过学校 ID 明确指定' }, { status: 409 });
+  }
+  const defaultSchool = defaultSchoolResolution;
+  if ((defaultSchoolId || defaultSchoolPrefix) && !defaultSchool) {
+    return NextResponse.json({ error: '指定的目标学校不存在' }, { status: 404 });
   }
 
   let created = 0;
@@ -284,29 +443,37 @@ export async function POST(request: Request) {
   const seenAccounts = new Map<string, number>();
   const seenEmails = new Map<string, number>();
   const plannedOperations: PlannedImportOperation[] = [];
+  const resolvedRowBindings: Array<{
+    row: number;
+    schoolId: string | null;
+    schoolPrefix: string | null;
+    schoolUpdatedAt: string | null;
+  }> = [];
 
-  const findExistingUsersByAccount = (account: string) =>
+  const findExistingUsersByAccount = (account: string, loginName?: string | null) =>
     prisma.user.findMany({
-      where: {
-        OR: [
-          {
-            employeeNumber: {
-              equals: account,
-              mode: 'insensitive',
-            },
-          },
-          {
-            profile: {
-              is: {
-                studentNumber: {
+      where: loginName
+        ? { loginName }
+        : {
+            OR: [
+              {
+                employeeNumber: {
                   equals: account,
                   mode: 'insensitive',
                 },
               },
-            },
+              {
+                profile: {
+                  is: {
+                    studentNumber: {
+                      equals: account,
+                      mode: 'insensitive',
+                    },
+                  },
+                },
+              },
+            ],
           },
-        ],
-      },
       include: {
         profile: {
           select: {
@@ -343,6 +510,7 @@ export async function POST(request: Request) {
       major: getCellValue(row, headerIndexes.major),
       year: getCellValue(row, headerIndexes.year),
       password: getCellValue(row, headerIndexes.password),
+      schoolRef: getCellValue(row, headerIndexes.schoolRef),
     };
 
     const rowNumber = i + 1;
@@ -371,7 +539,58 @@ export async function POST(request: Request) {
       continue;
     }
 
-    const accountKey = importRow.account.trim().toLowerCase();
+    let targetSchool: ResolvedSchool | null = defaultSchool;
+    if (importRow.schoolRef) {
+      const resolvedRowSchool = await resolveSchool({ refText: importRow.schoolRef });
+      if (resolvedRowSchool === 'AMBIGUOUS') {
+        errors.push({
+          row: rowNumber,
+          account: importRow.account,
+          reason: `学校标识存在歧义：${importRow.schoolRef}`,
+        });
+        continue;
+      }
+      targetSchool = resolvedRowSchool;
+      if (!targetSchool) {
+        errors.push({
+          row: rowNumber,
+          account: importRow.account,
+          reason: `未找到学校：${importRow.schoolRef}`,
+        });
+        continue;
+      }
+    }
+
+    let candidateLoginName: string | null = null;
+    if (targetSchool) {
+      if (!targetSchool.isActive) {
+        errors.push({
+          row: rowNumber,
+          account: importRow.account,
+          reason: '目标学校已停用',
+        });
+        continue;
+      }
+      try {
+        candidateLoginName = buildLoginName(targetSchool.prefix, importRow.account);
+      } catch (error) {
+        errors.push({
+          row: rowNumber,
+          account: importRow.account,
+          reason: error instanceof SchoolIdentityError ? error.message : '账号格式无效',
+        });
+        continue;
+      }
+    }
+
+    resolvedRowBindings.push({
+      row: rowNumber,
+      schoolId: targetSchool?.id ?? null,
+      schoolPrefix: targetSchool?.prefix ?? null,
+      schoolUpdatedAt: targetSchool?.updatedAt instanceof Date ? targetSchool.updatedAt.toISOString() : null,
+    });
+
+    const accountKey = candidateLoginName ?? importRow.account.trim().toLowerCase();
     const firstSeenRow = seenAccounts.get(accountKey);
     if (firstSeenRow) {
       errors.push({
@@ -397,7 +616,7 @@ export async function POST(request: Request) {
       seenEmails.set(emailKey, rowNumber);
     }
 
-    const matchedUsers = await findExistingUsersByAccount(importRow.account);
+    const matchedUsers = await findExistingUsersByAccount(importRow.account, candidateLoginName);
 
     if (matchedUsers.length > 1) {
       errors.push({
@@ -422,12 +641,44 @@ export async function POST(request: Request) {
     }
 
     if (!existing) {
+      if (targetSchool && targetSchool.authTrack === AuthTrack.LOCAL_CREDENTIALS && candidateLoginName) {
+        const rawPassword = importRow.password || '123456';
+        if (rawPassword.length < 6) {
+          errors.push({
+            row: rowNumber,
+            account: importRow.account,
+            reason: '初始密码长度至少为 6 位',
+          });
+          continue;
+        }
+        if (mode === 'commit') {
+          const passwordHash = await hash(rawPassword, 10);
+          plannedOperations.push({
+            type: 'create',
+            rowNumber,
+            schoolId: targetSchool.id,
+            loginName: candidateLoginName,
+            mustChangePassword: !importRow.password || importRow.password === '123456',
+            row: importRow,
+            role,
+            passwordHash,
+          });
+        }
+        created += 1;
+        continue;
+      }
+
       errors.push({ row: rowNumber, account: importRow.account, reason: 'central-account-required' });
       created += 1;
       continue;
     }
 
     if (mode === 'commit') {
+      const canSetPassword = targetSchool?.authTrack === AuthTrack.LOCAL_CREDENTIALS
+        && Boolean(importRow.password);
+      const nextPasswordHash = canSetPassword
+        ? await hash(importRow.password, 10)
+        : null;
       plannedOperations.push({
         type: 'update',
         rowNumber,
@@ -435,10 +686,41 @@ export async function POST(request: Request) {
         hasProfile: Boolean(existing.profile),
         row: importRow,
         role,
-        passwordHash: null,
+        passwordHash: nextPasswordHash,
       });
     }
     updated += 1;
+  }
+
+  const resolvedTargetSchoolIds = [...new Set(
+    resolvedRowBindings
+      .map((entry) => entry.schoolId)
+      .filter((id): id is string => Boolean(id)),
+  )].sort();
+
+  const buildPreviewBindingDigest = (
+    bindings: ReadonlyArray<{
+      row: number;
+      schoolId: string | null;
+      schoolPrefix: string | null;
+      schoolUpdatedAt: string | null;
+    }>,
+  ) => createHash('sha256').update(JSON.stringify({
+    sourceFileHash,
+    defaultSchoolId: defaultSchool?.id ?? null,
+    rows: bindings,
+  })).digest('hex');
+
+  const previewBindingDigest = buildPreviewBindingDigest(resolvedRowBindings);
+
+  if (mode === 'commit' && expectedPreviewBindingDigest && expectedPreviewBindingDigest !== previewBindingDigest) {
+    return NextResponse.json(
+      {
+        error: '导入预览对应的学校配置已变更，请重新预览后再提交',
+        code: 'IMPORT_PREVIEW_DRIFT',
+      },
+      { status: 409 },
+    );
   }
 
   const persistImportLedger = async (db: ImportDb) => {
@@ -466,6 +748,8 @@ export async function POST(request: Request) {
     const idempotencyKey = buildAdminOperationIdempotencyKey([
       'admin-user-import',
       mode,
+      defaultSchool?.id ?? defaultSchoolId ?? defaultSchoolPrefix ?? 'auto',
+      resolvedTargetSchoolIds.join(',') || 'none',
       sourceFileHash,
       session.user.id,
     ]);
@@ -524,22 +808,126 @@ export async function POST(request: Request) {
     };
   };
 
-  const applyPlannedOperations = async (db: ImportDb) => {
+  const applyPlannedOperations = async (db: ImportDb, txRaw?: Prisma.TransactionClient) => {
+    if (txRaw && typeof txRaw.$executeRaw === 'function') {
+      await txRaw.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtext('act:admin:schools:governance'))`;
+    }
+    const createOps = plannedOperations.filter((op): op is Extract<PlannedImportOperation, { type: 'create' }> => op.type === 'create');
+    if (txRaw && typeof txRaw.school?.findUnique === 'function') {
+      const liveSchoolMap = new Map<string, {
+        prefix: string;
+        isActive: boolean;
+        authTrack: AuthTrack;
+        updatedAt?: Date | null;
+      } | null>();
+      const schoolIdsToVerify = [...new Set([
+        ...createOps.map((op) => op.schoolId),
+        ...resolvedTargetSchoolIds,
+      ])];
+      for (const sid of schoolIdsToVerify) {
+        const liveSchool = await txRaw.school.findUnique({
+          where: { id: sid },
+          select: { prefix: true, isActive: true, authTrack: true, updatedAt: true },
+        });
+        if (liveSchool !== undefined) {
+          liveSchoolMap.set(sid, liveSchool);
+        }
+      }
+
+      if (expectedPreviewBindingDigest && liveSchoolMap.size > 0) {
+        const liveBindings = resolvedRowBindings.map((entry) => {
+          if (!entry.schoolId) return entry;
+          const live = liveSchoolMap.get(entry.schoolId);
+          if (live === undefined) return entry;
+          if (!live || !live.isActive) {
+            throw new ImportPreviewDriftError();
+          }
+          return {
+            row: entry.row,
+            schoolId: entry.schoolId,
+            schoolPrefix: live.prefix,
+            schoolUpdatedAt: live.updatedAt instanceof Date ? live.updatedAt.toISOString() : null,
+          };
+        });
+        if (buildPreviewBindingDigest(liveBindings) !== expectedPreviewBindingDigest) {
+          throw new ImportPreviewDriftError();
+        }
+      }
+
+      for (const op of createOps) {
+        const liveSchool = liveSchoolMap.get(op.schoolId);
+        if (liveSchool === undefined) continue;
+        if (!liveSchool || !liveSchool.isActive || liveSchool.authTrack === AuthTrack.CENTRAL_OIDC) {
+          throw new ImportWriteError(op.rowNumber, op.row.account, new Error('目标学校不可用或已停用'));
+        }
+        let expectedLoginName: string;
+        try {
+          expectedLoginName = buildLoginName(liveSchool.prefix, op.row.account);
+        } catch {
+          throw new ImportWriteError(op.rowNumber, op.row.account, new Error('学校前缀已变更，账号格式无效'));
+        }
+        if (op.loginName !== expectedLoginName) {
+          throw new ImportWriteError(op.rowNumber, op.row.account, new Error('学校前缀已变更，请重新预览后导入'));
+        }
+      }
+    }
     for (const operation of plannedOperations) {
       try {
-        await updateUserByAccount(
-          db,
-          operation.userId,
-          operation.hasProfile,
-          operation.row,
-          operation.role,
-          operation.passwordHash
-        );
+        if (operation.type === 'create') {
+          await createLocalUserByAccount(db, operation);
+        } else {
+          await updateUserByAccount(
+            db,
+            operation.userId,
+            operation.hasProfile,
+            operation.row,
+            operation.role,
+            operation.passwordHash,
+          );
+        }
       } catch (error) {
         throw new ImportWriteError(operation.rowNumber, operation.row.account, error);
       }
     }
   };
+
+  let ledgerResult: Awaited<ReturnType<typeof persistImportLedger>>;
+  try {
+    ledgerResult = mode === 'commit'
+      ? await prisma.$transaction(async (tx) => {
+          const db = tx as ImportDb;
+          await applyPlannedOperations(db, tx);
+          return persistImportLedger(db);
+        }).catch(async (error) => {
+          if (error instanceof ImportPreviewDriftError) {
+            throw error;
+          }
+          if (!(error instanceof ImportWriteError)) {
+            throw error;
+          }
+          for (const operation of plannedOperations) {
+            errors.push({
+              row: operation.rowNumber,
+              account: operation.row.account,
+              reason: operation.rowNumber === error.row
+                ? error.message
+                : '本批次事务已回滚，该行未提交',
+            });
+          }
+          created = 0;
+          updated = 0;
+          return persistImportLedger(prisma);
+        })
+      : await persistImportLedger(prisma);
+  } catch (error) {
+    if (error instanceof ImportPreviewDriftError) {
+      return NextResponse.json(
+        { error: error.message, code: 'IMPORT_PREVIEW_DRIFT' },
+        { status: 409 },
+      );
+    }
+    throw error;
+  }
 
   const {
     completedAt,
@@ -549,34 +937,13 @@ export async function POST(request: Request) {
     outcome,
     idempotencyKey,
     operationLedger,
-  } = mode === 'commit'
-    ? await prisma.$transaction(async (tx) => {
-        const db = tx as ImportDb;
-        await applyPlannedOperations(db);
-        return persistImportLedger(db);
-      }).catch(async (error) => {
-        if (!(error instanceof ImportWriteError)) {
-          throw error;
-        }
-        for (const operation of plannedOperations) {
-          errors.push({
-            row: operation.rowNumber,
-            account: operation.row.account,
-            reason: operation.rowNumber === error.row
-              ? error.message
-              : '本批次事务已回滚，该行未提交',
-          });
-        }
-        created = 0;
-        updated = 0;
-        return persistImportLedger(prisma);
-      })
-    : await persistImportLedger(prisma);
+  } = ledgerResult;
 
   return NextResponse.json({
     batchId,
     mode,
     preview: mode === 'preview',
+    previewBindingDigest,
     created,
     updated,
     failed: errors.length,

@@ -13,6 +13,10 @@ export type RosterTrendDirection = RosterInsight['trendDirection'];
 export interface RosterStudentInput {
   id: string;
   studentNumber: string | null;
+  accessMode?: 'ACTIVE' | 'HISTORICAL';
+  enrollmentStatus?: string;
+  joinedAt?: string;
+  leftAt?: string | null;
   user: {
     id: string;
     name: string | null;
@@ -149,6 +153,16 @@ interface ClassStudentRosterProps {
   removingStudentId: string | null;
   onRemoveStudent: (studentId: string, studentName: string) => void;
   onOpenAddStudents: () => void;
+  isArchived?: boolean;
+  includeHistorical?: boolean;
+  onToggleIncludeHistorical?: (next: boolean) => void;
+}
+
+function formatEnrollmentBadge(status?: string): string {
+  if (status === 'TRANSFERRED') return '历史快照 · 已转班';
+  if (status === 'REMOVED') return '历史快照 · 已移除';
+  if (status === 'GRADUATED') return '历史快照 · 已结课';
+  return '历史快照';
 }
 
 export function ClassStudentRoster({
@@ -159,6 +173,9 @@ export function ClassStudentRoster({
   removingStudentId,
   onRemoveStudent,
   onOpenAddStudents,
+  isArchived = false,
+  includeHistorical = false,
+  onToggleIncludeHistorical,
 }: ClassStudentRosterProps) {
   const [filters, setFilters] = useState<ClassStudentRosterFilters>(EMPTY_ROSTER_FILTERS);
 
@@ -188,18 +205,46 @@ export function ClassStudentRoster({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {onToggleIncludeHistorical && !isArchived ? (
+            <div className="inline-flex rounded-lg border border-border/70 bg-background/60 p-0.5 text-xs" role="tablist" aria-label="学生名册视图">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!includeHistorical}
+                onClick={() => onToggleIncludeHistorical(false)}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  !includeHistorical ? 'bg-primary text-primary-foreground' : 'text-subtle hover:text-foreground'
+                }`}
+              >
+                当前在班
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={includeHistorical}
+                onClick={() => onToggleIncludeHistorical(true)}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  includeHistorical ? 'bg-primary text-primary-foreground' : 'text-subtle hover:text-foreground'
+                }`}
+              >
+                历史成员快照
+              </button>
+            </div>
+          ) : null}
           <span className="text-sm text-slate-400" data-teacher-class-roster-count>
             命中 {filteredStudents.length} / {students.length} 人
           </span>
-          <button type="button"
-            onClick={onOpenAddStudents}
-            className="flex items-center gap-1.5 rounded-lg border border-sky-500/50 px-3 py-1.5 text-sm text-sky-400 transition hover:bg-sky-500/10"
-            aria-label="打开添加学生对话框"
-          >
-            <UserPlus className="h-4 w-4" />
-            添加学生
-          </button>
+          {!isArchived ? (
+            <button type="button"
+              onClick={onOpenAddStudents}
+              className="flex items-center gap-1.5 rounded-lg border border-sky-500/50 px-3 py-1.5 text-sm text-sky-400 transition hover:bg-sky-500/10"
+              aria-label="打开添加学生对话框"
+            >
+              <UserPlus className="h-4 w-4" />
+              添加学生
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -323,7 +368,14 @@ export function ClassStudentRoster({
                           {student.user.name?.charAt(0) || 'S'}
                         </div>
                         <div>
-                          <p className="font-medium text-foreground">{student.user.name || '未命名学生'}</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-medium text-foreground">{student.user.name || '未命名学生'}</p>
+                            {student.accessMode === 'HISTORICAL' ? (
+                              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-300">
+                                {formatEnrollmentBadge(student.enrollmentStatus)}
+                              </span>
+                            ) : null}
+                          </div>
                           <p className="text-xs text-subtle">
                             {formatTeacherStudentDisplayId({
                               studentNumber: student.studentNumber,
@@ -331,6 +383,12 @@ export function ClassStudentRoster({
                               fallbackId: student.user.id,
                             })}
                           </p>
+                          {student.accessMode === 'HISTORICAL' && student.joinedAt ? (
+                            <p className="mt-0.5 text-[11px] text-subtle">
+                              带班窗：{new Date(student.joinedAt).toLocaleDateString('zh-CN')}
+                              {student.leftAt ? ` - ${new Date(student.leftAt).toLocaleDateString('zh-CN')}` : ''}
+                            </p>
+                          ) : null}
                         </div>
                       </Link>
                     </td>
@@ -388,21 +446,23 @@ export function ClassStudentRoster({
                           className="btn-ghost-themed rounded-lg px-3 py-1.5 text-sm"
                           aria-label={`查看学生 ${student.user.name || student.user.id} 详情`}
                         >
-                          详情
+                          {student.accessMode === 'HISTORICAL' ? '历史快照' : '详情'}
                         </Link>
-                        <button type="button"
-                          onClick={() => onRemoveStudent(student.user.id, student.user.name || '该学生')}
-                          disabled={removingStudentId === student.user.id}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 px-3 py-1.5 text-sm text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-300 disabled:opacity-50"
-                          aria-label={`从班级移除学生 ${student.user.name || student.user.id}`}
-                        >
-                          {removingStudentId === student.user.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-4 w-4" />
-                          )}
-                          删除
-                        </button>
+                        {student.accessMode !== 'HISTORICAL' ? (
+                          <button type="button"
+                            onClick={() => onRemoveStudent(student.user.id, student.user.name || '该学生')}
+                            disabled={removingStudentId === student.user.id}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 px-3 py-1.5 text-sm text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-300 disabled:opacity-50"
+                            aria-label={`从班级移除学生 ${student.user.name || student.user.id}`}
+                          >
+                            {removingStudentId === student.user.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                            删除
+                          </button>
+                        ) : null}
                       </div>
                     </td>
                   </tr>

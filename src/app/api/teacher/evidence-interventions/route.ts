@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
 import { getServerAuthSession } from '@/lib/auth';
+import { hasClassEnrollmentWindowModel } from '@/lib/class-enrollment-window';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
 import {
@@ -122,20 +123,48 @@ async function assertTeacherCanWriteInterventionScope(
   }
 
   if (input.studentId) {
-    const studentProfile = await prisma.studentProfile.findUnique({
-      where: { userId: input.studentId },
-      select: {
-        classId: true,
-        class: {
-          select: { teacherId: true },
+    if (hasClassEnrollmentWindowModel(prisma)) {
+      const windows = await prisma.classEnrollmentWindow.findMany({
+        where: {
+          studentUserId: input.studentId,
+          ...(input.classId ? { classId: input.classId } : {}),
         },
-      },
-    });
-    if (!studentProfile?.class) return NextResponse.json({ error: '学生不在可诊断班级中' }, { status: 404 });
-    if (input.classId && studentProfile.classId !== input.classId) {
-      return NextResponse.json({ error: '学生不属于目标班级' }, { status: 403 });
+        select: {
+          classId: true,
+          teacherId: true,
+          status: true,
+          leftAt: true,
+        },
+      });
+      if (windows.length === 0) {
+        return NextResponse.json({ error: '学生不在可诊断班级中' }, { status: 404 });
+      }
+      const activeOwnWindow = windows.find(
+        (win) => win.teacherId === actorId && win.status === 'ACTIVE' && win.leftAt === null,
+      );
+      if (!activeOwnWindow) {
+        const hasHistoricalOwnWindow = windows.some((win) => win.teacherId === actorId);
+        if (hasHistoricalOwnWindow) {
+          return NextResponse.json({ error: '历史班级快照已冻结，不可新增处置记录' }, { status: 409 });
+        }
+        return NextResponse.json({ error: '权限不足' }, { status: 403 });
+      }
+    } else {
+      const studentProfile = await prisma.studentProfile.findUnique({
+        where: { userId: input.studentId },
+        select: {
+          classId: true,
+          class: {
+            select: { teacherId: true },
+          },
+        },
+      });
+      if (!studentProfile?.class) return NextResponse.json({ error: '学生不在可诊断班级中' }, { status: 404 });
+      if (input.classId && studentProfile.classId !== input.classId) {
+        return NextResponse.json({ error: '学生不属于目标班级' }, { status: 403 });
+      }
+      if (studentProfile.class.teacherId !== actorId) return NextResponse.json({ error: '权限不足' }, { status: 403 });
     }
-    if (studentProfile.class.teacherId !== actorId) return NextResponse.json({ error: '权限不足' }, { status: 403 });
   }
 
   if (input.pathId) {

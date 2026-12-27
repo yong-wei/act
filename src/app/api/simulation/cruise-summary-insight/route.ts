@@ -1,27 +1,38 @@
 import { NextResponse } from 'next/server';
 import { generateText } from 'ai';
+import { z } from 'zod';
 import { getConfiguredAIModel, isConfiguredAIServiceAvailable } from '@/lib/ai/provider-runtime';
+import { getServerAuthSession } from '@/lib/auth';
+import { buildRateLimitKey, checkRateLimitOrQuota } from '@/lib/rate-limiter';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-interface TeacherInsightPayload {
-  mode: 'teacher';
-  classGoalAttainment: number;
-  joinedCount: number;
-  submitCount: number;
-  abilityStats: Array<{ abilityPoint: string; accuracy: number }>;
-}
+const teacherInsightSchema = z.object({
+  mode: z.literal('teacher'),
+  classGoalAttainment: z.number().finite().min(0).max(100),
+  joinedCount: z.number().int().min(0).max(10000),
+  submitCount: z.number().int().min(0).max(10000),
+  abilityStats: z.array(z.object({
+    abilityPoint: z.string().trim().min(1).max(80),
+    accuracy: z.number().finite().min(0).max(100),
+  })).max(20),
+});
 
-interface StudentInsightPayload {
-  mode: 'student';
-  studentName: string;
-  precheckScore: number;
-  consistencyScore: number;
-  weakestAbility: string;
-}
+const studentInsightSchema = z.object({
+  mode: z.literal('student'),
+  studentName: z.string().trim().min(1).max(80),
+  precheckScore: z.number().finite().min(0).max(100),
+  consistencyScore: z.number().finite().min(0).max(100),
+  weakestAbility: z.string().trim().min(1).max(120),
+});
 
-type InsightPayload = TeacherInsightPayload | StudentInsightPayload;
+const insightPayloadSchema = z.discriminatedUnion('mode', [
+  teacherInsightSchema,
+  studentInsightSchema,
+]);
+
+type InsightPayload = z.infer<typeof insightPayloadSchema>;
 
 function buildFallback(payload: InsightPayload): string {
   if (payload.mode === 'teacher') {
@@ -32,12 +43,46 @@ function buildFallback(payload: InsightPayload): string {
 }
 
 export async function POST(request: Request) {
-  try {
-    const payload = (await request.json()) as InsightPayload;
-    if (!payload?.mode) {
-      return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
-    }
+  const session = await getServerAuthSession();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: '未授权' }, { status: 401 });
+  }
 
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
+  }
+
+  const parsed = insightPayloadSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    const tooLarge = parsed.error.issues.some((issue) => issue.code === 'too_big');
+    return NextResponse.json(
+      { error: tooLarge ? 'Payload too large' : 'Invalid payload', details: parsed.error.flatten() },
+      { status: tooLarge ? 413 : 400 },
+    );
+  }
+  const payload = parsed.data;
+
+  const quota = await checkRateLimitOrQuota({
+    key: buildRateLimitKey('cruise-summary-insight', request, session.user.id),
+    windowMs: 60 * 1000,
+    maxRequests: Number(process.env.CRUISE_INSIGHT_RATE_LIMIT_MAX || 20),
+    dailyQuota: Number(process.env.CRUISE_INSIGHT_DAILY_QUOTA || 120),
+    blockDuration: 60 * 1000,
+  });
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { error: 'RATE_LIMIT_EXCEEDED', retryAfter: quota.retryAfter ?? 60 },
+      {
+        status: 429,
+        headers: quota.retryAfter ? { 'Retry-After': String(quota.retryAfter) } : undefined,
+      },
+    );
+  }
+
+  try {
     if (!(await isConfiguredAIServiceAvailable())) {
       return NextResponse.json({ text: buildFallback(payload), source: 'fallback' });
     }

@@ -14,6 +14,18 @@ enum UserRole {
   ADMIN
 }
 
+enum AuthTrack {
+  CENTRAL_OIDC
+  LOCAL_CREDENTIALS
+}
+
+enum ClassEnrollmentStatus {
+  ACTIVE
+  TRANSFERRED
+  REMOVED
+  GRADUATED
+}
+
 enum PortfolioReflectionDraftStatus {
   DRAFT
   DISCARDED
@@ -555,19 +567,44 @@ enum ViolationType {
   SAFETY_VIOLATION // 安全违规
 }
 
+model School {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String    @unique
+  prefix      String    @unique
+  authTrack   AuthTrack @default(LOCAL_CREDENTIALS)
+  isInternal  Boolean   @default(false)
+  isActive    Boolean   @default(true)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  users   User[]
+  classes Class[]
+
+  @@unique([isInternal], map: "School_single_internal_key", where: { isInternal: true })
+  @@index([isActive, authTrack])
+}
+
 model User {
-  id             String    @id @default(cuid())
-  name           String?
-  email          String?   @unique
-  emailVerified  DateTime?
-  image          String?
-  role           UserRole  @default(STUDENT)
-  accountSource  String    @default("PLATFORM")
-  passwordHash   String?
-  employeeNumber String? // 工号（教师/管理员使用）
+  id                  String    @id @default(cuid())
+  name                String?
+  email               String?   @unique
+  emailVerified       DateTime?
+  image               String?
+  role                UserRole  @default(STUDENT)
+  accountSource       String    @default("PLATFORM")
+  passwordHash        String?
+  employeeNumber      String? // 工号（教师/管理员使用）
   platformRoleVersion Int?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  schoolId            String?
+  school              School?   @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  loginName           String?   @unique
+  authTrack           AuthTrack @default(LOCAL_CREDENTIALS)
+  isActive            Boolean   @default(true)
+  mustChangePassword  Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   accounts                  Account[]
   sessions                  Session[]
@@ -687,8 +724,14 @@ model User {
   smartCoursewareStaleAcknowledgements SmartCoursewareStalePlanAcknowledgement[] @relation("SmartCoursewareStalePlanAcknowledgementActor")
   publishedSmartCoursewareRevisions    SmartCoursewarePublicationRevision[]      @relation("SmartCoursewarePublicationActor")
   smartCoursewarePdfExports            SmartCoursewarePdfExport[]                @relation("SmartCoursewarePdfExportActor")
+  studentEnrollmentWindows             ClassEnrollmentWindow[]                   @relation("StudentEnrollmentWindows")
+  teacherEnrollmentWindows             ClassEnrollmentWindow[]                   @relation("TeacherEnrollmentWindows")
+  ilabIdentityLinks                    IlabIdentityLink[]
 
   @@index([accountSource, role])
+  @@index([schoolId, role])
+  @@index([authTrack])
+  @@index([isActive])
 }
 
 model CourseBasis {
@@ -1506,6 +1549,8 @@ model StudentProfile {
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   class Class? @relation(fields: [classId], references: [id])
+
+  @@index([studentNumber])
 }
 
 model ControlOdysseyAiHistory {
@@ -1524,12 +1569,15 @@ model ControlOdysseyAiHistory {
 
 // 班级管理
 model Class {
-  id                String @id @default(cuid())
+  id                String    @id @default(cuid())
   name              String
-  code              String @unique // 6位班级码，学生通过此码加入班级
+  code              String    @unique // 6位班级码，学生通过此码加入班级
   teacherId         String
-  teacher           User   @relation("TeacherClasses", fields: [teacherId], references: [id])
-  defaultForTeacher User?  @relation("DefaultTeachingClass")
+  teacher           User      @relation("TeacherClasses", fields: [teacherId], references: [id])
+  defaultForTeacher User?     @relation("DefaultTeachingClass")
+  schoolId          String?
+  school            School?   @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  archivedAt        DateTime?
 
   description String?
   year        String? // 学年
@@ -1543,11 +1591,84 @@ model Class {
   gradingBatches             GradingBatch[]
   smartLessonTasks           SmartLessonTask[]           @relation("SmartLessonTaskSelectedClass")
   diagnosisReports           DiagnosisReport[]
+  enrollmentWindows          ClassEnrollmentWindow[]
+  windowSnapshots            StudentClassWindowSnapshot[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([teacherId])
+  @@index([schoolId, teacherId])
+}
+
+model ClassEnrollmentWindow {
+  id            String                @id @default(cuid())
+  classId       String
+  studentUserId String
+  teacherId     String
+  schoolId      String?
+  status        ClassEnrollmentStatus @default(ACTIVE)
+  joinedAt      DateTime              @default(now())
+  leftAt        DateTime?
+  endedReason   String?
+  endedById     String?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  class    Class                       @relation(fields: [classId], references: [id], onDelete: Restrict)
+  student  User                        @relation("StudentEnrollmentWindows", fields: [studentUserId], references: [id], onDelete: Cascade)
+  teacher  User                        @relation("TeacherEnrollmentWindows", fields: [teacherId], references: [id], onDelete: Restrict)
+  snapshot StudentClassWindowSnapshot?
+
+  @@index([classId, status, joinedAt])
+  @@index([teacherId, classId, joinedAt, leftAt])
+  @@index([studentUserId, status, joinedAt])
+}
+
+model StudentClassWindowSnapshot {
+  id                  String   @id @default(cuid())
+  enrollmentWindowId  String   @unique
+  classId             String
+  teacherId           String
+  studentUserId       String
+  windowStart         DateTime
+  windowEnd           DateTime
+  snapshotVersion     String   @default("window-snapshot.v1")
+  overallScore        Float?
+  overallLevel        String?
+  dimensionScores     Json     @default("{}")
+  evidenceSummary     Json     @default("{}")
+  riskSummary         Json     @default("[]")
+  trendDirection      String?
+  studentSnapshotMeta Json     @default("{}")
+  inputDigest         String
+  frozenAt            DateTime @default(now())
+
+  enrollmentWindow ClassEnrollmentWindow @relation(fields: [enrollmentWindowId], references: [id], onDelete: Cascade)
+  class            Class                 @relation(fields: [classId], references: [id], onDelete: Restrict)
+
+  @@index([classId, teacherId, windowEnd])
+  @@index([studentUserId, windowEnd])
+}
+
+model IlabIdentityLink {
+  id                String   @id @default(cuid())
+  userId            String
+  appId             String
+  ilabUsername      String
+  providerAccountId String   @unique
+  matchedSchoolId   String?
+  claimedSchoolName String?
+  claimedName       String?
+  claimedStudentNo  String?
+  pairingMethod     String
+  pairedAt          DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([claimedSchoolName, claimedName, claimedStudentNo])
 }
 
 model Assignment {

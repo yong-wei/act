@@ -23,6 +23,10 @@ import {
   getUnsupportedTeacherAttainmentScopeError,
 } from '@/features/teacher/teacher-attainment-scope';
 import { buildTeacherScopedLearningFactScopeFilters } from '@/features/teacher/teacher-evidence-governance';
+import {
+  hasClassEnrollmentWindowModel,
+  listClassWindowRoster,
+} from '@/lib/class-enrollment-window';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
 import {
@@ -153,18 +157,53 @@ export async function GET(
       return NextResponse.json({ error: '权限不足' }, { status: 403 });
     }
 
-    const requestedScope = new URL(request.url).searchParams.get('scope');
+    const url = new URL(request.url);
+    const requestedScope = url.searchParams.get('scope');
     const unsupportedScopeError = getUnsupportedTeacherAttainmentScopeError(requestedScope);
     if (unsupportedScopeError) {
       return NextResponse.json(unsupportedScopeError, { status: 400 });
     }
 
-    const memberUserIds = classData.students.map((profile) => profile.userId);
+    const includeHistoricalParam = url.searchParams.get('includeHistorical');
+    const includeHistorical = includeHistoricalParam === 'true'
+      ? true
+      : includeHistoricalParam === 'false'
+        ? false
+        : (classData as { isActive?: boolean }).isActive === false;
+
+    const windowRoster = hasClassEnrollmentWindowModel(prisma)
+      ? await listClassWindowRoster(prisma, classId, { includeHistorical })
+      : null;
+
+    const rosterStudents = windowRoster
+      ? windowRoster.map((entry) => ({
+          userId: entry.userId,
+          studentNumber: entry.studentNumber,
+          user: {
+            id: entry.userId,
+            name: entry.name,
+            email: entry.email,
+          },
+          accessMode: entry.accessMode,
+          enrollmentStatus: entry.status,
+          joinedAt: entry.joinedAt,
+          leftAt: entry.leftAt,
+        }))
+      : classData.students.map((profile) => ({
+          ...profile,
+          accessMode: 'ACTIVE' as const,
+          enrollmentStatus: 'ACTIVE' as const,
+          joinedAt: null as Date | null,
+          leftAt: null as Date | null,
+        }));
+
+    const memberUserIds = rosterStudents.map((profile) => profile.userId);
     const teacherPort = await readTeacherClassEvidencePort({
       db: prisma,
       viewer: viewerFromSession(session, [classId]),
       classId,
       memberUserIds,
+      allowHistorical: includeHistorical,
     });
     const classPortrait = teacherPort.classPortrait;
     const portraits = teacherPort.learnerPortraits;
@@ -175,9 +214,19 @@ export async function GET(
       }).then((sessions) => sessions.map((session) => session.id)),
       prismaArenaSubmissionStore.listSubmissions({ classId }),
     ]);
-    const arenaSubmissions = classArenaSubmissions.filter(({ userId }) =>
-      typeof userId === 'string' && memberUserIds.includes(userId));
-    const arenaLearningFacts = memberUserIds.length
+    const windowBoundsByUser = new Map(
+      rosterStudents
+        .filter((s) => s.joinedAt !== null)
+        .map((s) => [s.userId, { start: s.joinedAt!.getTime(), end: (s.leftAt ?? new Date()).getTime() }]),
+    );
+    const arenaSubmissions = classArenaSubmissions.filter(({ userId, submittedAt }) => {
+      if (typeof userId !== 'string' || !memberUserIds.includes(userId)) return false;
+      const bounds = windowBoundsByUser.get(userId);
+      if (!bounds) return true;
+      const ts = Date.parse(submittedAt);
+      return Number.isFinite(ts) && ts >= bounds.start && ts <= bounds.end;
+    });
+    const rawArenaLearningFacts = memberUserIds.length
       ? await prisma.learningFact.findMany({
           where: {
             userId: { in: memberUserIds },
@@ -187,6 +236,8 @@ export async function GET(
           orderBy: { startedAt: 'desc' },
           take: 200,
           select: {
+            userId: true,
+            startedAt: true,
             factType: true,
             moduleId: true,
             outcome: true,
@@ -195,7 +246,13 @@ export async function GET(
           },
         })
       : [];
-    const students = classData.students.map((profile) =>
+    const arenaLearningFacts = rawArenaLearningFacts.filter((fact) => {
+      const bounds = windowBoundsByUser.get(fact.userId);
+      if (!bounds || !(fact.startedAt instanceof Date)) return true;
+      const ts = fact.startedAt.getTime();
+      return ts >= bounds.start && ts <= bounds.end;
+    });
+    const students = rosterStudents.map((profile) =>
       buildStudent(
         profile,
         portraits.get(profile.userId)!,

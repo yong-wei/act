@@ -53,9 +53,11 @@ describe('platform recovery source wiring', () => {
     const prepPackPageTest = readFileSync(join(repoRoot, 'src/app/__tests__/teacher-prep-packs-page.test.ts'), 'utf8');
     const prepPackPage = readFileSync(join(repoRoot, 'src/app/teacher/prep-packs/page.tsx'), 'utf8');
 
-    expect(registerRoute).toContain("password: z.string().min(8, 'Password must be at least 8 characters.')");
+    expect(registerRoute).toContain('status: 403');
+    expect(registerRoute).toContain('平台已关闭开放注册');
     expect(registerPage).toContain('role="alert"');
     expect(registerPage).toContain('aria-live="assertive"');
+    expect(registerPage).toContain('统一身份中心');
     expect(prepPackPageTest).toContain('renders a recovery state instead of throwing when the prep-pack table is missing');
     expect(prepPackPage).toContain("recovery={{ reason: 'storage-missing' }}");
   });

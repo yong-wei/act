@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 
 import {
+  buildWindowedLearnerPortraitReadModel,
+  studentHasOutOfWindowFactsOrClosedHistory,
+} from './cumulative-portrait-read-model';
+import {
   PORTRAIT_V2_DIMENSION_IDS,
   PORTRAIT_V2_DIMENSIONS,
   type PortraitV2DimensionId,
@@ -68,6 +72,9 @@ interface EvidenceRiskState {
 export interface CumulativeClassMaterializationDb {
   studentProfile: {
     findMany: (args: Record<string, unknown>) => Promise<Array<{ userId: string }>>;
+  };
+  classEnrollmentWindow?: {
+    findMany: (args: Record<string, unknown>) => Promise<Array<{ studentUserId: string; joinedAt: Date }>>;
   };
   learningFact: {
     findMany: (args: Record<string, unknown>) => Promise<Array<{ userId: string }>>;
@@ -433,12 +440,25 @@ async function readClassInput(
     where: { id: expectation.migrationRunId },
   });
   validateRun(run, expectation);
-  const members = (await db.studentProfile.findMany({
-    where: { classId },
-    select: { userId: true },
-    orderBy: { userId: 'asc' },
-  })).map((row) => row.userId).sort();
-  const states = members.length === 0 ? [] : await db.learnerPortraitCurrentState.findMany({
+  const activeWindows = typeof db.classEnrollmentWindow?.findMany === 'function'
+    ? await db.classEnrollmentWindow.findMany({
+        where: { classId, status: 'ACTIVE', leftAt: null },
+        select: { studentUserId: true, joinedAt: true },
+        orderBy: { studentUserId: 'asc' },
+      })
+    : null;
+  const members = activeWindows
+    ? activeWindows.map((row) => row.studentUserId).sort()
+    : (await db.studentProfile.findMany({
+        where: { classId },
+        select: { userId: true },
+        orderBy: { userId: 'asc' },
+      })).map((row) => row.userId).sort();
+  const windowByUser = activeWindows
+    ? new Map(activeWindows.map((row) => [row.studentUserId, new Date(row.joinedAt)]))
+    : null;
+
+  const rawStates = members.length === 0 ? [] : await db.learnerPortraitCurrentState.findMany({
     where: {
       userId: { in: members },
       calculationVersion: expectation.calculationVersion,
@@ -465,6 +485,53 @@ async function readClassInput(
       },
     },
   });
+
+  const windowedOverrideUsers = new Set<string>();
+  const states: LearnerCurrentState[] = [];
+  const stateByUser = new Map(rawStates.map((state) => [state.userId, state]));
+  const now = new Date();
+  for (const userId of members) {
+    const joinedAt = windowByUser?.get(userId);
+    if (joinedAt && await studentHasOutOfWindowFactsOrClosedHistory(db, {
+      studentUserId: userId,
+      classId,
+      windowStart: joinedAt,
+    })) {
+      windowedOverrideUsers.add(userId);
+      const windowed = await buildWindowedLearnerPortraitReadModel(db, {
+        studentUserId: userId,
+        classId,
+        windowStart: joinedAt,
+        windowEnd: now,
+        consumer: 'admin',
+      });
+      states.push({
+        userId,
+        stateVersionId: windowed.publication?.captureRevision ?? `window:${classId}:${userId}`,
+        calculationVersion: expectation.calculationVersion,
+        generation: expectation.learnerGeneration,
+        queueGeneration: expectation.queueGeneration,
+        cutoverFence: expectation.cutoverFence,
+        stateVersion: {
+          id: windowed.publication?.captureRevision ?? `window:${classId}:${userId}`,
+          stateKind: windowed.stateKind === 'SNAPSHOT' ? 'SNAPSHOT' : 'NO_EVIDENCE',
+          evidenceAsOf: windowed.evidenceAsOf ? new Date(windowed.evidenceAsOf) : null,
+          lastTrend: windowed.lastTrend,
+          lastRisk: windowed.lastRisk,
+          snapshot: windowed.stateKind === 'SNAPSHOT' && windowed.payload
+            ? {
+                derivationKind: 'native',
+                payload: windowed.payload,
+              }
+            : null,
+        },
+      });
+      continue;
+    }
+    const existing = stateByUser.get(userId);
+    if (existing) states.push(existing);
+  }
+
   const membersWithFacts = members.length === 0 ? [] : await db.learningFact.findMany({
     where: { userId: { in: members } },
     select: { userId: true },
@@ -473,18 +540,19 @@ async function readClassInput(
   const stateUsers = new Set(states.map((state) => state.userId));
   const missingFactMemberStates = membersWithFacts
     .map((row) => row.userId)
-    .filter((userId) => !stateUsers.has(userId))
+    .filter((userId) => !stateUsers.has(userId) && !windowedOverrideUsers.has(userId))
     .sort();
   if (missingFactMemberStates.length > 0) {
     throw new Error(
       `Cumulative class portrait has ${missingFactMemberStates.length} fact-bearing member(s) without current learner state.`,
     );
   }
-  const riskRows = members.length === 0 || !db.learnerEvidenceRiskState
+  const nonWindowedMembers = members.filter((userId) => !windowedOverrideUsers.has(userId));
+  const riskRows = nonWindowedMembers.length === 0 || !db.learnerEvidenceRiskState
     ? []
     : await db.learnerEvidenceRiskState.findMany({
         where: {
-          userId: { in: members },
+          userId: { in: nonWindowedMembers },
           calculationVersion: expectation.calculationVersion,
           stateGeneration: expectation.learnerGeneration,
           riskType: { in: [...CUMULATIVE_RISK_ENUMS] },

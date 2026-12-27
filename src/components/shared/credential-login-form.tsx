@@ -119,7 +119,8 @@ export function CredentialLoginForm({
       <Input
         type="text"
         name="account"
-        placeholder="学号/工号"
+        aria-label="登录名（学校前缀+学号/工号）"
+        placeholder="登录名（学校前缀+学号/工号，如 hd20240001）"
         autoComplete="username"
         value={account}
         onChange={(event) => {

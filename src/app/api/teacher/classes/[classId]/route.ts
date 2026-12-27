@@ -4,14 +4,19 @@ import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
 import {
   teacherDefaultClassService,
+  TeacherDefaultClassServiceError,
 } from '@/lib/teacher-default-class-service';
 import { defaultClassServiceErrorResponse } from '@/lib/teacher-default-class-route-error';
+import {
+  hasClassEnrollmentWindowModel,
+  listClassWindowRoster,
+} from '@/lib/class-enrollment-window';
 
 export const dynamic = 'force-dynamic';
 
 // GET: 获取班级详情
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ classId: string }> }
 ) {
   const { classId } = await params;
@@ -20,6 +25,8 @@ export async function GET(
   if (!session?.user) {
     return NextResponse.json({ error: '未登录' }, { status: 401 });
   }
+
+  const includeHistoricalParam = new URL(request.url).searchParams.get('includeHistorical');
 
   const classData = await prisma.class.findUnique({
     where: { id: classId },
@@ -42,6 +49,39 @@ export async function GET(
   // 验证权限：只有班级教师可以查看详情
   if (classData.teacherId !== session.user.id && session.user.role !== 'ADMIN') {
     return NextResponse.json({ error: '权限不足' }, { status: 403 });
+  }
+
+  if (hasClassEnrollmentWindowModel(prisma)) {
+    const includeHistorical = includeHistoricalParam === 'true'
+      ? true
+      : includeHistoricalParam === 'false'
+        ? false
+        : !classData.isActive;
+    const roster = await listClassWindowRoster(prisma, classId, { includeHistorical });
+    const activeCount = roster.filter((entry) => entry.accessMode === 'ACTIVE').length;
+    const historicalCount = roster.filter((entry) => entry.accessMode === 'HISTORICAL').length;
+    return NextResponse.json({
+      ...classData,
+      students: roster.map((entry) => ({
+        id: entry.windowId ?? entry.userId,
+        studentNumber: entry.studentNumber,
+        techScore: entry.techScore,
+        ethicsScore: entry.ethicsScore,
+        accessMode: entry.accessMode,
+        enrollmentStatus: entry.status,
+        joinedAt: entry.joinedAt.toISOString(),
+        leftAt: entry.leftAt?.toISOString() ?? null,
+        user: {
+          id: entry.userId,
+          name: entry.name,
+          email: entry.email,
+        },
+      })),
+      _count: {
+        students: classData.isActive ? activeCount : roster.length,
+      },
+      historicalStudentCount: historicalCount,
+    });
   }
 
   return NextResponse.json(classData);
@@ -108,6 +148,9 @@ export async function PATCH(
     return NextResponse.json(updatedClass);
   } catch (error) {
     rethrowIfNextDynamicError(error);
+    if (error instanceof TeacherDefaultClassServiceError && error.code === 'class-has-history') {
+      return NextResponse.json({ error: '班级存在历史学生快照，请使用归档功能' }, { status: 409 });
+    }
     const response = defaultClassServiceErrorResponse(error);
     if (response) return response;
     console.error('更新班级失败:', error);
@@ -145,6 +188,9 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     rethrowIfNextDynamicError(error);
+    if (error instanceof TeacherDefaultClassServiceError && error.code === 'class-has-history') {
+      return NextResponse.json({ error: '班级存在历史学生快照，请使用归档功能' }, { status: 409 });
+    }
     const response = defaultClassServiceErrorResponse(error);
     if (response) return response;
     console.error('删除班级失败:', error);

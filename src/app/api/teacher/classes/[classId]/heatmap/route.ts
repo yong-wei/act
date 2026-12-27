@@ -15,6 +15,10 @@ import {
   CUMULATIVE_ATTAINMENT_LABEL,
   getUnsupportedTeacherAttainmentScopeError,
 } from '@/features/teacher/teacher-attainment-scope';
+import {
+  hasClassEnrollmentWindowModel,
+  listClassWindowRoster,
+} from '@/lib/class-enrollment-window';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
 import {
@@ -80,7 +84,7 @@ export async function GET(
     const { classId } = await params;
     const classInfo = await prisma.class.findUnique({
       where: { id: classId },
-      select: { teacherId: true },
+      select: { teacherId: true, isActive: true },
     });
     if (!classInfo) {
       return NextResponse.json({ error: '班级不存在' }, { status: 404 });
@@ -103,25 +107,42 @@ export async function GET(
     const dimensions = dimensionFilter
       ? [dimensionFilter]
       : PORTRAIT_V2_DIMENSIONS.map(({ id }) => id);
+    const includeHistoricalParam = searchParams.get('includeHistorical');
+    const includeHistorical = includeHistoricalParam === 'true'
+      ? true
+      : includeHistoricalParam === 'false'
+        ? false
+        : classInfo.isActive === false;
 
-    const classStudents = await prisma.studentProfile.findMany({
-      where: { classId },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            image: true,
+    const classStudents = hasClassEnrollmentWindowModel(prisma)
+      ? (await listClassWindowRoster(prisma, classId, { includeHistorical })).map((entry) => ({
+          userId: entry.userId,
+          studentNumber: entry.studentNumber,
+          user: {
+            id: entry.userId,
+            name: entry.name,
+            image: null as string | null,
           },
-        },
-      },
-      orderBy: { createdAt: 'asc' },
-    });
+        }))
+      : await prisma.studentProfile.findMany({
+          where: { classId },
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                image: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'asc' },
+        });
     const teacherPort = await readTeacherClassEvidencePort({
       db: prisma,
       viewer: viewerFromSession(session, [classId]),
       classId,
       memberUserIds: classStudents.map((profile) => profile.userId),
+      allowHistorical: includeHistorical,
     });
     const classPortrait = teacherPort.classPortrait;
     const portraits = teacherPort.learnerPortraits;

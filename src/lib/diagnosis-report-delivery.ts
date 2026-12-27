@@ -3,6 +3,7 @@ import 'server-only';
 import { z } from 'zod';
 
 import { prisma } from '@/lib/prisma';
+import { hasClassEnrollmentWindowModel } from '@/lib/class-enrollment-window';
 import {
   DIAGNOSIS_DELIVERY_PROJECTION_VERSION,
   DiagnosisDeliveryProjectionError,
@@ -192,7 +193,12 @@ export async function recordDiagnosisDisposition(input: {
   return publicEvent;
 }
 
-async function loadTeacherReport(input: { teacherId: string; classId: string; reportId: string }) {
+async function loadTeacherReport(input: {
+  teacherId: string;
+  classId: string;
+  reportId: string;
+  role?: 'teacher' | 'student';
+}) {
   const report = await prisma.diagnosisReport.findFirst({
     where: {
       id: input.reportId,
@@ -203,11 +209,44 @@ async function loadTeacherReport(input: { teacherId: string; classId: string; re
   });
   if (!report) throw new DiagnosisDeliveryError(404, 'diagnosis-delivery-not-found');
   if (report.targetUserId) {
-    const member = await prisma.studentProfile.findFirst({
-      where: { classId: report.classId, userId: report.targetUserId },
-      select: { id: true },
-    });
-    if (!member) throw new DiagnosisDeliveryError(403, 'diagnosis-delivery-student-not-current');
+    if (hasClassEnrollmentWindowModel(prisma)) {
+      if (input.role === 'student') {
+        const activeWindow = await prisma.classEnrollmentWindow.findFirst({
+          where: {
+            classId: report.classId,
+            studentUserId: report.targetUserId,
+            status: 'ACTIVE',
+            leftAt: null,
+          },
+          select: { id: true },
+        });
+        if (!activeWindow) {
+          throw new DiagnosisDeliveryError(403, 'diagnosis-delivery-student-not-current');
+        }
+      } else {
+        const matchingWindow = await prisma.classEnrollmentWindow.findFirst({
+          where: {
+            classId: report.classId,
+            studentUserId: report.targetUserId,
+            joinedAt: { lte: report.evidenceCutoff },
+            OR: [
+              { leftAt: null },
+              { leftAt: { gte: report.evidenceCutoff } },
+            ],
+          },
+          select: { id: true },
+        });
+        if (!matchingWindow) {
+          throw new DiagnosisDeliveryError(403, 'diagnosis-delivery-student-not-current');
+        }
+      }
+    } else {
+      const member = await prisma.studentProfile.findFirst({
+        where: { classId: report.classId, userId: report.targetUserId },
+        select: { id: true },
+      });
+      if (!member) throw new DiagnosisDeliveryError(403, 'diagnosis-delivery-student-not-current');
+    }
   }
   return report;
 }

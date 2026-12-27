@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { Prisma, type PrismaClient } from '@prisma/client';
 
+import { hasClassEnrollmentWindowModel } from '@/lib/class-enrollment-window';
 import {
   assertTeacherClassScope,
   DIAGNOSIS_REPORT_GENERATOR_VERSION,
@@ -260,7 +261,8 @@ export async function preflightDiagnosisGeneration(
   const scopeType = input.targetStudentId ? 'student' : 'class';
   const scopeId = input.targetStudentId ?? input.classId;
   const activeScopeKey = `${input.teacherId}:${input.classId}:${input.targetStudentId ?? 'class'}`;
-  const [activeJob, previousReport, members] = await Promise.all([
+  const hasWindows = hasClassEnrollmentWindowModel(db);
+  const [activeJob, previousReport, activeWindows, fallbackMembers] = await Promise.all([
     db.diagnosisGenerationJob.findUnique({
       where: { activeScopeKey },
       select: { id: true, state: true, evidenceCutoff: true },
@@ -283,17 +285,54 @@ export async function preflightDiagnosisGeneration(
         inputDigest: true,
       },
     }),
+    hasWindows
+      ? (db as unknown as {
+          classEnrollmentWindow: {
+            findMany(args: Record<string, unknown>): Promise<Array<{ studentUserId: string; joinedAt: Date }>>;
+          };
+        }).classEnrollmentWindow.findMany({
+          where: {
+            classId: input.classId,
+            ...(input.targetStudentId ? { studentUserId: input.targetStudentId } : {}),
+            status: 'ACTIVE',
+            leftAt: null,
+          },
+          orderBy: [{ studentUserId: 'asc' }, { joinedAt: 'desc' }],
+          take: 501,
+          select: { studentUserId: true, joinedAt: true },
+        })
+      : Promise.resolve([]),
     input.targetStudentId
       ? Promise.resolve([{ userId: input.targetStudentId }])
-      : db.studentProfile.findMany({
-          where: { classId: input.classId },
-          orderBy: { userId: 'asc' },
-          take: 501,
-          select: { userId: true },
-        }),
+      : hasWindows
+        ? Promise.resolve([])
+        : db.studentProfile.findMany({
+            where: { classId: input.classId },
+            orderBy: { userId: 'asc' },
+            take: 501,
+            select: { userId: true },
+          }),
   ]);
-  const studentIds = members.map((member) => member.userId);
-  const [riskRows, progressRows, competencyRows, assignmentRows, assessmentSessionRows] = studentIds.length === 0
+  const joinedAtByStudent = new Map<string, Date>();
+  for (const win of Array.isArray(activeWindows) ? activeWindows : []) {
+    const joinedAt = new Date(win.joinedAt);
+    if (!joinedAtByStudent.has(win.studentUserId) && Number.isFinite(joinedAt.getTime())) {
+      joinedAtByStudent.set(win.studentUserId, joinedAt);
+    }
+  }
+  const studentIds = input.targetStudentId
+    ? [input.targetStudentId]
+    : hasWindows
+      ? [...joinedAtByStudent.keys()]
+      : fallbackMembers.map((member) => member.userId);
+  const minJoinedAt = joinedAtByStudent.size > 0
+    ? new Date(Math.min(...[...joinedAtByStudent.values()].map((date) => date.getTime())))
+    : null;
+  const isWithinStudentWindow = (userId: string, timestamp: Date) => {
+    const joinedAt = joinedAtByStudent.get(userId);
+    return !joinedAt || timestamp >= joinedAt;
+  };
+  const [rawRiskRows, rawProgressRows, rawCompetencyRows, rawAssignmentRows, rawAssessmentSessionRows] = studentIds.length === 0
     ? [[], [], [], [], []]
     : await Promise.all([
         db.studentRiskFlag.findMany({
@@ -301,7 +340,10 @@ export async function preflightDiagnosisGeneration(
             userId: { in: studentIds },
             isResolved: false,
             flagType: { in: [...CURRENT_RISK_FLAG_TYPES] },
-            evidenceObservedAt: { lte: evidenceCutoff },
+            evidenceObservedAt: {
+              ...(minJoinedAt ? { gte: minJoinedAt } : {}),
+              lte: evidenceCutoff,
+            },
           },
           orderBy: [{ triggeredAt: 'desc' }, { id: 'asc' }],
           take: 500,
@@ -317,7 +359,13 @@ export async function preflightDiagnosisGeneration(
           },
         }),
         db.knowledgeProgress.findMany({
-          where: { userId: { in: studentIds }, lastVisited: { lte: evidenceCutoff } },
+          where: {
+            userId: { in: studentIds },
+            lastVisited: {
+              ...(minJoinedAt ? { gte: minJoinedAt } : {}),
+              lte: evidenceCutoff,
+            },
+          },
           orderBy: [{ userId: 'asc' }, { lastVisited: 'desc' }, { id: 'asc' }],
           take: 1_000,
           select: {
@@ -335,7 +383,13 @@ export async function preflightDiagnosisGeneration(
           : db.studentCompetencySnapshot.findMany({
               // portrait-v2-legacy-compatibility-adapter: mirror the current
               // provider's non-sovereign compatibility input until it migrates.
-              where: { userId: { in: studentIds }, snapshotAt: { lte: evidenceCutoff } },
+              where: {
+                userId: { in: studentIds },
+                snapshotAt: {
+                  ...(minJoinedAt ? { gte: minJoinedAt } : {}),
+                  lte: evidenceCutoff,
+                },
+              },
               orderBy: [{ userId: 'asc' }, { snapshotAt: 'desc' }, { id: 'asc' }],
               distinct: ['userId'],
               take: Math.max(studentIds.length, 1),
@@ -353,7 +407,11 @@ export async function preflightDiagnosisGeneration(
             frozenAudienceClassId: input.classId,
             studentId: { in: studentIds },
             state: 'SUBMITTED',
-            reviewedAt: { not: null, lte: evidenceCutoff },
+            reviewedAt: {
+              not: null,
+              ...(minJoinedAt ? { gte: minJoinedAt } : {}),
+              lte: evidenceCutoff,
+            },
           },
           orderBy: [{ reviewedAt: 'desc' }, { id: 'asc' }],
           take: 1_000,
@@ -383,7 +441,12 @@ export async function preflightDiagnosisGeneration(
           },
         }),
         db.adaptiveAssessmentSession.findMany({
-          where: { userId: { in: studentIds } },
+          where: {
+            userId: { in: studentIds },
+            ...(minJoinedAt
+              ? { answers: { some: { answeredAt: { gte: minJoinedAt, lte: evidenceCutoff } } } }
+              : {}),
+          },
           orderBy: [{ lastAnsweredAt: 'desc' }, { id: 'asc' }],
           take: 1_000,
           select: {
@@ -391,7 +454,12 @@ export async function preflightDiagnosisGeneration(
             userId: true,
             metadata: true,
             answers: {
-              where: { answeredAt: { lte: evidenceCutoff } },
+              where: {
+                answeredAt: {
+                  ...(minJoinedAt ? { gte: minJoinedAt } : {}),
+                  lte: evidenceCutoff,
+                },
+              },
               orderBy: [{ answeredAt: 'asc' }, { id: 'asc' }],
               select: {
                 id: true,
@@ -404,6 +472,16 @@ export async function preflightDiagnosisGeneration(
           },
         }),
       ]);
+  const riskRows = rawRiskRows.filter((row) => isWithinStudentWindow(row.userId, row.evidenceObservedAt));
+  const progressRows = rawProgressRows.filter((row) => isWithinStudentWindow(row.userId, row.lastVisited));
+  const competencyRows = rawCompetencyRows.filter((row) => isWithinStudentWindow(row.userId, row.snapshotAt));
+  const assignmentRows = rawAssignmentRows.filter((row) => !row.reviewedAt || isWithinStudentWindow(row.studentId, row.reviewedAt));
+  const assessmentSessionRows = rawAssessmentSessionRows
+    .map((session) => ({
+      ...session,
+      answers: session.answers.filter((answer) => isWithinStudentWindow(session.userId, answer.answeredAt)),
+    }))
+    .filter((session) => session.answers.length > 0);
   const riskInput = riskRows.map((row) => ({
     id: row.id,
     userId: row.userId,

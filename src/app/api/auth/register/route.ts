@@ -1,49 +1,12 @@
-import { hash } from 'bcryptjs';
-import { UserRole } from '@prisma/client';
-import { z } from 'zod';
+import { NextResponse } from 'next/server';
 
-import { prisma } from '@/lib/prisma';
+export const dynamic = 'force-dynamic';
 
-const registerSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8, 'Password must be at least 8 characters.'),
-  name: z.string().min(2).max(50).optional(),
-});
-
-export async function POST(request: Request) {
-  const json = await request.json();
-  const validation = registerSchema.safeParse(json);
-
-  if (!validation.success) {
-    return Response.json(
-      { error: validation.error.flatten() },
-      { status: 400 },
-    );
-  }
-
-  const { email, password, name } = validation.data;
-  const existingUser = await prisma.user.findUnique({ where: { email } });
-
-  if (existingUser) {
-    return Response.json({ error: 'Email already in use.' }, { status: 409 });
-  }
-
-  const passwordHash = await hash(password, 10);
-  const user = await prisma.user.create({
-    data: {
-      email,
-      name,
-      passwordHash,
-      role: UserRole.STUDENT,
-    },
-  });
-
-  return Response.json(
+export async function POST() {
+  return NextResponse.json(
     {
-      id: user.id,
-      email: user.email,
-      name: user.name,
+      error: '平台已关闭开放注册，请通过统一身份中心或教师/管理员导入开通账号',
     },
-    { status: 201 },
+    { status: 403 },
   );
 }

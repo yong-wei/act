@@ -22,6 +22,7 @@ import {
 } from '@/lib/ai/message-compat';
 import { aiTools, updateSimulationState } from '@/lib/ai-tools';
 import { getServerAuthSession } from '@/lib/auth';
+import { buildRateLimitKey, checkRateLimitOrQuota } from '@/lib/rate-limiter';
 import {
   INTERACTIVE_AI_LEARNING_CONTEXT_NOTE,
 } from '@/lib/interactive-ai-context';
@@ -248,7 +249,36 @@ export async function POST(request: Request) {
     turnId: string;
   } | null = null;
   try {
-    const body = await request.json();
+    // 验证用户身份（仅在显式开启 ACT_DEV_ALLOW_ANON_AI=1 的本地开发交互场景下才允许匿名），
+    // 且必须在解析请求体之前执行，避免未认证的畸形请求触发 JSON 解析错误。
+    const session = await getServerAuthSession();
+    const devAnonEnabled =
+      process.env.NODE_ENV === 'development'
+      && process.env.ACT_DEV_ALLOW_ANON_AI === '1';
+
+    if (!session?.user?.id && !devAnonEnabled) {
+      return new Response(JSON.stringify({ error: '未授权' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      if (!session?.user?.id) {
+        return new Response(JSON.stringify({ error: '未授权' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ error: '请求体 JSON 格式无效' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const {
       messages: rawMessages,
       simulationState,
@@ -287,17 +317,93 @@ export async function POST(request: Request) {
       studyAnswerPreferences?: unknown;
     };
 
-    // 验证用户身份
-    const session = await getServerAuthSession();
     const allowAnonymousInteractive =
-      process.env.NODE_ENV === 'development' &&
-      lessonContext?.stage === 'interactive';
+      devAnonEnabled && lessonContext?.stage === 'interactive';
 
     if (!session?.user?.id && !allowAnonymousInteractive) {
       return new Response(JSON.stringify({ error: '未授权' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+
+    if (!Array.isArray(rawMessages)) {
+      return new Response(JSON.stringify({ error: 'Missing messages' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const MAX_CHAT_MESSAGES = 60;
+    const MAX_SINGLE_MESSAGE_CHARS = 12_000;
+    const MAX_TOTAL_MESSAGES_CHARS = 60_000;
+    if (rawMessages.length > MAX_CHAT_MESSAGES) {
+      return new Response(JSON.stringify({ error: '消息数量超出单次对话上限' }), {
+        status: 413,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    let totalMessageChars = 0;
+    for (const msg of rawMessages as unknown[]) {
+      if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
+        return new Response(JSON.stringify({ error: '消息格式无效' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const record = msg as { content?: unknown; parts?: unknown };
+      let msgChars = 0;
+      if (typeof record.content === 'string') {
+        msgChars += record.content.length;
+      } else if (record.content !== undefined && record.content !== null) {
+        return new Response(JSON.stringify({ error: '消息内容格式无效' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (Array.isArray(record.parts)) {
+        for (const part of record.parts) {
+          if (part && typeof part === 'object' && typeof (part as { text?: unknown }).text === 'string') {
+            msgChars += ((part as { text: string }).text).length;
+          }
+        }
+      }
+      if (msgChars > MAX_SINGLE_MESSAGE_CHARS) {
+        return new Response(JSON.stringify({ error: '单条消息内容超出长度限制' }), {
+          status: 413,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      totalMessageChars += msgChars;
+      if (totalMessageChars > MAX_TOTAL_MESSAGES_CHARS) {
+        return new Response(JSON.stringify({ error: '对话总文本超出长度限制' }), {
+          status: 413,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    const quota = await checkRateLimitOrQuota({
+      key: buildRateLimitKey('ai-chat', request, session?.user?.id),
+      windowMs: 60 * 1000,
+      maxRequests: Number(process.env.AI_CHAT_RATE_LIMIT_MAX || 30),
+      dailyQuota: Number(process.env.AI_CHAT_DAILY_QUOTA || 300),
+      blockDuration: 60 * 1000,
+    });
+    if (!quota.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: 'RATE_LIMIT_EXCEEDED',
+          retryAfter: quota.retryAfter ?? 60,
+        }),
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(quota.retryAfter ? { 'Retry-After': String(quota.retryAfter) } : {}),
+          },
+        },
+      );
     }
     if (teachingAssistantModeId && !session?.user?.id) {
       return new Response(JSON.stringify({
@@ -314,13 +420,6 @@ export async function POST(request: Request) {
           'X-Konling-Assistant-Mode': teachingAssistantModeId,
           'X-Konling-Assistant-Mode-Status': 'unavailable',
         },
-      });
-    }
-
-    if (!Array.isArray(rawMessages)) {
-      return new Response(JSON.stringify({ error: 'Missing messages' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
       });
     }
 

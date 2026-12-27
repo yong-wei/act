@@ -4,6 +4,10 @@ import { type Class, Prisma, type PrismaClient } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 import { lockClassSessionBinding } from '@/lib/class-session-binding-lock';
+import {
+  closeAllActiveWindowsForClass,
+  hasClassEnrollmentWindowModel,
+} from '@/lib/class-enrollment-window';
 
 const DEFAULT_TRANSACTION_ATTEMPTS = 3;
 
@@ -12,6 +16,7 @@ export type TeacherDefaultClassServiceErrorCode =
   | 'class-not-found'
   | 'class-not-active'
   | 'class-has-sessions'
+  | 'class-has-history'
   | 'transaction-conflict-retryable';
 
 export class TeacherDefaultClassServiceError extends Error {
@@ -52,12 +57,19 @@ export function createTeacherDefaultClassService(
     teacherId: string,
     classId: string,
     input: UpdateTeacherClassInput,
-  ) => withSerializableRetry(db, transactionAttempts, async (tx) => {
-    await requireTeacher(tx, teacherId);
+  ) => withSerializableRetry(
+    db,
+    transactionAttempts,
+    async (tx) => {
     if (input.isActive === false) {
+      // 归档必须作为事务内首条语句先拿班级排他锁（在 ReadCommitted 下获取锁后再读最新已提交快照），
+      // 防止先读用户建立旧快照导致遗漏并发刚提交的入班窗口。
       await lockClassSessionBinding(tx, classId);
     }
+    await requireTeacher(tx, teacherId);
     await findOwnedClass(tx, teacherId, classId);
+    const hasWindowModel = hasClassEnrollmentWindowModel(tx);
+    const now = new Date();
     const updated = await tx.class.update({
       where: { id: classId },
       data: {
@@ -66,23 +78,39 @@ export function createTeacherDefaultClassService(
         ...(input.year !== undefined && { year: input.year }),
         ...(input.semester !== undefined && { semester: input.semester }),
         ...(input.isActive !== undefined && { isActive: input.isActive }),
+        ...(hasWindowModel && input.isActive === false ? { archivedAt: now } : {}),
+        ...(hasWindowModel && input.isActive === true ? { archivedAt: null } : {}),
       },
     });
     if (input.isActive === true) {
       await assignCandidateWhenDefaultInvalid(tx, teacherId, classId);
     } else if (input.isActive === false) {
+      if (hasWindowModel) {
+        await closeAllActiveWindowsForClass(tx, {
+          classId,
+          status: 'GRADUATED',
+          endedReason: 'class-archived',
+          endedById: teacherId,
+          now,
+        });
+      }
       await replaceDefaultWhenInvalid(tx, teacherId, classId);
     }
     return updated;
-  });
+  },
+  input.isActive === false
+    ? { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 60_000 }
+    : undefined,
+  );
 
   return {
     createClass(input: CreateTeacherClassInput) {
       return withSerializableRetry(db, transactionAttempts, async (tx) => {
-        await requireTeacher(tx, input.teacherId);
+        const teacher = await requireTeacher(tx, input.teacherId);
         const created = await tx.class.create({
           data: {
             teacherId: input.teacherId,
+            ...(teacher.schoolId ? { schoolId: teacher.schoolId } : {}),
             name: input.name,
             code: input.code,
             description: input.description ?? null,
@@ -118,12 +146,16 @@ export function createTeacherDefaultClassService(
       return updateClass(teacherId, classId, { isActive: false });
     },
 
+    archiveClass(teacherId: string, classId: string) {
+      return updateClass(teacherId, classId, { isActive: false });
+    },
+
     updateClass,
 
     deleteClass(teacherId: string, classId: string) {
       return withSerializableRetry(db, transactionAttempts, async (tx) => {
-        await requireTeacher(tx, teacherId);
         await lockClassSessionBinding(tx, classId);
+        await requireTeacher(tx, teacherId);
         await findOwnedClass(tx, teacherId, classId);
         const referencedSession = await tx.classSession.findFirst({
           where: { classId },
@@ -131,6 +163,24 @@ export function createTeacherDefaultClassService(
         });
         if (referencedSession) {
           throw new TeacherDefaultClassServiceError('class-has-sessions');
+        }
+        if (hasClassEnrollmentWindowModel(tx)) {
+          const existingWindow = await tx.classEnrollmentWindow.findFirst({
+            where: { classId },
+            select: { id: true },
+          });
+          if (existingWindow) {
+            throw new TeacherDefaultClassServiceError('class-has-history');
+          }
+          if (typeof tx.studentClassWindowSnapshot?.findFirst === 'function') {
+            const existingSnapshot = await tx.studentClassWindowSnapshot.findFirst({
+              where: { classId },
+              select: { id: true },
+            });
+            if (existingSnapshot) {
+              throw new TeacherDefaultClassServiceError('class-has-history');
+            }
+          }
         }
         const teacher = await tx.user.findUnique({
           where: { id: teacherId },
@@ -224,10 +274,14 @@ async function withSerializableRetry<T>(
   db: TeacherDefaultClassDb,
   attempts: number,
   operation: (tx: Prisma.TransactionClient) => Promise<T>,
+  extraOptions?: { isolationLevel?: 'Serializable' | 'ReadCommitted'; maxWait?: number; timeout?: number },
 ): Promise<T> {
+  const txOptions = extraOptions
+    ? { isolationLevel: extraOptions.isolationLevel ?? ('Serializable' as const), ...(extraOptions.maxWait !== undefined ? { maxWait: extraOptions.maxWait } : {}), ...(extraOptions.timeout !== undefined ? { timeout: extraOptions.timeout } : {}) }
+    : { isolationLevel: 'Serializable' as const };
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      return await db.$transaction(operation, { isolationLevel: 'Serializable' });
+      return await db.$transaction(operation, txOptions);
     } catch (error) {
       if (!hasPrismaCode(error, 'P2034')) throw error;
       if (attempt === attempts - 1) {
@@ -241,9 +295,10 @@ async function withSerializableRetry<T>(
 async function requireTeacher(tx: Prisma.TransactionClient, teacherId: string) {
   const teacher = await tx.user.findFirst({
     where: { id: teacherId, role: 'TEACHER' },
-    select: { id: true },
+    select: { id: true, schoolId: true },
   });
   if (!teacher) throw new TeacherDefaultClassServiceError('teacher-not-found');
+  return teacher;
 }
 
 async function findOwnedClass(

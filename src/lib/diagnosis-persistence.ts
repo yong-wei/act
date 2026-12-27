@@ -1,6 +1,10 @@
 import { type Prisma } from '@prisma/client';
 
 import { hasConsistentFrozenAssignmentSubmissionLineage } from '@/lib/assignments/frozen-submission-lineage';
+import {
+  buildWindowedLearnerPortraitReadModel,
+  studentHasOutOfWindowFactsOrClosedHistory,
+} from '@/lib/data-governance/cumulative-portrait-read-model';
 import { readLatestValidNativePortraitV2Snapshots } from '@/lib/data-governance/portrait-v2-model';
 import {
   computeClassDiagnosisMetrics,
@@ -10,6 +14,7 @@ import {
   parseGovernedDiagnosisInput,
 } from '@/lib/diagnosis-metrics';
 import { prisma } from '@/lib/prisma';
+import { hasClassEnrollmentWindowModel } from '@/lib/class-enrollment-window';
 import { CURRENT_RISK_FLAG_TYPES } from '@/lib/risk-scanner';
 import { z } from 'zod';
 
@@ -205,6 +210,10 @@ export interface DiagnosisPersistenceDb {
   studentPortraitV2Snapshot?: {
     findMany(args: Record<string, unknown>): Promise<unknown[]>;
   };
+  classEnrollmentWindow?: {
+    findFirst?(args: Record<string, unknown>): Promise<{ id: string; status: string; joinedAt: Date; leftAt: Date | null } | null>;
+    findMany?(args: Record<string, unknown>): Promise<Array<{ studentUserId: string; status: string; joinedAt: Date; leftAt: Date | null }>>;
+  };
 }
 
 export class DiagnosisReportScopeError extends Error {
@@ -238,6 +247,28 @@ export async function assertTeacherClassScope(
     throw new DiagnosisReportScopeError(409, 'diagnosis-class-inactive');
   }
   if (input.targetStudentId) {
+    if (hasClassEnrollmentWindowModel(db)) {
+      const windowDb = db as unknown as {
+        classEnrollmentWindow: {
+          findMany(args: Record<string, unknown>): Promise<Array<{ id: string; status: string; joinedAt: Date; leftAt: Date | null }>>;
+        };
+      };
+      const windows = await windowDb.classEnrollmentWindow.findMany({
+        where: {
+          classId: input.classId,
+          studentUserId: input.targetStudentId,
+        },
+        orderBy: [{ joinedAt: 'desc' }, { createdAt: 'desc' }],
+      });
+      if (windows.length === 0) {
+        throw new DiagnosisReportScopeError(403, 'diagnosis-student-not-in-class');
+      }
+      const hasActive = windows.some((win) => win.status === 'ACTIVE' && win.leftAt === null);
+      if (input.requireActive && !hasActive) {
+        throw new DiagnosisReportScopeError(409, 'diagnosis-student-window-historical');
+      }
+      return;
+    }
     if (!db.studentProfile) {
       throw new DiagnosisReportScopeError(403, 'diagnosis-student-not-in-class');
     }
@@ -464,7 +495,43 @@ async function assertEvidenceScope(
     }
   }
 
-  if (!input.targetStudentId) {
+  if (hasClassEnrollmentWindowModel(db)) {
+    const evidenceUserIds = [...new Set(evidenceRows.map((row) => row.userId))];
+    const windows = evidenceUserIds.length === 0
+      ? []
+      : await db.classEnrollmentWindow!.findMany!({
+          where: {
+            classId: input.classId,
+            studentUserId: { in: evidenceUserIds },
+            status: 'ACTIVE',
+            leftAt: null,
+          },
+          select: {
+            studentUserId: true,
+            status: true,
+            joinedAt: true,
+            leftAt: true,
+          },
+        });
+    const windowsByUser = new Map<string, Array<{ joinedAt: Date; leftAt: Date | null }>>();
+    for (const win of windows) {
+      const list = windowsByUser.get(win.studentUserId) ?? [];
+      list.push({ joinedAt: new Date(win.joinedAt), leftAt: win.leftAt ? new Date(win.leftAt) : null });
+      windowsByUser.set(win.studentUserId, list);
+    }
+    for (const row of evidenceRows) {
+      const userWindows = windowsByUser.get(row.userId) ?? [];
+      if (userWindows.length === 0) {
+        throw new DiagnosisReportScopeError(403, 'diagnosis-evidence-outside-class');
+      }
+      const inWindow = userWindows.some((win) =>
+        row.observedAt >= win.joinedAt && (win.leftAt === null || row.observedAt <= win.leftAt),
+      );
+      if (!inWindow) {
+        throw new DiagnosisReportScopeError(403, 'diagnosis-evidence-outside-window');
+      }
+    }
+  } else if (!input.targetStudentId) {
     const evidenceUserIds = [...new Set(evidenceRows.map((row) => row.userId))];
     const members = await db.studentProfile.findMany({
       where: {
@@ -505,20 +572,87 @@ async function buildClassDiagnosisMetricSnapshotCreate(
   if (governed.classId !== input.classId) {
     throw new DiagnosisReportScopeError(400, 'diagnosis-metrics-governed-input-class-mismatch');
   }
-  const portraits = await readLatestValidNativePortraitV2Snapshots(db, governed.studentIds, 'reviewer', {
+  const dimensionsByUser = new Map<string, Array<{ id: string; score: number; confidence: number }>>();
+  let globalCandidateStudentIds = governed.studentIds;
+  const joinedAtByUser = new Map<string, Date>();
+
+  if (hasClassEnrollmentWindowModel(db) && governed.studentIds.length > 0) {
+    const activeWindows = await db.classEnrollmentWindow!.findMany!({
+      where: {
+        classId: input.classId,
+        studentUserId: { in: governed.studentIds },
+        status: 'ACTIVE',
+        leftAt: null,
+      },
+      select: {
+        studentUserId: true,
+        joinedAt: true,
+      },
+    });
+    for (const win of Array.isArray(activeWindows) ? activeWindows : []) {
+      const joinedAt = new Date(win.joinedAt);
+      if (Number.isFinite(joinedAt.getTime())) {
+        joinedAtByUser.set(win.studentUserId, joinedAt);
+      }
+    }
+
+    const windowClampedStudents: string[] = [];
+    const remainingStudents: string[] = [];
+    for (const studentUserId of governed.studentIds) {
+      const joinedAt = joinedAtByUser.get(studentUserId);
+      if (joinedAt && await studentHasOutOfWindowFactsOrClosedHistory(db, {
+        studentUserId,
+        classId: input.classId,
+        windowStart: joinedAt,
+      })) {
+        windowClampedStudents.push(studentUserId);
+      } else {
+        remainingStudents.push(studentUserId);
+      }
+    }
+    globalCandidateStudentIds = remainingStudents;
+
+    for (const studentUserId of windowClampedStudents) {
+      const joinedAt = joinedAtByUser.get(studentUserId)!;
+      const windowedPortrait = await buildWindowedLearnerPortraitReadModel(db, {
+        studentUserId,
+        classId: input.classId,
+        windowStart: joinedAt,
+        windowEnd: input.evidenceCutoff,
+        consumer: 'reviewer',
+      });
+      if (windowedPortrait.stateKind === 'SNAPSHOT' && windowedPortrait.payload) {
+        dimensionsByUser.set(
+          studentUserId,
+          windowedPortrait.payload.dimensions.map((dimension) => ({
+            id: dimension.id,
+            score: dimension.score,
+            confidence: dimension.confidence,
+          })),
+        );
+      }
+    }
+  }
+
+  const portraits = await readLatestValidNativePortraitV2Snapshots(db, globalCandidateStudentIds, 'reviewer', {
     now: input.evidenceCutoff,
     snapshotAtLte: input.evidenceCutoff,
   });
-  const dimensionsByUser = new Map(
-    [...portraits.entries()].map(([userId, payload]) => [
+  for (const [userId, payload] of portraits.entries()) {
+    const joinedAt = joinedAtByUser.get(userId);
+    const generatedAtMs = Date.parse(payload.generatedAt);
+    if (joinedAt && Number.isFinite(generatedAtMs) && generatedAtMs < joinedAt.getTime()) {
+      continue;
+    }
+    dimensionsByUser.set(
       userId,
       payload.dimensions.map((dimension) => ({
         id: dimension.id,
         score: dimension.score,
         confidence: dimension.confidence,
       })),
-    ]),
-  );
+    );
+  }
   return {
     schemaVersion: DIAGNOSIS_METRIC_SCHEMA_VERSION,
     computationVersion: DIAGNOSIS_METRIC_COMPUTATION_VERSION,

@@ -38,10 +38,13 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    // 验证用户身份
+    // 验证用户身份与教师角色
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (session.user.role !== 'TEACHER' && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const user = await prisma.user.findUnique({ where: { id: session.user.id } });
@@ -136,9 +139,15 @@ export async function POST(request: Request) {
         throw new Error(`RegistryId missing for preset item: ${item.title}`);
       }
 
-      // 尝试查找已有的资源
+      // 尝试查找本人或公开的已有资源，禁止跨教师链接私有资源
       let resource = await prisma.teachingResource.findFirst({
-        where: { registryId: item.registryId },
+        where: {
+          registryId: item.registryId,
+          OR: [
+            { authorId: user.id },
+            { teacherOnly: false },
+          ],
+        },
       });
 
       // 如果资源不存在，创建一个

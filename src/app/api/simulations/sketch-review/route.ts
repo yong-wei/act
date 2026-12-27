@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 
+import { getServerAuthSession } from '@/lib/auth';
+import { buildRateLimitKey, checkRateLimitOrQuota } from '@/lib/rate-limiter';
 import { isSketchPlotId } from '@/features/ilab/sketch-plots';
 import { recognizeSketch, type SketchRecognitionContext } from '@/features/ilab/sketch-recognition';
 import { reviewCruiseFaultSketch } from '@/features/ilab/cruise-fault-sketch';
 
 export const dynamic = 'force-dynamic';
+
+const MAX_SKETCH_IMAGE_BYTES = 2 * 1024 * 1024;
 
 function clipText(value: unknown, maxLen: number): string | undefined {
   if (typeof value !== 'string') return undefined;
@@ -39,11 +43,36 @@ function parseContext(raw: unknown): SketchRecognitionContext | undefined {
 }
 
 export async function POST(request: Request) {
+  const session = await getServerAuthSession();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: '未授权' }, { status: 401 });
+  }
+
+  const quota = await checkRateLimitOrQuota({
+    key: buildRateLimitKey('sketch-review', request, session.user.id),
+    windowMs: 10 * 60 * 1000,
+    maxRequests: Number(process.env.SKETCH_REVIEW_RATE_LIMIT_MAX || 20),
+    dailyQuota: Number(process.env.SKETCH_REVIEW_DAILY_QUOTA || 100),
+    blockDuration: 60 * 1000,
+  });
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { error: 'RATE_LIMIT_EXCEEDED', retryAfter: quota.retryAfter ?? 60 },
+      {
+        status: 429,
+        headers: quota.retryAfter ? { 'Retry-After': String(quota.retryAfter) } : undefined,
+      },
+    );
+  }
+
   let image = '';
   let context: SketchRecognitionContext | undefined;
   try {
     const body = await request.json() as { image?: unknown; context?: unknown; reviewProfile?: unknown };
     image = typeof body.image === 'string' ? body.image : '';
+    if (Buffer.byteLength(image, 'utf8') > MAX_SKETCH_IMAGE_BYTES) {
+      return NextResponse.json({ error: '手绘图体积过大，请缩小后重试。' }, { status: 413 });
+    }
     context = parseContext(body.context);
     if (body.reviewProfile === 'cruise-fin-fault' && context?.stepSeq === 19 && context.plotId === 'time-response') {
       const result = await reviewCruiseFaultSketch(image);

@@ -42,6 +42,10 @@ interface Student {
   studentNumber: string | null;
   techScore: number;
   ethicsScore: number;
+  accessMode?: 'ACTIVE' | 'HISTORICAL';
+  enrollmentStatus?: string;
+  joinedAt?: string;
+  leftAt?: string | null;
   user: {
     id: string;
     name: string | null;
@@ -107,12 +111,14 @@ export default function ClassDetailPage() {
   // 添加学生弹窗
   const [showAddStudentsModal, setShowAddStudentsModal] = useState(false);
   const [removingStudent, setRemovingStudent] = useState<string | null>(null);
+  const [includeHistorical, setIncludeHistorical] = useState(false);
 
   // 获取班级信息
-  const fetchClass = useCallback(async () => {
+  const fetchClass = useCallback(async (historicalFlag = includeHistorical) => {
     if (!classId) return;
     try {
-      const res = await fetch(`/api/teacher/classes/${classId}`);
+      const qs = historicalFlag ? '?includeHistorical=true' : '';
+      const res = await fetch(`/api/teacher/classes/${classId}${qs}`);
       if (res.ok) {
         const data = await res.json();
         setClassData(data);
@@ -120,7 +126,7 @@ export default function ClassDetailPage() {
     } catch (error) {
       console.error('获取班级详情失败', error);
     }
-  }, [classId]);
+  }, [classId, includeHistorical]);
 
   // 获取课堂历史
   const fetchSessions = useCallback(async () => {
@@ -140,10 +146,11 @@ export default function ClassDetailPage() {
     }
   }, [classId, statusFilter, searchTerm]);
 
-  const fetchInsights = useCallback(async () => {
+  const fetchInsights = useCallback(async (historicalFlag = includeHistorical) => {
     if (!classId) return;
     try {
-      const res = await fetch(`/api/teacher/classes/${classId}/insights`);
+      const qs = historicalFlag ? '?includeHistorical=true' : '';
+      const res = await fetch(`/api/teacher/classes/${classId}/insights${qs}`);
       if (res.ok) {
         const data = await res.json();
         setInsights(data);
@@ -151,7 +158,7 @@ export default function ClassDetailPage() {
     } catch (error) {
       console.error('获取班级学情失败', error);
     }
-  }, [classId]);
+  }, [classId, includeHistorical]);
 
   // 获取教案列表
   const fetchLessonPlans = useCallback(async () => {
@@ -851,6 +858,12 @@ export default function ClassDetailPage() {
         removingStudentId={removingStudent}
         onRemoveStudent={handleRemoveStudent}
         onOpenAddStudents={() => setShowAddStudentsModal(true)}
+        isArchived={!classData.isActive}
+        includeHistorical={!classData.isActive || includeHistorical}
+        onToggleIncludeHistorical={(next) => {
+          setIncludeHistorical(next);
+          void Promise.all([fetchClass(next), fetchInsights(next)]);
+        }}
       />
 
       {teacherLauncher.dialog}

@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
+import { parseFrozenEvidenceSummary, parseFrozenStudentMeta } from '@/lib/class-enrollment-window';
 import { resolveTeacherStudentPortraitAccess } from '@/lib/data-governance/portrait-reconciliation-access';
 import { prisma } from '@/lib/prisma';
 
@@ -256,9 +257,29 @@ export async function createPathV2(
     );
   }
 
+  let activeClassId: string | null = null;
+  if (userRole === 'STUDENT') {
+    if (typeof (prisma as unknown as { classEnrollmentWindow?: { findFirst?: unknown } }).classEnrollmentWindow?.findFirst === 'function') {
+      const activeWin = await prisma.classEnrollmentWindow.findFirst({
+        where: { studentUserId: userId, status: 'ACTIVE', leftAt: null },
+        orderBy: [{ joinedAt: 'desc' }],
+        select: { classId: true },
+      });
+      activeClassId = activeWin?.classId ?? null;
+    }
+    if (!activeClassId && typeof prisma.studentProfile?.findUnique === 'function') {
+      const profile = await prisma.studentProfile.findUnique({
+        where: { userId },
+        select: { classId: true },
+      });
+      activeClassId = profile?.classId ?? null;
+    }
+  }
+
   const created = await prisma.learningPath.create({
     data: {
       userId,
+      ...(activeClassId ? { classId: activeClassId } : {}),
       title: planned.title,
       description: planned.description,
       estimatedTime: planned.estimatedTime,
@@ -664,6 +685,196 @@ export async function getTeacherStudentPathsV2(input: {
   if (!access.ok) {
     return { ok: false as const, status: access.status, error: access.error };
   }
+
+  if (access.accessMode === 'HISTORICAL') {
+    const frozenMeta = parseFrozenStudentMeta(access.snapshot?.studentSnapshotMeta);
+    const frozenPathMap = new Map(
+      (frozenMeta?.learningPathsSnapshot ?? []).map((item) => [item.id, item]),
+    );
+    const rows = await prisma.learningPath.findMany({
+      where: {
+        userId: input.studentId,
+        plannerVersion: PLANNER_VERSION_V2,
+        pathStatus: { in: ['active', 'completed', 'archived'] },
+        OR: [{ classId: input.classId }, { classId: null }],
+        createdAt: {
+          gte: access.windowStart,
+          lte: access.windowEnd,
+        },
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+    const windowEndMs = access.windowEnd.getTime();
+    const seenPathIds = new Set<string>();
+    const paths = rows
+      .map((row) => {
+        seenPathIds.add(row.id);
+        const frozenSlice = frozenPathMap.get(row.id);
+        if (row.updatedAt.getTime() > windowEndMs && frozenSlice) {
+          return summarizeRecord({
+            ...row,
+            title: frozenSlice.title,
+            description: frozenSlice.description,
+            estimatedTime: frozenSlice.estimatedTime,
+            goalId: frozenSlice.goalId,
+            pathStatus: frozenSlice.pathStatus,
+            currentNodeId: frozenSlice.currentNodeId,
+            pathPayload: frozenSlice.pathPayload as typeof row.pathPayload,
+            explanationPayload: (frozenSlice.explanationPayload ?? null) as typeof row.explanationPayload,
+            updatedAt: new Date(frozenSlice.updatedAt),
+          });
+        }
+        const parsed = summarizeRecord(row);
+        if (!parsed) return null;
+        if (row.updatedAt.getTime() <= windowEndMs) {
+          return parsed;
+        }
+        // Snapshot-safe redaction: build from safe whitelist only — never leak post-windowEnd completions,
+        // completion status, or regenerated AI narrative.
+        const total = parsed.payload.nodes.length;
+        const safeNodes = parsed.payload.nodes.map((node) => ({
+          ...node,
+          status: 'pending' as const,
+          completionEvidenceSummary: undefined,
+        }));
+        const redactedRecord: LearningPathRecordV2 = {
+          id: parsed.id,
+          userId: parsed.userId,
+          title: parsed.title,
+          description: parsed.description,
+          estimatedTime: parsed.estimatedTime,
+          goalId: parsed.goalId,
+          plannerVersion: parsed.plannerVersion,
+          pathStatus: 'active',
+          currentNodeId: safeNodes[0]?.nodeId ?? null,
+          payload: {
+            ...parsed.payload,
+            nodes: safeNodes,
+            completedNodeIds: [],
+            skippedNodeIds: [],
+          },
+          narrative: null,
+          createdAt: parsed.createdAt,
+          updatedAt: access.windowEnd.toISOString(),
+          progress: {
+            completed: 0,
+            skipped: 0,
+            total,
+            percent: 0,
+          },
+        };
+        return redactedRecord;
+      })
+      .filter((item): item is LearningPathRecordV2 => item !== null);
+    for (const frozenSlice of frozenPathMap.values()) {
+      if (seenPathIds.has(frozenSlice.id)) continue;
+      const synthetic = summarizeRecord({
+        id: frozenSlice.id,
+        userId: input.studentId,
+        classId: frozenSlice.classId,
+        title: frozenSlice.title,
+        description: frozenSlice.description,
+        estimatedTime: frozenSlice.estimatedTime,
+        goalId: frozenSlice.goalId,
+        plannerVersion: PLANNER_VERSION_V2,
+        pathStatus: frozenSlice.pathStatus,
+        currentNodeId: frozenSlice.currentNodeId,
+        pathPayload: frozenSlice.pathPayload as never,
+        explanationPayload: null,
+        inputSnapshot: null,
+        nodeIds: [] as never,
+        progress: 0,
+        isBookmarked: false,
+        terminalValidation: null,
+        createdAt: new Date(frozenSlice.createdAt),
+        updatedAt: new Date(frozenSlice.updatedAt),
+      } as Parameters<typeof summarizeRecord>[0]);
+      if (synthetic) paths.push(synthetic);
+    }
+    const frozenSummary = parseFrozenEvidenceSummary(access.snapshot?.evidenceSummary);
+    return {
+      ok: true as const,
+      scopeMode: 'historical-window' as const,
+      windowStart: access.windowStart.toISOString(),
+      windowEnd: access.windowEnd.toISOString(),
+      student: {
+        id: access.studentProfile.user.id,
+        name: access.studentProfile.user.name,
+        email: access.studentProfile.user.email,
+        studentNumber: access.studentProfile.studentNumber,
+        classId: access.classData.id,
+        className: access.classData.name,
+      },
+      paths,
+      signals: {
+        coldStartStage: frozenSummary.factCount > 0 ? 'warm' : 'cold',
+        totalEvidenceCount: frozenSummary.factCount + frozenSummary.stepResponseCount,
+        weakestSkillUnitIds: [],
+        strongSkillUnitIds: [],
+      },
+    };
+  }
+
+  if (access.windowStart && access.windowEnd && access.window) {
+    const { allowedStatuses } = resolveStatusScope('STUDENT');
+    const classSessionRows = typeof prisma.classSession?.findMany === 'function'
+      ? await prisma.classSession.findMany({
+          where: { classId: input.classId },
+          select: { id: true },
+        })
+      : [];
+    const classSessionIds = Array.isArray(classSessionRows)
+      ? classSessionRows.map((row) => row.id)
+      : [];
+    const [rows, signals] = await Promise.all([
+      prisma.learningPath.findMany({
+        where: {
+          userId: input.studentId,
+          plannerVersion: PLANNER_VERSION_V2,
+          pathStatus: { in: allowedStatuses },
+          OR: [{ classId: input.classId }, { classId: null }],
+          createdAt: {
+            gte: access.windowStart,
+            lte: access.windowEnd,
+          },
+        },
+        orderBy: { updatedAt: 'desc' },
+      }),
+      collectLearnerSignals(input.studentId, {
+        window: {
+          start: access.windowStart,
+          end: access.windowEnd,
+          classId: input.classId,
+          classSessionIds,
+        },
+      }),
+    ]);
+    const paths = rows
+      .map((row) => summarizeRecord(row))
+      .filter((item): item is LearningPathRecordV2 => item !== null);
+    return {
+      ok: true as const,
+      scopeMode: 'active-window' as const,
+      windowStart: access.windowStart.toISOString(),
+      windowEnd: access.windowEnd.toISOString(),
+      student: {
+        id: access.studentProfile.user.id,
+        name: access.studentProfile.user.name,
+        email: access.studentProfile.user.email,
+        studentNumber: access.studentProfile.studentNumber,
+        classId: access.classData.id,
+        className: access.classData.name,
+      },
+      paths,
+      signals: {
+        coldStartStage: signals.coldStartStage,
+        totalEvidenceCount: signals.totalEvidenceCount,
+        weakestSkillUnitIds: signals.weakestSkillUnitIds,
+        strongSkillUnitIds: signals.strongSkillUnitIds,
+      },
+    };
+  }
+
   const { paths, signals } = await listUserPathsV2(input.studentId, 'STUDENT');
   return {
     ok: true as const,

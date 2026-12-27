@@ -16,6 +16,9 @@ export async function GET() {
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (session.user.role !== 'TEACHER' && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const isAdmin = session.user.role === 'ADMIN';
     const plans = await prisma.lessonPlan.findMany({
@@ -51,6 +54,9 @@ export async function POST(request: Request) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (session.user.role !== 'TEACHER' && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const user = await prisma.user.findUnique({ where: { id: session.user.id } });
@@ -94,6 +100,39 @@ export async function POST(request: Request) {
         overrideConfig: stripPresetRuntimeStepBinding(item.overrideConfig) as Prisma.InputJsonValue,
       };
     });
+
+    const resourceIds = Array.from(
+      new Set(
+        normalizedItems
+          .map((item) => item.resourceId)
+          .filter((id): id is string => typeof id === 'string' && id.trim().length > 0),
+      ),
+    );
+    const teachingResourceModel = (prisma as unknown as {
+      teachingResource?: {
+        findMany?: (args: unknown) => Promise<Array<{ id: string; teacherOnly: boolean; authorId: string | null }>>;
+      };
+    }).teachingResource;
+    if (resourceIds.length > 0 && typeof teachingResourceModel?.findMany === 'function') {
+      const resources = await teachingResourceModel.findMany({
+        where: { id: { in: resourceIds } },
+        select: { id: true, teacherOnly: true, authorId: true },
+      });
+      const resourceById = new Map(resources.map((resource) => [resource.id, resource]));
+      const isAdmin = session.user.role === 'ADMIN';
+      for (const resId of resourceIds) {
+        const resource = resourceById.get(resId);
+        if (!resource) {
+          return NextResponse.json({ error: 'Teaching resource not found' }, { status: 404 });
+        }
+        if (resource.teacherOnly && !isAdmin && resource.authorId !== session.user.id) {
+          return NextResponse.json(
+            { error: 'Forbidden: cannot attach another teacher private resource' },
+            { status: 403 },
+          );
+        }
+      }
+    }
 
     const plan = await prisma.lessonPlan.create({
       data: {

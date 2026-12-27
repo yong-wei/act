@@ -11,9 +11,12 @@ import {
   applyIlabNextAuthSessionCookie,
   ensureIlabPlatformUser,
   ensureIlabUserFromGrant,
+  IlabAccountDisabledError,
+  IlabPairingConflictError,
   type IlabAuthUserSummary,
 } from '@/features/ilab/adapters/ilab-account-service';
 import { exchangeIlabTicket } from '@/features/ilab/ilab-client';
+import { IlabServiceError } from '@/features/ilab/service-error';
 import { ilabConfig } from '@/features/ilab/session-shared';
 import { getServerAuthSession } from '@/lib/auth';
 
@@ -80,7 +83,14 @@ export async function GET(request: Request) {
       await applyIlabNextAuthSessionCookie(response, user, request);
     }
     return response;
-  } catch {
+  } catch (error) {
+    if (error instanceof IlabAccountDisabledError) {
+      const denied = NextResponse.json({ error: error.message, code: 'ILAB_ACCOUNT_DISABLED' }, { status: 403 });
+      return clearIlabGrantCookie(denied);
+    }
+    if (error instanceof IlabPairingConflictError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: 409 });
+    }
     return NextResponse.json(toPublicGrantView(grant));
   }
 }
@@ -98,6 +108,16 @@ export async function POST(request: Request) {
     await applyIlabNextAuthSessionCookie(response, user, request);
     return response;
   } catch (error) {
+    if (error instanceof IlabAccountDisabledError) {
+      const denied = NextResponse.json({ error: error.message, code: 'ILAB_ACCOUNT_DISABLED' }, { status: 403 });
+      return clearIlabGrantCookie(denied);
+    }
+    if (error instanceof IlabPairingConflictError) {
+      return NextResponse.json({ error: error.message, code: error.code }, { status: 409 });
+    }
+    if (error instanceof IlabServiceError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     const message = error instanceof Error ? error.message : '实验空间票据校验失败。';
     return NextResponse.json({ error: message }, { status: 401 });
   }

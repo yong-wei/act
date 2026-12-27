@@ -1,12 +1,18 @@
 import { type DefaultSession } from 'next-auth';
-import { type UserRole } from '@prisma/client';
+import { type AuthTrack, type UserRole } from '@prisma/client';
 
 declare module 'next-auth' {
   interface Session {
-    error?: 'ACT_ACCESS_DENIED' | 'ACT_ACCESS_UNAVAILABLE';
+    error?: 'ACT_ACCESS_DENIED' | 'ACT_ACCESS_UNAVAILABLE' | 'ACCOUNT_DISABLED' | 'AUTH_STATE_UNAVAILABLE';
     user: {
       id: string;
       role: UserRole;
+      loginName?: string | null;
+      authTrack?: AuthTrack;
+      schoolId?: string | null;
+      schoolName?: string | null;
+      schoolPrefix?: string | null;
+      mustChangePassword?: boolean;
       // 学生档案数据
       profile?: {
         studentNumber?: string | null;
@@ -21,6 +27,14 @@ declare module 'next-auth' {
 
   interface User {
     role?: UserRole;
+    loginName?: string | null;
+    authTrack?: AuthTrack;
+    schoolId?: string | null;
+    schoolName?: string | null;
+    schoolPrefix?: string | null;
+    mustChangePassword?: boolean;
+    accountDisabled?: boolean;
+    authStateCheckFailed?: boolean;
   }
 }
 
@@ -29,5 +43,13 @@ declare module 'next-auth/jwt' {
     id: string;
     email: string;
     role: UserRole;
+    loginName?: string | null;
+    authTrack?: AuthTrack;
+    schoolId?: string | null;
+    schoolName?: string | null;
+    schoolPrefix?: string | null;
+    mustChangePassword?: boolean;
+    accountDisabled?: boolean;
+    authStateCheckFailed?: boolean;
   }
 }

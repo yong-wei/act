@@ -1,4 +1,8 @@
 import { prisma } from '@/lib/prisma';
+import {
+  buildWindowedLearnerPortraitReadModel,
+  isLearningFactInClassWindow,
+} from '@/lib/data-governance/cumulative-portrait-read-model';
 
 import { loadPathAssetIndex, loadPbg } from './index-loader';
 import type {
@@ -438,7 +442,33 @@ export function computeSignalSnapshotFromEvidence(
   };
 }
 
-export async function collectLearnerSignals(userId: string): Promise<LearnerSignalSnapshot> {
+export interface CollectLearnerSignalsWindow {
+  start: Date;
+  end: Date;
+  classId?: string;
+  classSessionIds?: string[];
+}
+
+export async function collectLearnerSignals(
+  userId: string,
+  options?: { window?: CollectLearnerSignalsWindow },
+): Promise<LearnerSignalSnapshot> {
+  const window = options?.window;
+  let resolvedClassSessionIds = window?.classSessionIds;
+  if (window?.classId && !resolvedClassSessionIds) {
+    const sessionRows = typeof prisma.classSession?.findMany === 'function'
+      ? await prisma.classSession.findMany({
+          where: { classId: window.classId },
+          select: { id: true },
+        })
+      : [];
+    resolvedClassSessionIds = Array.isArray(sessionRows)
+      ? sessionRows.map((row) => row.id)
+      : [];
+  }
+  const classSessionIdSet = new Set(resolvedClassSessionIds ?? []);
+  const dateRange = window ? { gte: window.start, lte: window.end } : undefined;
+
   const [
     handoutProgress,
     stepAttempts,
@@ -448,12 +478,16 @@ export async function collectLearnerSignals(userId: string): Promise<LearnerSign
     rawAnswers,
     wrongAttributions,
     portraitCurrent,
+    windowedPortrait,
     courseStepResponses,
     interactionLogs,
-    learningFacts,
+    rawLearningFacts,
   ] = await Promise.all([
     prisma.handoutReadingProgress.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateRange ? { lastReadAt: dateRange } : {}),
+      },
       select: {
         lessonId: true,
         readSectionAnchors: true,
@@ -466,15 +500,39 @@ export async function collectLearnerSignals(userId: string): Promise<LearnerSign
       },
     }),
     prisma.stepSubmissionAttempt.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateRange ? { createdAt: dateRange } : {}),
+      },
       select: { experimentKey: true, stepKey: true, status: true },
       orderBy: { createdAt: 'asc' },
     }),
-    prisma.studentModelArtifact.count({ where: { userId } }),
-    prisma.comparisonArtifact.count({ where: { userId } }),
-    prisma.virtualSimulationReport.count({ where: { userId } }),
+    prisma.studentModelArtifact.count({
+      where: {
+        userId,
+        ...(dateRange ? { createdAt: dateRange } : {}),
+      },
+    }),
+    prisma.comparisonArtifact.count({
+      where: {
+        userId,
+        ...(dateRange ? { createdAt: dateRange } : {}),
+      },
+    }),
+    prisma.virtualSimulationReport.count({
+      where: {
+        userId,
+        ...(dateRange ? { createdAt: dateRange } : {}),
+        ...(window?.classId
+          ? { OR: [{ classId: window.classId }, { classId: null }] }
+          : {}),
+      },
+    }),
     prisma.adaptiveAssessmentAnswer.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateRange ? { answeredAt: dateRange } : {}),
+      },
       orderBy: { answeredAt: 'desc' },
       take: 60,
       select: {
@@ -483,17 +541,35 @@ export async function collectLearnerSignals(userId: string): Promise<LearnerSign
       },
     }),
     prisma.wrongAnswerAttribution.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateRange ? { createdAt: dateRange } : {}),
+      },
       orderBy: { createdAt: 'desc' },
       take: 25,
       select: { knowledgeNodeIds: true },
     }),
-    prisma.learnerPortraitCurrentState.findUnique({
-      where: { userId },
-      include: { stateVersion: { select: { stateKind: true, confidence: true } } },
-    }),
+    window
+      ? Promise.resolve(null)
+      : prisma.learnerPortraitCurrentState.findUnique({
+          where: { userId },
+          include: { stateVersion: { select: { stateKind: true, confidence: true } } },
+        }),
+    window?.classId
+      ? buildWindowedLearnerPortraitReadModel(prisma, {
+          studentUserId: userId,
+          classId: window.classId,
+          windowStart: window.start,
+          windowEnd: window.end,
+          consumer: 'reviewer',
+        })
+      : Promise.resolve(null),
     prisma.studentStepResponse?.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(dateRange ? { submittedAt: dateRange } : {}),
+        ...(window?.classId ? { session: { classId: window.classId } } : {}),
+      },
       select: { lessonKey: true },
       distinct: ['lessonKey'],
     }) ?? Promise.resolve([]),
@@ -501,21 +577,56 @@ export async function collectLearnerSignals(userId: string): Promise<LearnerSign
       where: {
         userId,
         eventType: { in: ['submit', 'complete', 'interact', 'param_change'] },
+        ...(dateRange ? { createdAt: dateRange } : {}),
+        ...(window?.classId
+          ? resolvedClassSessionIds && resolvedClassSessionIds.length > 0
+            ? { OR: [{ sessionId: null }, { sessionId: { in: resolvedClassSessionIds } }] }
+            : { sessionId: null }
+          : {}),
       },
       select: { lessonKey: true, resourceKey: true },
       orderBy: { createdAt: 'desc' },
       take: 200,
     }) ?? Promise.resolve([]),
     prisma.learningFact?.findMany({
-      where: { userId, outcome: { not: 'abandoned' } },
-      select: { lessonId: true, factType: true },
+      where: {
+        userId,
+        outcome: { not: 'abandoned' },
+        ...(dateRange ? { startedAt: dateRange } : {}),
+        ...(window?.classId
+          ? resolvedClassSessionIds && resolvedClassSessionIds.length > 0
+            ? { OR: [{ sessionId: null }, { sessionId: { in: resolvedClassSessionIds } }] }
+            : { sessionId: null }
+          : {}),
+      },
+      select: {
+        lessonId: true,
+        factType: true,
+        startedAt: true,
+        sessionId: true,
+        contextJson: true,
+      },
       orderBy: { startedAt: 'desc' },
       take: 100,
     }) ?? Promise.resolve([]),
   ]);
 
-  const portraitEvidenceCount =
-    portraitCurrent?.stateVersion?.stateKind === 'SNAPSHOT' ? 2 : 0;
+  const learningFacts = window?.classId
+    ? rawLearningFacts.filter((fact) =>
+        fact.startedAt instanceof Date
+          ? isLearningFactInClassWindow(fact, {
+              classId: window.classId!,
+              windowStart: window.start,
+              windowEnd: window.end,
+              classSessionIds: classSessionIdSet,
+            })
+          : true,
+      )
+    : rawLearningFacts;
+
+  const portraitEvidenceCount = window
+    ? (windowedPortrait?.stateKind === 'SNAPSHOT' ? 2 : 0)
+    : (portraitCurrent?.stateVersion?.stateKind === 'SNAPSHOT' ? 2 : 0);
 
   const courseLessonKeys = Array.from(
     new Set([

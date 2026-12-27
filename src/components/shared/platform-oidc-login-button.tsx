@@ -153,22 +153,29 @@ export function PlatformOidcLoginButton({ legacyLogin }: { legacyLogin: ReactNod
   return (
     <>
       {launchReference === null ? (
-        <>
-          <button
-            type="button"
-            onClick={() => openLogin(false)}
-            className="block w-full rounded-md bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            统一身份登录（校园账号）
-          </button>
-          <button type="button" onClick={() => openLogin(true)} className="mt-3 text-sm text-primary underline">
-            更换统一账号
-          </button>
-          <details className="mt-4 text-sm text-subtle">
-            <summary className="cursor-pointer">使用未迁移的 ACT 本地账号</summary>
+        <div className="space-y-5">
+          <div>
+            <p className="mb-2 text-xs font-medium text-subtle">校内师生（统一身份认证）</p>
+            <button
+              type="button"
+              onClick={() => openLogin(false)}
+              className="block w-full rounded-md bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              校内统一身份登录（校园账号）
+            </button>
+            <button type="button" onClick={() => openLogin(true)} className="mt-2.5 text-sm text-primary underline">
+              更换统一账号
+            </button>
+          </div>
+
+          <div className="border-t border-border/60 pt-4">
+            <p className="text-sm font-medium">外校 / 本地账号登录</p>
+            <p className="mt-1 text-xs text-subtle">
+              请使用「学校前缀+学号/工号」（不含下划线，如 hd20240001）与密码登录。
+            </p>
             <div className="mt-3">{legacyLogin}</div>
-          </details>
-        </>
+          </div>
+        </div>
       ) : null}
       {open ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="统一身份登录">

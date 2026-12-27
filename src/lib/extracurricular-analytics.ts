@@ -1,3 +1,4 @@
+import { listClassWindowRoster } from '@/lib/class-enrollment-window'
 import { prisma } from '@/lib/prisma'
 
 type JsonObject = Record<string, unknown>
@@ -35,8 +36,8 @@ export interface StudentAnalyticsCard {
   userId: string
   studentNumber: string
   name: string
-  techScore: number
-  ethicsScore: number
+  techScore: number | null
+  ethicsScore: number | null
   pre: AbilityVector
   post: AbilityVector
   delta: AbilityVector
@@ -391,27 +392,17 @@ export async function getUserExtracurricularSnapshot(userId: string): Promise<Us
   }
 }
 
-export async function getClassExtracurricularAnalytics(classId: string): Promise<ClassAnalyticsPayload> {
+export async function getClassExtracurricularAnalytics(
+  classId: string,
+  options: { includeHistorical?: boolean } = {},
+): Promise<ClassAnalyticsPayload> {
   const classData = await prisma.class.findUnique({
     where: { id: classId },
     select: {
       id: true,
       name: true,
       code: true,
-      students: {
-        select: {
-          userId: true,
-          studentNumber: true,
-          techScore: true,
-          ethicsScore: true,
-          user: {
-            select: {
-              name: true,
-            },
-          },
-        },
-        orderBy: { studentNumber: 'asc' },
-      },
+      isActive: true,
     },
   })
 
@@ -419,106 +410,135 @@ export async function getClassExtracurricularAnalytics(classId: string): Promise
     throw new Error('班级不存在')
   }
 
-  const userIds = classData.students.map((item) => item.userId)
+  const includeHistorical = options.includeHistorical ?? !classData.isActive
+  const roster = (await listClassWindowRoster(prisma, classId, { includeHistorical }))
+    .sort((left, right) => (left.studentNumber ?? '').localeCompare(right.studentNumber ?? '', 'zh-CN', { numeric: true }))
 
-  const [assessments, prompts, designs, learningPaths, answers, questionBank, simulationLogCount] =
-    await Promise.all([
-      prisma.abilityAssessment.findMany({
-        where: {
-          userId: {
-            in: userIds,
-          },
-        },
-        orderBy: [{ userId: 'asc' }, { assessedAt: 'asc' }],
-        select: {
-          userId: true,
-          computationalTheta: true,
-          crossDomainTheta: true,
-          designTheta: true,
-          knowledgePointAbilities: true,
-          assessedAt: true,
-        },
-      }),
-      prisma.promptAssessment.findMany({
-        where: {
-          userId: {
-            in: userIds,
-          },
-        },
-        orderBy: [{ userId: 'asc' }, { createdAt: 'desc' }],
-        select: {
-          userId: true,
-          structurizationScore: true,
-          createdAt: true,
-        },
-      }),
-      prisma.designSession.findMany({
-        where: {
-          userId: {
-            in: userIds,
-          },
-        },
-        orderBy: [{ userId: 'asc' }, { completedAt: 'desc' }],
-        select: {
-          userId: true,
-          consistencyScore: true,
-          goalBehaviorAlignment: true,
-          behaviorResultCoherence: true,
-          completedAt: true,
-        },
-      }),
-      prisma.learningPath.findMany({
-        where: {
-          userId: {
-            in: userIds,
-          },
-        },
-        orderBy: [{ userId: 'asc' }, { createdAt: 'desc' }],
-        select: {
-          id: true,
-          userId: true,
-          title: true,
-          description: true,
-          estimatedTime: true,
-          createdAt: true,
-        },
-      }),
-      prisma.userAnswer.findMany({
-        where: {
-          userId: {
-            in: userIds,
-          },
-        },
-        select: {
-          userId: true,
-          isCorrect: true,
-          question: {
+  const now = new Date()
+  const windowByUser = new Map(
+    roster.map((entry) => [
+      entry.userId,
+      {
+        start: entry.joinedAt.getTime(),
+        end: (entry.leftAt ?? now).getTime(),
+      },
+    ]),
+  )
+  const inStudentWindow = (userId: string, at: Date | null | undefined): boolean => {
+    const win = windowByUser.get(userId)
+    if (!win || !at) return false
+    const ts = at.getTime()
+    return Number.isFinite(ts) && ts >= win.start && ts <= win.end
+  }
+
+  const userIds = roster.map((item) => item.userId)
+
+  const [assessments, prompts, designs, learningPaths, answers, questionBank, simulationLogs] =
+    userIds.length === 0
+      ? [[], [], [], [], [], [], []]
+      : await Promise.all([
+          prisma.abilityAssessment.findMany({
+            where: {
+              userId: {
+                in: userIds,
+              },
+            },
+            orderBy: [{ userId: 'asc' }, { assessedAt: 'asc' }],
             select: {
+              userId: true,
+              computationalTheta: true,
+              crossDomainTheta: true,
+              designTheta: true,
+              knowledgePointAbilities: true,
+              assessedAt: true,
+            },
+          }),
+          prisma.promptAssessment.findMany({
+            where: {
+              userId: {
+                in: userIds,
+              },
+            },
+            orderBy: [{ userId: 'asc' }, { createdAt: 'desc' }],
+            select: {
+              userId: true,
+              structurizationScore: true,
+              createdAt: true,
+            },
+          }),
+          prisma.designSession.findMany({
+            where: {
+              userId: {
+                in: userIds,
+              },
+            },
+            orderBy: [{ userId: 'asc' }, { completedAt: 'desc' }],
+            select: {
+              userId: true,
+              consistencyScore: true,
+              goalBehaviorAlignment: true,
+              behaviorResultCoherence: true,
+              completedAt: true,
+            },
+          }),
+          prisma.learningPath.findMany({
+            where: {
+              userId: {
+                in: userIds,
+              },
+              OR: [{ classId }, { classId: null }],
+            },
+            orderBy: [{ userId: 'asc' }, { createdAt: 'desc' }],
+            select: {
+              id: true,
+              userId: true,
+              title: true,
+              description: true,
+              estimatedTime: true,
+              createdAt: true,
+            },
+          }),
+          prisma.userAnswer.findMany({
+            where: {
+              userId: {
+                in: userIds,
+              },
+            },
+            select: {
+              userId: true,
+              isCorrect: true,
+              createdAt: true,
+              question: {
+                select: {
+                  knowledgeTags: true,
+                },
+              },
+            },
+          }),
+          prisma.question.findMany({
+            where: {
+              source: 'extracurricular-showcase-seed',
+            },
+            select: {
+              id: true,
+              stem: true,
+              difficulty: true,
               knowledgeTags: true,
             },
-          },
-        },
-      }),
-      prisma.question.findMany({
-        where: {
-          source: 'extracurricular-showcase-seed',
-        },
-        select: {
-          id: true,
-          stem: true,
-          difficulty: true,
-          knowledgeTags: true,
-        },
-        orderBy: [{ difficulty: 'asc' }, { createdAt: 'asc' }],
-      }),
-      prisma.simulationLog.count({
-        where: {
-          userId: {
-            in: userIds,
-          },
-        },
-      }),
-    ])
+            orderBy: [{ difficulty: 'asc' }, { createdAt: 'asc' }],
+          }),
+          prisma.simulationLog.findMany({
+            where: {
+              userId: {
+                in: userIds,
+              },
+            },
+            select: {
+              userId: true,
+              createdAt: true,
+            },
+          }),
+        ])
 
   const assessmentByUser = new Map<string, typeof assessments>()
   const promptByUser = new Map<string, typeof prompts>()
@@ -526,37 +546,47 @@ export async function getClassExtracurricularAnalytics(classId: string): Promise
   const pathByUser = new Map<string, typeof learningPaths>()
   const answersByUser = new Map<string, typeof answers>()
 
-  assessments.forEach((item) => {
-    const list = assessmentByUser.get(item.userId) || []
-    list.push(item)
-    assessmentByUser.set(item.userId, list)
-  })
+  assessments
+    .filter((item) => inStudentWindow(item.userId, item.assessedAt))
+    .forEach((item) => {
+      const list = assessmentByUser.get(item.userId) || []
+      list.push(item)
+      assessmentByUser.set(item.userId, list)
+    })
 
-  prompts.forEach((item) => {
-    const list = promptByUser.get(item.userId) || []
-    list.push(item)
-    promptByUser.set(item.userId, list)
-  })
+  prompts
+    .filter((item) => inStudentWindow(item.userId, item.createdAt))
+    .forEach((item) => {
+      const list = promptByUser.get(item.userId) || []
+      list.push(item)
+      promptByUser.set(item.userId, list)
+    })
 
-  designs.forEach((item) => {
-    const list = designByUser.get(item.userId) || []
-    list.push(item)
-    designByUser.set(item.userId, list)
-  })
+  designs
+    .filter((item) => inStudentWindow(item.userId, item.completedAt))
+    .forEach((item) => {
+      const list = designByUser.get(item.userId) || []
+      list.push(item)
+      designByUser.set(item.userId, list)
+    })
 
-  learningPaths.forEach((item) => {
-    const list = pathByUser.get(item.userId) || []
-    list.push(item)
-    pathByUser.set(item.userId, list)
-  })
+  learningPaths
+    .filter((item) => inStudentWindow(item.userId, item.createdAt))
+    .forEach((item) => {
+      const list = pathByUser.get(item.userId) || []
+      list.push(item)
+      pathByUser.set(item.userId, list)
+    })
 
-  answers.forEach((item) => {
+  const windowedAnswers = answers.filter((item) => inStudentWindow(item.userId, item.createdAt))
+  windowedAnswers.forEach((item) => {
     const list = answersByUser.get(item.userId) || []
     list.push(item)
     answersByUser.set(item.userId, list)
   })
+  const simulationLogCount = simulationLogs.filter((item) => inStudentWindow(item.userId, item.createdAt)).length
 
-  const cards: StudentAnalyticsCard[] = classData.students.map((student) => {
+  const cards: StudentAnalyticsCard[] = roster.map((student) => {
     const userAssessments = assessmentByUser.get(student.userId) || []
     const preVector = extractAbilityVector(userAssessments[0])
     const postVector = extractAbilityVector(
@@ -591,9 +621,9 @@ export async function getClassExtracurricularAnalytics(classId: string): Promise
     return {
       userId: student.userId,
       studentNumber: student.studentNumber || '-',
-      name: student.user.name || '未命名学生',
-      techScore: Math.round(student.techScore || 0),
-      ethicsScore: Math.round(student.ethicsScore || 0),
+      name: student.name || '未命名学生',
+      techScore: student.techScore === null ? null : Math.round(student.techScore),
+      ethicsScore: student.ethicsScore === null ? null : Math.round(student.ethicsScore),
       pre: preVector,
       post: postVector,
       delta,
@@ -627,7 +657,7 @@ export async function getClassExtracurricularAnalytics(classId: string): Promise
     {
       key: 'logs',
       title: '行为日志采集',
-      value: `${answers.length} 条答题 + ${simulationLogCount} 条仿真`,
+      value: `${windowedAnswers.length} 条答题 + ${simulationLogCount} 条仿真`,
       description: '汇聚答题、仿真和课堂行为数据，形成学习过程画像。',
     },
     {
@@ -653,7 +683,7 @@ export async function getClassExtracurricularAnalytics(classId: string): Promise
       id: classData.id,
       name: classData.name,
       code: classData.code,
-      studentCount: classData.students.length,
+      studentCount: roster.length,
     },
     summary: {
       averagePre,
@@ -661,7 +691,7 @@ export async function getClassExtracurricularAnalytics(classId: string): Promise
       averageDelta,
       promptDesignCorrelation: correlation,
       promptDesignCorrelationText: `r = ${correlation.toFixed(3)}`,
-      totalAnswerLogs: answers.length,
+      totalAnswerLogs: windowedAnswers.length,
       totalSimulationLogs: simulationLogCount,
     },
     recommendationFlow,

@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AppShell } from '@/components/platform/app-shell';
 import { UserMenu } from '@/components/shared/user-menu';
+import { PasswordSecurityCard } from '@/features/profile/password-security-card';
 import { buildLearnerDataRouteShell } from '@/lib/learner-data-route-shell';
 import type { ArenaStudentPortfolio } from '@/features/arena/profile';
 import { buildLoginRedirectForPath } from '@/lib/auth-redirect';
@@ -224,16 +225,19 @@ export default function ProfilePage() {
     getPlatformRoleNavigation('student', { includeHidden: true }).map((entry) => [entry.href, entry])
   );
 
+  const sessionUserId = session?.user?.id ?? null;
+  const sessionUserRole = session?.user?.role ?? null;
+
   useEffect(() => {
-    if (hasPlatformSession && session?.user?.role) {
-      if (session.user.role !== 'STUDENT') {
-        const redirectPath = getPlatformCockpitHref(session.user.role);
+    if (hasPlatformSession && sessionUserRole) {
+      if (sessionUserRole !== 'STUDENT') {
+        const redirectPath = getPlatformCockpitHref(sessionUserRole);
         router.replace(redirectPath);
         return;
       }
       void fetchProfile();
     }
-  }, [hasPlatformSession, session, router]);
+  }, [hasPlatformSession, sessionUserId, sessionUserRole, router]);
 
   const fetchProfile = async () => {
     try {
@@ -290,7 +294,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (status === 'loading' || loading) {
+  if ((status === 'loading' || loading) && !profile) {
     return (
       <ProfileFallback nextAction="wait-for-profile">
         <div className="flex flex-col items-center gap-4">
@@ -332,7 +336,15 @@ export default function ProfilePage() {
       subtitle="能力画像、成长中枢与学习记录"
       activeHref="/profile"
       breadcrumbs={[{ label: '首页', href: '/' }, { label: '个人中心' }]}
-      userMenu={<UserMenu user={profile.user} />}
+      userMenu={(
+        <UserMenu
+          user={{
+            ...profile.user,
+            authTrack: session?.user?.authTrack ?? null,
+            mustChangePassword: session?.user?.mustChangePassword,
+          }}
+        />
+      )}
       className="surface-page"
     >
       <section
@@ -960,6 +972,14 @@ export default function ProfilePage() {
             />
           </div>
         </div>
+
+        <PasswordSecurityCard
+          key="profile-password-security"
+          authTrack={session?.user?.authTrack ?? null}
+          loginName={session?.user?.loginName ?? null}
+          schoolName={session?.user?.schoolName ?? null}
+          mustChangePassword={session?.user?.mustChangePassword ?? false}
+        />
       </section>
     </AppShell>
   );

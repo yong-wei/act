@@ -76,6 +76,10 @@ const OIDC_ENV = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  userFindUnique.mockReset();
+  userFindFirst.mockReset();
+  accountFindMany.mockReset();
+  accountCount.mockReset();
   readCookie.mockReset();
   authorizeActIdentity.mockResolvedValue({ allow: true, personId: 'person-central', sessionVersion: 1, reason: 'grant' });
 });

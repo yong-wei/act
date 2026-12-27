@@ -1,7 +1,19 @@
+import {
+  resolveTeacherClassStudentWindow,
+  type EnrollmentWindowRecord,
+  type WindowAccessMode,
+  type WindowSnapshotRecord,
+} from '@/lib/class-enrollment-window';
+
 export type TeacherStudentPortraitAccess =
   | {
       ok: true;
-      classData: { id: string; name: string; teacherId: string };
+      accessMode: WindowAccessMode;
+      window: EnrollmentWindowRecord | null;
+      windowStart: Date;
+      windowEnd: Date;
+      snapshot: WindowSnapshotRecord | null;
+      classData: { id: string; name: string; teacherId: string; isActive?: boolean };
       studentProfile: {
         userId: string;
         studentNumber: string | null;
@@ -18,33 +30,11 @@ export async function resolveTeacherStudentPortraitAccess(
     actorRole: string;
     classId: string;
     studentId: string;
+    windowId?: string | null;
+    allowHistorical?: boolean;
   },
 ): Promise<TeacherStudentPortraitAccess> {
-  const db = database as {
-    class: { findUnique(args: Record<string, unknown>): Promise<any | null> };
-    studentProfile: { findFirst(args: Record<string, unknown>): Promise<any | null> };
-  };
-  if (input.actorRole !== 'TEACHER' && input.actorRole !== 'ADMIN') {
-    return { ok: false, status: 403, error: '权限不足' };
-  }
-  const classData = await db.class.findUnique({
-    where: { id: input.classId },
-    select: { id: true, name: true, teacherId: true },
-  });
-  if (!classData) return { ok: false, status: 404, error: '班级不存在' };
-  if (classData.teacherId !== input.actorId && input.actorRole !== 'ADMIN') {
-    return { ok: false, status: 403, error: '权限不足' };
-  }
-  const studentProfile = await db.studentProfile.findFirst({
-    where: { classId: input.classId, userId: input.studentId },
-    include: {
-      user: { select: { id: true, name: true, email: true } },
-    },
-  });
-  if (!studentProfile) {
-    return { ok: false, status: 404, error: '学生不在该班级中' };
-  }
-  return { ok: true, classData, studentProfile };
+  return resolveTeacherClassStudentWindow(database, input);
 }
 
 export async function hasOnlyEmptyJsonPayload(request: Request): Promise<boolean> {

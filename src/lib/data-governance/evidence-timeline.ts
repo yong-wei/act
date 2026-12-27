@@ -226,12 +226,20 @@ export interface EvidenceTimelineDb {
   };
 }
 
+export interface EvidenceTimelineWindow {
+  start: Date;
+  end: Date;
+  classId?: string;
+  classSessionIds?: readonly string[];
+}
+
 export interface ListEvidenceTimelineInput {
   db: EvidenceTimelineDb;
   userId: string;
   filters?: EvidenceTimelineFilters;
   viewerRole?: EvidenceTimelineViewerRole;
   restrictedFallbackAction?: EvidenceTimelineLearnerRecord['nextAction'];
+  window?: EvidenceTimelineWindow;
 }
 
 const DEFAULT_LIMIT = 20;
@@ -269,21 +277,24 @@ export async function listEvidenceTimeline({
   filters = {},
   viewerRole = 'student',
   restrictedFallbackAction = { href: '/profile/evidence', label: '查看可见证据' },
+  window,
 }: ListEvidenceTimelineInput): Promise<EvidenceTimelinePage> {
   const normalizedFilters = normalizeFilters(filters);
   const limit = normalizedFilters.limit ?? DEFAULT_LIMIT;
   const groupLookaheadLimit = Math.min(limit + GROUP_LOOKAHEAD, MAX_LIMIT);
   const queryLimit = Math.min(groupLookaheadLimit + 1, MAX_LIMIT + 1);
+  const sessionIdSet = window?.classSessionIds ? new Set(window.classSessionIds) : null;
   const facts = normalizedFilters.dimension
-    ? await collectDimensionFilteredFacts(db, userId, normalizedFilters, queryLimit - 1)
+    ? await collectDimensionFilteredFacts(db, userId, normalizedFilters, queryLimit - 1, window, sessionIdSet)
     : await db.learningFact.findMany({
-        where: buildLearningFactWhere(userId, normalizedFilters),
+        where: buildLearningFactWhere(userId, normalizedFilters, window),
         orderBy: ORDER_BY,
         take: queryLimit,
       });
-  const matchedFacts = normalizedFilters.dimension
+  const matchedFacts = (normalizedFilters.dimension
     ? facts
-    : facts.filter((fact) => matchesDimension(fact, normalizedFilters.dimension));
+    : facts.filter((fact) => matchesDimension(fact, normalizedFilters.dimension)))
+    .filter((fact) => matchesWindowConstraint(fact, window, sessionIdSet));
   const groupableFacts = matchedFacts.slice(0, groupLookaheadLimit);
   const sourceLogIds = groupableFacts
     .map((fact) => fact.sourceLogId)
@@ -293,6 +304,12 @@ export async function listEvidenceTimeline({
         where: {
           userId,
           sourceLogId: { in: sourceLogIds },
+          ...(window
+            ? {
+                submittedAt: { gte: window.start, lte: window.end },
+                ...(window.classId ? { session: { classId: window.classId } } : {}),
+              }
+            : {}),
         },
         select: {
           sourceLogId: true,
@@ -334,7 +351,9 @@ async function collectDimensionFilteredFacts(
   db: EvidenceTimelineDb,
   userId: string,
   filters: EvidenceTimelineFilters,
-  limit: number
+  limit: number,
+  window?: EvidenceTimelineWindow,
+  sessionIdSet?: ReadonlySet<string> | null,
 ): Promise<LearningFactTimelineRecord[]> {
   const selected: LearningFactTimelineRecord[] = [];
   let cursor = decodeCursor(filters.cursor);
@@ -346,7 +365,7 @@ async function collectDimensionFilteredFacts(
       cursor: cursor ? createEvidenceTimelineCursor(cursor) : undefined,
     };
     const rows = await db.learningFact.findMany({
-      where: buildLearningFactWhere(userId, pageFilters),
+      where: buildLearningFactWhere(userId, pageFilters, window),
       orderBy: ORDER_BY,
       take: batchSize,
     });
@@ -354,7 +373,7 @@ async function collectDimensionFilteredFacts(
     if (rows.length === 0) break;
 
     for (const row of rows) {
-      if (matchesDimension(row, filters.dimension)) {
+      if (matchesDimension(row, filters.dimension) && matchesWindowConstraint(row, window, sessionIdSet ?? null)) {
         selected.push(row);
         if (selected.length > limit) break;
       }
@@ -367,9 +386,35 @@ async function collectDimensionFilteredFacts(
   return selected;
 }
 
+function matchesWindowConstraint(
+  fact: LearningFactTimelineRecord,
+  window: EvidenceTimelineWindow | undefined,
+  sessionIdSet: ReadonlySet<string> | null,
+): boolean {
+  if (!window) return true;
+  const startedMs = fact.startedAt.getTime();
+  if (!Number.isFinite(startedMs) || startedMs < window.start.getTime() || startedMs > window.end.getTime()) {
+    return false;
+  }
+  if (window.classId) {
+    if (fact.sessionId && sessionIdSet && !sessionIdSet.has(fact.sessionId)) {
+      return false;
+    }
+    const ctx = readRecord(fact.contextJson);
+    const ctxClassId = typeof ctx.classId === 'string' && ctx.classId.trim() ? ctx.classId.trim() : null;
+    const arenaCtx = readRecord(ctx.arena);
+    const arenaClassId = typeof arenaCtx.classId === 'string' && arenaCtx.classId.trim() ? arenaCtx.classId.trim() : null;
+    if ((ctxClassId && ctxClassId !== window.classId) || (arenaClassId && arenaClassId !== window.classId)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function buildLearningFactWhere(
   userId: string,
-  filters: EvidenceTimelineFilters
+  filters: EvidenceTimelineFilters,
+  window?: EvidenceTimelineWindow,
 ): Prisma.LearningFactWhereInput {
   const where: Prisma.LearningFactWhereInput = { userId };
   if (filters.lessonId) where.lessonId = filters.lessonId;
@@ -378,6 +423,22 @@ function buildLearningFactWhere(
   if (filters.sessionId) where.sessionId = filters.sessionId;
 
   const scopedConditions: Prisma.LearningFactWhereInput[] = [];
+  if (window) {
+    scopedConditions.push({
+      startedAt: {
+        gte: window.start,
+        lte: window.end,
+      },
+    });
+    if (window.classSessionIds) {
+      scopedConditions.push({
+        OR: [
+          { sessionId: null },
+          ...(window.classSessionIds.length > 0 ? [{ sessionId: { in: [...window.classSessionIds] } }] : []),
+        ],
+      });
+    }
+  }
   if (filters.assignment) {
     scopedConditions.push({ contextJson: { path: ['assignmentId'], equals: filters.assignment } });
   }

@@ -26,15 +26,31 @@ export async function GET(request: Request) {
     where.category = category as InteractiveCategory;
   }
 
-  // 权限筛选：默认不包含教师专用组件
-  if (includeTeacherOnly !== 'true') {
-    // 检查用户是否是教师
-    const session = await getServerSession(authOptions);
-    const isTeacher = session?.user?.role === 'TEACHER' || session?.user?.role === 'ADMIN';
+  // 权限筛选：
+  // - 非教师/管理员仅可读取 teacherOnly=false（禁止 includeTeacherOnly 越权绕过）
+  // - 教师可读取公开资源与本人创建的 teacherOnly 资源，不能读取他人 teacherOnly 资源
+  const session = await getServerSession(authOptions);
+  const role = session?.user?.role;
+  const userId = session?.user?.id;
 
-    if (!isTeacher) {
+  if (role === 'ADMIN') {
+    if (includeTeacherOnly === 'false') {
       where.teacherOnly = false;
     }
+  } else if (role === 'TEACHER' && userId) {
+    if (includeTeacherOnly === 'true') {
+      where.OR = [
+        { teacherOnly: false },
+        { teacherOnly: true, authorId: userId },
+      ];
+    } else {
+      where.OR = [
+        { teacherOnly: false },
+        { teacherOnly: true, authorId: userId },
+      ];
+    }
+  } else {
+    where.teacherOnly = false;
   }
 
   try {
@@ -72,6 +88,9 @@ export async function POST(request: Request) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (session.user.role !== 'TEACHER' && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const user = await prisma.user.findUnique({ where: { id: session.user.id } });

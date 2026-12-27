@@ -7,7 +7,7 @@ import { getClassExtracurricularAnalytics } from '@/lib/extracurricular-analytic
 export const dynamic = 'force-dynamic';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ classId: string }> }
 ) {
   try {
@@ -22,10 +22,11 @@ export async function GET(
     }
 
     const { classId } = await params
+    const includeHistoricalParam = new URL(request.url).searchParams.get('includeHistorical')
 
     const classInfo = await prisma.class.findUnique({
       where: { id: classId },
-      select: { teacherId: true },
+      select: { teacherId: true, isActive: true },
     })
 
     if (!classInfo) {
@@ -36,7 +37,12 @@ export async function GET(
       return NextResponse.json({ error: '仅可查看本人班级分析' }, { status: 403 })
     }
 
-    const payload = await getClassExtracurricularAnalytics(classId)
+    const includeHistorical = includeHistoricalParam === 'true'
+      ? true
+      : includeHistoricalParam === 'false'
+        ? false
+        : !classInfo.isActive
+    const payload = await getClassExtracurricularAnalytics(classId, { includeHistorical })
     return NextResponse.json(payload)
   } catch (error) {
     rethrowIfNextDynamicError(error)

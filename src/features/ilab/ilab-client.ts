@@ -5,6 +5,7 @@ import type { IlabUploadBody } from './payload';
 export interface IlabUserProfileClaims {
   username: string;
   displayName: string;
+  hasExplicitDisplayName?: boolean;
   studentNumber?: string;
   email?: string;
   phone?: string;
@@ -168,7 +169,9 @@ export function extractIlabUserProfileClaims(
   const ordered = [topScalars, nestedUser, nestedData, jwtScalars, ticketScalars];
 
   const username = pickFirstString(ordered, ['un', 'username', 'userName', 'user_name', 'sub', 'uid', 'userId']) ?? '';
-  const displayName = pickFirstString(ordered, ['dis', 'displayName', 'display_name', 'realName', 'real_name', 'name', 'nickname']) ?? username;
+  const explicitDisplayName = pickFirstString(ordered, ['dis', 'displayName', 'display_name', 'realName', 'real_name', 'name', 'nickname']);
+  const displayName = explicitDisplayName ?? username;
+  const hasExplicitDisplayName = Boolean(explicitDisplayName);
   const studentNumber = pickFirstString(ordered, ['studentNumber', 'student_no', 'studentNo', 'studentId', 'student_id', 'sno', 'xh', 'userCode', 'user_code']);
   const rawEmail = pickFirstString(ordered, ['email', 'mail', 'e_mail']);
   const email = rawEmail ? rawEmail.toLowerCase() : undefined;
@@ -191,6 +194,7 @@ export function extractIlabUserProfileClaims(
   return {
     username,
     displayName,
+    hasExplicitDisplayName,
     ...(studentNumber ? { studentNumber } : {}),
     ...(email ? { email } : {}),
     ...(phone ? { phone } : {}),
@@ -291,6 +295,7 @@ export async function exchangeIlabTicket(input: {
       profileClaims: {
         username: 'dev_student',
         displayName: '本地演示',
+        hasExplicitDisplayName: true,
         className: '实验空间演示班',
         rawAttributes: { un: 'dev_student', dis: '本地演示', bypass: true },
       },

@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdminSession } from '@/lib/admin';
 import {
   buildAdminOperationIdempotencyKey,
@@ -8,18 +8,28 @@ import {
 import { persistAdminOperationLedger } from '@/lib/admin-operation-ledger-runtime';
 import { buildWorkbookBuffer } from '@/lib/server-spreadsheet';
 
-export async function GET() {
+export async function GET(request?: NextRequest) {
   const session = await requireAdminSession();
 
   if (!session) {
     return NextResponse.json({ error: '未授权' }, { status: 401 });
   }
 
-  const buffer = await buildWorkbookBuffer('导入模板', [
-    ['账号', '姓名', '角色', '邮箱', '班级', '专业', '年级', '初始密码'],
-    ['20240001', '张三', '学生', 'zhangsan@example.com', '自动化2401', '自动化', '2024', ''],
-    ['T2024001', '李老师', '教师', 'li@example.com', '', '', '', ''],
-  ]);
+  const withSchool = request ? new URL(request.url).searchParams.get('withSchool') === '1' : false;
+
+  const rows = withSchool
+    ? [
+        ['账号', '姓名', '角色', '邮箱', '班级', '专业', '年级', '初始密码', '学校前缀'],
+        ['20240001', '张三', '学生', 'zhangsan@example.com', '自动化2401', '自动化', '2024', '', 'hd'],
+        ['T2024001', '李老师', '教师', 'li@example.com', '', '', '', '', 'hd'],
+      ]
+    : [
+        ['账号', '姓名', '角色', '邮箱', '班级', '专业', '年级', '初始密码'],
+        ['20240001', '张三', '学生', 'zhangsan@example.com', '自动化2401', '自动化', '2024', ''],
+        ['T2024001', '李老师', '教师', 'li@example.com', '', '', '', ''],
+      ];
+
+  const buffer = await buildWorkbookBuffer('导入模板', rows);
   const completedAt = new Date().toISOString();
   const operationLedger = buildAdminOperationLedgerEntry({
     kind: 'admin-user-template-download',
@@ -32,6 +42,7 @@ export async function GET() {
     idempotencyKey: buildAdminOperationIdempotencyKey([
       'admin-user-template-download',
       'users-template.xlsx',
+      withSchool ? 'with-school' : 'standard',
       completedAt.slice(0, 10),
       session.user.id,
     ]),

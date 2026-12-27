@@ -3,6 +3,7 @@ import { getServerAuthSession } from '@/lib/auth';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { prisma } from '@/lib/prisma';
 import { requestCumulativeLearnerReconciliation } from '@/lib/data-governance/cumulative-snapshot-jobs';
+import { ClassEnrollmentWindowError, openClassEnrollmentWindow } from '@/lib/class-enrollment-window';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,36 +93,29 @@ export async function POST(request: Request) {
     }
 
     await prisma.$transaction(async (tx) => {
-      const profile = await tx.studentProfile.findUnique({
-        where: { userId: session.user.id },
+      const opened = await openClassEnrollmentWindow(tx, {
+        classData: {
+          id: classData.id,
+          name: classData.name,
+          teacherId: classData.teacherId,
+          schoolId: classData.schoolId,
+        },
+        studentUserId: session.user.id,
+        allowSameTeacherTransfer: true,
+        allowCrossTeacherTransfer: true,
+        endedReason: 'student-transfer',
+        endedById: session.user.id,
       });
-      const previousClassId = profile?.classId ?? null;
 
-      if (!profile) {
-        await tx.studentProfile.create({
-          data: {
-            userId: session.user.id,
-            classId: classData.id,
-            className: classData.name,
-          },
-        });
-      } else {
-        await tx.studentProfile.update({
-          where: { userId: session.user.id },
-          data: {
-            classId: classData.id,
-            className: classData.name,
-          },
+      if (opened.status === 'opened') {
+        await requestCumulativeLearnerReconciliation(tx, {
+          userId: session.user.id,
+          classIds: [opened.previousClassId, classData.id].filter(
+            (classId): classId is string => classId !== null,
+          ),
+          reason: 'class-membership:student-join',
         });
       }
-
-      await requestCumulativeLearnerReconciliation(tx, {
-        userId: session.user.id,
-        classIds: [previousClassId, classData.id].filter(
-          (classId): classId is string => classId !== null,
-        ),
-        reason: 'class-membership:student-join',
-      });
     });
 
     return NextResponse.json({
@@ -135,6 +129,18 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     rethrowIfNextDynamicError(error);
+    if (error instanceof ClassEnrollmentWindowError) {
+      if (error.code === 'class-archived') {
+        return NextResponse.json(
+          {
+            error: '该班级已关闭',
+            classJoinState: buildClassJoinState('inactive', '联系教师确认班级是否重新开放或加入新的班级。'),
+          },
+          { status: 410 },
+        );
+      }
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error('加入班级失败:', error);
     return NextResponse.json({ error: '加入班级失败' }, { status: 500 });
   }

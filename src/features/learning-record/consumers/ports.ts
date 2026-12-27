@@ -12,11 +12,16 @@ import {
   type StudentProjectionRead,
 } from '@/features/learning-record/projections/public-api';
 import {
+  buildWindowedClassPortraitReadModel,
+  buildWindowedLearnerPortraitReadModel,
   readCurrentCumulativeClassPortrait,
   readCurrentCumulativePortrait,
+  readPortraitFromFrozenWindowSnapshot,
+  studentHasOutOfWindowFactsOrClosedHistory,
   type CumulativeClassPortraitReadModel,
   type CumulativePortraitReadModel,
 } from '@/lib/data-governance/cumulative-portrait-read-model';
+import { hasClassEnrollmentWindowModel } from '@/lib/class-enrollment-window';
 import type { PortraitV2Consumer } from '@/lib/data-governance/portrait-v2-model';
 
 import { inspectConsumerBoundary } from './boundary';
@@ -291,28 +296,231 @@ export async function readStudentEvidencePort(input: {
   });
 }
 
+function buildStudentReadFromPortrait(
+  targetUserId: string,
+  portrait: CumulativePortraitReadModel,
+): {
+  status: StudentProjectionRead['status'];
+  reason: string | null;
+  knownZero: boolean;
+  subjectRef: string;
+  read: StudentProjectionRead;
+  portrait: CumulativePortraitReadModel;
+} {
+  const mapped = mapPortraitStatus(portrait);
+  const envelope = envelopeFromPortrait(targetUserId, portrait, mapped.status);
+  let read: StudentProjectionRead = envelope
+    ? studentFieldsFromEnvelope(envelope, mapped.status, mapped.reason)
+    : fieldsWithoutEnvelope(
+      mapped.status === PROJECTION_STATUS.qualified
+        ? PROJECTION_STATUS.unavailable
+        : mapped.status,
+      mapped.reason,
+    );
+  read = {
+    ...read,
+    fields: {
+      ...read.fields,
+      overallScore: mapped.knownZero ? null : portrait.overallScore,
+    },
+  };
+  const exportFields = {
+    status: read.status,
+    reason: read.reason,
+    knownZero: mapped.knownZero,
+    subjectRef: opaqueProjectionSubject(targetUserId),
+    coverage: read.fields.coverage,
+    freshness: read.fields.freshness,
+    confidence: read.fields.confidence,
+    overallScore: read.fields.overallScore,
+    provenanceRevision: read.fields.provenanceRevision,
+  };
+  assertConsumerExport(exportFields);
+  return {
+    status: read.status,
+    reason: read.reason,
+    knownZero: mapped.knownZero,
+    subjectRef: exportFields.subjectRef,
+    read,
+    portrait,
+  };
+}
+
 export async function readTeacherClassEvidencePort(input: {
   db: unknown;
   viewer: ProjectionViewer;
   classId: string;
   memberUserIds: string[];
   consumer?: PortraitV2Consumer;
+  allowHistorical?: boolean;
+  windowId?: string | null;
 }): Promise<TeacherClassEvidencePortResult> {
   guardProjectionRead(input.viewer, input.viewer.subjectUserId ?? '', { classId: input.classId });
   const consumer = input.consumer ?? 'reviewer';
-  const classPortrait = await readCurrentCumulativeClassPortrait(input.db, input.classId);
-  const learnerEntries = await Promise.all(input.memberUserIds.map(async (userId) => {
-    const student = await readAuthorizedCumulativePortrait({
-      db: input.db,
-      viewer: input.viewer,
-      targetUserId: userId,
-      classId: input.classId,
-      consumer,
+  const windowModelAvailable = hasClassEnrollmentWindowModel(input.db);
+  let effectiveMemberIds = input.memberUserIds;
+  let usedWindowedPortrait = false;
+  const memberWindowPortraits = new Map<string, StudentEvidencePortResult>();
+
+  if (windowModelAvailable) {
+    const windowDb = input.db as {
+      classEnrollmentWindow: {
+        findMany: (args: Record<string, unknown>) => Promise<Array<{
+          id: string;
+          classId: string;
+          studentUserId: string;
+          teacherId: string;
+          status: string;
+          joinedAt: Date;
+          leftAt: Date | null;
+          snapshot?: any;
+        }>>;
+      };
+    };
+
+    const windowRows = await windowDb.classEnrollmentWindow.findMany({
+      where: {
+        classId: input.classId,
+        ...(effectiveMemberIds.length > 0 ? { studentUserId: { in: effectiveMemberIds } } : {}),
+        ...(input.windowId ? { id: input.windowId } : {}),
+        ...(!input.allowHistorical && !input.windowId ? { status: 'ACTIVE', leftAt: null } : {}),
+      },
+      include: { snapshot: true },
+      orderBy: [{ joinedAt: 'desc' }, { createdAt: 'desc' }],
     });
-    return [userId, student.portrait, student.read] as const;
-  }));
-  const learnerPortraits = new Map(learnerEntries.map(([userId, portrait]) => [userId, portrait]));
-  const studentReads = new Map(learnerEntries.map(([userId, , read]) => [userId, read]));
+
+    if (effectiveMemberIds.length === 0) {
+      effectiveMemberIds = [...new Set(windowRows.map((row) => row.studentUserId))];
+    }
+
+    const chosenByUser = new Map<string, (typeof windowRows)[number]>();
+    for (const row of windowRows) {
+      const existing = chosenByUser.get(row.studentUserId);
+      const isActive = row.status === 'ACTIVE' && row.leftAt === null;
+      if (existing && ((existing.status === 'ACTIVE' && existing.leftAt === null) || !isActive)) {
+        continue;
+      }
+      chosenByUser.set(row.studentUserId, row);
+    }
+
+    await Promise.all(effectiveMemberIds.map(async (userId) => {
+      const win = chosenByUser.get(userId);
+      if (!win) {
+        usedWindowedPortrait = true;
+        const unavailablePortrait: CumulativePortraitReadModel = {
+          stateKind: 'UNAVAILABLE',
+          payload: null,
+          overallScore: null,
+          dimensionCoverage: { evidencedDimensionIds: [], missingDimensionIds: [] },
+          evidenceAsOf: null,
+          confidence: null,
+          lastTrend: null,
+          lastRisk: [],
+          availabilityReason: 'current-state-unavailable',
+          generatedAt: null,
+          publication: null,
+        };
+        memberWindowPortraits.set(userId, buildStudentReadFromPortrait(userId, unavailablePortrait));
+        return;
+      }
+
+      const isHistorical = win.status !== 'ACTIVE' || win.leftAt !== null;
+      if (isHistorical) {
+        usedWindowedPortrait = true;
+        const snapshotEvidence = win.snapshot?.evidenceSummary && typeof win.snapshot.evidenceSummary === 'object'
+          ? (win.snapshot.evidenceSummary as Record<string, unknown>)
+          : null;
+        const snapshotDimensionScores = win.snapshot?.dimensionScores && typeof win.snapshot.dimensionScores === 'object'
+          ? (win.snapshot.dimensionScores as Record<string, unknown>)
+          : null;
+        const isIncompleteBackfillPlaceholder = Boolean(
+          snapshotEvidence?.backfilledFromHistoricalSessions === true
+          && !snapshotDimensionScores?.portraitPayload
+          && snapshotEvidence?.factCount === undefined,
+        );
+        const portrait = win.snapshot && !isIncompleteBackfillPlaceholder
+          ? readPortraitFromFrozenWindowSnapshot(win.snapshot, consumer)
+          : await buildWindowedLearnerPortraitReadModel(input.db, {
+              studentUserId: userId,
+              classId: input.classId,
+              windowStart: new Date(win.joinedAt),
+              windowEnd: win.leftAt ? new Date(win.leftAt) : new Date(),
+              consumer,
+            });
+        memberWindowPortraits.set(userId, buildStudentReadFromPortrait(userId, portrait));
+        return;
+      }
+
+      const needsWindowed = await studentHasOutOfWindowFactsOrClosedHistory(input.db, {
+        studentUserId: userId,
+        classId: input.classId,
+        windowStart: new Date(win.joinedAt),
+      });
+      if (needsWindowed) {
+        usedWindowedPortrait = true;
+        const portrait = await buildWindowedLearnerPortraitReadModel(input.db, {
+          studentUserId: userId,
+          classId: input.classId,
+          windowStart: new Date(win.joinedAt),
+          windowEnd: new Date(),
+          consumer,
+        });
+        memberWindowPortraits.set(userId, buildStudentReadFromPortrait(userId, portrait));
+        return;
+      }
+
+      const student = await readAuthorizedCumulativePortrait({
+        db: input.db,
+        viewer: input.viewer,
+        targetUserId: userId,
+        classId: input.classId,
+        consumer,
+      });
+      memberWindowPortraits.set(userId, student);
+    }));
+  } else {
+    const learnerEntries = await Promise.all(effectiveMemberIds.map(async (userId) => {
+      const student = await readAuthorizedCumulativePortrait({
+        db: input.db,
+        viewer: input.viewer,
+        targetUserId: userId,
+        classId: input.classId,
+        consumer,
+      });
+      return [userId, student] as const;
+    }));
+    for (const [userId, student] of learnerEntries) {
+      memberWindowPortraits.set(userId, student);
+    }
+  }
+
+  const learnerPortraits = new Map(
+    [...memberWindowPortraits.entries()].map(([userId, student]) => [userId, student.portrait]),
+  );
+  const studentReads = new Map(
+    [...memberWindowPortraits.entries()].map(([userId, student]) => [userId, student.read]),
+  );
+
+  let classPortrait = windowModelAvailable && (usedWindowedPortrait || input.allowHistorical)
+    ? buildWindowedClassPortraitReadModel({
+        classId: input.classId,
+        memberPortraits: learnerPortraits,
+      })
+    : await readCurrentCumulativeClassPortrait(input.db, input.classId);
+
+  if (
+    windowModelAvailable
+    && !usedWindowedPortrait
+    && classPortrait.stateKind === 'UNAVAILABLE'
+    && learnerPortraits.size > 0
+    && [...learnerPortraits.values()].some((portrait) => portrait.stateKind === 'SNAPSHOT')
+  ) {
+    classPortrait = buildWindowedClassPortraitReadModel({
+      classId: input.classId,
+      memberPortraits: learnerPortraits,
+    });
+  }
+
   const independentLearnerIds = Array.from(
     { length: classPortrait.activeStudentCount },
     (_, index) => `independent-learner:${index}`,
@@ -366,6 +574,8 @@ export async function readTeacherStudentEvidencePort(input: {
   viewer: ProjectionViewer;
   classId: string;
   studentId: string;
+  allowHistorical?: boolean;
+  windowId?: string | null;
 }): Promise<TeacherStudentEvidencePortResult> {
   const classPort = await readTeacherClassEvidencePort({
     db: input.db,
@@ -373,6 +583,8 @@ export async function readTeacherStudentEvidencePort(input: {
     classId: input.classId,
     memberUserIds: [input.studentId],
     consumer: 'reviewer',
+    allowHistorical: input.allowHistorical ?? true,
+    windowId: input.windowId,
   });
   const portrait = classPort.learnerPortraits.get(input.studentId);
   const read = classPort.studentReads.get(input.studentId);

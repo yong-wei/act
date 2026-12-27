@@ -21,6 +21,10 @@ const mocks = vi.hoisted(() => {
       },
       user: {
         findFirst: vi.fn(),
+        findMany: vi.fn(),
+      },
+      account: {
+        count: vi.fn(),
       },
     },
     compare,
@@ -63,42 +67,76 @@ describe('auth session resilience', () => {
     mocks.sessionProfileCache.get.mockReturnValue(undefined);
   });
 
-  it('authorizes credentials login by student number and preserves id and role', async () => {
+  it('authorizes credentials login by normalized loginName and preserves id, role, and school metadata', async () => {
     mocks.prisma.user.findFirst.mockResolvedValue({
       id: 'student-1',
       email: 'student@example.com',
       name: '学生甲',
       role: UserRole.STUDENT,
       passwordHash: 'stored-hash',
+      loginName: 'hd20240001',
+      authTrack: 'LOCAL_CREDENTIALS',
+      schoolId: 'school-hd',
+      isActive: true,
+      mustChangePassword: false,
+      school: {
+        id: 'school-hd',
+        name: '海大合作学院',
+        prefix: 'hd',
+        authTrack: 'LOCAL_CREDENTIALS',
+        isInternal: false,
+        isActive: true,
+      },
     });
     mocks.compare.mockResolvedValue(true);
 
     const user = await authorizeCredentials({
-      email: ' 20240001 ',
+      email: ' HD20240001 ',
       password: 'secret',
     });
 
-    expect(mocks.prisma.user.findFirst).toHaveBeenCalledWith({
-      where: {
-        OR: [
-          {
-            profile: {
-              is: {
-                studentNumber: { equals: '20240001', mode: 'insensitive' },
-              },
-            },
-          },
-          { employeeNumber: { equals: '20240001', mode: 'insensitive' } },
-        ],
-      },
-    });
+    expect(mocks.prisma.user.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { loginName: 'hd20240001' },
+    }));
     expect(mocks.compare).toHaveBeenCalledWith('secret', 'stored-hash');
     expect(user).toEqual({
       id: 'student-1',
       email: 'student@example.com',
       name: '学生甲',
       role: UserRole.STUDENT,
+      loginName: 'hd20240001',
+      authTrack: 'LOCAL_CREDENTIALS',
+      schoolId: 'school-hd',
+      schoolName: '海大合作学院',
+      schoolPrefix: 'hd',
+      mustChangePassword: false,
     });
+  });
+
+  it('rejects credentials login when user or school is inactive', async () => {
+    mocks.prisma.user.findFirst.mockResolvedValueOnce({
+      id: 'student-disabled',
+      email: null,
+      name: '停用学生',
+      role: UserRole.STUDENT,
+      passwordHash: 'stored-hash',
+      loginName: 'hd20240002',
+      isActive: false,
+      school: { id: 'school-hd', name: '海大', prefix: 'hd', authTrack: 'LOCAL_CREDENTIALS', isInternal: false, isActive: true },
+    });
+    expect(await authorizeCredentials({ email: 'hd20240002', password: 'secret' })).toBeNull();
+
+    mocks.prisma.user.findFirst.mockResolvedValueOnce({
+      id: 'student-school-disabled',
+      email: null,
+      name: '停用学校学生',
+      role: UserRole.STUDENT,
+      passwordHash: 'stored-hash',
+      loginName: 'zk20240002',
+      isActive: true,
+      school: { id: 'school-zk', name: '中科', prefix: 'zk', authTrack: 'LOCAL_CREDENTIALS', isInternal: false, isActive: false },
+    });
+    expect(await authorizeCredentials({ email: 'zk20240002', password: 'secret' })).toBeNull();
   });
 
   it('rejects credentials login when the password does not match', async () => {

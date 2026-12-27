@@ -7,7 +7,7 @@ import { resolveStudentVisibleIndexedResource } from '@/features/knowledge/resou
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request, props: { params: Promise<{ id: string }> }) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   try {
     const resource = await prisma.teachingResource.findUnique({
@@ -20,6 +20,16 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
         return NextResponse.json(indexedResource);
       }
       return NextResponse.json({ error: 'Resource not found' }, { status: 404 });
+    }
+
+    if (resource.teacherOnly) {
+      const session = await getServerSession(authOptions);
+      if (!session?.user?.id) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      if (session.user.role !== 'ADMIN' && resource.authorId !== session.user.id) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
     }
 
     return NextResponse.json(resource);
@@ -40,6 +50,17 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
 
     // 检查权限：仅 TEACHER 或 ADMIN 可编辑
     if (session.user.role !== 'TEACHER' && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const existing = await prisma.teachingResource.findUnique({
+      where: { id: params.id },
+      select: { id: true, authorId: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Resource not found' }, { status: 404 });
+    }
+    if (session.user.role !== 'ADMIN' && existing.authorId !== session.user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 

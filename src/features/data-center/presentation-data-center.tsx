@@ -80,14 +80,44 @@ export interface DataMapContextCardModel {
 interface PresentationDataCenterProps {
   role: PlatformRole;
   showDemoSourceLabels: boolean;
+  initialData?: PresentationDataCenterData;
 }
 
-export function PresentationDataCenter({ role, showDemoSourceLabels }: PresentationDataCenterProps) {
+const EMPTY_TEACHER_DATA: PresentationDataCenterData = {
+  _meta: {
+    sourceQuality: 'real',
+    generatedAt: '1970-01-01',
+    semester: '-',
+  },
+  userScale: { teachers: 1, students: 0, admins: 0 },
+  estimatedPerStudent: {
+    interactiveActions: 0,
+    simulationVisits: 0,
+    simulationMinutes: 0,
+    exerciseAttempts: 0,
+    controlOdysseyVisits: 0,
+    knowledgeGraphInteractions: 0,
+  },
+  interactionByType: [],
+  simulationVisits: [],
+  controlOdysseyVisits: 0,
+  moduleVisitShare: [],
+  monthlyTrend: [],
+};
+
+export function PresentationDataCenter({
+  role,
+  showDemoSourceLabels,
+  initialData,
+}: PresentationDataCenterProps) {
   const { mounted, theme } = useTheme();
   const isDark = mounted ? theme === 'dark' : true;
   const axisColor = isDark ? 'hsl(var(--platform-fg-muted))' : 'hsl(var(--platform-fg-secondary))';
   const gridColor = 'hsl(var(--platform-border))';
-  const [data] = useState(presentationDataCenterMock);
+  const [data] = useState<PresentationDataCenterData>(() => {
+    if (initialData) return initialData;
+    return role === 'teacher' ? EMPTY_TEACHER_DATA : presentationDataCenterMock;
+  });
   const [exportStatus, setExportStatus] = useState<DataCenterExportStatus>('ready');
 
   const chartTooltipStyle = {

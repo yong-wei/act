@@ -21,6 +21,7 @@ import type { AdminUsersQueryContract, AdminUsersSourceFilter } from '@/lib/api-
 import { toCsv } from '@/lib/csv-export';
 
 import { AdminConsoleHeader } from './admin-console-header';
+import { SchoolManagementPanel, type SchoolItem } from './school-management-panel';
 
 type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN';
 
@@ -60,6 +61,18 @@ type UserItem = {
   name: string | null;
   email: string | null;
   employeeNumber?: string | null;
+  loginName?: string | null;
+  authTrack?: 'CENTRAL_OIDC' | 'LOCAL_CREDENTIALS';
+  isActive?: boolean;
+  mustChangePassword?: boolean;
+  schoolId?: string | null;
+  school?: {
+    id: string;
+    code: string;
+    name: string;
+    prefix: string;
+    authTrack: 'CENTRAL_OIDC' | 'LOCAL_CREDENTIALS';
+  } | null;
   role: UserRole;
   accountSource?: 'PLATFORM' | 'ILAB';
   createdAt: string;
@@ -89,6 +102,7 @@ type ImportResult = {
   batchId?: string;
   mode?: 'preview' | 'commit';
   preview?: boolean;
+  previewBindingDigest?: string;
   created: number;
   updated: number;
   failed: number;
@@ -159,6 +173,10 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
   const [sourceFilter, setSourceFilter] = useState<AdminUsersSourceFilter>(initialUsersQuery?.accountSource ?? 'ALL');
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [loadingOverview, setLoadingOverview] = useState(false);
+  const [schools, setSchools] = useState<SchoolItem[]>([]);
+  const [loadingSchools, setLoadingSchools] = useState(false);
+  const [schoolFilter, setSchoolFilter] = useState<string>('ALL');
+  const [importSchoolId, setImportSchoolId] = useState<string>('');
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
   );
@@ -181,6 +199,7 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
     name: '',
     email: '',
     role: 'STUDENT' as UserRole,
+    schoolId: '',
     studentNumber: '',
     employeeNumber: '',
     className: '',
@@ -352,6 +371,23 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
     }
   }, [showNotice]);
 
+  const fetchSchools = useCallback(async () => {
+    setLoadingSchools(true);
+    try {
+      const res = await fetch('/api/admin/schools', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json() as { schools?: SchoolItem[] };
+      const list = data.schools ?? [];
+      setSchools(list);
+      const firstLocal = list.find((s) => s.authTrack === 'LOCAL_CREDENTIALS' && s.isActive);
+      if (firstLocal) {
+        setCreateForm((prev) => (prev.schoolId ? prev : { ...prev, schoolId: firstLocal.id }));
+      }
+    } finally {
+      setLoadingSchools(false);
+    }
+  }, []);
+
   const fetchUsers = useCallback(async () => {
     if (invalidQueryState) {
       setUsers([]);
@@ -370,6 +406,9 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
       if (sourceFilter !== 'ALL') {
         params.set('accountSource', sourceFilter);
       }
+      if (schoolFilter !== 'ALL') {
+        params.set('schoolId', schoolFilter);
+      }
       params.set('page', String(page));
       params.set('pageSize', String(pageSize));
       const res = await fetch(`/api/admin/users?${params.toString()}`, {
@@ -386,11 +425,12 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
     } finally {
       setLoadingUsers(false);
     }
-  }, [invalidQueryState, page, pageSize, roleFilter, search, showNotice, sourceFilter]);
+  }, [invalidQueryState, page, pageSize, roleFilter, schoolFilter, search, showNotice, sourceFilter]);
 
   useEffect(() => {
     fetchOverview();
-  }, [fetchOverview]);
+    fetchSchools();
+  }, [fetchOverview, fetchSchools]);
 
   useEffect(() => {
     fetchUsers();
@@ -398,6 +438,7 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
 
   const handleRefresh = () => {
     fetchOverview();
+    fetchSchools();
     fetchUsers();
   };
 
@@ -416,15 +457,16 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
       }
 
       closeCreateDialog();
-      setCreateForm({
+      setCreateForm((prev) => ({
         name: '',
         email: '',
         role: 'STUDENT',
+        schoolId: prev.schoolId,
         studentNumber: '',
         employeeNumber: '',
         className: '',
         password: '',
-      });
+      }));
       showNotice('success', '账号已创建');
       fetchUsers();
       fetchOverview();
@@ -432,6 +474,28 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
       showNotice('error', error instanceof Error ? error.message : '创建账号失败');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleToggleUserActive = async (user: UserItem) => {
+    const nextActive = user.isActive === false;
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: nextActive }),
+      });
+      const payload = await res.json().catch(() => null) as { error?: string } | null;
+      if (!res.ok) {
+        throw new Error(payload?.error || '更新账号状态失败');
+      }
+      showNotice('success', nextActive ? '账号已启用' : '账号已停用');
+      fetchUsers();
+      if (selectedUser?.id === user.id) {
+        setSelectedUser({ ...selectedUser, isActive: nextActive });
+      }
+    } catch (error) {
+      showNotice('error', error instanceof Error ? error.message : '更新账号状态失败');
     }
   };
 
@@ -835,7 +899,7 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
     }));
   };
 
-  const handleImport = async (file: File, mode: 'preview' | 'commit' = 'preview') => {
+  const handleImport = async (file: File, mode: 'preview' | 'commit' = 'preview', previewBindingDigest?: string) => {
     setImporting(true);
     setFailedRowsDownloadState(null);
     if (mode === 'preview') {
@@ -846,6 +910,12 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
       const formData = new FormData();
       formData.append('file', file);
       formData.append('mode', mode);
+      if (importSchoolId) {
+        formData.append('schoolId', importSchoolId);
+      }
+      if (mode === 'commit' && previewBindingDigest) {
+        formData.append('previewBindingDigest', previewBindingDigest);
+      }
       const res = await fetch('/api/admin/users/import', {
         method: 'POST',
         body: formData,
@@ -970,6 +1040,26 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                 下载模板
                 <Download className="h-4 w-4" />
               </button>
+              <select
+                aria-label="选择批量导入默认学校"
+                value={importSchoolId}
+                onChange={(event) => {
+                  setImportSchoolId(event.target.value);
+                  setImportResult(null);
+                  setPendingImportFile(null);
+                  setFailedRowsDownloadState(null);
+                }}
+                className="admin-console-select w-full text-xs"
+              >
+                <option value="">按表格学校列匹配（可选默认外校）</option>
+                {schools
+                  .filter((school) => school.authTrack === 'LOCAL_CREDENTIALS' && school.isActive)
+                  .map((school) => (
+                    <option key={school.id} value={school.id}>
+                      {school.name}（{school.prefix}）
+                    </option>
+                  ))}
+              </select>
               <button type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="admin-console-button w-full justify-between"
@@ -1058,7 +1148,7 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                 {importResult.preview && pendingImportFile && (importResult.errors?.length ?? 0) === 0 && (
                   <button
                     type="button"
-                    onClick={() => handleImport(pendingImportFile, 'commit')}
+                    onClick={() => handleImport(pendingImportFile, 'commit', importResult.previewBindingDigest)}
                     className="admin-console-button-primary mt-2 px-3 py-1.5 text-xs"
                   >
                     确认导入
@@ -1104,6 +1194,13 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
               {notice.message}
             </div>
           )}
+
+          <SchoolManagementPanel
+            schools={schools}
+            loading={loadingSchools}
+            onRefresh={fetchSchools}
+            onNotice={showNotice}
+          />
 
           <div className="admin-console-surface">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -1157,6 +1254,25 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                   <option value="ILAB">实验空间用户</option>
                   <option value="PLATFORM">本平台用户</option>
                 </select>
+                {schools.length > 0 ? (
+                  <select
+                    aria-label="按学校筛选账号"
+                    value={schoolFilter}
+                    onChange={(event) => {
+                      setUsersQueryTouched(true);
+                      setSchoolFilter(event.target.value);
+                      setPage(1);
+                    }}
+                    className="admin-console-select"
+                  >
+                    <option value="ALL">全部学校</option>
+                    {schools.map((school) => (
+                      <option key={school.id} value={school.id}>
+                        {school.name}（{school.prefix}）
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
                 <button type="button"
                   onClick={openCreateDialog}
                   className="admin-console-button-primary"
@@ -1234,9 +1350,17 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                             {user.accountSource === 'ILAB' ? (
                               <span className="admin-console-chip">实验空间用户</span>
                             ) : null}
+                            {user.school ? (
+                              <span className="admin-console-chip">{user.school.name}</span>
+                            ) : null}
+                            {user.isActive === false ? (
+                              <span className="admin-console-chip admin-console-tone-danger">已停用</span>
+                            ) : null}
                           </div>
                           <div className="admin-console-table-subtle mt-1 text-xs">
-                            {user.email || user.employeeNumber || user.profile?.studentNumber || '未绑定账号'}
+                            {user.loginName
+                              ? `登录名：${user.loginName}`
+                              : user.email || user.employeeNumber || user.profile?.studentNumber || '未绑定账号'}
                           </div>
                         </td>
                         <td className="px-4 py-3 admin-console-table-subtle" data-label="学号/工号">
@@ -1262,11 +1386,21 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                             </button>
                             <button type="button"
                               onClick={() => openReset(user)}
-                              className="admin-console-button px-3 py-1.5 text-xs"
+                              disabled={user.authTrack === 'CENTRAL_OIDC'}
+                              className="admin-console-button px-3 py-1.5 text-xs disabled:opacity-40"
                               aria-label={`修改账号 ${user.name || user.email || user.id} 的密码`}
                             >
                               改密
                             </button>
+                            {user.authTrack !== 'CENTRAL_OIDC' ? (
+                              <button type="button"
+                                onClick={() => handleToggleUserActive(user)}
+                                className="admin-console-button px-3 py-1.5 text-xs"
+                                aria-label={`${user.isActive === false ? '启用' : '停用'}账号 ${user.name || user.email || user.id}`}
+                              >
+                                {user.isActive === false ? '启用' : '停用'}
+                              </button>
+                            ) : null}
                             <button type="button"
                               onClick={() => handleDelete(user)}
                               className="admin-console-button admin-console-tone-danger px-3 py-1.5 text-xs"
@@ -1367,6 +1501,10 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                 </div>
                 <div className="admin-console-surface-soft grid gap-2 text-sm">
                   <div>角色：{ROLE_LABELS[selectedUser.role]}</div>
+                  <div>认证轨道：{selectedUser.authTrack === 'CENTRAL_OIDC' ? '校内统一身份' : '本地凭证'}</div>
+                  <div>所属学校：{selectedUser.school?.name || '-'}</div>
+                  <div>登录名：{selectedUser.loginName || '-'}</div>
+                  <div>状态：{selectedUser.isActive === false ? '已停用' : '启用中'}</div>
                   <div>账号来源：{ACCOUNT_SOURCE_LABELS[selectedUser.accountSource ?? 'PLATFORM']}</div>
                   <div>学号：{selectedUser.profile?.studentNumber || '-'}</div>
                   <div>班级：{selectedUser.profile?.className || '-'}</div>
@@ -1382,7 +1520,8 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                 <div className="flex gap-2">
                   <button type="button"
                     onClick={() => openReset(selectedUser)}
-                    className="admin-console-button flex-1 justify-center"
+                    disabled={selectedUser.authTrack === 'CENTRAL_OIDC'}
+                    className="admin-console-button flex-1 justify-center disabled:opacity-40"
                   >
                     修改密码
                   </button>
@@ -1421,6 +1560,23 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
             </div>
 
             <div className="mt-5 grid gap-3">
+              <select
+                aria-label="选择所属外校"
+                value={createForm.schoolId}
+                onChange={(event) =>
+                  setCreateForm((prev) => ({ ...prev, schoolId: event.target.value }))
+                }
+                className="admin-console-select"
+              >
+                <option value="">选择外校（本地凭证轨道）</option>
+                {schools
+                  .filter((school) => school.authTrack === 'LOCAL_CREDENTIALS' && school.isActive)
+                  .map((school) => (
+                    <option key={school.id} value={school.id}>
+                      {school.name}（前缀：{school.prefix}）
+                    </option>
+                  ))}
+              </select>
               <input aria-label="姓名 *"
                 value={createForm.name}
                 onChange={(event) =>
@@ -1480,7 +1636,7 @@ export function AdminDashboard({ currentUser, initialUsersQuery }: AdminDashboar
                   />
                 </div>
               )}
-              {createForm.role === 'TEACHER' && (
+              {(createForm.role === 'TEACHER' || createForm.role === 'ADMIN') && (
                 <input aria-label="工号 *"
                   value={createForm.employeeNumber}
                   onChange={(event) =>
