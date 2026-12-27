@@ -118,4 +118,4 @@ jobs:
       - name: Build
         env:
           NODE_MAX_OLD_SPACE_SIZE: 12288
-        run: /usr/bin/time -v npm run build
+        run: npm run build
