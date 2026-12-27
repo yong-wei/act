@@ -1,4 +1,4 @@
-import type { PureCodeShipAssembly, PureShipBuildOptions } from './v2.4.1/runtime/index';
+import type { PureCodeShipAssembly, PureShipBuildOptions } from './v2.4.2/runtime/index';
 import type { SimulationModelId } from '@/lib/browser-delivery/types';
 
 export type PureCodeShipId =
@@ -29,13 +29,13 @@ type Factory = (options?: PureShipBuildOptions) => PureCodeShipAssembly;
 // All imports stay literal so a route can warm exactly one factory. Share code
 // promises only. Mutable assemblies and texture lifetimes belong to each mount.
 const factories: Record<PureCodeShipId, () => Promise<Factory>> = {
-  type055: () => import('./v2.4.1/runtime/type055.mjs').then((m) => m.createPureType055Ship),
-  'adora-magic-city': () => import('./v2.4.1/runtime/adora-magic-city.mjs').then((m) => m.createPureAdoraShip),
-  'xue-long-2': () => import('./v2.4.1/runtime/xue-long-2.mjs').then((m) => m.createPureXuelong2Ship),
-  'lng-changheng': () => import('./v2.4.1/runtime/lng-changheng.mjs').then((m) => m.createPureLngShip),
-  'msc-tessa': () => import('./v2.4.1/runtime/msc-tessa.mjs').then((m) => m.createPureMscTessaShip),
-  tianjing: () => import('./v2.4.1/runtime/tianjing.mjs').then((m) => m.createPureTianjingShip),
-  'hysy981-blender': () => import('./v2.4.1/runtime/hysy981-blender.mjs').then((m) => m.createPureHysy981Ship),
+  type055: () => import('./v2.4.2/runtime/type055.mjs').then((m) => m.createPureType055Ship),
+  'adora-magic-city': () => import('./v2.4.2/runtime/adora-magic-city.mjs').then((m) => m.createPureAdoraShip),
+  'xue-long-2': () => import('./v2.4.2/runtime/xue-long-2.mjs').then((m) => m.createPureXuelong2Ship),
+  'lng-changheng': () => import('./v2.4.2/runtime/lng-changheng.mjs').then((m) => m.createPureLngShip),
+  'msc-tessa': () => import('./v2.4.2/runtime/msc-tessa.mjs').then((m) => m.createPureMscTessaShip),
+  tianjing: () => import('./v2.4.2/runtime/tianjing.mjs').then((m) => m.createPureTianjingShip),
+  'hysy981-blender': () => import('./v2.4.2/runtime/hysy981-blender.mjs').then((m) => m.createPureHysy981Ship),
 };
 const modules = new Map<PureCodeShipId, Promise<Factory>>();
 

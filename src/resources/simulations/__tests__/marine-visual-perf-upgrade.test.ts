@@ -675,7 +675,7 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(waterMatSrc).toContain('textureLevel(planarTexture, clampedUv, float(0))');
   });
 
-  it('Waves P0/P1/P2 perf: verifies packed water pipeline, v2.4.1 ship reductions & instancing, and sky/readback/preload optimizations', async () => {
+  it('Waves P0/P1/P2 perf: verifies packed water pipeline, v2.4.2 ship reductions & instancing, and sky/readback/preload optimizations', async () => {
     const { resolve } = await import('node:path');
     const { readFileSync } = await import('node:fs');
     const { loadPureCodeShip } = await import('../pure-code-ships/loader');
@@ -712,7 +712,7 @@ describe('Marine visual quality & performance upgrade', () => {
     expect(tileNoise.image.width).toBe(256);
     expect(tileNoise.image.height).toBe(256);
 
-    // Wave P1 runtime verification on v2.4.1 pure-code ships
+    // Wave P1 runtime verification on v2.4.2 pure-code ships
     const countTris = (root: THREE.Object3D): number => {
       let total = 0;
       root.traverse((obj) => {

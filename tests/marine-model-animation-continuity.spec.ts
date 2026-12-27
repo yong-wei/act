@@ -7,7 +7,7 @@ for (const api of ['webgl', 'webgpu']) {
     test.setTimeout(90000);
     await handleMarineTour(page);
     await page.goto(`/simulations/destroyer?graphics=${api}`);
-    await page.waitForFunction(() => window.__destroyerModelVisual?.url === 'pure-code://type055@v2.4.1'
+    await page.waitForFunction(() => window.__destroyerModelVisual?.url === 'pure-code://type055@v2.4.2'
       && window.__destroyerModelVisual.propPortQuat);
     await setMarineTier(page, 'low');
     const initial = await page.evaluate(() => window.__destroyerModelVisual!.propPortQuat!);
@@ -33,7 +33,7 @@ for (const api of ['webgl', 'webgpu']) {
     expect(alignment(before, paused[2])).toBeCloseTo(1, 5);
     await setMarineTier(page, 'medium');
     await setMarineTier(page, 'high');
-    expect(await page.evaluate(() => window.__destroyerModelVisual!.url)).toBe('pure-code://type055@v2.4.1');
+    expect(await page.evaluate(() => window.__destroyerModelVisual!.url)).toBe('pure-code://type055@v2.4.2');
     const after = (await settledPhase())[3];
     expect(alignment(after, before)).toBeCloseTo(1, 5);
   });

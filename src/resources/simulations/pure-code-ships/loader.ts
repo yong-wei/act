@@ -7,17 +7,17 @@ import type {
   PureShipPropulsionAnchor,
   PureShipQualityTier,
   PureShipTelemetryPatch,
-} from './v2.4.1/runtime/index';
+} from './v2.4.2/runtime/index';
 import { optimizeMscTessaCargoShell } from './container-cargo-shell';
 import { batchStaticPureCodeShipMeshes } from './static-mesh-batcher';
 
-import adoraManifest from './v2.4.1/manifests/adora-magic-city.json';
-import hysy981Manifest from './v2.4.1/manifests/hysy981-blender.json';
-import lngManifest from './v2.4.1/manifests/lng-changheng.json';
-import mscTessaManifest from './v2.4.1/manifests/msc-tessa.json';
-import tianjingManifest from './v2.4.1/manifests/tianjing.json';
-import type055Manifest from './v2.4.1/manifests/type055.json';
-import xuelong2Manifest from './v2.4.1/manifests/xue-long-2.json';
+import adoraManifest from './v2.4.2/manifests/adora-magic-city.json';
+import hysy981Manifest from './v2.4.2/manifests/hysy981-blender.json';
+import lngManifest from './v2.4.2/manifests/lng-changheng.json';
+import mscTessaManifest from './v2.4.2/manifests/msc-tessa.json';
+import tianjingManifest from './v2.4.2/manifests/tianjing.json';
+import type055Manifest from './v2.4.2/manifests/type055.json';
+import xuelong2Manifest from './v2.4.2/manifests/xue-long-2.json';
 
 import {
   PURE_SHIP_ID_BY_LOGICAL_ID,
@@ -26,7 +26,7 @@ import {
   type PureCodeShipId,
 } from './preload';
 
-export const PURE_CODE_SHIPS_VERSION = 'v2.4.1' as const;
+export const PURE_CODE_SHIPS_VERSION = 'v2.4.2' as const;
 
 export type {
   ComponentEntry,

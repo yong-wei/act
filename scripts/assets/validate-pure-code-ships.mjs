@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Validates the vendored pure-code 7-ship runtime package under
- * `src/resources/simulations/pure-code-ships/v2.4.1/`.
+ * `src/resources/simulations/pure-code-ships/v2.4.2/`.
  *
  * Replaces legacy GLB/meshopt/KTX2 asset validation as the `models:validate` gate.
  */
@@ -10,9 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.4.1');
-// 3DModels tag pure-code-ships/v2.4.1, release asset SHA256SUMS.
-const CHECKSUM_LIST_SHA256 = 'd29bf807ec4fc5f450c75268f022cfffc2b290342cb5072251208eec27eae4b9';
+const RELEASE_DIR = path.join(ROOT, 'src/resources/simulations/pure-code-ships/v2.4.2');
+// 3DModels tag pure-code-ships/v2.4.2, release asset SHA256SUMS.
+const CHECKSUM_LIST_SHA256 = 'b8a6f7d25a7426ab3d24b9805a79e3075e6c7c064f9dda44f2a743f01d9fd2ce';
 const EXPECTED_SHIP_IDS = [
   'type055',
   'adora-magic-city',
@@ -84,7 +84,7 @@ const releaseJsonPath = path.join(RELEASE_DIR, 'release.json');
 if (!fs.existsSync(releaseJsonPath)) fail('Missing release.json');
 const release = JSON.parse(fs.readFileSync(releaseJsonPath, 'utf8'));
 
-if (release.version !== '2.4.1' || release.distribution !== 'PURE_CODE_ESM_RUNTIME') fail('Unexpected package identity');
+if (release.version !== '2.4.2' || release.distribution !== 'PURE_CODE_ESM_RUNTIME') fail('Unexpected package identity');
 if (release.schema !== 'pure-code-ships-release/1') {
   fail(`Unexpected schema: ${release.schema}`);
 }

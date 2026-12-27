@@ -1,6 +1,6 @@
 {
   "schema": "pure-code-ship-manifest/1",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "shipId": "type055",
   "title": "055型南昌舰 (101)",
   "metadata": {
@@ -37,8 +37,8 @@
     ]
   },
   "stats": {
-    "uniqueTriangles": 83390,
-    "effectiveTriangles": 89302,
+    "uniqueTriangles": 78946,
+    "effectiveTriangles": 84858,
     "meshCount": 598,
     "instancedMeshCount": 5,
     "instancedTotalCount": 248,
@@ -445,7 +445,7 @@
       "id": "DECAL_MARKINGS",
       "label": "101舷号(随形几何)与飞行甲板标线",
       "category": "decal",
-      "triangleCount": 6830,
+      "triangleCount": 2386,
       "explodeOffset": [
         0,
         5,

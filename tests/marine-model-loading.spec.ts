@@ -44,7 +44,7 @@ test('resizing while waiting for WebGPU keeps one device and the mounted vessel'
   await expect(page.locator('canvas[data-marine-backend="WebGPUBackend"]')).toHaveCount(1);
   await page.waitForFunction(() => (window.__comparisonOcean?.identity().frames ?? 0) > 4);
   expect(await page.evaluate(() => (window as typeof window & { marineDeviceGate: DeviceGate }).marineDeviceGate.requests)).toBe(1);
-  expect(await page.evaluate(() => window.__marineConsumerObservation?.model()?.url)).toBe('pure-code://msc-tessa@v2.4.1');
+  expect(await page.evaluate(() => window.__marineConsumerObservation?.model()?.url)).toBe('pure-code://msc-tessa@v2.4.2');
   expect(errors).toEqual([]);
 });
 
@@ -62,7 +62,7 @@ for (const api of ['webgl', 'webgpu'] as const) {
     await setMarineTier(page, 'low');
     const readModel = () => page.evaluate(() => window.__marineConsumerObservation!.model());
     const initial = await readModel();
-    expect(initial?.url).toBe('pure-code://type055@v2.4.1');
+    expect(initial?.url).toBe('pure-code://type055@v2.4.2');
     const visual = page.locator('[data-ship-visual="full"]');
     const changes = await visual.evaluateHandle((root) => {
       const states: string[] = [];

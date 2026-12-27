@@ -47,7 +47,7 @@ import {
 } from '@/lib/platform-role-navigation'
 
 function homePreviewModelPath(logicalId: SimulationModelId): string {
-  return `pure-code://${resolvePureCodeShipId(logicalId)}@v2.4.1`
+  return `pure-code://${resolvePureCodeShipId(logicalId)}@v2.4.2`
 }
 
 function homePosterPath(logicalId: SimulationModelId): string {

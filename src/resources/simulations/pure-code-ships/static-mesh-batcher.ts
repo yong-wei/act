@@ -5,7 +5,7 @@ import {
   isNodeShellCandidate,
   type ShipMeshRenderPolicy,
 } from './ship-mesh-policy';
-import type { PureCodeShipAssembly } from './v2.4.1/runtime/index';
+import type { PureCodeShipAssembly } from './v2.4.2/runtime/index';
 
 const DYNAMIC_OR_FOCUS_NODE_RE =
   /^ACT\.|^ACT_|^dynamic$|__mount$|__content$|_joint$|joint_|propeller|prop_port|prop_starboard|prop_[ps]|rudder|stabilizer|^fin_|^pod_[ps]|xl2_pod_|xl2_prop_|thruster|radar|main_gun|ciws|vls_|hq10|hangar_door|vent_fan_rotor|comm_antenna_group|national_flag|heli|derrick|topdrive|cutter|ladder|spud|winch|slosh|cargo\.tank|cargo\.instances|cargo\.marks|xl2_ice_skeg|xl2_crane|crane|amc_out_|propulsion|tj-dredge-|tj-pipe-|tj-spud-|tj_main_carriage|tj-pos-003|tj-winch-|tj-swing-cable-|swing_|tj-anchor-|tj_anchor_|^door_\d+_hinge|^door_\d+\.|^internal_propulsion_plant$|^internal_steering_drive$|^internal_stabilizer_drive$/i;

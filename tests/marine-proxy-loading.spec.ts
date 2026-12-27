@@ -24,7 +24,7 @@ for (const api of ['webgl', 'webgpu']) for (const [vessel, ship, propulsors] of 
     await page.waitForFunction(() => (window.__comparisonOcean?.identity().frames ?? 0) > 3);
     const model = () => page.evaluate(() => window.__marineConsumerObservation!.model());
     const mounted = await model();
-    expect(mounted?.url).toBe(`pure-code://${ship}@v2.4.1`);
+    expect(mounted?.url).toBe(`pure-code://${ship}@v2.4.2`);
     expect(mounted?.scale).toBeGreaterThan(0);
     if (vessel === 'drilling') await startDrillingThrust(page, 34);
     else await startMarineLesson(page);
