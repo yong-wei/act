@@ -386,7 +386,7 @@ export async function requestOdysseyAiAdvice(
     throw new InsufficientCreditsError('积分不足');
   }
 
-  const { requestDbId, remainingCredits } = reservation;
+  const { requestDbId, leaseToken, remainingCredits } = reservation;
 
   try {
     const [profile, topConfigs] = await Promise.all([
@@ -427,6 +427,7 @@ export async function requestOdysseyAiAdvice(
     const completed = await completeAiAdviceRequest({
       userId,
       requestDbId,
+      leaseToken,
       levelId: input.levelId,
       content: boundedContent,
       buildResponse: (saved) => ({
@@ -442,6 +443,7 @@ export async function requestOdysseyAiAdvice(
     const refundResult = await refundAiAdviceRequest({
       userId,
       requestDbId,
+      leaseToken,
       cost: ODYSSEY_AI_ADVICE_COST,
     });
     const message = error instanceof Error ? error.message : 'AI 建议生成失败';

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createControlOdysseyReplayStep } from '@/lib/control-engine/server';
@@ -1095,12 +1095,61 @@ export async function upsertAiHistory(
   };
 }
 
+export async function reclaimExpiredAiRequestsInLock(
+  userId: string,
+  tx: Prisma.TransactionClient,
+): Promise<ProfileRowData> {
+  const now = new Date();
+  const profile = await findOrCreateProfile(userId, tx);
+  const staleInFlight = await tx.controlOdysseyAiRequest.findMany({
+    where: {
+      userId,
+      status: 'in_flight',
+      leaseExpiresAt: { lte: now },
+    },
+    select: { id: true, cost: true, leaseToken: true },
+  });
+
+  let currentCredits = profile.credits;
+  for (const stale of staleInFlight) {
+    const reclaimed = await tx.controlOdysseyAiRequest.updateMany({
+      where: {
+        id: stale.id,
+        userId,
+        status: 'in_flight',
+        leaseToken: stale.leaseToken,
+        leaseExpiresAt: { lte: now },
+      },
+      data: { status: 'refunded', leaseToken: null },
+    });
+    if (reclaimed.count === 1) {
+      currentCredits += stale.cost;
+      await tx.controlOdysseyProfile.upsert({
+        where: { userId },
+        update: { credits: { increment: stale.cost } },
+        create: {
+          userId,
+          credits: currentCredits,
+          unlockedStructures: ['P'] as unknown as Prisma.InputJsonValue,
+          hardwareLevels: DEFAULT_HARDWARE_LEVELS as unknown as Prisma.InputJsonValue,
+          tierProgress: {} as unknown as Prisma.InputJsonValue,
+        },
+      });
+    }
+  }
+
+  return {
+    ...profile,
+    credits: currentCredits,
+  };
+}
+
 export type ReserveAiAdviceRequestResult =
   | { kind: 'cached'; response: Record<string, unknown> }
   | { kind: 'conflict' }
   | { kind: 'payload_mismatch' }
   | { kind: 'insufficient_credits'; credits: number }
-  | { kind: 'reserved'; requestDbId: string; remainingCredits: number };
+  | { kind: 'reserved'; requestDbId: string; leaseToken: string; remainingCredits: number };
 
 export async function reserveAiAdviceRequest(input: {
   userId: string;
@@ -1112,39 +1161,8 @@ export async function reserveAiAdviceRequest(input: {
 }): Promise<ReserveAiAdviceRequestResult> {
   return withOdysseyAccountLock(input.userId, async (tx) => {
     const now = new Date();
-    const profile = await findOrCreateProfile(input.userId, tx);
-
-    // Reclaim any stale in_flight AI requests for this user whose lease expired (e.g., process crash)
-    const staleInFlight = await tx.controlOdysseyAiRequest.findMany({
-      where: {
-        userId: input.userId,
-        status: 'in_flight',
-        leaseExpiresAt: { lte: now },
-      },
-      select: { id: true, cost: true },
-    });
-
-    let currentCredits = profile.credits;
-    for (const stale of staleInFlight) {
-      const reclaimed = await tx.controlOdysseyAiRequest.updateMany({
-        where: { id: stale.id, status: 'in_flight' },
-        data: { status: 'refunded' },
-      });
-      if (reclaimed.count === 1) {
-        currentCredits += stale.cost;
-        await tx.controlOdysseyProfile.upsert({
-          where: { userId: input.userId },
-          update: { credits: { increment: stale.cost } },
-          create: {
-            userId: input.userId,
-            credits: currentCredits,
-            unlockedStructures: ['P'] as unknown as Prisma.InputJsonValue,
-            hardwareLevels: DEFAULT_HARDWARE_LEVELS as unknown as Prisma.InputJsonValue,
-            tierProgress: {} as unknown as Prisma.InputJsonValue,
-          },
-        });
-      }
-    }
+    const profile = await reclaimExpiredAiRequestsInLock(input.userId, tx);
+    const currentCredits = profile.credits;
 
     const existing = await tx.controlOdysseyAiRequest.findUnique({
       where: {
@@ -1160,7 +1178,14 @@ export async function reserveAiAdviceRequest(input: {
         return { kind: 'payload_mismatch' };
       }
       if (existing.status === 'completed' && isRecord(existing.responsePayload)) {
-        return { kind: 'cached', response: existing.responsePayload };
+        // Always serve current authoritative balance on idempotent cache hit (never overwrite with stale balance)
+        return {
+          kind: 'cached',
+          response: {
+            ...existing.responsePayload,
+            credits: currentCredits,
+          },
+        };
       }
       if (existing.status === 'in_flight' && existing.leaseExpiresAt > now) {
         return { kind: 'conflict' };
@@ -1197,11 +1222,13 @@ export async function reserveAiAdviceRequest(input: {
       select: { credits: true },
     });
 
+    const leaseToken = randomUUID();
     const requestRow = existing
       ? await tx.controlOdysseyAiRequest.update({
           where: { id: existing.id },
           data: {
             status: 'in_flight',
+            leaseToken,
             cost: input.cost,
             leaseExpiresAt: input.leaseExpiresAt,
             responsePayload: Prisma.DbNull,
@@ -1215,6 +1242,7 @@ export async function reserveAiAdviceRequest(input: {
             requestId: input.requestId,
             payloadHash: input.payloadHash,
             status: 'in_flight',
+            leaseToken,
             cost: input.cost,
             leaseExpiresAt: input.leaseExpiresAt,
           },
@@ -1224,6 +1252,7 @@ export async function reserveAiAdviceRequest(input: {
     return {
       kind: 'reserved',
       requestDbId: requestRow.id,
+      leaseToken,
       remainingCredits: updatedProfile.credits,
     };
   });
@@ -1232,27 +1261,43 @@ export async function reserveAiAdviceRequest(input: {
 export async function completeAiAdviceRequest(input: {
   userId: string;
   requestDbId: string;
+  leaseToken: string;
   levelId: string;
   content: string;
   buildResponse: (saved: ControlAiHistory) => Record<string, unknown>;
 }): Promise<{ saved: ControlAiHistory; response: Record<string, unknown> }> {
   return withOdysseyAccountLock(input.userId, async (tx) => {
-    const saved = await upsertAiHistory(input.userId, input.levelId, input.content, tx);
-    const response = input.buildResponse(saved);
-    const updated = await tx.controlOdysseyAiRequest.updateMany({
+    const boundedContent = input.content.slice(0, MAX_AI_HISTORY_CONTENT_LENGTH);
+    const placeholderResponse = input.buildResponse({
+      content: boundedContent,
+      updatedAt: new Date().toISOString(),
+    });
+    // Verify and atomically transition lease ownership BEFORE mutating ControlOdysseyAiHistory
+    const claimed = await tx.controlOdysseyAiRequest.updateMany({
       where: {
         id: input.requestDbId,
         userId: input.userId,
         status: 'in_flight',
+        leaseToken: input.leaseToken,
       },
       data: {
         status: 'completed',
+        leaseToken: null,
+        responsePayload: placeholderResponse as unknown as Prisma.InputJsonValue,
+      },
+    });
+    if (claimed.count !== 1) {
+      throw new Error('AI 请求状态已过期或已退还，请重试。');
+    }
+
+    const saved = await upsertAiHistory(input.userId, input.levelId, boundedContent, tx);
+    const response = input.buildResponse(saved);
+    await tx.controlOdysseyAiRequest.update({
+      where: { id: input.requestDbId },
+      data: {
         responsePayload: response as unknown as Prisma.InputJsonValue,
       },
     });
-    if (updated.count !== 1) {
-      throw new Error('AI 请求状态已过期或已退还，请重试。');
-    }
     return { saved, response };
   });
 }
@@ -1260,6 +1305,7 @@ export async function completeAiAdviceRequest(input: {
 export async function refundAiAdviceRequest(input: {
   userId: string;
   requestDbId: string;
+  leaseToken: string;
   cost: number;
 }): Promise<{ refunded: boolean; credits: number }> {
   return withOdysseyAccountLock(input.userId, async (tx) => {
@@ -1268,9 +1314,11 @@ export async function refundAiAdviceRequest(input: {
         id: input.requestDbId,
         userId: input.userId,
         status: 'in_flight',
+        leaseToken: input.leaseToken,
       },
       data: {
         status: 'refunded',
+        leaseToken: null,
       },
     });
     if (claimed.count !== 1) {

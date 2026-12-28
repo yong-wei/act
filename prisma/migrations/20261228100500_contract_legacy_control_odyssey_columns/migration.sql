@@ -152,6 +152,14 @@ BEGIN
           )
         )
         AND cor."arenaSubmissionId" IS NOT DISTINCT FROM NULLIF(btrim(sl."odysseySubmissionId"), '')
+        AND (
+          CASE
+            WHEN jsonb_typeof(sl."inputParams"->'inputTrace') = 'object'
+              THEN (st."summaryMetrics"->'inputTrace') = (sl."inputParams"->'inputTrace')
+            ELSE (st."summaryMetrics"->'inputTrace') IS NULL
+              OR (st."summaryMetrics"->'inputTrace') = 'null'::jsonb
+          END
+        )
     );
 
   IF unmigrated_logs > 0 THEN

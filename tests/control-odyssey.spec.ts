@@ -179,16 +179,21 @@ test('desktop light: sea chart, legacy refund, shop hardware, real LLM advice, c
   await expect(page.locator('html')).toHaveClass(/light/);
   await expect(page.getByRole('heading', { name: '控制奥德赛 · 深海潜航版' })).toBeVisible({ timeout: 20_000 });
 
-  // 0. 主动弹出的老账号一次性洗点退还公告：校验金额 -> 确认关闭 -> 刷新不重现
-  await expect(page.getByRole('heading', { name: '老账号升级洗点退还公告' })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByText('+1,800 积分')).toBeVisible();
-  await page.getByRole('button', { name: '我已知晓并收下积分' }).click();
-  await expect(page.getByRole('heading', { name: '老账号升级洗点退还公告' })).toBeHidden({ timeout: 10_000 });
+  // 0. 主动弹出的老账号一次性洗点退还公告：校验真实标题与金额 -> 确认关闭 -> 刷新等待档案加载后不重现
+  const refundDialog = page.getByRole('dialog', { name: '装备升级重置与积分全额返还公告' });
+  await expect(refundDialog).toBeVisible({ timeout: 15_000 });
+  await expect(
+    refundDialog.getByRole('heading', { name: '深海潜航版装备升级重置与积分全额返还' }),
+  ).toBeVisible();
+  await expect(refundDialog.getByText('+1,800')).toBeVisible();
+  await refundDialog.getByRole('button', { name: '我知道了' }).click();
+  await expect(refundDialog).toBeHidden({ timeout: 10_000 });
 
-  // 刷新后不再重复弹出公告
+  // 刷新后等待档案与余额加载完成，再断言公告不再弹出
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: '控制奥德赛 · 深海潜航版' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('heading', { name: '老账号升级洗点退还公告' })).toBeHidden();
+  await expect(page.getByText('2,500').first()).toBeVisible({ timeout: 15_000 });
+  await expect(refundDialog).toBeHidden();
 
   await page.getByRole('button', { name: '进入深海海图选关' }).click();
 

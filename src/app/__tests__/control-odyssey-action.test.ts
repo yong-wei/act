@@ -352,6 +352,10 @@ function installDurableStore() {
         if (where.id && r.id !== where.id) continue;
         if (where.userId && r.userId !== where.userId) continue;
         if (where.status && r.status !== where.status) continue;
+        if ('leaseToken' in where && r.leaseToken !== where.leaseToken) continue;
+        if (where.leaseExpiresAt?.lte && !(r.leaseExpiresAt && r.leaseExpiresAt <= where.leaseExpiresAt.lte)) {
+          continue;
+        }
         Object.assign(r, data);
         count += 1;
       }
@@ -359,7 +363,7 @@ function installDurableStore() {
     },
   );
 
-  return {
+    return {
     get profile() {
       return profileRow;
     },
@@ -371,6 +375,10 @@ function installDurableStore() {
     },
     expireLease(userId: string, runId: string) {
       const row = runsByRunId.get(`${userId}:${runId}`);
+      if (row) row.leaseExpiresAt = new Date(0);
+    },
+    expireAiRequest(userId: string, requestId: string) {
+      const row = aiRequests.get(`${userId}:${requestId}`);
       if (row) row.leaseExpiresAt = new Date(0);
     },
   };
@@ -929,5 +937,102 @@ describe('Control Odyssey v2 actions, Arena bridge & API security', () => {
     );
     expect(r1.status).toBe(200);
     expect(r2.status).toBe(429);
+  });
+
+  it('G06, G07 & G09: fences expired AI lease with leaseToken, reclaims expired reservation on profile load for 0-credit user, and returns live balance on cache replay', async () => {
+    const store = installDurableStore();
+    store.setProfile({ credits: 100, unlockedStructures: ['P'] });
+
+    let rejectA!: (err: Error) => void;
+    let resolveB!: (val: { text: string; finishReason: string }) => void;
+
+    mocks.generateText
+      .mockImplementationOnce(
+        () =>
+          new Promise((_res, rej) => {
+            rejectA = rej;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((res) => {
+            resolveB = res;
+          }),
+      );
+
+    // 1. Request A reserves 20 credits (100 -> 80) and hangs
+    const reqAPromise = postAiAdvice(
+      new Request('http://localhost/api/control-odyssey/ai-advice', {
+        method: 'POST',
+        body: JSON.stringify({ levelId: 'level-1', tier: 'bronze', contextType: 'config', requestId: 'req-race-1' }),
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 15));
+    expect(store.profile.credits).toBe(80);
+
+    // 2. Request A lease expires; Request B with same requestId reclaims A (+20 -> 100) and reserves (-20 -> 80) with new leaseToken
+    store.expireAiRequest('student-1', 'req-race-1');
+    const reqBPromise = postAiAdvice(
+      new Request('http://localhost/api/control-odyssey/ai-advice', {
+        method: 'POST',
+        body: JSON.stringify({ levelId: 'level-1', tier: 'bronze', contextType: 'config', requestId: 'req-race-1' }),
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 15));
+    expect(store.profile.credits).toBe(80);
+
+    // 3. Stale Request A now fails — its old leaseToken MUST NOT refund B's reservation!
+    rejectA(new Error('upstream timeout'));
+    const resA = await reqAPromise;
+    expect(resA.status).toBe(503);
+    expect(store.profile.credits).toBe(80);
+
+    // 4. Request B completes cleanly with its own leaseToken
+    resolveB({
+      text: '## 推荐\n```json\n{"controllerId":"P","pidParams":{"kp":1.6,"ki":0,"kd":0}}\n```',
+      finishReason: 'stop',
+    });
+    const resB = await reqBPromise;
+    expect(resB.status).toBe(200);
+    expect(store.profile.credits).toBe(80);
+
+    // 5. G09: Balance grows to 180; replaying completed requestId returns LIVE 180 instead of stale 80
+    store.setProfile({ credits: 180 });
+    const replayRes = await postAiAdvice(
+      new Request('http://localhost/api/control-odyssey/ai-advice', {
+        method: 'POST',
+        body: JSON.stringify({ levelId: 'level-1', tier: 'bronze', contextType: 'config', requestId: 'req-race-1' }),
+      }),
+    );
+    expect(replayRes.status).toBe(200);
+    const replayBody = await replayRes.json();
+    expect(replayBody.credits).toBe(180);
+
+    // 6. G07: Low-balance user (20 -> 0 after crash) gets refunded automatically via getControlProfile()
+    store.setProfile({ credits: 20 });
+    let hangC!: (err: Error) => void;
+    mocks.generateText.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          hangC = rej;
+        }),
+    );
+    const reqCPromise = postAiAdvice(
+      new Request('http://localhost/api/control-odyssey/ai-advice', {
+        method: 'POST',
+        body: JSON.stringify({ levelId: 'level-1', tier: 'bronze', contextType: 'config', requestId: 'req-crash-low' }),
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 15));
+    expect(store.profile.credits).toBe(0);
+
+    store.expireAiRequest('student-1', 'req-crash-low');
+    const recoveredProfile = await getControlProfile();
+    expect(recoveredProfile?.credits).toBe(20);
+
+    // Cleanly settle hanging C (old leaseToken must not double-refund 20 -> 40!)
+    hangC(new Error('crashed'));
+    await reqCPromise;
+    expect(store.profile.credits).toBe(20);
   });
 });

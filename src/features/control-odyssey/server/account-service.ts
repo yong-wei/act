@@ -15,6 +15,7 @@ import {
   findOrCreateProfile,
   findProfile,
   queryBestScores,
+  reclaimExpiredAiRequestsInLock,
   saveProfileUpdate,
   withOdysseyAccountLock,
   type ProfileRowData,
@@ -50,7 +51,8 @@ function toSnapshot(
 
 export async function getControlProfile(userId: string): Promise<ControlProfileSnapshot> {
   const { profile, bestScores } = await withOdysseyAccountLock(userId, async (tx) => {
-    const row = await findOrCreateProfile(userId, tx);
+    // Reclaim any expired in-flight AI advice reservations on profile load so low-balance users recover credits
+    const row = await reclaimExpiredAiRequestsInLock(userId, tx);
     const scores = await queryBestScores(userId, tx);
     return { profile: row, bestScores: scores };
   });

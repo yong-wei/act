@@ -465,6 +465,7 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
     repoMocks.reserveAiAdviceRequest.mockResolvedValueOnce({
       kind: 'reserved',
       requestDbId: 'aireq-bad',
+      leaseToken: 'lease-bad-1',
       remainingCredits: 80,
     });
     repoMocks.refundAiAdviceRequest.mockResolvedValueOnce({
@@ -502,7 +503,7 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
     });
     repoMocks.queryTopControlConfigs.mockResolvedValue([]);
     repoMocks.reserveAiAdviceRequest
-      .mockResolvedValueOnce({ kind: 'reserved', requestDbId: 'aireq-1', remainingCredits: 80 })
+      .mockResolvedValueOnce({ kind: 'reserved', requestDbId: 'aireq-1', leaseToken: 'lease-tok-1', remainingCredits: 80 })
       .mockResolvedValueOnce({ kind: 'conflict' });
     repoMocks.completeAiAdviceRequest.mockImplementationOnce(async ({ buildResponse }) => {
       const saved = { content: '## 推荐\nKp=1.6', updatedAt: '2026-12-28T00:00:00.000Z' };
@@ -676,6 +677,58 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
     });
     expect(incompleteRes).toMatchObject({ status: 'completed', arenaBridgeStatus: 'failed_permanent' });
     expect(simMocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
+
+    // G04: snapshot missing explicit difficultyScale or out-of-range level (P=99) or SMITH without smithDelay must fail_permanent
+    const badSmithSnapRun = {
+      ...badLevelRun,
+      id: 'cor-bad-smith',
+      odysseyRunId: 'legacy-bad-smith',
+      levelId: 'level-1',
+      controllerSummary: {
+        legacyOfficialSnapshot: {
+          controlMode: 'AUTO',
+          controllerId: 'P',
+          pidParams: { kp: 1.6, ki: 0, kd: 0 },
+          difficultyScale: 1,
+          enableSmithPredictor: true,
+          controllerLevels: { P: 5, PI: 0, PD: 0, PID: 0, VFB: 0, FF: 0, SMITH: 2 },
+        },
+      },
+    };
+    repoMocks.findRunByUserAndRunId.mockResolvedValueOnce(badSmithSnapRun);
+    repoMocks.claimRunLease.mockResolvedValueOnce({ claimed: true, run: badSmithSnapRun });
+    repoMocks.finalizeRunWithLease.mockResolvedValueOnce(undefined);
+    const badSmithRes = await submitOdysseyRun({
+      user: { id: 'u1', name: '学生A', role: 'STUDENT' },
+      levelId: 'level-1',
+      payload: { runId: 'legacy-bad-smith', tier: 'bronze', arenaAssigned: true, arenaTaskId: 'task-odyssey-level-one-growth' },
+      arenaPort: mockArenaPort,
+    });
+    expect(badSmithRes).toMatchObject({ status: 'completed', arenaBridgeStatus: 'failed_permanent' });
+    expect(simMocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
+
+    // G05: trace-less pending Arena run without legacyOfficialSnapshot converges to failed_permanent
+    const pendingNoSnapRun = {
+      ...badLevelRun,
+      id: 'cor-no-snap',
+      odysseyRunId: 'legacy-no-snap',
+      levelId: 'level-1',
+      arenaBridgeStatus: 'pending' as const,
+      controllerSummary: {},
+    };
+    repoMocks.findRunByUserAndRunId.mockResolvedValueOnce(pendingNoSnapRun);
+    repoMocks.claimRunLease.mockResolvedValueOnce({ claimed: true, run: pendingNoSnapRun });
+    repoMocks.finalizeRunWithLease.mockResolvedValueOnce(undefined);
+    const noSnapRes = await submitOdysseyRun({
+      user: { id: 'u1', name: '学生A', role: 'STUDENT' },
+      levelId: 'level-1',
+      payload: { runId: 'legacy-no-snap', tier: 'bronze', arenaAssigned: true, arenaTaskId: 'task-odyssey-level-one-growth' },
+      arenaPort: mockArenaPort,
+    });
+    expect(noSnapRes).toMatchObject({ status: 'completed', arenaBridgeStatus: 'failed_permanent' });
+    expect(repoMocks.finalizeRunWithLease).toHaveBeenCalledWith(
+      expect.objectContaining({ arenaBridgeStatus: 'failed_permanent' }),
+    );
   });
 
   it('R15 & R17: sanitizeGhostSamples keeps full 3000m endpoint and submission-recovery disables retry on failed_permanent', async () => {

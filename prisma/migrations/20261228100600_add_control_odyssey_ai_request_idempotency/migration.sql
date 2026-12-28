@@ -6,6 +6,7 @@ CREATE TABLE "ControlOdysseyAiRequest" (
     "requestId" TEXT NOT NULL,
     "payloadHash" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'in_flight',
+    "leaseToken" TEXT,
     "cost" INTEGER NOT NULL,
     "leaseExpiresAt" TIMESTAMP(3) NOT NULL,
     "responsePayload" JSONB,

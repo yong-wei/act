@@ -197,6 +197,12 @@ function finitePositiveInt(value: unknown): number | null {
     : null;
 }
 
+function nonNegativeSafeInt(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : null;
+}
+
 function isLevelTier(value: unknown): value is LevelTier {
   return value === 'bronze' || value === 'silver' || value === 'gold';
 }
@@ -279,19 +285,23 @@ function parseStrictLegacyLevelsRecord(
   if (!isRecord(raw)) return null;
   const result = {} as Record<LegacyControllerId, number>;
   for (const id of LEGACY_CONTROLLER_IDS) {
-    const val = finiteNumber(raw[id]);
-    const clamped = val !== null ? Math.min(MAX_LEGACY_CONTROLLER_LEVEL, Math.max(0, Math.floor(val))) : 0;
-    result[id] = clamped;
+    const rawVal = raw[id];
+    if (rawVal === undefined || rawVal === null) {
+      result[id] = 0;
+      continue;
+    }
+    if (
+      typeof rawVal !== 'number'
+      || !Number.isInteger(rawVal)
+      || rawVal < 0
+      || rawVal > MAX_LEGACY_CONTROLLER_LEVEL
+    ) {
+      return null;
+    }
+    result[id] = rawVal;
   }
   if (result.P < 1) return null;
   return result;
-}
-
-function normalizeLegacyLevelsRecord(
-  raw: unknown,
-  fallback?: unknown,
-): Record<LegacyControllerId, number> | null {
-  return parseStrictLegacyLevelsRecord(raw) ?? parseStrictLegacyLevelsRecord(fallback);
 }
 
 function buildStrictLegacyOfficialSnapshot(
@@ -321,9 +331,8 @@ function buildStrictLegacyOfficialSnapshot(
   if ((controllerId === 'PI' || controllerId === 'PID') && (ki === null || ki < 0)) return null;
   if ((controllerId === 'PD' || controllerId === 'PID') && (kd === null || kd < 0)) return null;
 
-  const difficultyScale =
-    inputParams.difficultyScale === undefined ? 1 : finiteNumber(inputParams.difficultyScale);
-  if (difficultyScale !== 1) return null;
+  // Official snapshot strictly requires explicit difficultyScale === 1 (never synthesize missing difficultyScale)
+  if (inputParams.difficultyScale !== 1) return null;
 
   // Official Arena recovery strictly requires original per-run controllerLevels on the log itself;
   // never backfill missing historical authority from current StudentProfile.
@@ -340,6 +349,10 @@ function buildStrictLegacyOfficialSnapshot(
   const extraParams = isRecord(inputParams.extraParams) ? inputParams.extraParams : undefined;
   if (enableSpeedFeedback && finiteNumber(extraParams?.speedFeedbackTau) === null) return null;
   if (enableFeedforward && finiteNumber(extraParams?.feedforwardGain) === null) return null;
+  if (enableSmithPredictor) {
+    const smithDelay = finiteNumber(extraParams?.smithDelay);
+    if (smithDelay === null || smithDelay < 0 || smithDelay > 2) return null;
+  }
 
   return {
     levelId: rawLevelId,
@@ -393,15 +406,21 @@ function extractControllerSummary(
     ? inputTrace.changes[0]
     : null;
   const firstConfig = firstChange && isRecord(firstChange.config) ? firstChange.config : null;
-  const traceOwnLevels = isRecord(inputParams.controllerLevels)
-    ? inputParams.controllerLevels
-    : isRecord(firstConfig?.outputLevels)
-      ? firstConfig.outputLevels
+  const hasExplicitRunLevels =
+    inputParams.controllerLevels !== undefined && inputParams.controllerLevels !== null
+      ? true
+      : firstConfig?.outputLevels !== undefined && firstConfig?.outputLevels !== null;
+  const rawRunLevels =
+    inputParams.controllerLevels !== undefined && inputParams.controllerLevels !== null
+      ? inputParams.controllerLevels
+      : firstConfig?.outputLevels;
+  // Distinguish missing run levels vs explicitly invalid run levels:
+  // NEVER overwrite explicitly invalid per-run levels (e.g. P=0) with account profile levels.
+  const legacyControllerLevels = hasExplicitRunLevels
+    ? parseStrictLegacyLevelsRecord(rawRunLevels)
+    : inputTrace
+      ? parseStrictLegacyLevelsRecord(profileLegacyLevels)
       : null;
-  const legacyControllerLevels = normalizeLegacyLevelsRecord(
-    traceOwnLevels,
-    inputTrace ? profileLegacyLevels : undefined,
-  );
   if (legacyControllerLevels) {
     summary.legacyControllerLevels = legacyControllerLevels;
   }
@@ -443,6 +462,7 @@ function resolveArenaBridgeStatus(params: {
   metrics: Record<string, unknown>;
   arenaTaskId: string | null;
   isCompleted: boolean;
+  hasInputTrace: boolean;
   hasRecoverableLegacyAutoSnapshot: boolean;
 }): string {
   if (params.arenaSubmissionId) return 'succeeded';
@@ -459,15 +479,33 @@ function resolveArenaBridgeStatus(params: {
     ) {
       return 'failed_permanent';
     }
-    return 'failed_retryable';
+    return params.hasInputTrace || params.hasRecoverableLegacyAutoSnapshot
+      ? 'failed_retryable'
+      : 'failed_permanent';
   }
-  if (params.arenaTaskId && params.hasRecoverableLegacyAutoSnapshot) {
-    return 'failed_retryable';
-  }
-  if (params.arenaTaskId && !params.isCompleted) {
-    return 'pending';
+  if (params.arenaTaskId) {
+    if (!params.hasInputTrace) {
+      return params.hasRecoverableLegacyAutoSnapshot ? 'failed_retryable' : 'failed_permanent';
+    }
+    if (!params.isCompleted) {
+      return 'pending';
+    }
   }
   return 'not_applicable';
+}
+
+function allocateUniqueSyntheticRunId(
+  base: string,
+  claimed: Set<string>,
+  reserved: Set<string> | undefined,
+): string {
+  let candidate = base;
+  let suffix = 1;
+  while (claimed.has(candidate) || reserved?.has(candidate)) {
+    candidate = `${base}:${suffix}`;
+    suffix += 1;
+  }
+  return candidate;
 }
 
 interface SchemaInspection {
@@ -582,19 +620,19 @@ function buildPreparedRun(
     if (!userSet.has(rawColumnRunId)) {
       odysseyRunId = rawColumnRunId;
     } else {
-      odysseyRunId = `${rawColumnRunId}:legacy:${log.id}`;
+      odysseyRunId = allocateUniqueSyntheticRunId(`${rawColumnRunId}:legacy:${log.id}`, userSet, reservedColumnSet);
       originalRunIdDisambiguatedFrom = rawColumnRunId;
     }
   } else if (rawInputRunId) {
-    // JSON-only runId must never preempt a formal column odysseyRunId for the same user
+    // JSON-only runId and any synthetic fallback must never preempt a formal column odysseyRunId
     if (!userSet.has(rawInputRunId) && !reservedColumnSet?.has(rawInputRunId)) {
       odysseyRunId = rawInputRunId;
     } else {
-      odysseyRunId = `${rawInputRunId}:legacy:${log.id}`;
+      odysseyRunId = allocateUniqueSyntheticRunId(`${rawInputRunId}:legacy:${log.id}`, userSet, reservedColumnSet);
       originalRunIdDisambiguatedFrom = rawInputRunId;
     }
   } else {
-    odysseyRunId = `legacy:${log.id}`;
+    odysseyRunId = allocateUniqueSyntheticRunId(`legacy:${log.id}`, userSet, reservedColumnSet);
   }
   userSet.add(odysseyRunId);
 
@@ -644,6 +682,7 @@ function buildPreparedRun(
     metrics,
     arenaTaskId,
     isCompleted,
+    hasInputTrace: inputTrace !== null,
     hasRecoverableLegacyAutoSnapshot,
   });
   const ghostSamples = extractGhostSamples(log.trajectoryData);
@@ -1339,6 +1378,7 @@ async function runVerify(client: PoolClient, schema: SchemaInspection, options: 
       completionMismatches: string;
       arenaAssignedMismatches: string;
       arenaSubmissionMismatches: string;
+      traceContentMismatches: string;
     }>(`
       SELECT
         count(*) FILTER (WHERE cor.id IS NULL)::text AS "missingRuns",
@@ -1368,7 +1408,19 @@ async function runVerify(client: PoolClient, schema: SchemaInspection, options: 
         count(*) FILTER (
           WHERE cor.id IS NOT NULL
             AND cor."arenaSubmissionId" IS DISTINCT FROM NULLIF(btrim(sl."odysseySubmissionId"), '')
-        )::text AS "arenaSubmissionMismatches"
+        )::text AS "arenaSubmissionMismatches",
+        count(*) FILTER (
+          WHERE cor.id IS NOT NULL
+            AND NOT (
+              st.id IS NOT NULL
+              AND CASE
+                WHEN jsonb_typeof(sl."inputParams"->'inputTrace') = 'object'
+                  THEN (st."summaryMetrics"->'inputTrace') = (sl."inputParams"->'inputTrace')
+                ELSE (st."summaryMetrics"->'inputTrace') IS NULL
+                  OR (st."summaryMetrics"->'inputTrace') = 'null'::jsonb
+              END
+            )
+        )::text AS "traceContentMismatches"
       FROM "SimulationLog" sl
       LEFT JOIN "SimulationRun" sr
         ON sr."sourceDomain" = 'control-odyssey'
@@ -1376,6 +1428,9 @@ async function runVerify(client: PoolClient, schema: SchemaInspection, options: 
       LEFT JOIN "ControlOdysseyRun" cor
         ON cor."simulationRunId" = sr.id
        AND cor."userId" = sl."userId"
+      LEFT JOIN "SimulationTrace" st
+        ON st."runId" = sr.id
+       AND st."chunkIndex" = 0
       WHERE sl."controlMode" = 'GAME'
     `);
     const missingRuns = Number(runParityRes.rows[0].missingRuns);
@@ -1384,6 +1439,7 @@ async function runVerify(client: PoolClient, schema: SchemaInspection, options: 
     const completionMismatches = Number(runParityRes.rows[0].completionMismatches);
     const arenaAssignedMismatches = Number(runParityRes.rows[0].arenaAssignedMismatches);
     const arenaSubmissionMismatches = Number(runParityRes.rows[0].arenaSubmissionMismatches);
+    const traceContentMismatches = Number(runParityRes.rows[0].traceContentMismatches);
     const runCountMismatch = Math.abs(odysseyRunCount - gameLogCount);
 
     const bestScoreDiffRes = await client.query<{ mismatches: string }>(`
@@ -1452,6 +1508,7 @@ async function runVerify(client: PoolClient, schema: SchemaInspection, options: 
       bestScoreMismatches,
       arenaAssignedMismatches,
       arenaSubmissionMismatches,
+      traceContentMismatches,
       orphanOdysseyRuns,
       orphanSimRuns,
       missingTraces,
@@ -1564,13 +1621,13 @@ async function runVerify(client: PoolClient, schema: SchemaInspection, options: 
   if (options.baselinePath) {
     const rawBaseline = JSON.parse(readFileSync(options.baselinePath, 'utf8')) as unknown;
     const baselineObj = asRecord(rawBaseline);
-    const expectedProfiles = finitePositiveInt(baselineObj.expectedProfiles);
-    const expectedMigratedProfiles = finitePositiveInt(baselineObj.migratedProfiles);
-    const expectedCredits = finitePositiveInt(baselineObj.totalExpectedCredits);
-    const expectedGameLogs = finitePositiveInt(baselineObj.totalGameLogs);
-    const expectedCompletedRuns = finitePositiveInt(baselineObj.completedRuns);
-    const expectedArenaSubs = finitePositiveInt(baselineObj.arenaSubmissionCount);
-    const expectedTraces = finitePositiveInt(baselineObj.traceCount);
+    const expectedProfiles = nonNegativeSafeInt(baselineObj.expectedProfiles);
+    const expectedMigratedProfiles = nonNegativeSafeInt(baselineObj.migratedProfiles);
+    const expectedCredits = nonNegativeSafeInt(baselineObj.totalExpectedCredits);
+    const expectedGameLogs = nonNegativeSafeInt(baselineObj.totalGameLogs);
+    const expectedCompletedRuns = nonNegativeSafeInt(baselineObj.completedRuns);
+    const expectedArenaSubs = nonNegativeSafeInt(baselineObj.arenaSubmissionCount);
+    const expectedTraces = nonNegativeSafeInt(baselineObj.traceCount);
     const expectedDigest = nonEmptyString(baselineObj.bestScoresDigest);
 
     if (

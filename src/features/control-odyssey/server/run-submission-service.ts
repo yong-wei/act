@@ -102,10 +102,16 @@ function parseStrictLegacyLevels(raw: unknown): Record<ControllerId, number> | u
   const out = {} as Record<ControllerId, number>;
   for (const id of ids) {
     const val = raw[id];
-    const n = typeof val === 'number' && Number.isFinite(val) ? Math.min(10, Math.max(0, Math.floor(val))) : 0;
-    out[id] = n;
+    if (val === undefined || val === null) {
+      out[id] = 0;
+      continue;
+    }
+    if (typeof val !== 'number' || !Number.isInteger(val) || val < 0 || val > 10) {
+      return undefined;
+    }
+    out[id] = val;
   }
-  // Fail-closed: positive P level is mandatory for legacy replay authority
+  // Fail-closed: positive integer P level in [1, 10] is mandatory for legacy replay authority
   if (out.P < 1) return undefined;
   return out;
 }
@@ -167,8 +173,8 @@ function validateStrictLegacyOfficialSnapshot(
   if ((controllerId === 'PI' || controllerId === 'PID') && (ki === null || ki < 0)) return null;
   if ((controllerId === 'PD' || controllerId === 'PID') && (kd === null || kd < 0)) return null;
 
-  const difficultyScale = raw.difficultyScale === undefined ? 1 : raw.difficultyScale;
-  if (difficultyScale !== 1) return null;
+  // Official snapshot strictly requires explicit difficultyScale === 1
+  if (raw.difficultyScale !== 1) return null;
 
   // Must carry its own complete per-run legacy controllerLevels (never synthesized from current profile)
   const controllerLevels = parseStrictLegacyLevels(raw.controllerLevels);
@@ -194,9 +200,10 @@ function validateStrictLegacyOfficialSnapshot(
   const smithDelay =
     typeof rawExtra?.smithDelay === 'number' && Number.isFinite(rawExtra.smithDelay)
       ? rawExtra.smithDelay
-      : undefined;
+      : null;
   if (enableSpeedFeedback && speedFeedbackTau === null) return null;
   if (enableFeedforward && feedforwardGain === null) return null;
+  if (enableSmithPredictor && (smithDelay === null || smithDelay < 0 || smithDelay > 2)) return null;
 
   return {
     controllerId,
@@ -206,7 +213,7 @@ function validateStrictLegacyOfficialSnapshot(
           extraParams: {
             speedFeedbackTau: speedFeedbackTau ?? 0,
             feedforwardGain: feedforwardGain ?? 0,
-            ...(smithDelay !== undefined ? { smithDelay } : {}),
+            ...(smithDelay !== null ? { smithDelay } : {}),
           },
         }
       : {}),
@@ -690,6 +697,44 @@ export async function submitOdysseyRun(input: {
 
     if (!verifiedRun) {
       if (!persistedTrace) {
+        if (
+          activeRun.arenaTaskId
+          && activeRun.arenaBridgeStatus !== 'succeeded'
+          && activeRun.arenaBridgeStatus !== 'failed_permanent'
+        ) {
+          const reason = '该历史运行缺少可验证的轨迹与完整自动快照，无法恢复竞技场官方成绩。';
+          const completedAt = activeRun.completedAt ?? new Date();
+          await finalizeRunWithLease({
+            runDbId: activeRun.id,
+            simulationRunId: activeRun.simulationRunId,
+            leaseToken,
+            completedAt,
+            arenaBridgeStatus: 'failed_permanent',
+            arenaSubmissionId: activeRun.arenaSubmissionId ?? null,
+            simulationRunSummary: {
+              ...activeRun.simulationRunSummary,
+              arenaBridge: {
+                ok: false,
+                reason,
+                permanent: true,
+                gameScorePreserved: true,
+              },
+            },
+          });
+          leaseReleased = true;
+          return buildCompletedResult({
+            run: activeRun,
+            metrics: (
+              isRecord(activeRun.traceSummaryMetrics.metrics)
+                ? activeRun.traceSummaryMetrics.metrics
+                : {}
+            ) as OdysseyMetrics & Record<string, unknown>,
+            arenaBridgeStatus: 'failed_permanent',
+            arenaBridgeReason: reason,
+            creditsEarned: 0,
+            completedAt,
+          });
+        }
         return failure('ODYSSEY_INPUT_REQUIRED', '该运行缺少验证记录，请重新完成关卡。');
       }
       const authoritySnap = isRecord(activeRun.controllerSummary.authoritySnapshot)

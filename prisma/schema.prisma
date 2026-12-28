@@ -1621,6 +1621,7 @@ model ControlOdysseyAiRequest {
   requestId       String
   payloadHash     String
   status          String   @default("in_flight")
+  leaseToken      String?
   cost            Int
   leaseExpiresAt  DateTime
   responsePayload Json?
