@@ -621,6 +621,7 @@ model User {
   stepSubmissionAttempts    StepSubmissionAttempt[]
   ethicalLogs               EthicalLog[]
   controlOdysseyAiHistories ControlOdysseyAiHistory[]
+  controlOdysseyAiRequests  ControlOdysseyAiRequest[]
   controlOdysseyProfile     ControlOdysseyProfile?
   controlOdysseyRuns        ControlOdysseyRun[]
 
@@ -1611,6 +1612,25 @@ model ControlOdysseyAiHistory {
 
   @@unique([userId, levelId])
   @@index([levelId])
+}
+
+model ControlOdysseyAiRequest {
+  id              String   @id @default(cuid())
+  userId          String
+  levelId         String
+  requestId       String
+  payloadHash     String
+  status          String   @default("in_flight")
+  cost            Int
+  leaseExpiresAt  DateTime
+  responsePayload Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, requestId])
+  @@index([userId, levelId, status])
 }
 
 // 班级管理

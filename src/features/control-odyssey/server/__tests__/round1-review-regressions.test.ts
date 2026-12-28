@@ -16,6 +16,9 @@ const repoMocks = vi.hoisted(() => ({
   queryAiHistory: vi.fn(),
   queryTopControlConfigs: vi.fn(),
   upsertAiHistory: vi.fn(),
+  reserveAiAdviceRequest: vi.fn(),
+  completeAiAdviceRequest: vi.fn(),
+  refundAiAdviceRequest: vi.fn(),
 }));
 
 const accountMocks = vi.hoisted(() => ({
@@ -52,6 +55,9 @@ vi.mock('../../adapters/prisma-repository', async () => {
     queryAiHistory: repoMocks.queryAiHistory,
     queryTopControlConfigs: repoMocks.queryTopControlConfigs,
     upsertAiHistory: repoMocks.upsertAiHistory,
+    reserveAiAdviceRequest: repoMocks.reserveAiAdviceRequest,
+    completeAiAdviceRequest: repoMocks.completeAiAdviceRequest,
+    refundAiAdviceRequest: repoMocks.refundAiAdviceRequest,
   };
 });
 
@@ -257,6 +263,7 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
           controllerId: 'P',
           pidParams: { kp: 1.6, ki: 0, kd: 0 },
           difficultyScale: 1,
+          controllerLevels: { P: 5, PI: 0, PD: 0, PID: 0, VFB: 0, FF: 0, SMITH: 0 },
         },
       },
       officialMetrics: null,
@@ -447,7 +454,7 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
     expect(repoMocks.releaseRunLease).toHaveBeenCalledTimes(1);
   });
 
-  it('R10 & R11: AI refunds on missing/invalid structured params, rejects concurrent double-charge, and deduplicates requestId', async () => {
+  it('R10 & R11 & F07: AI refunds atomically on invalid params, rejects durable cross-instance conflict, and returns durable cached requestId', async () => {
     repoMocks.findOrCreateProfile.mockResolvedValue({
       credits: 100,
       unlockedStructures: ['P'],
@@ -455,8 +462,15 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
       tierProgress: {},
       legacyMigrationNotice: null,
     });
-    accountMocks.reserveAiCredits.mockResolvedValue(80);
-    accountMocks.refundAiCredits.mockResolvedValue(100);
+    repoMocks.reserveAiAdviceRequest.mockResolvedValueOnce({
+      kind: 'reserved',
+      requestDbId: 'aireq-bad',
+      remainingCredits: 80,
+    });
+    repoMocks.refundAiAdviceRequest.mockResolvedValueOnce({
+      refunded: true,
+      credits: 100,
+    });
     aiClientMocks.generateOdysseyAiAdvice.mockResolvedValueOnce({
       content: '仅文字无参数',
       rawRecommendedParams: null,
@@ -471,10 +485,10 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
       }),
     ).rejects.toBeInstanceOf(AiAdviceGenerationError);
 
-    expect(accountMocks.refundAiCredits).toHaveBeenCalledTimes(1);
-    expect(repoMocks.upsertAiHistory).not.toHaveBeenCalled();
+    expect(repoMocks.refundAiAdviceRequest).toHaveBeenCalledTimes(1);
+    expect(repoMocks.completeAiAdviceRequest).not.toHaveBeenCalled();
 
-    // Concurrent request conflict & requestId idempotency
+    // Durable DB-backed conflict & cached idempotent replay (independent of process memory)
     vi.clearAllMocks();
     repoMocks.withOdysseyAccountLock.mockImplementation(async (_uid: string, fn: (tx: unknown) => Promise<unknown>) =>
       fn({}),
@@ -487,10 +501,12 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
       legacyMigrationNotice: null,
     });
     repoMocks.queryTopControlConfigs.mockResolvedValue([]);
-    accountMocks.reserveAiCredits.mockResolvedValue(80);
-    repoMocks.upsertAiHistory.mockResolvedValue({
-      content: '## 推荐\nKp=1.6',
-      updatedAt: '2026-12-28T00:00:00.000Z',
+    repoMocks.reserveAiAdviceRequest
+      .mockResolvedValueOnce({ kind: 'reserved', requestDbId: 'aireq-1', remainingCredits: 80 })
+      .mockResolvedValueOnce({ kind: 'conflict' });
+    repoMocks.completeAiAdviceRequest.mockImplementationOnce(async ({ buildResponse }) => {
+      const saved = { content: '## 推荐\nKp=1.6', updatedAt: '2026-12-28T00:00:00.000Z' };
+      return { saved, response: buildResponse(saved) };
     });
 
     let resolveLlm!: (value: { content: string; rawRecommendedParams: unknown }) => void;
@@ -522,9 +538,12 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
     });
     const firstResult = await firstPromise;
     expect(firstResult.recommendedParams?.pidParams.kp).toBe(1.6);
-    expect(accountMocks.reserveAiCredits).toHaveBeenCalledTimes(1);
 
-    // Retry with same requestId returns cached result without charging again
+    // Retry with same requestId hits durable cached response without calling LLM again
+    repoMocks.reserveAiAdviceRequest.mockResolvedValueOnce({
+      kind: 'cached',
+      response: firstResult as unknown as Record<string, unknown>,
+    });
     const retryResult = await requestOdysseyAiAdvice('u-ai-2', {
       levelId: 'level-1',
       tier: 'bronze',
@@ -532,7 +551,131 @@ describe('Control Odyssey v2 Round 1 review regressions', () => {
       requestId: 'req-unique-1',
     });
     expect(retryResult).toEqual(firstResult);
-    expect(accountMocks.reserveAiCredits).toHaveBeenCalledTimes(1);
+    expect(aiClientMocks.generateOdysseyAiAdvice).toHaveBeenCalledTimes(1);
+  });
+
+  it('F01 & F05: rejects new v1 trace bypass on both ordinary & Arena runs, and rejects incomplete/unknown-level legacy Arena snapshots', async () => {
+    repoMocks.findRunByUserAndRunId.mockResolvedValue(null);
+    repoMocks.findOrCreateProfile.mockResolvedValue({
+      credits: 100,
+      unlockedStructures: ['P'],
+      hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
+      tierProgress: { 'level-1': 'bronze' },
+      legacyMigrationNotice: null,
+    });
+    repoMocks.queryBestScores.mockResolvedValue({});
+
+    const v1Trace = {
+      version: 1 as const,
+      totalSteps: 1160,
+      changes: [{ step: 0, command: 0, config: { ...baseConfig, pidParams: { kp: 12, ki: 0, kd: 0 } } }],
+    };
+
+    const ordinaryBypass = await submitOdysseyRun({
+      user: { id: 'u1', name: '学生A', role: 'STUDENT' },
+      levelId: 'level-1',
+      payload: { runId: 'new-v1-ordinary', tier: 'bronze', inputTrace: v1Trace },
+    });
+    expect(ordinaryBypass.status).toBe('failed');
+    expect(simMocks.replayOdysseyInput).not.toHaveBeenCalled();
+
+    const mockArenaPort = {
+      getArenaTaskForOdysseyLevel: (lvl: string) =>
+        lvl === 'level-1' ? 'task-odyssey-level-one-growth' : undefined,
+      resolveAccessiblePublication: vi.fn(),
+      findExistingSubmission: vi.fn().mockResolvedValue(null),
+      bridgeSubmission: vi.fn(),
+    };
+
+    const arenaBypass = await submitOdysseyRun({
+      user: { id: 'u1', name: '学生A', role: 'STUDENT' },
+      levelId: 'level-1',
+      payload: {
+        runId: 'new-v1-arena',
+        tier: 'bronze',
+        arenaAssigned: true,
+        arenaTaskId: 'task-odyssey-level-one-growth',
+        inputTrace: v1Trace,
+      },
+      arenaPort: mockArenaPort,
+    });
+    expect(arenaBypass.status).toBe('failed');
+    expect(simMocks.replayOdysseyInput).not.toHaveBeenCalled();
+
+    // F05: persisted run with unknown levelId must NOT fall back to level-1
+    const badLevelRun = {
+      id: 'cor-bad-lvl',
+      simulationRunId: 'sr-bad-lvl',
+      userId: 'u1',
+      odysseyRunId: 'legacy-bad-lvl',
+      levelId: 'unknown-level-999',
+      tier: 'bronze',
+      score: 12000,
+      difficultyScale: 1,
+      seedVersion: 1,
+      arenaAssigned: true,
+      arenaTaskId: 'task-odyssey-level-one-growth',
+      publicationId: 'pub-1',
+      arenaSubmissionId: null,
+      arenaBridgeStatus: 'failed_retryable' as const,
+      completedAt: new Date(),
+      creditAppliedAt: new Date(),
+      leaseToken: 'lease-bad',
+      leaseExpiresAt: new Date(Date.now() + 30000),
+      controllerSummary: {
+        legacyOfficialSnapshot: {
+          controlMode: 'AUTO',
+          controllerId: 'P',
+          pidParams: { kp: 1.6, ki: 0, kd: 0 },
+          controllerLevels: { P: 5, PI: 0, PD: 0, PID: 0, VFB: 0, FF: 0, SMITH: 0 },
+        },
+      },
+      officialMetrics: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      simulationRunSummary: { legacyHistoricalNoTrace: true },
+      traceSummaryMetrics: { inputTrace: null, metrics: {} },
+    };
+    repoMocks.findRunByUserAndRunId.mockResolvedValueOnce(badLevelRun);
+    repoMocks.claimRunLease.mockResolvedValueOnce({ claimed: true, run: badLevelRun });
+    repoMocks.finalizeRunWithLease.mockResolvedValueOnce(undefined);
+
+    const badLevelRes = await submitOdysseyRun({
+      user: { id: 'u1', name: '学生A', role: 'STUDENT' },
+      levelId: 'level-1',
+      payload: { runId: 'legacy-bad-lvl', tier: 'bronze', arenaAssigned: true, arenaTaskId: 'task-odyssey-level-one-growth' },
+      arenaPort: mockArenaPort,
+    });
+    expect(badLevelRes).toMatchObject({ status: 'completed', arenaBridgeStatus: 'failed_permanent' });
+    expect(simMocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
+
+    // F05: trace-less legacy snapshot missing pidParams.kp or controllerLevels must fail permanently
+    const incompleteSnapRun = {
+      ...badLevelRun,
+      id: 'cor-incomplete-snap',
+      odysseyRunId: 'legacy-incomplete-snap',
+      levelId: 'level-1',
+      controllerSummary: {
+        legacyControllerLevels: { P: 5, PI: 0, PD: 0, PID: 0, VFB: 0, FF: 0, SMITH: 0 },
+        legacyOfficialSnapshot: {
+          controlMode: 'AUTO',
+          controllerId: 'P',
+          pidParams: {},
+        },
+      },
+    };
+    repoMocks.findRunByUserAndRunId.mockResolvedValueOnce(incompleteSnapRun);
+    repoMocks.claimRunLease.mockResolvedValueOnce({ claimed: true, run: incompleteSnapRun });
+    repoMocks.finalizeRunWithLease.mockResolvedValueOnce(undefined);
+
+    const incompleteRes = await submitOdysseyRun({
+      user: { id: 'u1', name: '学生A', role: 'STUDENT' },
+      levelId: 'level-1',
+      payload: { runId: 'legacy-incomplete-snap', tier: 'bronze', arenaAssigned: true, arenaTaskId: 'task-odyssey-level-one-growth' },
+      arenaPort: mockArenaPort,
+    });
+    expect(incompleteRes).toMatchObject({ status: 'completed', arenaBridgeStatus: 'failed_permanent' });
+    expect(simMocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
   });
 
   it('R15 & R17: sanitizeGhostSamples keeps full 3000m endpoint and submission-recovery disables retry on failed_permanent', async () => {

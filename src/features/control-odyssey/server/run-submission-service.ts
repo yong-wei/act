@@ -4,7 +4,6 @@ import {
   CONTROL_ODYSSEY_LEVELS,
   CONTROL_SHOP_CONFIG,
   calculateOdysseyScore,
-  getLevelConfigById,
   normalizeHardwareLevels,
   resolveLevelUnlock,
   resolveTierUnlock,
@@ -95,6 +94,22 @@ function buildControllerSummary(
   };
 }
 
+const BASE_LEGACY_CONTROLLERS = new Set<BaseControllerId>(['P', 'PI', 'PD', 'PID']);
+
+function parseStrictLegacyLevels(raw: unknown): Record<ControllerId, number> | undefined {
+  if (!isRecord(raw)) return undefined;
+  const ids: readonly ControllerId[] = ['P', 'PI', 'PD', 'PID', 'VFB', 'FF', 'SMITH'];
+  const out = {} as Record<ControllerId, number>;
+  for (const id of ids) {
+    const val = raw[id];
+    const n = typeof val === 'number' && Number.isFinite(val) ? Math.min(10, Math.max(0, Math.floor(val))) : 0;
+    out[id] = n;
+  }
+  // Fail-closed: positive P level is mandatory for legacy replay authority
+  if (out.P < 1) return undefined;
+  return out;
+}
+
 function readPersistedLegacyLevels(
   controllerSummary: Record<string, unknown>,
   persistedTrace: unknown,
@@ -110,29 +125,96 @@ function readPersistedLegacyLevels(
     const firstConfig = firstChange && isRecord(firstChange.config) ? firstChange.config : null;
     return firstConfig && isRecord(firstConfig.outputLevels) ? firstConfig.outputLevels : null;
   })();
-  const src = direct ?? traceFirstOutputLevels;
-  if (!src) return undefined;
-  const ids: readonly ControllerId[] = ['P', 'PI', 'PD', 'PID', 'VFB', 'FF', 'SMITH'];
-  const out = {} as Record<ControllerId, number>;
-  for (const id of ids) {
-    const raw = src[id];
-    const n = typeof raw === 'number' && Number.isFinite(raw) ? Math.min(10, Math.max(0, Math.floor(raw))) : 0;
-    out[id] = id === 'P' ? Math.max(1, n) : n;
-  }
-  return out;
+  return parseStrictLegacyLevels(direct) ?? parseStrictLegacyLevels(traceFirstOutputLevels);
 }
 
-function deriveLegacyLevelsFromV2Profile(unlockedStructures: readonly OdysseyStructureId[]): Record<ControllerId, number> {
-  const set = new Set(unlockedStructures);
-  const lvl = (id: ControllerId) => (id === 'P' || set.has(id) ? 10 : 0);
+interface ValidatedLegacyOfficialSnapshot {
+  controllerId: BaseControllerId;
+  pidParams: { kp: number; ki: number; kd: number };
+  extraParams?: { speedFeedbackTau: number; feedforwardGain: number; smithDelay?: number };
+  enableSpeedFeedback: boolean;
+  enableFeedforward: boolean;
+  enableSmithPredictor: boolean;
+  difficultyScale: 1;
+  controllerLevels: Record<ControllerId, number>;
+}
+
+function validateStrictLegacyOfficialSnapshot(
+  raw: unknown,
+  persistedLevelId: string,
+  persistedTier: LevelTier,
+  persistedArenaTaskId: string | null,
+  expectedArenaTaskId: string | null,
+): ValidatedLegacyOfficialSnapshot | null {
+  if (!isRecord(raw)) return null;
+  if (!CONTROL_ODYSSEY_LEVELS.some((level) => level.id === persistedLevelId)) return null;
+  if (!persistedArenaTaskId || !expectedArenaTaskId || persistedArenaTaskId !== expectedArenaTaskId) {
+    return null;
+  }
+  if (raw.levelId !== undefined && raw.levelId !== persistedLevelId) return null;
+  if (raw.tier !== undefined && raw.tier !== persistedTier) return null;
+  if (raw.arenaTaskId !== undefined && raw.arenaTaskId !== persistedArenaTaskId) return null;
+  if (raw.controlMode !== 'AUTO') return null;
+
+  const controllerId = typeof raw.controllerId === 'string' ? (raw.controllerId as BaseControllerId) : null;
+  if (!controllerId || !BASE_LEGACY_CONTROLLERS.has(controllerId)) return null;
+
+  if (!isRecord(raw.pidParams)) return null;
+  const kp = typeof raw.pidParams.kp === 'number' && Number.isFinite(raw.pidParams.kp) ? raw.pidParams.kp : null;
+  const ki = typeof raw.pidParams.ki === 'number' && Number.isFinite(raw.pidParams.ki) ? raw.pidParams.ki : null;
+  const kd = typeof raw.pidParams.kd === 'number' && Number.isFinite(raw.pidParams.kd) ? raw.pidParams.kd : null;
+  if (kp === null || kp < 0) return null;
+  if ((controllerId === 'PI' || controllerId === 'PID') && (ki === null || ki < 0)) return null;
+  if ((controllerId === 'PD' || controllerId === 'PID') && (kd === null || kd < 0)) return null;
+
+  const difficultyScale = raw.difficultyScale === undefined ? 1 : raw.difficultyScale;
+  if (difficultyScale !== 1) return null;
+
+  // Must carry its own complete per-run legacy controllerLevels (never synthesized from current profile)
+  const controllerLevels = parseStrictLegacyLevels(raw.controllerLevels);
+  if (!controllerLevels) return null;
+  if (controllerLevels[controllerId] < 1) return null;
+
+  const enableSpeedFeedback = Boolean(raw.enableSpeedFeedback);
+  const enableFeedforward = Boolean(raw.enableFeedforward);
+  const enableSmithPredictor = Boolean(raw.enableSmithPredictor);
+  if (enableSpeedFeedback && controllerLevels.VFB < 1) return null;
+  if (enableFeedforward && controllerLevels.FF < 1) return null;
+  if (enableSmithPredictor && controllerLevels.SMITH < 1) return null;
+
+  const rawExtra = isRecord(raw.extraParams) ? raw.extraParams : undefined;
+  const speedFeedbackTau =
+    typeof rawExtra?.speedFeedbackTau === 'number' && Number.isFinite(rawExtra.speedFeedbackTau)
+      ? rawExtra.speedFeedbackTau
+      : null;
+  const feedforwardGain =
+    typeof rawExtra?.feedforwardGain === 'number' && Number.isFinite(rawExtra.feedforwardGain)
+      ? rawExtra.feedforwardGain
+      : null;
+  const smithDelay =
+    typeof rawExtra?.smithDelay === 'number' && Number.isFinite(rawExtra.smithDelay)
+      ? rawExtra.smithDelay
+      : undefined;
+  if (enableSpeedFeedback && speedFeedbackTau === null) return null;
+  if (enableFeedforward && feedforwardGain === null) return null;
+
   return {
-    P: lvl('P'),
-    PI: lvl('PI'),
-    PD: lvl('PD'),
-    PID: lvl('PID'),
-    VFB: lvl('VFB'),
-    FF: lvl('FF'),
-    SMITH: lvl('SMITH'),
+    controllerId,
+    pidParams: { kp, ki: ki ?? 0, kd: kd ?? 0 },
+    ...(rawExtra
+      ? {
+          extraParams: {
+            speedFeedbackTau: speedFeedbackTau ?? 0,
+            feedforwardGain: feedforwardGain ?? 0,
+            ...(smithDelay !== undefined ? { smithDelay } : {}),
+          },
+        }
+      : {}),
+    enableSpeedFeedback,
+    enableFeedforward,
+    enableSmithPredictor,
+    difficultyScale: 1,
+    controllerLevels,
   };
 }
 
@@ -314,10 +396,14 @@ export async function submitOdysseyRun(input: {
       const effectiveHardware = isArenaAssigned
         ? ARENA_STANDARD_HARDWARE_LEVELS
         : permission!.profile.hardwareLevels;
-      const derivedLegacyLevels =
-        payload.inputTrace.version === 1
-          ? deriveLegacyLevelsFromV2Profile(effectiveStructures)
-          : undefined;
+
+      // New runs MUST use v2 traces; v1 replay is strictly limited to pre-existing persisted legacy records
+      if (payload.inputTrace.version !== 2) {
+        return failure(
+          'ODYSSEY_INPUT_INVALID',
+          '新提交的运行必须使用新版控制校验格式，请刷新页面后重新完成关卡。',
+        );
+      }
 
       try {
         verifiedRun = replayOdysseyInput({
@@ -326,9 +412,8 @@ export async function submitOdysseyRun(input: {
           inputTrace: payload.inputTrace,
           unlockedStructures: effectiveStructures,
           hardwareLevels: effectiveHardware,
-          controllerLevels: derivedLegacyLevels,
           arenaAssigned: isArenaAssigned,
-          allowLegacyV1: true,
+          allowLegacyV1: false,
         });
       } catch (error) {
         return failure(
@@ -347,14 +432,12 @@ export async function submitOdysseyRun(input: {
         ...verifiedRun.metrics,
         gameTelemetrySource: 'server-rust-replay',
       };
-      const resolvedSeedVersion: 1 | 2 =
-        verifiedRun.trace.seedVersion ?? (verifiedRun.trace.version === 2 ? 2 : 1);
+      const resolvedSeedVersion: 1 | 2 = 2;
       const controllerSummary = buildControllerSummary(finalConfig, {
         unlockedStructures: effectiveStructures,
         hardwareLevels: effectiveHardware,
         arenaAssigned: isArenaAssigned,
         seedVersion: resolvedSeedVersion,
-        ...(derivedLegacyLevels ? { legacyControllerLevels: derivedLegacyLevels } : {}),
       });
       const ghostSamples = sanitizeGhostSamples(payload.ghostSamples);
       const publicationId = requestedPublicationId;
@@ -424,17 +507,56 @@ export async function submitOdysseyRun(input: {
       return { status: 'pending', runId, retryAfterMs: PENDING_RETRY_AFTER_MS };
     }
 
+    const rawPersistedLevelId = activeRun.levelId;
+    if (!CONTROL_ODYSSEY_LEVELS.some((level) => level.id === rawPersistedLevelId)) {
+      if (activeRun.arenaTaskId && activeRun.arenaBridgeStatus !== 'succeeded') {
+        const reason = '持久化关卡标识无效，无法完成竞技场官方恢复。';
+        const completedAt = activeRun.completedAt ?? new Date();
+        await finalizeRunWithLease({
+          runDbId: activeRun.id,
+          simulationRunId: activeRun.simulationRunId,
+          leaseToken,
+          completedAt,
+          arenaBridgeStatus: 'failed_permanent',
+          arenaSubmissionId: activeRun.arenaSubmissionId ?? null,
+          simulationRunSummary: {
+            ...activeRun.simulationRunSummary,
+            arenaBridge: {
+              ok: false,
+              reason,
+              permanent: true,
+              gameScorePreserved: true,
+            },
+          },
+        });
+        leaseReleased = true;
+        return buildCompletedResult({
+          run: activeRun,
+          metrics: (
+            isRecord(activeRun.traceSummaryMetrics.metrics)
+              ? activeRun.traceSummaryMetrics.metrics
+              : {}
+          ) as OdysseyMetrics & Record<string, unknown>,
+          arenaBridgeStatus: 'failed_permanent',
+          arenaBridgeReason: reason,
+          creditsEarned: 0,
+          completedAt,
+        });
+      }
+      return failure('ODYSSEY_INPUT_INVALID', '持久化关卡标识无效。');
+    }
+
     const persistedTier: LevelTier = isLevelTier(activeRun.tier) ? activeRun.tier : 'bronze';
-    const persistedLevelId = getLevelConfigById(activeRun.levelId).id;
+    const persistedLevelId = activeRun.levelId;
     const effectiveArenaAssigned = activeRun.arenaAssigned || Boolean(activeRun.arenaTaskId);
 
-    // Narrow legacy AUTO Arena recovery path (trace-less migrated run with frozen legacyOfficialSnapshot)
+    // Narrow legacy AUTO Arena recovery path (trace-less migrated run with strict validated legacyOfficialSnapshot)
     const persistedTrace = activeRun.traceSummaryMetrics.inputTrace;
-    const legacyOfficialSnapshot = !persistedTrace && isRecord(activeRun.controllerSummary.legacyOfficialSnapshot)
+    const rawLegacySnapshot = !persistedTrace && isRecord(activeRun.controllerSummary.legacyOfficialSnapshot)
       ? activeRun.controllerSummary.legacyOfficialSnapshot
       : null;
 
-    if (!verifiedRun && legacyOfficialSnapshot) {
+    if (!verifiedRun && rawLegacySnapshot) {
       if (
         !activeRun.arenaTaskId
         || activeRun.arenaBridgeStatus === 'succeeded'
@@ -443,37 +565,35 @@ export async function submitOdysseyRun(input: {
         return failure('ODYSSEY_INPUT_REQUIRED', '该运行缺少验证记录，请重新完成关卡。');
       }
 
+      const persistedExpectedArenaTaskId =
+        arenaPort?.getArenaTaskForOdysseyLevel(persistedLevelId) ?? null;
+      const validatedSnapshot = validateStrictLegacyOfficialSnapshot(
+        rawLegacySnapshot,
+        persistedLevelId,
+        persistedTier,
+        activeRun.arenaTaskId,
+        persistedExpectedArenaTaskId,
+      );
+
       let recoveredOfficialMetrics: Record<string, unknown> | null = activeRun.officialMetrics;
-      let recoveryFailureReason: string | null = null;
-      if (!recoveredOfficialMetrics) {
+      let recoveryFailureReason: string | null = validatedSnapshot
+        ? null
+        : '历史自动运行快照缺少完整的原始控制器配置或权限等级，无法恢复官方竞技场成绩。';
+
+      if (!recoveryFailureReason && !recoveredOfficialMetrics && validatedSnapshot) {
         try {
-          const snapshotLevels = readPersistedLegacyLevels(activeRun.controllerSummary, null);
           recoveredOfficialMetrics = computeOfficialOdysseyTelemetry({
             levelId: persistedLevelId,
             tier: persistedTier,
             controlMode: 'AUTO',
-            controllerId:
-              typeof legacyOfficialSnapshot.controllerId === 'string'
-                ? (legacyOfficialSnapshot.controllerId as ControllerId)
-                : 'P',
-            pidParams: isRecord(legacyOfficialSnapshot.pidParams)
-              ? (legacyOfficialSnapshot.pidParams as { kp: number; ki: number; kd: number })
-              : undefined,
-            extraParams: isRecord(legacyOfficialSnapshot.extraParams)
-              ? (legacyOfficialSnapshot.extraParams as {
-                  speedFeedbackTau: number;
-                  feedforwardGain: number;
-                  smithDelay?: number;
-                })
-              : undefined,
-            enableSpeedFeedback: Boolean(legacyOfficialSnapshot.enableSpeedFeedback),
-            enableFeedforward: Boolean(legacyOfficialSnapshot.enableFeedforward),
-            enableSmithPredictor: Boolean(legacyOfficialSnapshot.enableSmithPredictor),
-            difficultyScale:
-              typeof legacyOfficialSnapshot.difficultyScale === 'number'
-                ? legacyOfficialSnapshot.difficultyScale
-                : 1,
-            controllerLevels: snapshotLevels,
+            controllerId: validatedSnapshot.controllerId,
+            pidParams: validatedSnapshot.pidParams,
+            extraParams: validatedSnapshot.extraParams,
+            enableSpeedFeedback: validatedSnapshot.enableSpeedFeedback,
+            enableFeedforward: validatedSnapshot.enableFeedforward,
+            enableSmithPredictor: validatedSnapshot.enableSmithPredictor,
+            difficultyScale: 1,
+            controllerLevels: validatedSnapshot.controllerLevels,
             seedVersion: 1,
           });
         } catch (error) {
@@ -489,7 +609,7 @@ export async function submitOdysseyRun(input: {
         ...activeRun.simulationRunSummary,
       };
 
-      if (recoveryFailureReason || !recoveredOfficialMetrics) {
+      if (recoveryFailureReason || !recoveredOfficialMetrics || !validatedSnapshot) {
         nextBridgeStatus = 'failed_permanent';
         bridgeReason = recoveryFailureReason ?? '历史自动运行官方遥测恢复失败。';
         updatedSummary.arenaBridge = {
@@ -499,9 +619,6 @@ export async function submitOdysseyRun(input: {
           gameScorePreserved: true,
         };
       } else {
-        const snapPid = isRecord(legacyOfficialSnapshot.pidParams)
-          ? legacyOfficialSnapshot.pidParams
-          : {};
         const bridgeOutcome = await orchestrateArenaBridge({
           arenaPort,
           userId: user.id,
@@ -518,15 +635,8 @@ export async function submitOdysseyRun(input: {
           existingOfficialMetrics: recoveredOfficialMetrics,
           verifiedMetrics: recoveredOfficialMetrics as unknown as OdysseyMetrics,
           verifiedTrace: null,
-          controllerId:
-            typeof legacyOfficialSnapshot.controllerId === 'string'
-              ? (legacyOfficialSnapshot.controllerId as BaseControllerId)
-              : 'P',
-          pidParams: {
-            kp: typeof snapPid.kp === 'number' ? snapPid.kp : 1,
-            ki: typeof snapPid.ki === 'number' ? snapPid.ki : 0,
-            kd: typeof snapPid.kd === 'number' ? snapPid.kd : 0,
-          },
+          controllerId: validatedSnapshot.controllerId,
+          pidParams: validatedSnapshot.pidParams,
           submittedAt: activeRun.createdAt,
         });
         if (bridgeOutcome.status === 'succeeded') {
@@ -599,10 +709,13 @@ export async function submitOdysseyRun(input: {
           : authoritySnap && Array.isArray(authoritySnap.unlockedStructures)
             ? (authoritySnap.unlockedStructures as OdysseyStructureId[])
             : null;
-      const persistedLegacyLevels = readPersistedLegacyLevels(
-        activeRun.controllerSummary,
-        persistedTrace,
-      );
+      const isPersistedLegacyV1Run =
+        activeRun.seedVersion === 1
+        && isRecord(persistedTrace)
+        && persistedTrace.version === 1;
+      const persistedLegacyLevels = isPersistedLegacyV1Run
+        ? readPersistedLegacyLevels(activeRun.controllerSummary, persistedTrace)
+        : undefined;
 
       const profile =
         effectiveArenaAssigned || (persistedHardware && persistedStructures)
@@ -610,11 +723,6 @@ export async function submitOdysseyRun(input: {
           : await withOdysseyAccountLock(user.id, (tx) => findOrCreateProfile(user.id, tx));
       const replayStructures = persistedStructures ?? profile?.unlockedStructures ?? ['P'];
       const replayHardware = persistedHardware ?? profile?.hardwareLevels ?? { actuator: 1, sensor: 1, avionics: 1 };
-      const replayLegacyLevels =
-        persistedLegacyLevels
-        ?? (isRecord(persistedTrace) && persistedTrace.version === 1
-          ? deriveLegacyLevelsFromV2Profile(replayStructures)
-          : undefined);
 
       try {
         verifiedRun = replayOdysseyInput({
@@ -623,9 +731,9 @@ export async function submitOdysseyRun(input: {
           inputTrace: persistedTrace,
           unlockedStructures: replayStructures,
           hardwareLevels: replayHardware,
-          controllerLevels: replayLegacyLevels,
+          controllerLevels: persistedLegacyLevels,
           arenaAssigned: effectiveArenaAssigned,
-          allowLegacyV1: true,
+          allowLegacyV1: isPersistedLegacyV1Run,
         });
       } catch (error) {
         return failure(

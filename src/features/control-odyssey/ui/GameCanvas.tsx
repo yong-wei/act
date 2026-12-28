@@ -262,6 +262,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
       const continuing = runtime.advance(runConfig, command, computeSimulationStepBrowserSync);
       const worldX = runtime.scrollX + SHIP_X_OFFSET;
+      const runtimePoints = runtime.telemetry.getPoints();
+      const latestRuntimePoint = runtimePoints[runtimePoints.length - 1];
 
       appendOdysseyTelemetry({
         r: runtime.displayR,
@@ -273,6 +275,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         time: runtime.state.time,
         error: Math.abs(runtime.state.y - runtime.displayR),
         actuatorSaturated: runtime.lastSample?.actuatorSaturated,
+        stepStartTime: latestRuntimePoint ? (latestRuntimePoint.stepStartTime ?? null) : null,
+        stepTarget: latestRuntimePoint?.stepTarget,
+        stepDirection: latestRuntimePoint?.stepDirection,
         terms: runtime.lastSample?.controllerTerms,
       });
 

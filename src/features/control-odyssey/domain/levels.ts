@@ -835,6 +835,9 @@ export const buildRuntimeTierConfig = (
       : hashSeed(`${levelId}:${tierConfig.tier}:v2:${count}:${minAt}:${maxAt}:${minAmplitude}:${maxAmplitude}:${minGap}`)
   );
 
+  // seedVersion=1 is frozen for historical v1 replay compatibility.
+  // seedVersion=2 is introduced and frozen in v1.2.5 (first production release of Control Odyssey v2,
+  // with zero pre-existing v2 production runs) using bounded safe step amplitudes inside [95, 305].
   const safeBounds = seedVersion === 2
     ? {
         base: reference.base ?? 200,

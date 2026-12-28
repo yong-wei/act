@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { ArrowLeft, Compass, Gamepad2, Layers, Settings2 } from 'lucide-react';
 import {
@@ -453,6 +453,8 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
     [applySanitizedConfig],
   );
 
+  const pendingAiRequestRef = useRef<{ signature: string; requestId: string } | null>(null);
+
   const requestAiAdvice = useCallback(
     async (contextType: 'config' | 'result') => {
       const updateStatus = (
@@ -481,28 +483,44 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
         ...(contextType === 'config' ? { configError: null } : { resultError: null }),
       });
 
-      try {
-        const requestId =
+      const collisionSummary =
+        contextType === 'result' && lastCollisionDiagnosis
+          ? {
+              causeCode: lastCollisionDiagnosis.causeCode,
+              title: lastCollisionDiagnosis.title,
+              explanation: lastCollisionDiagnosis.explanation,
+              worldX: lastCollisionDiagnosis.worldX,
+              edge: lastCollisionDiagnosis.edge,
+            }
+          : undefined;
+      const requestSignature = JSON.stringify({
+        levelId: selectedLevelId,
+        tier: effectiveTier,
+        contextType,
+        metrics: contextType === 'result' ? metrics : null,
+        collisionSummary: collisionSummary ?? null,
+      });
+
+      // Reuse the same requestId across retries of the same logical request until explicitly completed
+      let requestId: string;
+      if (pendingAiRequestRef.current?.signature === requestSignature) {
+        requestId = pendingAiRequestRef.current.requestId;
+      } else {
+        requestId =
           typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
             ? crypto.randomUUID()
             : `ai-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        pendingAiRequestRef.current = { signature: requestSignature, requestId };
+      }
+
+      try {
         const payload: AiAdviceRequestPayload & { requestId: string } = {
           levelId: selectedLevelId,
           tier: effectiveTier,
           contextType,
           requestId,
           ...(contextType === 'result' ? { metrics } : {}),
-          ...(contextType === 'result' && lastCollisionDiagnosis
-            ? {
-                collisionSummary: {
-                  causeCode: lastCollisionDiagnosis.causeCode,
-                  title: lastCollisionDiagnosis.title,
-                  explanation: lastCollisionDiagnosis.explanation,
-                  worldX: lastCollisionDiagnosis.worldX,
-                  edge: lastCollisionDiagnosis.edge,
-                },
-              }
-            : {}),
+          ...(collisionSummary ? { collisionSummary } : {}),
         };
 
         const response = await fetch('/api/control-odyssey/ai-advice', {
@@ -521,9 +539,13 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
         }
 
         if (!response.ok || !data.content) {
+          if (response.status === 400) {
+            pendingAiRequestRef.current = null;
+          }
           throw new Error(data.message || data.error || 'AI 顾问暂时无法响应，请稍后重试。');
         }
 
+        pendingAiRequestRef.current = null;
         setAiHistoryByLevel((prev) => ({
           ...prev,
           [selectedLevelId]: {

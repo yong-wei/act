@@ -178,20 +178,31 @@ test('desktop light: sea chart, legacy refund, shop hardware, real LLM advice, c
 
   await expect(page.locator('html')).toHaveClass(/light/);
   await expect(page.getByRole('heading', { name: '控制奥德赛 · 深海潜航版' })).toBeVisible({ timeout: 20_000 });
+
+  // 0. 主动弹出的老账号一次性洗点退还公告：校验金额 -> 确认关闭 -> 刷新不重现
+  await expect(page.getByRole('heading', { name: '老账号升级洗点退还公告' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('+1,800 积分')).toBeVisible();
+  await page.getByRole('button', { name: '我已知晓并收下积分' }).click();
+  await expect(page.getByRole('heading', { name: '老账号升级洗点退还公告' })).toBeHidden({ timeout: 10_000 });
+
+  // 刷新后不再重复弹出公告
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: '控制奥德赛 · 深海潜航版' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: '老账号升级洗点退还公告' })).toBeHidden();
+
   await page.getByRole('button', { name: '进入深海海图选关' }).click();
 
-  // 1. 海图选关：5 海域 15 关 + 三徽章槽 + 洗点退还提示
+  // 1. 海图选关：5 海域 15 关 + 三徽章槽
   for (const sectorName of ['浅海校准湾', '大陆架温跃层', '深渊暗流峡谷', '热液火山喷口带', '极地冰盖裂隙']) {
     await expect(page.getByRole('heading', { name: sectorName })).toBeVisible();
   }
   await expect(page.getByRole('heading', { name: 'Level 01: 积分环节' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Level 15: 终极混合' })).toBeVisible();
-  await expect(page.getByText('洗点退还')).toBeVisible();
 
-  // 2. 潜航装备库：老账号一次性洗点公告确认 + 3 大虚拟硬件 + 深海 AUV 无 SVG ID 冲突
+  // 2. 潜航装备库：已确认后旧公告不再出现 + 3 大虚拟硬件 + 深海 AUV 无 SVG ID 冲突
   await page.getByRole('button', { name: /潜航装备库/ }).click();
   await expect(page.getByRole('heading', { name: /深海潜航装备库/ })).toBeVisible();
-  await expect(page.getByText('老账号升级洗点退还：+1,800 积分')).toBeVisible();
+  await expect(page.getByText('老账号升级洗点退还：+1,800 积分')).toBeHidden();
 
   const svgDefIds = await page.evaluate(() => {
     const ids = Array.from(document.querySelectorAll('[role="dialog"] svg defs [id]')).map((el) => el.id);
@@ -199,9 +210,6 @@ test('desktop light: sea chart, legacy refund, shop hardware, real LLM advice, c
   });
   expect(svgDefIds.total).toBeGreaterThan(0);
   expect(svgDefIds.unique).toBe(svgDefIds.total);
-
-  await page.getByRole('button', { name: '已知晓并关闭提示' }).click();
-  await expect(page.getByText('老账号升级洗点退还：+1,800 积分')).toBeHidden({ timeout: 10_000 });
 
   await page.getByRole('button', { name: /深海硬件强化/ }).click();
   await expect(page.getByText('推进执行器 (Actuator)')).toBeVisible();

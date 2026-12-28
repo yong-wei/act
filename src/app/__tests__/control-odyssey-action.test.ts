@@ -40,6 +40,14 @@ const mocks = vi.hoisted(() => ({
       findUnique: vi.fn(),
       upsert: vi.fn(),
     },
+    controlOdysseyAiRequest: {
+      findUnique: vi.fn(),
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+    },
     learningFact: {
       createMany: vi.fn(),
     },
@@ -156,6 +164,7 @@ function installDurableStore() {
   const simRunsById = new Map<string, Record<string, any>>();
   const tracesBySimRunId = new Map<string, Record<string, any>>();
   const aiHistory = new Map<string, { content: string; updatedAt: Date }>();
+  const aiRequests = new Map<string, Record<string, any>>();
   let idSeq = 1;
 
   mocks.prisma.$transaction.mockImplementation(async (cb: (tx: typeof mocks.prisma) => unknown) =>
@@ -290,6 +299,63 @@ function installDurableStore() {
       };
       aiHistory.set(key, row);
       return row;
+    },
+  );
+  mocks.prisma.controlOdysseyAiRequest.findMany.mockImplementation(
+    async ({ where }: { where: Record<string, any> }) => {
+      const now = where.leaseExpiresAt?.lte;
+      return [...aiRequests.values()].filter(
+        (r) =>
+          (!where.userId || r.userId === where.userId)
+          && (!where.status || r.status === where.status)
+          && (!now || (r.leaseExpiresAt && r.leaseExpiresAt <= now)),
+      );
+    },
+  );
+  mocks.prisma.controlOdysseyAiRequest.findUnique.mockImplementation(
+    async ({ where }: { where: { userId_requestId: { userId: string; requestId: string } } }) =>
+      aiRequests.get(`${where.userId_requestId.userId}:${where.userId_requestId.requestId}`) ?? null,
+  );
+  mocks.prisma.controlOdysseyAiRequest.findFirst.mockImplementation(
+    async ({ where }: { where: Record<string, any> }) => {
+      const gt = where.leaseExpiresAt?.gt;
+      return (
+        [...aiRequests.values()].find(
+          (r) =>
+            (!where.userId || r.userId === where.userId)
+            && (!where.levelId || r.levelId === where.levelId)
+            && (!where.status || r.status === where.status)
+            && (!gt || (r.leaseExpiresAt && r.leaseExpiresAt > gt)),
+        ) ?? null
+      );
+    },
+  );
+  mocks.prisma.controlOdysseyAiRequest.create.mockImplementation(
+    async ({ data }: { data: Record<string, any> }) => {
+      const row = { ...data, id: `aireq-${idSeq++}` };
+      aiRequests.set(`${data.userId}:${data.requestId}`, row);
+      return row;
+    },
+  );
+  mocks.prisma.controlOdysseyAiRequest.update.mockImplementation(
+    async ({ where, data }: { where: { id: string }; data: Record<string, any> }) => {
+      const target = [...aiRequests.values()].find((r) => r.id === where.id);
+      if (!target) throw new Error('not found');
+      Object.assign(target, data);
+      return target;
+    },
+  );
+  mocks.prisma.controlOdysseyAiRequest.updateMany.mockImplementation(
+    async ({ where, data }: { where: Record<string, any>; data: Record<string, any> }) => {
+      let count = 0;
+      for (const r of aiRequests.values()) {
+        if (where.id && r.id !== where.id) continue;
+        if (where.userId && r.userId !== where.userId) continue;
+        if (where.status && r.status !== where.status) continue;
+        Object.assign(r, data);
+        count += 1;
+      }
+      return { count };
     },
   );
 

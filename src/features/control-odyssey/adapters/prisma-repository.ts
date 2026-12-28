@@ -570,41 +570,43 @@ export async function claimRunLease(
   leaseToken: string,
   leaseExpiresAt: Date,
 ): Promise<{ claimed: boolean; run: PersistedOdysseyRunRecord | null }> {
-  const now = new Date();
-  const acquired = await prisma.controlOdysseyRun.updateMany({
-    where: {
-      id: runDbId,
-      AND: [
-        {
-          OR: [
-            { leaseToken: null },
-            { leaseExpiresAt: null },
-            { leaseExpiresAt: { lte: now } },
-          ],
-        },
-        {
-          OR: [
-            { completedAt: null },
-            {
-              arenaTaskId: { not: null },
-              arenaSubmissionId: null,
-              arenaBridgeStatus: { in: ['pending', 'failed_retryable'] },
-            },
-          ],
-        },
-      ],
-    },
-    data: {
-      leaseToken,
-      leaseExpiresAt,
-    },
-  });
+  return prisma.$transaction(async (tx) => {
+    const now = new Date();
+    const acquired = await tx.controlOdysseyRun.updateMany({
+      where: {
+        id: runDbId,
+        AND: [
+          {
+            OR: [
+              { leaseToken: null },
+              { leaseExpiresAt: null },
+              { leaseExpiresAt: { lte: now } },
+            ],
+          },
+          {
+            OR: [
+              { completedAt: null },
+              {
+                arenaTaskId: { not: null },
+                arenaSubmissionId: null,
+                arenaBridgeStatus: { in: ['pending', 'failed_retryable'] },
+              },
+            ],
+          },
+        ],
+      },
+      data: {
+        leaseToken,
+        leaseExpiresAt,
+      },
+    });
 
-  const latest = await findRunByUserAndRunId(userId, odysseyRunId);
-  return {
-    claimed: acquired.count === 1,
-    run: latest,
-  };
+    const latest = await findRunByUserAndRunId(userId, odysseyRunId, tx);
+    return {
+      claimed: acquired.count === 1 && latest !== null,
+      run: latest,
+    };
+  });
 }
 
 export async function releaseRunLease(runDbId: string, leaseToken: string): Promise<void> {
@@ -1064,9 +1066,10 @@ export async function upsertAiHistory(
   userId: string,
   levelId: string,
   content: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
 ): Promise<ControlAiHistory> {
   const boundedContent = content.slice(0, MAX_AI_HISTORY_CONTENT_LENGTH);
-  const row = await prisma.controlOdysseyAiHistory.upsert({
+  const row = await db.controlOdysseyAiHistory.upsert({
     where: {
       userId_levelId: {
         userId,
@@ -1090,4 +1093,202 @@ export async function upsertAiHistory(
     content: row.content,
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+export type ReserveAiAdviceRequestResult =
+  | { kind: 'cached'; response: Record<string, unknown> }
+  | { kind: 'conflict' }
+  | { kind: 'payload_mismatch' }
+  | { kind: 'insufficient_credits'; credits: number }
+  | { kind: 'reserved'; requestDbId: string; remainingCredits: number };
+
+export async function reserveAiAdviceRequest(input: {
+  userId: string;
+  levelId: string;
+  requestId: string;
+  payloadHash: string;
+  cost: number;
+  leaseExpiresAt: Date;
+}): Promise<ReserveAiAdviceRequestResult> {
+  return withOdysseyAccountLock(input.userId, async (tx) => {
+    const now = new Date();
+    const profile = await findOrCreateProfile(input.userId, tx);
+
+    // Reclaim any stale in_flight AI requests for this user whose lease expired (e.g., process crash)
+    const staleInFlight = await tx.controlOdysseyAiRequest.findMany({
+      where: {
+        userId: input.userId,
+        status: 'in_flight',
+        leaseExpiresAt: { lte: now },
+      },
+      select: { id: true, cost: true },
+    });
+
+    let currentCredits = profile.credits;
+    for (const stale of staleInFlight) {
+      const reclaimed = await tx.controlOdysseyAiRequest.updateMany({
+        where: { id: stale.id, status: 'in_flight' },
+        data: { status: 'refunded' },
+      });
+      if (reclaimed.count === 1) {
+        currentCredits += stale.cost;
+        await tx.controlOdysseyProfile.upsert({
+          where: { userId: input.userId },
+          update: { credits: { increment: stale.cost } },
+          create: {
+            userId: input.userId,
+            credits: currentCredits,
+            unlockedStructures: ['P'] as unknown as Prisma.InputJsonValue,
+            hardwareLevels: DEFAULT_HARDWARE_LEVELS as unknown as Prisma.InputJsonValue,
+            tierProgress: {} as unknown as Prisma.InputJsonValue,
+          },
+        });
+      }
+    }
+
+    const existing = await tx.controlOdysseyAiRequest.findUnique({
+      where: {
+        userId_requestId: {
+          userId: input.userId,
+          requestId: input.requestId,
+        },
+      },
+    });
+
+    if (existing) {
+      if (existing.levelId !== input.levelId || existing.payloadHash !== input.payloadHash) {
+        return { kind: 'payload_mismatch' };
+      }
+      if (existing.status === 'completed' && isRecord(existing.responsePayload)) {
+        return { kind: 'cached', response: existing.responsePayload };
+      }
+      if (existing.status === 'in_flight' && existing.leaseExpiresAt > now) {
+        return { kind: 'conflict' };
+      }
+    }
+
+    const activeSameLevel = await tx.controlOdysseyAiRequest.findFirst({
+      where: {
+        userId: input.userId,
+        levelId: input.levelId,
+        status: 'in_flight',
+        leaseExpiresAt: { gt: now },
+      },
+      select: { id: true },
+    });
+    if (activeSameLevel) {
+      return { kind: 'conflict' };
+    }
+
+    if (currentCredits < input.cost) {
+      return { kind: 'insufficient_credits', credits: currentCredits };
+    }
+
+    const updatedProfile = await tx.controlOdysseyProfile.upsert({
+      where: { userId: input.userId },
+      update: { credits: { decrement: input.cost } },
+      create: {
+        userId: input.userId,
+        credits: Math.max(0, currentCredits - input.cost),
+        unlockedStructures: ['P'] as unknown as Prisma.InputJsonValue,
+        hardwareLevels: DEFAULT_HARDWARE_LEVELS as unknown as Prisma.InputJsonValue,
+        tierProgress: {} as unknown as Prisma.InputJsonValue,
+      },
+      select: { credits: true },
+    });
+
+    const requestRow = existing
+      ? await tx.controlOdysseyAiRequest.update({
+          where: { id: existing.id },
+          data: {
+            status: 'in_flight',
+            cost: input.cost,
+            leaseExpiresAt: input.leaseExpiresAt,
+            responsePayload: Prisma.DbNull,
+          },
+          select: { id: true },
+        })
+      : await tx.controlOdysseyAiRequest.create({
+          data: {
+            userId: input.userId,
+            levelId: input.levelId,
+            requestId: input.requestId,
+            payloadHash: input.payloadHash,
+            status: 'in_flight',
+            cost: input.cost,
+            leaseExpiresAt: input.leaseExpiresAt,
+          },
+          select: { id: true },
+        });
+
+    return {
+      kind: 'reserved',
+      requestDbId: requestRow.id,
+      remainingCredits: updatedProfile.credits,
+    };
+  });
+}
+
+export async function completeAiAdviceRequest(input: {
+  userId: string;
+  requestDbId: string;
+  levelId: string;
+  content: string;
+  buildResponse: (saved: ControlAiHistory) => Record<string, unknown>;
+}): Promise<{ saved: ControlAiHistory; response: Record<string, unknown> }> {
+  return withOdysseyAccountLock(input.userId, async (tx) => {
+    const saved = await upsertAiHistory(input.userId, input.levelId, input.content, tx);
+    const response = input.buildResponse(saved);
+    const updated = await tx.controlOdysseyAiRequest.updateMany({
+      where: {
+        id: input.requestDbId,
+        userId: input.userId,
+        status: 'in_flight',
+      },
+      data: {
+        status: 'completed',
+        responsePayload: response as unknown as Prisma.InputJsonValue,
+      },
+    });
+    if (updated.count !== 1) {
+      throw new Error('AI 请求状态已过期或已退还，请重试。');
+    }
+    return { saved, response };
+  });
+}
+
+export async function refundAiAdviceRequest(input: {
+  userId: string;
+  requestDbId: string;
+  cost: number;
+}): Promise<{ refunded: boolean; credits: number }> {
+  return withOdysseyAccountLock(input.userId, async (tx) => {
+    const claimed = await tx.controlOdysseyAiRequest.updateMany({
+      where: {
+        id: input.requestDbId,
+        userId: input.userId,
+        status: 'in_flight',
+      },
+      data: {
+        status: 'refunded',
+      },
+    });
+    if (claimed.count !== 1) {
+      const profile = await findOrCreateProfile(input.userId, tx);
+      return { refunded: false, credits: profile.credits };
+    }
+    const updated = await tx.controlOdysseyProfile.upsert({
+      where: { userId: input.userId },
+      update: { credits: { increment: input.cost } },
+      create: {
+        userId: input.userId,
+        credits: input.cost,
+        unlockedStructures: ['P'] as unknown as Prisma.InputJsonValue,
+        hardwareLevels: DEFAULT_HARDWARE_LEVELS as unknown as Prisma.InputJsonValue,
+        tierProgress: {} as unknown as Prisma.InputJsonValue,
+      },
+      select: { credits: true },
+    });
+    return { refunded: true, credits: updated.credits };
+  });
 }

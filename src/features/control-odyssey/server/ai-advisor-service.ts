@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto';
 import {
   CONTROL_ODYSSEY_LEVELS,
   getEffectiveTuningBounds,
@@ -18,24 +19,25 @@ import type {
 } from '../public-api';
 import {
   MAX_AI_HISTORY_CONTENT_LENGTH,
+  completeAiAdviceRequest,
   findOrCreateProfile,
   queryAiHistory,
   queryTopControlConfigs,
-  upsertAiHistory,
+  refundAiAdviceRequest,
+  reserveAiAdviceRequest,
   withOdysseyAccountLock,
 } from '../adapters/prisma-repository';
 import {
   generateOdysseyAiAdvice,
 } from '../adapters/ai-advisor-client';
 import {
+  InsufficientCreditsError,
   InvalidAccountOperationError,
-  refundAiCredits,
-  reserveAiCredits,
 } from './account-service';
 
 export const ODYSSEY_AI_ADVICE_COST = 20;
 const MAX_AI_HISTORY_BYTES = 16 * 1024;
-const AI_IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
+const AI_REQUEST_LEASE_MS = 120 * 1000;
 
 export class AiAdviceConflictError extends Error {
   constructor(message = '当前关卡的 AI 调参建议正在生成中，请稍候完成后再试。') {
@@ -44,16 +46,34 @@ export class AiAdviceConflictError extends Error {
   }
 }
 
-const inFlightByUserLevel = new Map<string, Promise<ControlAiAdviceResponse>>();
-const completedByRequestKey = new Map<string, { expiresAt: number; response: ControlAiAdviceResponse }>();
-const inFlightByRequestKey = new Map<string, Promise<ControlAiAdviceResponse>>();
-
-function pruneCompletedIdempotency(now: number): void {
-  for (const [key, entry] of completedByRequestKey.entries()) {
-    if (entry.expiresAt <= now) {
-      completedByRequestKey.delete(key);
-    }
+function canonicalizeForHash(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalizeForHash);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, v]) => v !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => [k, canonicalizeForHash(v)]),
+    );
   }
+  return value;
+}
+
+function computeAdvicePayloadHash(input: RequestOdysseyAiAdviceInput): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify(
+        canonicalizeForHash({
+          levelId: input.levelId,
+          tier: input.tier,
+          contextType: input.contextType,
+          currentConfig: input.currentConfig ?? null,
+          metrics: input.metrics ?? null,
+          collisionSummary: input.collisionSummary ?? null,
+        }),
+      ),
+    )
+    .digest('hex');
 }
 
 function truncateUtf8Bytes(text: string, maxBytes: number): string {
@@ -336,114 +356,101 @@ export async function requestOdysseyAiAdvice(
     throw new InvalidAccountOperationError('无效的关卡标识');
   }
 
-  const now = Date.now();
-  pruneCompletedIdempotency(now);
-
   const normalizedRequestId =
     typeof input.requestId === 'string' && input.requestId.trim()
       ? input.requestId.trim().slice(0, 128)
-      : null;
-  const requestKey = normalizedRequestId ? `${userId}:${input.levelId}:${normalizedRequestId}` : null;
-
-  if (requestKey) {
-    const cached = completedByRequestKey.get(requestKey);
-    if (cached && cached.expiresAt > now) {
-      return cached.response;
-    }
-    const existingRequestPromise = inFlightByRequestKey.get(requestKey);
-    if (existingRequestPromise) {
-      return existingRequestPromise;
-    }
-  }
-
-  const userLevelKey = `${userId}:${input.levelId}`;
-  if (inFlightByUserLevel.has(userLevelKey)) {
-    throw new AiAdviceConflictError();
-  }
-
+      : `ai-${randomUUID()}`;
+  const payloadHash = computeAdvicePayloadHash(input);
   const tierConfig = getTierConfig(input.levelId, input.tier);
 
-  const execute = async (): Promise<ControlAiAdviceResponse> => {
-    // 1. Atomically reserve credits inside account lock before invoking LLM
-    const remainingCredits = await reserveAiCredits(userId, ODYSSEY_AI_ADVICE_COST);
-    let refunded = false;
+  // 1. Durable cross-instance idempotency, concurrency exclusion, and atomic credit reservation
+  const reservation = await reserveAiAdviceRequest({
+    userId,
+    levelId: input.levelId,
+    requestId: normalizedRequestId,
+    payloadHash,
+    cost: ODYSSEY_AI_ADVICE_COST,
+    leaseExpiresAt: new Date(Date.now() + AI_REQUEST_LEASE_MS),
+  });
 
-    try {
-      const [profile, topConfigs] = await Promise.all([
-        withOdysseyAccountLock(userId, (tx) => findOrCreateProfile(userId, tx)),
-        queryTopControlConfigs(userId, input.levelId),
-      ]);
+  if (reservation.kind === 'cached') {
+    return reservation.response as unknown as ControlAiAdviceResponse;
+  }
+  if (reservation.kind === 'conflict') {
+    throw new AiAdviceConflictError();
+  }
+  if (reservation.kind === 'payload_mismatch') {
+    throw new InvalidAccountOperationError('请求标识与当前调参上下文不匹配，请重新发起建议请求。');
+  }
+  if (reservation.kind === 'insufficient_credits') {
+    throw new InsufficientCreditsError('积分不足');
+  }
 
-      const bounds = getEffectiveTuningBounds(
-        profile.unlockedStructures,
-        profile.hardwareLevels,
-        tierConfig.restriction,
-      );
+  const { requestDbId, remainingCredits } = reservation;
 
-      const prompt = buildAdvisorPrompt({
-        levelId: input.levelId,
-        tier: input.tier,
-        contextType: input.contextType,
-        bounds,
-        unlockedStructures: profile.unlockedStructures,
-        hardwareLevels: profile.hardwareLevels,
-        topConfigs,
-        currentConfig: input.currentConfig,
-        metrics: input.metrics,
-        collisionSummary: input.collisionSummary,
-      });
+  try {
+    const [profile, topConfigs] = await Promise.all([
+      withOdysseyAccountLock(userId, (tx) => findOrCreateProfile(userId, tx)),
+      queryTopControlConfigs(userId, input.levelId),
+    ]);
 
-      const rawAdvice = await generateOdysseyAiAdvice(prompt);
-      const recommendedParams = clampRecommendedParams(rawAdvice.rawRecommendedParams, bounds);
-      if (!recommendedParams) {
-        throw new Error('AI 未返回有效的结构化推荐参数');
-      }
+    const bounds = getEffectiveTuningBounds(
+      profile.unlockedStructures,
+      profile.hardwareLevels,
+      tierConfig.restriction,
+    );
 
-      const boundedContent = truncateUtf8Bytes(
-        rawAdvice.content.slice(0, MAX_AI_HISTORY_CONTENT_LENGTH),
-        MAX_AI_HISTORY_BYTES,
-      );
-      const saved = await upsertAiHistory(userId, input.levelId, boundedContent);
+    const prompt = buildAdvisorPrompt({
+      levelId: input.levelId,
+      tier: input.tier,
+      contextType: input.contextType,
+      bounds,
+      unlockedStructures: profile.unlockedStructures,
+      hardwareLevels: profile.hardwareLevels,
+      topConfigs,
+      currentConfig: input.currentConfig,
+      metrics: input.metrics,
+      collisionSummary: input.collisionSummary,
+    });
 
-      const response: ControlAiAdviceResponse = {
+    const rawAdvice = await generateOdysseyAiAdvice(prompt);
+    const recommendedParams = clampRecommendedParams(rawAdvice.rawRecommendedParams, bounds);
+    if (!recommendedParams) {
+      throw new Error('AI 未返回有效的结构化推荐参数');
+    }
+
+    const boundedContent = truncateUtf8Bytes(
+      rawAdvice.content.slice(0, MAX_AI_HISTORY_CONTENT_LENGTH),
+      MAX_AI_HISTORY_BYTES,
+    );
+
+    const completed = await completeAiAdviceRequest({
+      userId,
+      requestDbId,
+      levelId: input.levelId,
+      content: boundedContent,
+      buildResponse: (saved) => ({
         content: saved.content,
         updatedAt: saved.updatedAt,
         credits: remainingCredits,
         recommendedParams,
-      };
-      if (requestKey) {
-        completedByRequestKey.set(requestKey, {
-          expiresAt: Date.now() + AI_IDEMPOTENCY_TTL_MS,
-          response,
-        });
-      }
-      return response;
-    } catch (error) {
-      let refundedCredits = remainingCredits;
-      if (!refunded) {
-        refunded = true;
-        refundedCredits = await refundAiCredits(userId, ODYSSEY_AI_ADVICE_COST);
-      }
-      const message = error instanceof Error ? error.message : 'AI 建议生成失败';
-      throw new AiAdviceGenerationError(
-        `${message}（已自动退还 ${ODYSSEY_AI_ADVICE_COST} 积分）`,
-        true,
-        refundedCredits,
-      );
-    }
-  };
+      }),
+    });
 
-  const promise = execute();
-  inFlightByUserLevel.set(userLevelKey, promise);
-  if (requestKey) {
-    inFlightByRequestKey.set(requestKey, promise);
-  }
-  try {
-    return await promise;
-  } finally {
-    inFlightByUserLevel.delete(userLevelKey);
-    if (requestKey) {
-      inFlightByRequestKey.delete(requestKey);
-    }
+    return completed.response as unknown as ControlAiAdviceResponse;
+  } catch (error) {
+    const refundResult = await refundAiAdviceRequest({
+      userId,
+      requestDbId,
+      cost: ODYSSEY_AI_ADVICE_COST,
+    });
+    const message = error instanceof Error ? error.message : 'AI 建议生成失败';
+    throw new AiAdviceGenerationError(
+      refundResult.refunded
+        ? `${message}（已自动退还 ${ODYSSEY_AI_ADVICE_COST} 积分）`
+        : message,
+      refundResult.refunded,
+      refundResult.credits,
+    );
   }
 }

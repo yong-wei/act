@@ -117,6 +117,11 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
       let maxSignal = -Infinity;
       let minU = Infinity;
       let maxU = -Infinity;
+      // Determine whether this telemetry stream provides authoritative domain step metadata.
+      // When present (stepStartTime is number | null rather than undefined), NEVER infer steps
+      // from raw R deltas so manual AUTO setpoint biases cannot forge false reference steps.
+      const hasAuthoritativeStepStream = points.some((pt) => pt.stepStartTime !== undefined);
+
       let lastStepIdx = -1;
       let lastStepStartTime: number | null = null;
       let lastStepDirection = 0;
@@ -130,12 +135,14 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
         if (pt.y > maxSignal) maxSignal = pt.y;
         if (pt.u < minU) minU = pt.u;
         if (pt.u > maxU) maxU = pt.u;
-        if (typeof pt.stepStartTime === 'number' && Number.isFinite(pt.stepStartTime)) {
-          if (lastStepStartTime === null || pt.stepStartTime > lastStepStartTime + 1e-6) {
-            lastStepStartTime = pt.stepStartTime;
-            lastStepIdx = i;
-            lastStepDirection = pt.stepDirection ?? 0;
-            lastStepTarget = pt.stepTarget ?? pt.r;
+        if (hasAuthoritativeStepStream) {
+          if (typeof pt.stepStartTime === 'number' && Number.isFinite(pt.stepStartTime)) {
+            if (lastStepStartTime === null || pt.stepStartTime > lastStepStartTime + 1e-6) {
+              lastStepStartTime = pt.stepStartTime;
+              lastStepIdx = i;
+              lastStepDirection = pt.stepDirection ?? 0;
+              lastStepTarget = pt.stepTarget ?? pt.r;
+            }
           }
         } else if (i > 0 && Math.abs(pt.r - points[i - 1].r) > 0.5) {
           lastStepStartTime = pt.time;
