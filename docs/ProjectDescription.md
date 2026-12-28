@@ -450,3 +450,13 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **6 单元 32 讲主线 + 6 篇高阶拓展（共 38 讲）讲义与图谱对齐**：全部 38 讲完成电子互动讲义编译（`handout:compile` 38/38）与 XeLaTeX 出版级 PDF 产出，对齐新版 289 项知识点、116 个分类、0 环拓扑知识图谱及五扇枢纽门体系；新增浏览器交付位图统一采用无损 WebP（保留矢量 PDF 与作者原件）。
 - **全 32 讲 Classroom 2.0 互动课重构（`1-1` 至 `6-1`）**：全部主线课程完成 Manifest v2（13 幕 `5400s`）契约与运行态对齐，新建 `module-6` 全局收束路由 `unit-6-1-course-kg-capstone-and-self-check` 并注册 `v2026` 身份兼容别名；逐课通过独立双审（≤3 轮、0 P0）与实机浏览器端到端验收。
 - **共享运行时防剧透与控制引擎补强**：`student-stage.tsx` 新增 `hasUnrevealedFutureQuizStep`，将当前幕题卡揭晓与后续未揭晓测验/投票幕的讲义章节解锁解耦，杜绝前测揭晓后讲义抽屉提前暴露后续答案；`rust/control-engine` 增补静态巡航分析模块以支撑新版互动实验与数值校核。
+
+## 2026-12-28 v1.4.0 控制奥德赛 v2（深海 AUV 潜航版）全面重构与数据模型收敛
+
+`1.4.0` 版本对 `/interactive-learning/control-odyssey` 进行了从数值内核、数据库模型、服务端解耦到横版潜航视觉体验的全面升级（同步包含 `v1.3.0` 纯代码七船 v2.4.2 与海面渲染升级）：
+
+- **Rust 数值内核与控制器结构体系**：`rust/control-engine/src/control_odyssey_runtime.rs` 新增超前（Lead）、滞后（Lag）与滞后-超前（Lead-Lag）Tustin 离散串联校正器（严格频率不等式约束）、带 Anti-Windup 与可调微分滤波 `T_f` 的实用 PID、2-DOF 设定值前置滤波、测速反馈增益 `K_vfb`（`τ ∈ [0.02, 1.5]`）、执行器饱和/速率限幅、确定性传感器噪声/量化，以及高通量批重放 `replay_odyssey_run`。
+- **5 大海域 15 关与硬件升级体系**：`src/features/control-odyssey/domain/` 确立单一真源，包含 5 大海域 15 关、青铜/白银/黄金三档剥夺词条、有界可达 `seedVersion = 2` 随机阶跃序列、3 大虚拟硬件（推进执行器、姿态传感器、飞控航电核心 Lv1–5）及撞壁根因智能诊断。
+- **长期数据模型收敛与防丢迁移**：新增 `ControlOdysseyProfile`、`ControlOdysseyRun` 与跨实例幂等表 `ControlOdysseyAiRequest`，将历史 `SimulationLog(controlMode='GAME')` 收敛迁移至统一三表架构，按旧公式全额退还老玩家控制器升级积分并保留全部进度，同时在 Contract 迁移中内置独占表锁与逐档案/逐运行/逐轨迹内容等价 Fail-Closed 守卫。
+- **后端解耦与安全加固**：拆分 `src/features/control-odyssey/{adapters,server,public-api.ts}` 职责，新运行强制 v2 校验与持久化硬件快照重放、租约领取与读取同事务原子化、Arena 模式严格隔离固定配置与 `difficultyScale = 1`、`/api/control-odyssey/ai-advice` 经 `ControlOdysseyAiRequest`（含独立 `leaseToken` 与档案读取自动回收过期租约）实现跨实例幂等计费与安全限幅退款，`/api/log/frontend` 落实 401/4KB/429 流式限流防线。
+- **横版深海潜航体验**：7 层矢量深海 AUV 潜航渲染与分段碰撞壁精确对齐、海图选关、幽灵航迹、`<150ms` 原地重飞、Web Audio 深海音效、同源串联方框图、接入权威阶跃元数据的实时示波器，以及主动弹出的老账号升级洗点退还公告。
