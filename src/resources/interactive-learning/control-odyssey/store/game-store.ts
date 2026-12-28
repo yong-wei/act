@@ -14,6 +14,7 @@ import {
 import type {
   BaseControllerId,
   CompensatorConfig,
+  CompensatorKind,
   ControlHardwareLevels,
   ControllerId,
   LevelTier,
@@ -34,6 +35,17 @@ export interface GhostTraceSample {
   y: number;
   r?: number;
   time?: number;
+}
+
+export interface GhostAppearanceSnapshot {
+  controlMode: 'MANUAL' | 'AUTO';
+  controllerId: BaseControllerId;
+  compensatorKind: CompensatorKind;
+  enableFeedforward: boolean;
+  enableSpeedFeedback: boolean;
+  enableSmithPredictor: boolean;
+  enableTwoDof: boolean;
+  hardwareLevels: ControlHardwareLevels;
 }
 
 export interface ControlOdysseyPidParams {
@@ -291,6 +303,7 @@ export interface ControlOdysseyState {
   liveTuningOpen: boolean;
   isMuted: boolean;
   ghostTrace: GhostTraceSample[] | null;
+  ghostAppearance: GhostAppearanceSnapshot | null;
   lastCollisionDiagnosis: CollisionDiagnosisResult | null;
 
   setGameState: (state: GameState) => void;
@@ -316,6 +329,7 @@ export interface ControlOdysseyState {
   setLiveTuningOpen: (open: boolean) => void;
   setMuted: (muted: boolean) => void;
   setGhostTrace: (trace: GhostTraceSample[] | null) => void;
+  setGhostAppearance: (appearance: GhostAppearanceSnapshot | null) => void;
   setLastCollisionDiagnosis: (diagnosis: CollisionDiagnosisResult | null) => void;
   applySanitizedConfig: (patch: {
     controlMode?: ControlMode;
@@ -390,6 +404,7 @@ export const useGameStore = create<ControlOdysseyState>((set, get) => ({
   liveTuningOpen: false,
   isMuted: readInitialMutePreference(),
   ghostTrace: null,
+  ghostAppearance: null,
   lastCollisionDiagnosis: null,
 
   setGameState: (state) => {
@@ -583,7 +598,12 @@ export const useGameStore = create<ControlOdysseyState>((set, get) => ({
     set({ isMuted: muted });
   },
 
-  setGhostTrace: (trace) => set({ ghostTrace: trace }),
+  setGhostTrace: (trace) =>
+    set((state) => ({
+      ghostTrace: trace,
+      ghostAppearance: trace ? state.ghostAppearance : null,
+    })),
+  setGhostAppearance: (appearance) => set({ ghostAppearance: appearance }),
   setLastCollisionDiagnosis: (diagnosis) => set({ lastCollisionDiagnosis: diagnosis }),
 
   applySanitizedConfig: (patch) =>

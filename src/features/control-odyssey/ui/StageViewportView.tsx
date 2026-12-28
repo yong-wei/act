@@ -13,11 +13,16 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { getSectorForLevel, type ControlOdysseyLevel } from '@/features/control-odyssey/domain/public-api';
+import {
+  ARENA_STANDARD_HARDWARE_LEVELS,
+  getSectorForLevel,
+  type ControlOdysseyLevel,
+} from '@/features/control-odyssey/domain/public-api';
 import { useGameStore } from '@/resources/interactive-learning/control-odyssey/store/game-store';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { GameCanvas, type GameCanvasAudioCallbacks } from './GameCanvas';
+import { resolveSubmersibleEvolution } from './odyssey-art-manifest';
 import { TelemetryScope } from './TelemetryScope';
 
 interface StageViewportViewProps {
@@ -68,6 +73,7 @@ export const StageViewportView: React.FC<StageViewportViewProps> = ({
     shipU,
     actuatorSaturated,
     metrics,
+    hardwareLevels,
   } = useGameStore(
     useShallow((state) => ({
       gameState: state.gameState,
@@ -80,16 +86,26 @@ export const StageViewportView: React.FC<StageViewportViewProps> = ({
       shipU: state.shipU,
       actuatorSaturated: state.actuatorSaturated,
       metrics: state.metrics,
+      hardwareLevels: state.hardwareLevels,
     })),
   );
 
   const sector = getSectorForLevel(level.id);
+  const evolution = resolveSubmersibleEvolution(
+    isArenaAssigned ? ARENA_STANDARD_HARDWARE_LEVELS : hardwareLevels,
+  );
   const progressPct = Math.min(100, Math.round((distance / Math.max(1, maxDistance)) * 100));
 
   return (
     <div className="flex h-full min-h-[calc(100dvh-7.5rem)] w-full flex-col overflow-hidden bg-background text-foreground">
-      {/* L7 Top Bridge HUD Bar */}
-      <header className="flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-card/90 px-3 py-2 backdrop-blur-sm sm:px-4">
+      {/* L7 Top Submarine Bridge Cockpit HUD Bar */}
+      <header className="relative flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-card/95 px-3 py-2 backdrop-blur-md sm:px-4">
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] opacity-65"
+          style={{
+            background: `linear-gradient(90deg, ${sector.palette.accent} 0%, ${sector.palette.glow} ${progressPct}%, transparent ${progressPct}%)`,
+          }}
+        />
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Button
             type="button"
@@ -109,6 +125,9 @@ export const StageViewportView: React.FC<StageViewportViewProps> = ({
               </span>
               <span className="hidden rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline">
                 {sector.name}
+              </span>
+              <span className="hidden rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 lg:inline">
+                {evolution.code} · {evolution.shortName}
               </span>
             </div>
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">

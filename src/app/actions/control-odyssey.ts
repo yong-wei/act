@@ -15,6 +15,7 @@ import {
   getControlAiHistory as getControlAiHistoryService,
   getControlProfile as getControlProfileService,
   getLevelLeaderboard as getLevelLeaderboardService,
+  getPersonalBestGhostReplay as getPersonalBestGhostReplayService,
   getPersonalBestGhostTrace as getPersonalBestGhostTraceService,
   getTopControlConfigs as getTopControlConfigsService,
   purchaseStructure as purchaseStructureService,
@@ -27,20 +28,22 @@ import {
   type ControlConfigSnapshot,
   type ControlHardwareLevels,
   type ControlProfileSnapshot,
+  type GhostAppearanceSnapshot,
   type GhostTraceSample,
   type HardwareDimension,
   type LeaderboardEntry,
   type LegacyMigrationNotice,
   type LevelTier,
   type OdysseyStructureId,
+  type PersonalBestGhostReplay,
   type SubmitOdysseyRunInput,
   type SubmitOdysseyRunResult,
 } from '@/features/control-odyssey/server/public-api';
 
 export type {
   ControlAiHistory, ControlBestScores, ControlConfigSnapshot, ControlHardwareLevels,
-  ControlProfileSnapshot, GhostTraceSample, HardwareDimension, LeaderboardEntry,
-  LegacyMigrationNotice, LevelTier, OdysseyStructureId, SubmitOdysseyRunInput, SubmitOdysseyRunResult,
+  ControlProfileSnapshot, GhostAppearanceSnapshot, GhostTraceSample, HardwareDimension, LeaderboardEntry,
+  LegacyMigrationNotice, LevelTier, OdysseyStructureId, PersonalBestGhostReplay, SubmitOdysseyRunInput, SubmitOdysseyRunResult,
 };
 
 const structureIdSchema = z.enum(['P', 'PI', 'PD', 'PID', 'VFB', 'FF', 'SMITH', 'LEAD', 'LAG', 'LEAD_LAG', 'TWO_DOF']);
@@ -159,6 +162,17 @@ export async function getPersonalBestGhostTrace(
   const parsedTier = tierSchema.safeParse(tier);
   if (!user || !parsedLevel.success || !parsedTier.success) return null;
   return getPersonalBestGhostTraceService(user.id, parsedLevel.data, parsedTier.data);
+}
+
+export async function getPersonalBestGhostReplay(
+  levelId: string,
+  tier: LevelTier,
+): Promise<PersonalBestGhostReplay | null> {
+  const user = await getAuthenticatedUser();
+  const parsedLevel = levelIdSchema.safeParse(levelId);
+  const parsedTier = tierSchema.safeParse(tier);
+  if (!user || !parsedLevel.success || !parsedTier.success) return null;
+  return getPersonalBestGhostReplayService(user.id, parsedLevel.data, parsedTier.data);
 }
 
 export async function getControlAiHistory(levelId: string): Promise<ControlAiHistory | null> {

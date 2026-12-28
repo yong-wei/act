@@ -15,17 +15,21 @@ import {
 } from '../domain/public-api';
 import type {
   ArenaBridgeStatus,
+  BaseControllerId,
+  CompensatorKind,
   ControlAiHistory,
   ControlBestScores,
   ControlConfigSnapshot,
   ControlHardwareLevels,
   ControllerId,
+  GhostAppearanceSnapshot,
   GhostTraceSample,
   LeaderboardEntry,
   LegacyMigrationNotice,
   LevelTier,
   OdysseyInputTrace,
   OdysseyStructureId,
+  PersonalBestGhostReplay,
 } from '../public-api';
 
 const VALID_STRUCTURE_IDS = new Set<OdysseyStructureId>([
@@ -944,11 +948,97 @@ export async function queryTopControlConfigs(
   });
 }
 
-export async function queryPersonalBestGhostTrace(
+const VALID_BASE_CONTROLLERS = new Set<BaseControllerId>(['P', 'PI', 'PD', 'PID']);
+const VALID_COMPENSATOR_KINDS = new Set<CompensatorKind>(['none', 'lead', 'lag', 'lead_lag']);
+
+function clampLegacyToHwLevel(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 1;
+  return Math.min(5, Math.max(1, Math.ceil(value / 2)));
+}
+
+export function extractGhostAppearanceSnapshot(
+  controllerSummary: unknown,
+  inputTrace: Record<string, unknown> | null,
+): GhostAppearanceSnapshot | null {
+  const summary = isRecord(controllerSummary) ? controllerSummary : null;
+  const firstChange = inputTrace && Array.isArray(inputTrace.changes) && isRecord(inputTrace.changes[0])
+    ? inputTrace.changes[0]
+    : null;
+  const firstConfig = firstChange && isRecord(firstChange.config) ? firstChange.config : null;
+
+  const source = summary && Object.keys(summary).length > 0 ? summary : firstConfig;
+  if (!source) return null;
+
+  const controlMode: 'MANUAL' | 'AUTO' = source.controlMode === 'MANUAL' ? 'MANUAL' : 'AUTO';
+  const rawControllerId = typeof source.controllerId === 'string' ? source.controllerId : 'P';
+  const controllerId: BaseControllerId = VALID_BASE_CONTROLLERS.has(rawControllerId as BaseControllerId)
+    ? (rawControllerId as BaseControllerId)
+    : 'P';
+
+  const rawComp = isRecord(source.compensator) ? source.compensator.kind : undefined;
+  const compensatorKind: CompensatorKind =
+    typeof rawComp === 'string' && VALID_COMPENSATOR_KINDS.has(rawComp as CompensatorKind)
+      ? (rawComp as CompensatorKind)
+      : 'none';
+
+  const authorityHw = summary && isRecord(summary.authoritySnapshot) && isRecord(summary.authoritySnapshot.hardwareLevels)
+    ? summary.authoritySnapshot.hardwareLevels
+    : null;
+  const directHw = isRecord(source.hardwareLevels)
+    ? source.hardwareLevels
+    : (firstConfig && isRecord(firstConfig.hardwareLevels) ? firstConfig.hardwareLevels : null);
+  const legacyLevels =
+    (summary && isRecord(summary.legacyControllerLevels) ? summary.legacyControllerLevels : null)
+    ?? (summary && isRecord(summary.authoritySnapshot) && isRecord(summary.authoritySnapshot.legacyControllerLevels)
+      ? summary.authoritySnapshot.legacyControllerLevels
+      : null)
+    ?? (firstConfig && isRecord(firstConfig.outputLevels) ? firstConfig.outputLevels : null);
+
+  let hardwareLevels: ControlHardwareLevels;
+  if (authorityHw) {
+    hardwareLevels = normalizeHardwareLevels(authorityHw);
+  } else if (directHw) {
+    hardwareLevels = normalizeHardwareLevels(directHw);
+  } else if (legacyLevels) {
+    const pLv = typeof legacyLevels.P === 'number' ? legacyLevels.P : 1;
+    const sensorRaw = Math.max(
+      typeof legacyLevels.VFB === 'number' ? legacyLevels.VFB : 0,
+      typeof legacyLevels.FF === 'number' ? legacyLevels.FF : 0,
+      1,
+    );
+    const avionicsRaw = Math.max(
+      typeof legacyLevels.PID === 'number' ? legacyLevels.PID : 0,
+      typeof legacyLevels.PI === 'number' ? legacyLevels.PI : 0,
+      typeof legacyLevels.PD === 'number' ? legacyLevels.PD : 0,
+      typeof legacyLevels.SMITH === 'number' ? legacyLevels.SMITH : 0,
+      1,
+    );
+    hardwareLevels = {
+      actuator: clampLegacyToHwLevel(pLv),
+      sensor: clampLegacyToHwLevel(sensorRaw),
+      avionics: clampLegacyToHwLevel(avionicsRaw),
+    };
+  } else {
+    hardwareLevels = { ...DEFAULT_HARDWARE_LEVELS };
+  }
+
+  return {
+    controlMode,
+    controllerId,
+    compensatorKind,
+    enableFeedforward: Boolean(source.enableFeedforward),
+    enableSpeedFeedback: Boolean(source.enableSpeedFeedback),
+    enableSmithPredictor: Boolean(source.enableSmithPredictor),
+    enableTwoDof: Boolean(isRecord(source.twoDof) && source.twoDof.enabled),
+    hardwareLevels,
+  };
+}
+
+export async function queryPersonalBestGhostReplay(
   userId: string,
   levelId: string,
   tier: LevelTier,
-): Promise<GhostTraceSample[] | null> {
+): Promise<PersonalBestGhostReplay | null> {
   const bestRun = await prisma.controlOdysseyRun.findFirst({
     where: {
       userId,
@@ -960,6 +1050,7 @@ export async function queryPersonalBestGhostTrace(
     orderBy: [{ score: 'desc' }, { createdAt: 'asc' }],
     select: {
       seedVersion: true,
+      controllerSummary: true,
       simulationRun: {
         select: {
           traces: {
@@ -977,12 +1068,14 @@ export async function queryPersonalBestGhostTrace(
   if (!bestRun) return null;
   const trace = bestRun.simulationRun?.traces?.[0];
   const summaryMetrics = isRecord(trace?.summaryMetrics) ? trace.summaryMetrics : {};
+  const inputTrace = isRecord(summaryMetrics.inputTrace) ? summaryMetrics.inputTrace : null;
+  const appearance = extractGhostAppearanceSnapshot(bestRun.controllerSummary, inputTrace);
+
   const directSamples = sanitizeGhostSamples(summaryMetrics.ghostSamples);
   if (directSamples.length > 0) {
-    return directSamples;
+    return { samples: directSamples, appearance };
   }
 
-  const inputTrace = isRecord(summaryMetrics.inputTrace) ? summaryMetrics.inputTrace : null;
   if (!inputTrace || !Array.isArray(inputTrace.changes) || inputTrace.changes.length === 0) {
     return null;
   }
@@ -1033,10 +1126,19 @@ export async function queryPersonalBestGhostTrace(
       time: point.time,
     }));
     const sampled = sanitizeGhostSamples(points);
-    return sampled.length > 0 ? sampled : null;
+    return sampled.length > 0 ? { samples: sampled, appearance } : null;
   } catch {
     return null;
   }
+}
+
+export async function queryPersonalBestGhostTrace(
+  userId: string,
+  levelId: string,
+  tier: LevelTier,
+): Promise<GhostTraceSample[] | null> {
+  const replay = await queryPersonalBestGhostReplay(userId, levelId, tier);
+  return replay?.samples ?? null;
 }
 
 export async function queryAiHistory(

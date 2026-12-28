@@ -460,3 +460,12 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **长期数据模型收敛与防丢迁移**：新增 `ControlOdysseyProfile`、`ControlOdysseyRun` 与跨实例幂等表 `ControlOdysseyAiRequest`，将历史 `SimulationLog(controlMode='GAME')` 收敛迁移至统一三表架构，按旧公式全额退还老玩家控制器升级积分并保留全部进度，同时在 Contract 迁移中内置独占表锁与逐档案/逐运行/逐轨迹内容等价 Fail-Closed 守卫。
 - **后端解耦与安全加固**：拆分 `src/features/control-odyssey/{adapters,server,public-api.ts}` 职责，新运行强制 v2 校验与持久化硬件快照重放、租约领取与读取同事务原子化、Arena 模式严格隔离固定配置与 `difficultyScale = 1`、`/api/control-odyssey/ai-advice` 经 `ControlOdysseyAiRequest`（含独立 `leaseToken` 与档案读取自动回收过期租约）实现跨实例幂等计费与安全限幅退款，`/api/log/frontend` 落实 401/4KB/429 流式限流防线。
 - **横版深海潜航体验**：7 层矢量深海 AUV 潜航渲染与分段碰撞壁精确对齐、海图选关、幽灵航迹、`<150ms` 原地重飞、Web Audio 深海音效、同源串联方框图、接入权威阶跃元数据的实时示波器，以及主动弹出的老账号升级洗点退还公告。
+
+## 2026-12-28 v1.5.0 控制奥德赛高品质横版深海视觉重制与历史实装残影
+
+`1.5.0` 版本围绕中国载人深潜谱系与江科大海工基因，对 `/interactive-learning/control-odyssey` 进行了全套美术资产重制与 6 层视差深海生态渲染升级（零数据库 Schema 变更、物理数值与碰撞包线 100% 保持不变）：
+
+- **中国载人深潜器 5 阶视觉进化与模块化分层装配**：经 Nano Banana 管线生成并通过 `scripts/assets/process-odyssey-art.mjs` 自动化抠图去溢色、统一锚点对齐转透明 WebP（总计 43 项资产、980 KB，全量通过 `verify:image-formats`）。玩家随推进/传感/航电硬件总等级从 `EVO-I 江科原型 · 素壳测试艇`（裸金属铝桁架与仿生蛋形耐压舱）→ `EVO-II 东海海试 · 工程试验艇` → `EVO-III 深海勇士 · 科考作业艇`（红白涂装）→ `EVO-IV 奋斗者号 · 全海深主力艇`（标志性翠绿涂装）→ `EVO-V 奋斗者·江科荣耀 旗舰艇`（钛银鎏金涂装）逐阶进化；串联校正导流鳍（Lead/Lag/Lead-Lag）、测速多普勒腹舱、矢量泵喷与机械臂均独立分层挂载。
+- **6 层电影级深海生态航道**：替换平滑灰块通道为五大海域无缝全景视差背景、世界坐标锁定的无缝岩石/玄武岩/火山黑曜石/极地冰层纹理洞壁、随地形确定性锚定的珊瑚/海扇/海带/玻璃海绵/沉船残骸/热液黑烟囱/管虫/极地冰柱、交互式受惊散开鱼群与海龟/水母/鮟鱇鱼/海天使巡游、艇首体积探照灯光锥与连续尾流气泡；碰撞仍严格遵守 `±8px` 包线并在 `<24px` 触发红色声呐近壁警示。
+- **真实历史形态全息幽灵残影**：新增 `getPersonalBestGhostReplay`（直接读取已持久化 `ControlOdysseyRun.controllerSummary` 及旧版 `legacyControllerLevels` 映射，零迁移成本），通过离屏 Canvas 合成历史最佳通关当次真实潜航器进化形态与外挂模块，辅以 2 帧递减拖尾与俯仰角插值。
+- **沉浸式游戏界面升级**：重制主菜单英雄视觉与在役潜航器展柜、海图五大海域全景横幅、干船坞装备库实时悬停进化预览、任务简报背景与驾驶舱顶栏 HUD，并升级 `/ship` 沙盒支持 Evo 1–5 一键预览。

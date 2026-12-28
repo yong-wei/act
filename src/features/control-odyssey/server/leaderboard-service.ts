@@ -4,10 +4,12 @@ import type {
   GhostTraceSample,
   LeaderboardEntry,
   LevelTier,
+  PersonalBestGhostReplay,
 } from '../public-api';
 import {
   isLevelTier,
   queryLevelLeaderboard,
+  queryPersonalBestGhostReplay,
   queryPersonalBestGhostTrace,
   queryTopControlConfigs,
 } from '../adapters/prisma-repository';
@@ -103,4 +105,19 @@ export async function getPersonalBestGhostTrace(
     return null;
   }
   return queryPersonalBestGhostTrace(userId, normalizedLevelId, tier);
+}
+
+export async function getPersonalBestGhostReplay(
+  userId: string,
+  levelId: string,
+  tier: LevelTier,
+): Promise<PersonalBestGhostReplay | null> {
+  if (!userId || !levelId || typeof levelId !== 'string' || !isLevelTier(tier)) {
+    return null;
+  }
+  const normalizedLevelId = levelId.trim();
+  if (!normalizedLevelId || !VALID_LEVEL_IDS.has(normalizedLevelId)) {
+    return null;
+  }
+  return queryPersonalBestGhostReplay(userId, normalizedLevelId, tier);
 }

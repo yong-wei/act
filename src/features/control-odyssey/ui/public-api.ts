@@ -19,10 +19,12 @@ export type {
   ControlBestScores,
   ControlConfigSnapshot,
   ControlProfileSnapshot,
+  GhostAppearanceSnapshot,
   LeaderboardEntry,
   LegacyMigrationNotice,
   OdysseyViewState,
   OdysseyWorkspaceActions,
+  PersonalBestGhostReplay,
   SubmitOdysseyRunInput,
   SubmitOdysseyRunResult,
 } from './types';

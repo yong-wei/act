@@ -1,6 +1,7 @@
 import type {
   BaseControllerId,
   CompensatorConfig,
+  CompensatorKind,
   ControlHardwareLevels,
   ControllerId,
   HardwareDimension,
@@ -10,7 +11,17 @@ import type {
   OdysseyStructureId,
   TwoDofConfig,
 } from '@/lib/control-engine/odyssey-types';
-import type { GhostTraceSample } from '@/resources/interactive-learning/control-odyssey/store/game-store';
+import type {
+  GhostAppearanceSnapshot,
+  GhostTraceSample,
+} from '@/resources/interactive-learning/control-odyssey/store/game-store';
+
+export type { GhostAppearanceSnapshot };
+
+export interface PersonalBestGhostReplay {
+  samples: GhostTraceSample[];
+  appearance: GhostAppearanceSnapshot | null;
+}
 
 export interface ControlBestScoreEntry {
   overall: number;
@@ -138,6 +149,7 @@ export interface OdysseyWorkspaceActions {
   getLevelLeaderboard: (levelId: string) => Promise<LeaderboardEntry[]>;
   getTopControlConfigs: (levelId: string) => Promise<ControlConfigSnapshot[]>;
   getPersonalBestGhostTrace: (levelId: string, tier: LevelTier) => Promise<GhostTraceSample[] | null>;
+  getPersonalBestGhostReplay?: (levelId: string, tier: LevelTier) => Promise<PersonalBestGhostReplay | null>;
   getControlAiHistory: (levelId: string) => Promise<ControlAiHistory | null>;
 }
 

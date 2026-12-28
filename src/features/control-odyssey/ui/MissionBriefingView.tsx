@@ -29,6 +29,10 @@ import { useGameStore } from '@/resources/interactive-learning/control-odyssey/s
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AuvAvatar } from './AuvAvatar';
+import {
+  SECTOR_ART_BUNDLES,
+  resolveSubmersibleEvolution,
+} from './odyssey-art-manifest';
 import { TuningPanel } from './TuningPanel';
 import type { AiRecommendedParams } from './types';
 
@@ -106,6 +110,7 @@ export const MissionBriefingView: React.FC<MissionBriefingViewProps> = ({
   const controlCredits = useGameStore((s) => s.controlCredits);
 
   const sector = getSectorForLevel(level.id);
+  const sectorArt = SECTOR_ART_BUNDLES[sector.id];
   const highestTier = tierProgress[level.id] ?? 'bronze';
   const effectiveTier = isArenaAssigned
     ? currentTier
@@ -115,6 +120,7 @@ export const MissionBriefingView: React.FC<MissionBriefingViewProps> = ({
   const tierConfig = getTierConfig(level.id, effectiveTier);
   const effectiveHw = isArenaAssigned ? ARENA_STANDARD_HARDWARE_LEVELS : hardwareLevels;
   const hwSpecs = getHardwareSpecs(effectiveHw, tierConfig.restriction, effectiveTier);
+  const evolution = resolveSubmersibleEvolution(hwSpecs.effectiveLevels);
 
   const scoreMultiplier = Math.max(0.7, Math.min(1.4, 1 / difficultyScale));
   const hasDelay = Boolean(level.model.delay && level.model.delay > 0);
@@ -197,18 +203,26 @@ export const MissionBriefingView: React.FC<MissionBriefingViewProps> = ({
           </div>
         )}
 
-        {/* Header + AUV Preview */}
-        <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-0.5 text-xs font-medium text-primary">
+        {/* Header + AUV Preview with Sector Backdrop */}
+        <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-border/80 bg-slate-950 p-5 text-slate-100 shadow-inner sm:flex-row sm:items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={sectorArt.background}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/78 to-slate-950/55" />
+
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/70 px-3 py-0.5 text-xs font-medium text-cyan-300 backdrop-blur-sm">
               <span>{sector.name}</span>
               <span>·</span>
               <span>{level.plantLabel}</span>
             </div>
-            <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">{level.name}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{level.description}</p>
+            <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">{level.name}</h2>
+            <p className="mt-1 text-sm text-slate-200/85">{level.description}</p>
           </div>
-          <div className="flex items-center gap-3 rounded-xl border border-border bg-slate-950/90 px-4 py-2.5 text-slate-200">
+          <div className="relative z-10 flex items-center gap-3 rounded-xl border border-cyan-400/25 bg-slate-950/80 px-4 py-2.5 text-slate-200 backdrop-blur-md">
             <AuvAvatar
               controlMode={controlMode}
               controllerId={controllerId}
@@ -218,10 +232,15 @@ export const MissionBriefingView: React.FC<MissionBriefingViewProps> = ({
               enableSmithPredictor={enableSmithPredictor}
               enableTwoDof={twoDof.enabled}
               hardwareLevels={hwSpecs.effectiveLevels}
-              animate={false}
+              animate={true}
             />
             <div className="text-xs">
-              <div className="font-semibold text-cyan-300">深海 AUV 潜航器</div>
+              <div className="flex items-center gap-1.5 font-semibold text-cyan-300">
+                <span>深海 AUV 潜航器</span>
+                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                  {evolution.code} · {evolution.shortName}
+                </span>
+              </div>
               <div className="mt-0.5 font-mono text-[11px] text-slate-400">
                 推力 Lv{hwSpecs.effectiveLevels.actuator} · 传感 Lv{hwSpecs.effectiveLevels.sensor} · 航电 Lv{hwSpecs.effectiveLevels.avionics}
               </div>

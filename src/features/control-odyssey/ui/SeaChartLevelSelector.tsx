@@ -22,6 +22,7 @@ import {
 import type { LevelTier } from '@/lib/control-engine/odyssey-types';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { SECTOR_ART_BUNDLES } from './odyssey-art-manifest';
 import type { ControlBestScores, LeaderboardEntry, LegacyMigrationNotice } from './types';
 
 interface SeaChartLevelSelectorProps {
@@ -246,36 +247,47 @@ export const SeaChartLevelSelector: React.FC<SeaChartLevelSelectorProps> = ({
             const sectorLevels = sector.levelIds
               .map((id) => levels.find((l) => l.id === id))
               .filter((l): l is ControlOdysseyLevel => Boolean(l));
+            const sectorArt = SECTOR_ART_BUNDLES[sector.id];
 
             return (
               <section
                 key={sector.id}
-                className="relative overflow-hidden rounded-2xl border border-border bg-card/75 p-4 shadow-sm sm:p-5"
+                className="relative overflow-hidden rounded-2xl border border-border bg-card/85 shadow-sm"
               >
-                <div
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1"
-                  style={{ background: `linear-gradient(90deg, ${sector.palette.accent}, ${sector.palette.glow})` }}
-                />
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-bold text-slate-950"
-                        style={{ backgroundColor: sector.palette.accent }}
-                      >
-                        {sectorIdx + 1}
-                      </span>
-                      <h2 className="text-lg font-bold text-foreground">{sector.name}</h2>
-                      <span className="rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                        深潜 {sector.depthRangeM[0]}m – {sector.depthRangeM[1]}m
-                      </span>
+                {/* Panoramic Deep-Sea Sector Banner */}
+                <div className="relative overflow-hidden border-b border-border/70 px-4 py-4 sm:px-5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={sectorArt.background}
+                    alt=""
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70 dark:opacity-80"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/15" />
+                  <div
+                    className="pointer-events-none absolute inset-x-0 top-0 h-1"
+                    style={{ background: `linear-gradient(90deg, ${sector.palette.accent}, ${sector.palette.glow})` }}
+                  />
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-bold text-slate-950 shadow"
+                          style={{ backgroundColor: sector.palette.accent }}
+                        >
+                          {sectorIdx + 1}
+                        </span>
+                        <h2 className="text-lg font-bold text-white">{sector.name}</h2>
+                        <span className="rounded-full border border-white/20 bg-slate-950/60 px-2.5 py-0.5 font-mono text-[11px] text-slate-200 backdrop-blur-sm">
+                          深潜 {sector.depthRangeM[0]}m – {sector.depthRangeM[1]}m
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-200/85">{sector.subtitle}</p>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">{sector.subtitle}</p>
                   </div>
                 </div>
 
                 {/* Connected sea-chart route nodes */}
-                <div className="relative grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="relative grid grid-cols-1 gap-4 p-4 sm:p-5 md:grid-cols-3">
                   {sectorLevels.map((level) => {
                     const isSelected = level.id === selectedLevelId;
                     const bestEntry = personalBestScores[level.id];

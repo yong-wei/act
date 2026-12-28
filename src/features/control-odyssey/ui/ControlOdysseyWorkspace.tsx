@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { ArrowLeft, Compass, Gamepad2, Layers, Settings2 } from 'lucide-react';
+import { ArrowLeft, Compass, Gamepad2, Layers, Settings2, Sparkles } from 'lucide-react';
 import {
   CONTROL_ODYSSEY_LEVELS,
   calculateOdysseyScore,
@@ -19,8 +19,13 @@ import { useOdysseyAudio } from '../hooks/useOdysseyAudio';
 import { useOdysseyKeyboard } from '../hooks/useOdysseyKeyboard';
 import { useOdysseyProfile } from '../hooks/useOdysseyProfile';
 import { useOdysseySync } from '../hooks/useOdysseySync';
+import { AuvAvatar } from './AuvAvatar';
 import { LiveTuningDrawer } from './LiveTuningDrawer';
 import { MissionBriefingView } from './MissionBriefingView';
+import {
+  ODYSSEY_HERO_ART_SRC,
+  resolveSubmersibleEvolution,
+} from './odyssey-art-manifest';
 import { ResultModal } from './ResultModal';
 import { SeaChartLevelSelector } from './SeaChartLevelSelector';
 import { ShopDialog } from './ShopDialog';
@@ -94,6 +99,7 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
     liveTuningOpen,
     setLiveTuningOpen,
     setGhostTrace,
+    setGhostAppearance,
     applySanitizedConfig,
     lastCollisionDiagnosis,
   } = useGameStore(
@@ -119,12 +125,14 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
       liveTuningOpen: state.liveTuningOpen,
       setLiveTuningOpen: state.setLiveTuningOpen,
       setGhostTrace: state.setGhostTrace,
+      setGhostAppearance: state.setGhostAppearance,
       applySanitizedConfig: state.applySanitizedConfig,
       lastCollisionDiagnosis: state.lastCollisionDiagnosis,
     })),
   );
 
   const [currentView, setCurrentView] = useState<OdysseyViewState>(initialView);
+  const workspaceRootRef = useRef<HTMLDivElement>(null);
   const [selectedLevelId, setSelectedLevelId] = useState<string>(
     assignedArenaLevelId ?? initialLevelId,
   );
@@ -223,13 +231,26 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
   const refreshGhostTrace = useCallback(
     async (levelId: string, tier: LevelTier) => {
       try {
+        if (actions.getPersonalBestGhostReplay) {
+          const replay = await actions.getPersonalBestGhostReplay(levelId, tier);
+          if (replay && replay.samples.length > 0) {
+            setGhostTrace(replay.samples);
+            setGhostAppearance(replay.appearance);
+            return;
+          }
+          setGhostTrace(null);
+          setGhostAppearance(null);
+          return;
+        }
         const trace = await actions.getPersonalBestGhostTrace(levelId, tier);
         setGhostTrace(trace);
+        setGhostAppearance(null);
       } catch {
         setGhostTrace(null);
+        setGhostAppearance(null);
       }
     },
-    [actions, setGhostTrace],
+    [actions, setGhostTrace, setGhostAppearance],
   );
 
   useEffect(() => {
@@ -324,6 +345,10 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
       resetGame(tierConfig.distance);
       setGameState('RUNNING');
       setCurrentView('GAME');
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        workspaceRootRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
       audio.playLaunch();
       void refreshGhostTrace(targetLevel, targetTier);
     },
@@ -596,59 +621,129 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
   };
   const currentAiHistory = aiHistoryByLevel[selectedLevelId];
 
+  const currentEvolution = useMemo(
+    () => resolveSubmersibleEvolution(hardwareLevels),
+    [hardwareLevels],
+  );
+
   // Ensure topConfigs reference isn't unused (available to future tooltips or quick presets)
   void topConfigs;
 
   return (
     <div
+      ref={workspaceRootRef}
       className="relative flex w-full flex-col bg-background text-foreground"
       style={{ minHeight: currentView === 'GAME' ? 'calc(100dvh - 4rem)' : undefined }}
     >
-      {/* View 0: Deep-Sea Expedition Intro */}
+      {/* View 0: Deep-Sea Expedition Hero Intro */}
       {currentView === 'INTRO' && (
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-12 text-center">
-          <div className="mb-5 inline-flex rounded-3xl border border-primary/30 bg-primary/10 p-4">
-            <Compass className="h-14 w-14 text-primary" />
-          </div>
-          <h1 className="text-4xl font-black tracking-tight text-foreground sm:text-5xl">
-            控制奥德赛 · 深海潜航版
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            驾驶自主水下潜航器穿越五大海域、十五条深海航道。在海沟包线与暗流扰动中整定经典控制结构与串联校正网络，感受超调、相角裕度与抗扰控制的工程美学。
-          </p>
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:py-10">
+          <div className="relative overflow-hidden rounded-3xl border border-cyan-500/30 bg-slate-950 text-slate-100 shadow-2xl">
+            {/* Hero Fendouzhe Deep-Sea Key Art */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ODYSSEY_HERO_ART_SRC}
+              alt=""
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/15" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/35" />
 
-          <div className="my-8 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
+            <div className="relative z-10 grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
+              <div className="space-y-5 text-left lg:col-span-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-sm">
+                  <Compass className="h-3.5 w-3.5 text-emerald-300" />
+                  <span>中国载人深潜谱系 · 江科大海工控制实训</span>
+                </div>
+
+                <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">
+                  控制奥德赛 · 深海潜航版
+                </h1>
+                <p className="max-w-xl text-sm leading-relaxed text-slate-200/90 sm:text-base">
+                  从裸金属仿生蛋形耐压壳试验艇起步，穿越浅海珊瑚湾、大陆架温跃层、深渊暗流峡谷、热液黑烟囱与极地冰盖裂隙；在真实控制闭环整定与硬件强化中，一路进化为全海深“奋斗者号”荣耀旗舰。
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Button
+                    type="button"
+                    onClick={() => setCurrentView('LEVEL_SELECT')}
+                    className="h-12 gap-2 rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-400 px-8 text-base font-extrabold text-slate-950 shadow-[0_0_28px_rgba(16,185,129,0.4)] transition hover:brightness-110"
+                  >
+                    进入深海海图选关
+                    <ArrowLeft className="h-5 w-5 rotate-180" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      profile.setShopError(null);
+                      setShopOpen(true);
+                    }}
+                    className="h-12 gap-2 rounded-full border-cyan-400/40 bg-slate-900/70 px-6 text-sm font-semibold text-cyan-100 backdrop-blur-sm hover:bg-slate-800/80 hover:text-white"
+                  >
+                    <Sparkles className="h-4 w-4 text-amber-300" />
+                    干船坞装备库
+                  </Button>
+                </div>
+              </div>
+
+              {/* Live Current Evolving Submersible Showcase */}
+              <div className="lg:col-span-5">
+                <div className="rounded-2xl border border-cyan-400/25 bg-slate-950/75 p-5 shadow-xl backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-cyan-300">当前在役潜航器形态</span>
+                    <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-200">
+                      {currentEvolution.code}
+                    </span>
+                  </div>
+                  <div className="my-3 flex h-[132px] items-center justify-center rounded-xl border border-slate-800 bg-[radial-gradient(circle_at_50%_45%,rgba(14,116,144,0.32),rgba(2,6,23,0.92))]">
+                    <AuvAvatar
+                      controlMode="AUTO"
+                      controllerId={controllerId}
+                      hardwareLevels={hardwareLevels}
+                      animate={true}
+                      className="!h-[104px] !w-[204px]"
+                    />
+                  </div>
+                  <div className="text-base font-bold text-white">{currentEvolution.name}</div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                    {currentEvolution.summary}
+                  </p>
+                  <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-2.5 font-mono text-[11px] text-slate-400">
+                    <span>推力 Lv{hardwareLevels.actuator}</span>
+                    <span>传感 Lv{hardwareLevels.sensor}</span>
+                    <span>航电 Lv{hardwareLevels.avionics}</span>
+                    <span className="text-amber-300">{controlCredits.toLocaleString()} 积分</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Feature Highlight Cards */}
+          <div className="mt-6 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:border-amber-500/40">
               <Gamepad2 className="mb-2.5 h-7 w-7 text-amber-500" />
               <h3 className="font-bold text-foreground">手动舵控体验</h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                开环手动直控推力，直观理解积分惯性、水声纯延时与非最小相位反向初动。
+                开环手动直控推力，在珊瑚礁石与热液裂谷间直观感受积分惯性、水声纯延时与非最小相位反向初动。
               </p>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:border-primary/40">
               <Settings2 className="mb-2.5 h-7 w-7 text-primary" />
               <h3 className="font-bold text-foreground">全栈闭环整定</h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                解锁 P/PI/PD/PID、Lead-Lag 串联校正、测速反馈、前馈与史密斯预估器，支持航行中实时调参。
+                解锁 P/PI/PD/PID、Lead-Lag 串联校正、测速反馈、前馈与史密斯预估器，每次硬件升级直观呈现外型进化。
               </p>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
+            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:border-emerald-500/40">
               <Layers className="mb-2.5 h-7 w-7 text-emerald-500" />
-              <h3 className="font-bold text-foreground">幽灵航迹与诊断</h3>
+              <h3 className="font-bold text-foreground">实装残影与物理诊断</h3>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                与个人最佳幽灵航迹同屏竞速，触壁时即时获得物理归因分析与一键微调重飞。
+                与个人历史最佳记录的真实涂装全息残影同屏竞速，触壁时即时获得物理归因分析与一键微调重飞。
               </p>
             </div>
           </div>
-
-          <Button
-            type="button"
-            onClick={() => setCurrentView('LEVEL_SELECT')}
-            className="h-13 gap-2 rounded-full px-10 text-base font-bold shadow-lg"
-          >
-            进入深海海图选关
-            <ArrowLeft className="h-5 w-5 rotate-180" />
-          </Button>
         </div>
       )}
 

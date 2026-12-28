@@ -25,6 +25,7 @@ import {
 import { useGameStore } from '@/resources/interactive-learning/control-odyssey/store/game-store';
 import { AuvAvatar } from './AuvAvatar';
 import { GameRenderer } from './GameRenderer';
+import { subscribeOdysseyAssetReady } from './odyssey-asset-loader';
 import { appendOdysseyTelemetry, clearOdysseyTelemetry } from './telemetry-bus';
 
 export interface GameCanvasAudioCallbacks {
@@ -87,6 +88,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     currentTier,
     resetToken,
     ghostTrace,
+    ghostAppearance,
   } = useGameStore(
     useShallow((state) => ({
       arenaAssigned: state.arenaAssigned,
@@ -105,6 +107,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       currentTier: state.currentTier,
       resetToken: state.resetToken,
       ghostTrace: state.ghostTrace,
+      ghostAppearance: state.ghostAppearance,
     })),
   );
 
@@ -357,6 +360,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           tierConfig: runtime?.tierConfig ?? null,
           telemetry: runtime?.telemetry.getPoints() ?? [],
           ghostTrace: latestStore.ghostTrace,
+          ghostAppearance: latestStore.ghostAppearance,
+          hardwareLevels: (isArenaAssigned || latestStore.arenaAssigned)
+            ? ARENA_STANDARD_HARDWARE_LEVELS
+            : latestStore.hardwareLevels,
         },
         frameElapsedMs,
       );
@@ -377,11 +384,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
 
     wakeRenderRef.current = scheduleFrame;
+    const unsubscribeAssets = subscribeOdysseyAssetReady(scheduleFrame);
     scheduleFrame();
 
     return () => {
       isDisposed = true;
       wakeRenderRef.current = null;
+      unsubscribeAssets();
       observer?.disconnect();
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
@@ -389,10 +398,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     };
   }, [lockSetpointInput, isArenaAssigned]);
 
-  // Wake renderer whenever store state or ghost trace changes
+  // Wake renderer whenever store state or ghost replay changes
   useEffect(() => {
     wakeRenderRef.current?.();
-  }, [gameState, resetToken, ghostTrace, controlMode]);
+  }, [gameState, resetToken, ghostTrace, ghostAppearance, controlMode]);
 
   const arenaActive = isArenaAssigned || storeArenaAssigned;
   const effectiveHw = arenaActive ? ARENA_STANDARD_HARDWARE_LEVELS : hardwareLevels;

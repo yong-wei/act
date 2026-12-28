@@ -2,6 +2,10 @@
 
 import React, { useMemo, useState } from 'react';
 import { AuvAvatar } from '@/features/control-odyssey/ui/public-api';
+import {
+  SUBMERSIBLE_EVOLUTIONS,
+  resolveSubmersibleEvolution,
+} from '@/features/control-odyssey/ui/odyssey-art-manifest';
 import type {
   BaseControllerId,
   CompensatorKind,
@@ -24,6 +28,14 @@ const HARDWARE_DIMENSIONS: { id: HardwareDimension; label: string }[] = [
 ];
 const HARDWARE_LEVELS = [1, 2, 3, 4, 5] as const;
 
+const EVO_PRESETS: { stage: 1 | 2 | 3 | 4 | 5; hw: ControlHardwareLevels }[] = [
+  { stage: 1, hw: { actuator: 1, sensor: 1, avionics: 1 } },
+  { stage: 2, hw: { actuator: 2, sensor: 2, avionics: 2 } },
+  { stage: 3, hw: { actuator: 3, sensor: 3, avionics: 3 } },
+  { stage: 4, hw: { actuator: 4, sensor: 4, avionics: 4 } },
+  { stage: 5, hw: { actuator: 5, sensor: 5, avionics: 5 } },
+];
+
 export function ShipSandboxClient() {
   const [controlMode, setControlMode] = useState<'MANUAL' | 'AUTO'>('AUTO');
   const [controllerId, setControllerId] = useState<BaseControllerId>('PID');
@@ -40,10 +52,12 @@ export function ShipSandboxClient() {
   const [showEngines, setShowEngines] = useState(true);
   const [showThrusters, setShowThrusters] = useState(true);
   const [hardwareLevels, setHardwareLevels] = useState<ControlHardwareLevels>({
-    actuator: 3,
-    sensor: 3,
+    actuator: 4,
+    sensor: 4,
     avionics: 4,
   });
+
+  const evolution = useMemo(() => resolveSubmersibleEvolution(hardwareLevels), [hardwareLevels]);
 
   const statusText = useMemo(() => {
     const modeLabel = controlMode === 'AUTO' ? '自动闭环' : '手动舵控';
@@ -54,8 +68,9 @@ export function ShipSandboxClient() {
       enableTwoDof && '2-DOF',
       enableSmithPredictor && 'SMITH',
     ].filter(Boolean);
-    return `${modeLabel} · ${controllerId} · ${compLabel}${mods.length ? ` · ${mods.join('+')}` : ''}`;
+    return `${evolution.code} ${evolution.name} · ${modeLabel} · ${controllerId} · ${compLabel}${mods.length ? ` · ${mods.join('+')}` : ''}`;
   }, [
+    evolution,
     controlMode,
     controllerId,
     compensatorKind,
@@ -68,7 +83,7 @@ export function ShipSandboxClient() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1>控制奥德赛 · 深海 AUV 外观与硬件调试实验室</h1>
+        <h1>控制奥德赛 · 中国载人深潜器 5 阶进化调试实验室</h1>
         <p className={styles.status}>{statusText}</p>
       </header>
 
@@ -89,11 +104,35 @@ export function ShipSandboxClient() {
           showPanels={showPanels}
           showEngines={showEngines}
           showThrusters={showThrusters}
+          showStageBadge={true}
           className={styles.shipPreview}
         />
       </section>
 
       <section className={styles.controls}>
+        <div className={styles.group}>
+          <span className={styles.groupLabel}>潜航器 5 阶进化一键预览（Evo 1 – Evo 5）</span>
+          <div className={styles.buttonRow}>
+            {EVO_PRESETS.map((preset) => {
+              const meta = SUBMERSIBLE_EVOLUTIONS[preset.stage - 1];
+              const active = evolution.stage === preset.stage;
+              return (
+                <button
+                  key={preset.stage}
+                  type="button"
+                  className={active ? styles.buttonActive : styles.button}
+                  onClick={() => setHardwareLevels({ ...preset.hw })}
+                >
+                  {meta.code} · {meta.shortName}
+                </button>
+              );
+            })}
+          </div>
+          <p className={styles.levelHint}>
+            {evolution.heritage} — {evolution.summary}
+          </p>
+        </div>
+
         <div className={styles.controlGrid}>
           <div className={styles.controlLeft}>
             <div className={styles.group}>
@@ -199,7 +238,7 @@ export function ShipSandboxClient() {
             </div>
 
             <div className={styles.group}>
-              <span className={styles.groupLabel}>艇体矢量图层</span>
+              <span className={styles.groupLabel}>艇体分层图层</span>
               <div className={styles.buttonRow}>
                 <button
                   type="button"
@@ -213,7 +252,7 @@ export function ShipSandboxClient() {
                   className={showWings ? styles.buttonActive : styles.button}
                   onClick={() => setShowWings((prev) => !prev)}
                 >
-                  水翼/舵翼
+                  水翼/校正鳍
                 </button>
                 <button
                   type="button"
@@ -227,7 +266,7 @@ export function ShipSandboxClient() {
                   className={showPanels ? styles.buttonActive : styles.button}
                   onClick={() => setShowPanels((prev) => !prev)}
                 >
-                  声呐罩/航电背脊
+                  声呐罩/航电与机械臂
                 </button>
                 <button
                   type="button"
@@ -244,7 +283,7 @@ export function ShipSandboxClient() {
             <div className={styles.group}>
               <span className={styles.groupLabel}>深海硬件外观进化（Lv1–5）</span>
               <p className={styles.levelHint}>
-                调节推进执行器、姿态传感器与飞控航电核心等级，实时观察 AUV 艇体细节变化。
+                调节推进执行器、姿态传感器与飞控航电核心等级，观察潜航器从素壳原型进化至奋斗者荣耀旗舰。
               </p>
               <div className={styles.levelGrid}>
                 {HARDWARE_DIMENSIONS.map((dim) => (

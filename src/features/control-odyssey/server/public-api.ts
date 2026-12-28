@@ -25,6 +25,7 @@ export {
 
 export {
   getLevelLeaderboard,
+  getPersonalBestGhostReplay,
   getPersonalBestGhostTrace,
   getTopControlConfigs,
   invalidateLevelLeaderboardCache,
@@ -59,12 +60,14 @@ export type {
   ControlHardwareLevels,
   ControlProfileSnapshot,
   ControllerId,
+  GhostAppearanceSnapshot,
   GhostTraceSample,
   HardwareDimension,
   LeaderboardEntry,
   LegacyMigrationNotice,
   LevelTier,
   OdysseyStructureId,
+  PersonalBestGhostReplay,
   SubmitOdysseyRunInput,
   SubmitOdysseyRunResult,
 } from '../public-api';

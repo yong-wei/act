@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Check, Cpu, Lock, ShoppingBag, Sparkles, Wrench } from 'lucide-react';
 import {
   CONTROL_SHOP_CONFIG,
@@ -20,6 +20,11 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { AuvAvatar } from './AuvAvatar';
+import {
+  ODYSSEY_DRYDOCK_TEXTURE_SRC,
+  SUBMERSIBLE_EVOLUTIONS,
+  resolveSubmersibleEvolution,
+} from './odyssey-art-manifest';
 import type { LegacyMigrationNotice } from './types';
 
 interface ShopDialogProps {
@@ -42,10 +47,8 @@ const CATEGORY_LABELS: Record<'base' | 'compensator' | 'module', string> = {
   module: '复合辅助模块',
 };
 
-function previewPropsForStructure(
-  structure: OdysseyStructureId,
-  hardwareLevels: ControlHardwareLevels,
-): {
+interface HangarPreviewConfig {
+  label: string;
   controllerId: BaseControllerId;
   compensatorKind: CompensatorKind;
   enableFeedforward: boolean;
@@ -53,7 +56,12 @@ function previewPropsForStructure(
   enableSmithPredictor: boolean;
   enableTwoDof: boolean;
   hardwareLevels: ControlHardwareLevels;
-} {
+}
+
+function previewPropsForStructure(
+  structure: OdysseyStructureId,
+  hardwareLevels: ControlHardwareLevels,
+): Omit<HangarPreviewConfig, 'label'> {
   return {
     controllerId:
       structure === 'PI' || structure === 'PD' || structure === 'PID' ? structure : 'P',
@@ -87,6 +95,41 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
   onAcknowledgeLegacyNotice,
 }) => {
   const [activeTab, setActiveTab] = useState<'structures' | 'hardware'>('structures');
+  const [hoveredPreview, setHoveredPreview] = useState<HangarPreviewConfig | null>(null);
+
+  const defaultPreview = useMemo<HangarPreviewConfig>(() => {
+    const bestBase: BaseControllerId = unlockedStructures.includes('PID')
+      ? 'PID'
+      : unlockedStructures.includes('PD')
+        ? 'PD'
+        : unlockedStructures.includes('PI')
+          ? 'PI'
+          : 'P';
+    const bestComp: CompensatorKind = unlockedStructures.includes('LEAD_LAG')
+      ? 'lead_lag'
+      : unlockedStructures.includes('LEAD')
+        ? 'lead'
+        : unlockedStructures.includes('LAG')
+          ? 'lag'
+          : 'none';
+    return {
+      label: '当前干船坞在役构型',
+      controllerId: bestBase,
+      compensatorKind: bestComp,
+      enableFeedforward: unlockedStructures.includes('FF'),
+      enableSpeedFeedback: unlockedStructures.includes('VFB'),
+      enableSmithPredictor: unlockedStructures.includes('SMITH'),
+      enableTwoDof: unlockedStructures.includes('TWO_DOF'),
+      hardwareLevels,
+    };
+  }, [unlockedStructures, hardwareLevels]);
+
+  const activePreview = hoveredPreview ?? defaultPreview;
+  const currentEvo = resolveSubmersibleEvolution(hardwareLevels);
+  const previewEvo = resolveSubmersibleEvolution(activePreview.hardwareLevels);
+  const hwSum = hardwareLevels.actuator + hardwareLevels.sensor + hardwareLevels.avionics;
+  const nextEvo = SUBMERSIBLE_EVOLUTIONS.find((e) => e.stage === currentEvo.stage + 1) ?? null;
+  const upgradesToNextEvo = nextEvo ? Math.max(0, nextEvo.minHardwareSum - hwSum) : 0;
 
   const showRefundBanner = Boolean(
     legacyMigrationNotice && !legacyMigrationNotice.acknowledged && legacyMigrationNotice.refundedCredits > 0,
@@ -101,25 +144,103 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[88vh] max-w-3xl overflow-hidden border border-border bg-card text-foreground">
+      <DialogContent className="max-h-[90vh] max-w-4xl overflow-hidden border border-border bg-card text-foreground">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between gap-3">
             <span className="flex items-center gap-2">
               <ShoppingBag className="h-5 w-5 text-amber-500" />
-              深海潜航装备库
+              深海潜航装备库 · 干船坞
             </span>
             <span className="rounded-full bg-amber-500/15 px-3 py-1 font-mono text-sm font-bold text-amber-600 dark:text-amber-300">
               可用积分 {controlCredits.toLocaleString()}
             </span>
           </DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            结构解锁即开放完整工程整定区间；三大深海硬件强化可突破推力饱和、降低观测噪声与扩展航电槽位。
+            结构解锁即开放完整工程整定区间；强化推进、传感与航电硬件可推动潜航器从素壳原型逐阶进化至“奋斗者·江科荣耀”旗舰。
           </DialogDescription>
         </DialogHeader>
 
+        {/* Deep-Sea Dry-Dock Hangar Live Preview Banner */}
+        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950 p-3.5 text-slate-100 shadow-inner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={ODYSSEY_DRYDOCK_TEXTURE_SRC}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_24%_50%,rgba(14,165,233,0.28),rgba(2,6,23,0.92)_70%)]" />
+
+          <div className="relative z-10 flex flex-col items-center gap-4 sm:flex-row">
+            <div className="flex h-[106px] w-[212px] shrink-0 items-center justify-center rounded-xl border border-cyan-400/20 bg-slate-950/70">
+              <AuvAvatar
+                controlMode="AUTO"
+                controllerId={activePreview.controllerId}
+                compensatorKind={activePreview.compensatorKind}
+                enableFeedforward={activePreview.enableFeedforward}
+                enableSpeedFeedback={activePreview.enableSpeedFeedback}
+                enableSmithPredictor={activePreview.enableSmithPredictor}
+                enableTwoDof={activePreview.enableTwoDof}
+                hardwareLevels={activePreview.hardwareLevels}
+                animate={true}
+                className="!h-[92px] !w-[184px]"
+              />
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-2 text-left">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={cn('rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold', previewEvo.badgeClass)}>
+                  {previewEvo.code}
+                </span>
+                <span className="text-sm font-bold text-white">{previewEvo.name}</span>
+                {previewEvo.stage > currentEvo.stage && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                    <Sparkles className="h-3 w-3" />
+                    进化预览！
+                  </span>
+                )}
+              </div>
+
+              <p className="text-xs text-slate-300">
+                <span className="font-semibold text-cyan-300">{activePreview.label}</span>
+                {' · '}
+                {previewEvo.heritage}
+              </p>
+
+              {/* 5-Stage Evolution Progress Strip */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {SUBMERSIBLE_EVOLUTIONS.map((evo) => {
+                  const reached = currentEvo.stage >= evo.stage;
+                  const previewing = previewEvo.stage === evo.stage;
+                  return (
+                    <span
+                      key={evo.stage}
+                      className={cn(
+                        'rounded-md border px-2 py-0.5 font-mono text-[10px] transition',
+                        previewing
+                          ? 'border-cyan-400 bg-cyan-500/25 font-bold text-cyan-100'
+                          : reached
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                            : 'border-slate-700 bg-slate-900/70 text-slate-500',
+                      )}
+                    >
+                      {evo.code} {evo.shortName}
+                    </span>
+                  );
+                })}
+              </div>
+
+              <div className="text-[11px] text-slate-400">
+                {nextEvo
+                  ? `硬件总等级 ${hwSum}/15 · 再强化 ${upgradesToNextEvo} 级硬件即可进化为「${nextEvo.name}」`
+                  : '硬件总等级 15/15 · 已达成最高全海深旗舰进化形态！'}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Legacy Migration Full-Refund Notice Banner */}
         {showRefundBanner && legacyMigrationNotice && (
-          <div className="rounded-xl border border-emerald-500/50 bg-emerald-500/10 p-3.5 text-xs">
+          <div className="rounded-xl border border-emerald-500/50 bg-emerald-500/10 p-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-300">
                 <Sparkles className="h-4 w-4" />
@@ -136,7 +257,7 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                 已知晓并关闭提示
               </Button>
             </div>
-            <p className="mt-1.5 text-muted-foreground">
+            <p className="mt-1 text-muted-foreground">
               新版已将所有控制结构升级为“一次解锁即满能力”，您此前在旧版控制器等级上投入的全部积分已全额返还至账户
               {refundBreakdownText ? `（明细：${refundBreakdownText}）` : ''}，可用于解锁新校正网络或强化三大深海硬件。
             </p>
@@ -153,7 +274,10 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
         <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/40 p-1">
           <button
             type="button"
-            onClick={() => setActiveTab('structures')}
+            onClick={() => {
+              setActiveTab('structures');
+              setHoveredPreview(null);
+            }}
             className={cn(
               'flex items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition',
               activeTab === 'structures'
@@ -166,7 +290,10 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('hardware')}
+            onClick={() => {
+              setActiveTab('hardware');
+              setHoveredPreview(null);
+            }}
             className={cn(
               'flex items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold transition',
               activeTab === 'hardware'
@@ -175,12 +302,15 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
             )}
           >
             <Wrench className="h-4 w-4" />
-            深海硬件强化（Lv1–5）
+            深海硬件强化（Lv1–5 · 推动外观进化）
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="max-h-[54vh] space-y-4 overflow-y-auto pr-1">
+        <div
+          className="max-h-[42vh] space-y-4 overflow-y-auto pr-1"
+          onMouseLeave={() => setHoveredPreview(null)}
+        >
           {activeTab === 'structures' ? (
             (['base', 'compensator', 'module'] as const).map((cat) => {
               const items = CONTROL_SHOP_CONFIG.items.filter((i) => i.category === cat);
@@ -200,6 +330,12 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                       return (
                         <div
                           key={item.id}
+                          onMouseEnter={() =>
+                            setHoveredPreview({
+                              label: `预览装配：${item.label}`,
+                              ...preview,
+                            })
+                          }
                           className={cn(
                             'group flex flex-col justify-between gap-3 rounded-xl border p-3.5 transition',
                             unlocked
@@ -237,7 +373,7 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                                 enableTwoDof={preview.enableTwoDof}
                                 hardwareLevels={preview.hardwareLevels}
                                 animate={false}
-                                className="!h-[48px] !w-[84px]"
+                                className="!h-[48px] !w-[88px]"
                               />
                             </div>
                           </div>
@@ -282,6 +418,7 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                 const currentSpecs = getHardwareSpecs(hardwareLevels, undefined, 'silver');
                 const nextHw = { ...hardwareLevels, [rule.dimension]: nextLevel };
                 const nextSpecs = getHardwareSpecs(nextHw, undefined, 'silver');
+                const nextStage = resolveSubmersibleEvolution(nextHw);
 
                 const specSummary =
                   rule.dimension === 'actuator'
@@ -293,7 +430,16 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                 return (
                   <div
                     key={rule.dimension}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background/60 p-4 sm:flex-row sm:items-center"
+                    onMouseEnter={() =>
+                      setHoveredPreview({
+                        ...defaultPreview,
+                        label: isMax
+                          ? `${rule.label} 已满级`
+                          : `预览强化：${rule.label} Lv${level} → Lv${nextLevel}`,
+                        hardwareLevels: nextHw,
+                      })
+                    }
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background/60 p-4 transition hover:border-primary/40 sm:flex-row sm:items-center"
                   >
                     <div className="flex items-center gap-4">
                       <div className="shrink-0 rounded-xl bg-slate-950/90 p-1.5">
@@ -302,15 +448,20 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                           controllerId="PID"
                           hardwareLevels={nextHw}
                           animate={false}
-                          className="!h-[54px] !w-[96px]"
+                          className="!h-[54px] !w-[100px]"
                         />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-bold text-foreground">{rule.label}</span>
                           <span className="rounded-full bg-primary/15 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
                             Lv {level} / {HARDWARE_MAX_LEVEL}
                           </span>
+                          {!isMax && nextStage.stage > currentEvo.stage && (
+                            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                              升级后进化 → {nextStage.shortName}
+                            </span>
+                          )}
                         </div>
                         <p className="mt-1 text-xs text-muted-foreground">{rule.subtitle}</p>
                         <p className="mt-1 font-mono text-[11px] text-cyan-600 dark:text-cyan-300">

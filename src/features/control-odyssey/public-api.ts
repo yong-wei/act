@@ -32,6 +32,7 @@ export type {
 import type {
   BaseControllerId,
   CompensatorConfig,
+  CompensatorKind,
   ControlHardwareLevels,
   ControllerId,
   LevelTier,
@@ -104,6 +105,22 @@ export interface GhostTraceSample {
   y: number;
   r?: number;
   time?: number;
+}
+
+export interface GhostAppearanceSnapshot {
+  controlMode: 'MANUAL' | 'AUTO';
+  controllerId: BaseControllerId;
+  compensatorKind: CompensatorKind;
+  enableFeedforward: boolean;
+  enableSpeedFeedback: boolean;
+  enableSmithPredictor: boolean;
+  enableTwoDof: boolean;
+  hardwareLevels: ControlHardwareLevels;
+}
+
+export interface PersonalBestGhostReplay {
+  samples: GhostTraceSample[];
+  appearance: GhostAppearanceSnapshot | null;
 }
 
 export interface ControlAiHistory {
