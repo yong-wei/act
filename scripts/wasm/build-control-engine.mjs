@@ -56,6 +56,7 @@ const wasmExports = buildMode === 'analysis'
     ? [
         'compute_rl_training',
         'compute_simulation_step',
+        'replay_odyssey_run',
         'compute_virtual_simulation_step',
         'VesselSimulationSession',
       ]
@@ -64,6 +65,7 @@ const wasmExports = buildMode === 'analysis'
         'compute_nonlinear_analysis',
         'compute_rl_training',
         'compute_simulation_step',
+        'replay_odyssey_run',
         'compute_virtual_simulation_step',
         'VesselSimulationSession',
       ];
@@ -467,6 +469,7 @@ function verifySealedIdentity() {
     requiredWasmExports.push(
       'compute_rl_training',
       'compute_simulation_step',
+      'replay_odyssey_run',
       'compute_virtual_simulation_step',
       'vesselsimulationsession_new',
     );

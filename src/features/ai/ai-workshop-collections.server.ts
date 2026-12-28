@@ -267,9 +267,33 @@ function simulationRunItem(run: {
   resourceId: string | null;
   summary: unknown;
   completedAt: Date | null;
+  controlOdysseyRun?: {
+    odysseyRunId?: string;
+    score?: number | null;
+    completedAt?: Date | null;
+    controllerSummary?: unknown;
+  } | null;
 }): AiExperimentItem {
-  const isControlWorkbench = run.sourceRefId.startsWith('control-workbench:');
+  const summaryRecord = run.summary && typeof run.summary === 'object' && !Array.isArray(run.summary)
+    ? run.summary as Record<string, unknown>
+    : {};
   const metrics = summaryMetrics(run.summary);
+  if (run.sourceDomain === 'control-odyssey' || run.runKind === 'control-odyssey') {
+    const odyssey = run.controlOdysseyRun;
+    return {
+      id: `simulation-run:${run.id}`,
+      title: '控制奥德赛演练',
+      type: 'ODYSSEY_RUN',
+      score: finiteScore(odyssey?.score) ?? finiteScore(summaryRecord.score) ?? finiteScore(metrics.score),
+      createdAt: (odyssey?.completedAt ?? run.completedAt ?? new Date(0)).toISOString(),
+      sourceLabel: '控制奥德赛',
+      resultAuthority: (odyssey?.completedAt ?? run.completedAt) ? 'official' : 'preview',
+      sourceKind: 'simulation_run',
+      navigation: { href: '/interactive-learning/control-odyssey', label: '回到控制奥德赛' },
+      parameters: pidParameters(odyssey?.controllerSummary ?? summaryRecord.controllerSummary ?? metrics),
+    };
+  }
+  const isControlWorkbench = run.sourceRefId.startsWith('control-workbench:');
   const navigation = isControlWorkbench
     ? { href: '/interactive-learning/control-workbench', label: '回到控制工作台' }
     : registeredResourceNavigation(run.resourceId);
@@ -291,21 +315,17 @@ function simulationRunItem(run: {
   };
 }
 
-/** 兼容日志的来源类型由 controlMode 与奥德赛桥接决定，不再统一标 PID（Issue #1912）。 */
+/** 兼容日志的来源类型由 controlMode 与历史 runId 决定，不再统一标 PID（Issue #1912）。 */
 function simulationLogItem(log: {
   id: string;
   controlMode: string;
   inputParams: unknown;
   score: number | null;
   isEthicalViolation: boolean;
-  odysseyRunId: string | null;
-  odysseyCompletedAt: Date | null;
   createdAt: Date;
 }, resolvedOdysseyRunId: string | null): AiExperimentItem {
   const mode = String(log.controlMode ?? '').trim();
-  // 旧版日志可能只在 inputParams.runId 携带奥德赛身份（Codex R1 review）：
-  // 以外层解析出的身份为准投影类型、来源与导航。
-  const isOdyssey = Boolean(log.odysseyRunId ?? resolvedOdysseyRunId);
+  const isOdyssey = Boolean(resolvedOdysseyRunId);
   const type: AiExperimentSourceType = log.isEthicalViolation
     ? 'ETHICS_SANDBOX'
     : isOdyssey
@@ -327,7 +347,7 @@ function simulationLogItem(log: {
     score: typeof log.score === 'number' && Number.isFinite(log.score) ? log.score : null,
     createdAt: log.createdAt.toISOString(),
     sourceLabel: isOdyssey ? '控制奥德赛' : '仿真训练',
-    resultAuthority: log.odysseyCompletedAt ? 'official' : 'preview',
+    resultAuthority: 'preview',
     sourceKind: 'simulation_log',
     navigation: isOdyssey
       ? { href: '/interactive-learning/control-odyssey', label: '回到控制奥德赛' }
@@ -357,10 +377,12 @@ async function readExperimentCollection(
     // arena_preview 与 agent_experiment 等其余 runKind 不得混入实验档案。
     const runWhere = {
       ownerUserId: userId,
-      runKind: 'scene_simulation',
-      sourceDomain: 'simulation_scene',
       status: 'completed',
       completedAt: { not: null } as const,
+      OR: [
+        { runKind: 'scene_simulation', sourceDomain: 'simulation_scene' },
+        { runKind: 'control-odyssey', sourceDomain: 'control-odyssey' },
+      ],
     };
     const [runs, runTotal, simulations, simulationTotal, arenaSubmissions, arenaTotal] = await Promise.all([
       db.simulationRun.findMany({
@@ -370,6 +392,11 @@ async function readExperimentCollection(
         select: {
           id: true, runKind: true, sourceDomain: true, sourceRefId: true,
           resourceId: true, summary: true, completedAt: true,
+          controlOdysseyRun: {
+            select: {
+              odysseyRunId: true, score: true, completedAt: true, controllerSummary: true,
+            },
+          },
         },
       }),
       db.simulationRun.count({ where: runWhere }),
@@ -379,7 +406,7 @@ async function readExperimentCollection(
         take: COLLECTION_ITEM_LIMIT,
         select: {
           id: true, controlMode: true, inputParams: true, score: true,
-          isEthicalViolation: true, odysseyRunId: true, odysseyCompletedAt: true, createdAt: true,
+          isEthicalViolation: true, createdAt: true,
         },
       }),
       db.simulationLog.count({ where: { userId } }),
@@ -437,11 +464,11 @@ async function readExperimentCollection(
       claim(`simulation-run:${run.id}`, simulationRunItem(run));
     }
     for (const log of simulations) {
-      const odysseyRunId = log.odysseyRunId ?? readLegacyRunId(log.inputParams);
+      const odysseyRunId = readLegacyRunId(log.inputParams);
       const identity = odysseyRunId ? resolveOdysseyIdentity(odysseyRunId) : `simulation:${log.id}`;
       if (claimedIdentities.has(identity)) {
         mergeIntoRepresentative(identity, {
-          official: Boolean(log.odysseyCompletedAt),
+          official: false,
           score: typeof log.score === 'number' && Number.isFinite(log.score) ? log.score : null,
           sourceLabel: '控制奥德赛',
           navigation: odysseyRunId
@@ -498,11 +525,14 @@ async function readExperimentCollection(
 
 /** PID 参数白名单投影：只暴露 kp/ki/kd 有限数值，不序列化原始载荷。 */
 function pidParameters(inputParams: unknown): Record<string, number> | undefined {
-  if (!inputParams || typeof inputParams !== 'object') return undefined;
+  if (!inputParams || typeof inputParams !== 'object' || Array.isArray(inputParams)) return undefined;
   const source = inputParams as Record<string, unknown>;
+  const nested = source.pidParams && typeof source.pidParams === 'object' && !Array.isArray(source.pidParams)
+    ? source.pidParams as Record<string, unknown>
+    : {};
   const allowed: Record<string, number> = {};
   for (const key of ['kp', 'ki', 'kd'] as const) {
-    const value = source[key];
+    const value = nested[key] ?? source[key];
     if (typeof value === 'number' && Number.isFinite(value)) allowed[key] = value;
   }
   return Object.keys(allowed).length > 0 ? allowed : undefined;

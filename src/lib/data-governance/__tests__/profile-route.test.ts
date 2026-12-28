@@ -566,8 +566,6 @@ describe('GET /api/user/profile', () => {
         score: 89,
         duration: 1200,
         isEthicalViolation: false,
-        odysseyRunId: null,
-        odysseyCompletedAt: null,
       },
     ]);
 

@@ -1,5 +1,10 @@
 import type { ControlAnalysisRequest, ControlAnalysisResult } from '@/resources/control-system/analysis/types';
-import type { RustSimulationRequest, RustSimulationResult } from '@/resources/interactive-learning/control-odyssey/engine/rust-runtime-adapter';
+import type {
+  OdysseyBatchReplayRequest,
+  OdysseyBatchReplayResult,
+  RustSimulationRequest,
+  RustSimulationResult,
+} from './odyssey-types';
 
 import {
   assertFiniteTree,
@@ -80,6 +85,12 @@ export function createControlOdysseyReplayStep(): (request: RustSimulationReques
     assertFiniteTree(result, 'computeSimulationStep');
     return result;
   };
+}
+
+export function replayControlOdysseyRunServer(
+  request: OdysseyBatchReplayRequest,
+): OdysseyBatchReplayResult {
+  return parseWasmJson<OdysseyBatchReplayResult>('replay_odyssey_run', request, 'replayOdysseyRun');
 }
 
 export function computeVirtualSimulationServerStep<TResult>(request: unknown): TResult {

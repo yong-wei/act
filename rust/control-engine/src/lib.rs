@@ -74,6 +74,13 @@ pub fn compute_simulation_step(request_json: &str) -> Result<String, JsValue> {
 
 #[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
 #[wasm_bindgen]
+pub fn replay_odyssey_run(request_json: &str) -> Result<String, JsValue> {
+    control_odyssey_runtime::replay_odyssey_run_json(request_json)
+        .map_err(|error| JsValue::from_str(&error))
+}
+
+#[cfg(any(not(target_arch = "wasm32"), feature = "full-wasm", feature = "browser-simulation"))]
+#[wasm_bindgen]
 pub fn compute_virtual_simulation_step(request_json: &str) -> Result<String, JsValue> {
     virtual_simulation_runtime::compute_virtual_simulation_step_json(request_json)
         .map_err(|error| JsValue::from_str(&error))

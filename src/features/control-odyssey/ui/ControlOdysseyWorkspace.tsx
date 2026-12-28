@@ -1,0 +1,790 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { ArrowLeft, Compass, Gamepad2, Layers, Settings2 } from 'lucide-react';
+import {
+  CONTROL_ODYSSEY_LEVELS,
+  calculateOdysseyScore,
+  getLevelConfigById,
+  getTierConfig,
+  resolveLevelUnlock,
+} from '@/features/control-odyssey/domain/public-api';
+import { preloadBrowserControlEngine } from '@/lib/control-engine/client';
+import type { LevelTier } from '@/lib/control-engine/odyssey-types';
+import { useOptionalGlobalAI } from '@/components/providers/global-ai-provider';
+import { useGameStore } from '@/resources/interactive-learning/control-odyssey/store/game-store';
+import { Button } from '@/components/ui/button';
+import { useOdysseyAudio } from '../hooks/useOdysseyAudio';
+import { useOdysseyKeyboard } from '../hooks/useOdysseyKeyboard';
+import { useOdysseyProfile } from '../hooks/useOdysseyProfile';
+import { useOdysseySync } from '../hooks/useOdysseySync';
+import { LiveTuningDrawer } from './LiveTuningDrawer';
+import { MissionBriefingView } from './MissionBriefingView';
+import { ResultModal } from './ResultModal';
+import { SeaChartLevelSelector } from './SeaChartLevelSelector';
+import { ShopDialog } from './ShopDialog';
+import { StageViewportView } from './StageViewportView';
+import type {
+  AiAdviceRequestPayload,
+  AiAdviceResponsePayload,
+  AiRecommendedParams,
+  ControlConfigSnapshot,
+  LeaderboardEntry,
+  OdysseyViewState,
+  OdysseyWorkspaceActions,
+} from './types';
+
+export interface ControlOdysseyWorkspaceProps {
+  initialLevelId?: string;
+  showEducation?: boolean;
+  arenaTaskId?: string;
+  assignedArenaLevelId?: string;
+  publicationId?: string;
+  hasArenaPathContext: boolean;
+  completeArenaPath: (submissionId: string) => Promise<boolean>;
+  actions: OdysseyWorkspaceActions;
+}
+
+const AI_ASSIST_COST = 20;
+const TIER_ORDER: LevelTier[] = ['bronze', 'silver', 'gold'];
+
+const TIER_LABELS: Record<LevelTier, string> = {
+  bronze: '青铜',
+  silver: '白银',
+  gold: '黄金',
+};
+
+export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = ({
+  initialLevelId = 'level-1',
+  showEducation = true,
+  arenaTaskId,
+  assignedArenaLevelId,
+  publicationId,
+  hasArenaPathContext,
+  completeArenaPath,
+  actions,
+}) => {
+  const isArenaAssignedSession = Boolean(assignedArenaLevelId);
+  const initialView: OdysseyViewState = isArenaAssignedSession
+    ? 'MODE_SELECT'
+    : showEducation
+      ? 'INTRO'
+      : 'LEVEL_SELECT';
+
+  const {
+    gameState,
+    setGameState,
+    setArenaAssigned,
+    resetGame,
+    metrics,
+    controlMode,
+    setControlMode,
+    setCurrentLevelId,
+    currentTier,
+    setCurrentTier,
+    controllerId,
+    unlockedStructures,
+    hardwareLevels,
+    difficultyScale,
+    setDifficultyScale,
+    controlCredits,
+    setControlCredits,
+    runId,
+    liveTuningOpen,
+    setLiveTuningOpen,
+    setGhostTrace,
+    applySanitizedConfig,
+    lastCollisionDiagnosis,
+  } = useGameStore(
+    useShallow((state) => ({
+      gameState: state.gameState,
+      setGameState: state.setGameState,
+      setArenaAssigned: state.setArenaAssigned,
+      resetGame: state.resetGame,
+      metrics: state.metrics,
+      controlMode: state.controlMode,
+      setControlMode: state.setControlMode,
+      setCurrentLevelId: state.setCurrentLevelId,
+      currentTier: state.currentTier,
+      setCurrentTier: state.setCurrentTier,
+      controllerId: state.controllerId,
+      unlockedStructures: state.unlockedStructures,
+      hardwareLevels: state.hardwareLevels,
+      difficultyScale: state.difficultyScale,
+      setDifficultyScale: state.setDifficultyScale,
+      controlCredits: state.controlCredits,
+      setControlCredits: state.setControlCredits,
+      runId: state.runId,
+      liveTuningOpen: state.liveTuningOpen,
+      setLiveTuningOpen: state.setLiveTuningOpen,
+      setGhostTrace: state.setGhostTrace,
+      applySanitizedConfig: state.applySanitizedConfig,
+      lastCollisionDiagnosis: state.lastCollisionDiagnosis,
+    })),
+  );
+
+  const [currentView, setCurrentView] = useState<OdysseyViewState>(initialView);
+  const [selectedLevelId, setSelectedLevelId] = useState<string>(
+    assignedArenaLevelId ?? initialLevelId,
+  );
+  const [shopOpen, setShopOpen] = useState(false);
+  const [detailsState, setDetailsState] = useState({ runId: '', visible: false });
+  const [leaderboardData, setLeaderboardData] = useState<LeaderboardEntry[]>([]);
+  const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(false);
+  const [topConfigs, setTopConfigs] = useState<ControlConfigSnapshot[]>([]);
+  const [aiStatusByLevel, setAiStatusByLevel] = useState<
+    Record<
+      string,
+      {
+        configError: string | null;
+        resultError: string | null;
+        loadingContext: 'config' | 'result' | null;
+      }
+    >
+  >({});
+  const [aiHistoryByLevel, setAiHistoryByLevel] = useState<
+    Record<string, { content: string; updatedAt: string; recommendedParams?: AiRecommendedParams | null }>
+  >({});
+
+  const profile = useOdysseyProfile(actions);
+  const audio = useOdysseyAudio();
+
+  // Keep store currentLevelId synced with selectedLevelId
+  useEffect(() => {
+    setCurrentLevelId(selectedLevelId);
+  }, [selectedLevelId, setCurrentLevelId]);
+
+  // Sync Arena assignment mode into store and restore profile constraints on exit
+  useEffect(() => {
+    setArenaAssigned(isArenaAssignedSession);
+    return () => {
+      setArenaAssigned(false);
+    };
+  }, [isArenaAssignedSession, setArenaAssigned]);
+
+  // Enforce Arena session constraints (AUTO locked, difficulty 1.0)
+  useEffect(() => {
+    if (!isArenaAssignedSession) return;
+    if (controlMode !== 'AUTO') setControlMode('AUTO');
+    if (Math.abs(difficultyScale - 1) > 1e-6) setDifficultyScale(1);
+  }, [isArenaAssignedSession, controlMode, difficultyScale, setControlMode, setDifficultyScale]);
+
+  // Preload simulation kernel when entering INTRO or LEVEL_SELECT
+  useEffect(() => {
+    if (currentView === 'INTRO' || currentView === 'LEVEL_SELECT' || currentView === 'MODE_SELECT') {
+      void preloadBrowserControlEngine().catch(() => undefined);
+    }
+  }, [currentView]);
+
+  const levelsWithUnlock = useMemo(
+    () =>
+      CONTROL_ODYSSEY_LEVELS.map((level) => ({
+        ...level,
+        unlocked: resolveLevelUnlock(level.id, profile.personalBestScores)
+          || Boolean(profile.tierProgress[level.id]),
+      })),
+    [profile.personalBestScores, profile.tierProgress],
+  );
+
+  const selectedLevel = useMemo(
+    () => levelsWithUnlock.find((l) => l.id === selectedLevelId) ?? getLevelConfigById(selectedLevelId),
+    [levelsWithUnlock, selectedLevelId],
+  );
+
+  // Clamp selected tier to unlocked tier unless Arena assigned
+  const highestTier = profile.tierProgress[selectedLevelId] ?? 'bronze';
+  const effectiveTier = isArenaAssignedSession
+    ? currentTier
+    : TIER_ORDER.indexOf(currentTier) <= TIER_ORDER.indexOf(highestTier)
+      ? currentTier
+      : highestTier;
+
+  useEffect(() => {
+    if (!isArenaAssignedSession && effectiveTier !== currentTier) {
+      setCurrentTier(effectiveTier);
+    }
+  }, [isArenaAssignedSession, effectiveTier, currentTier, setCurrentTier]);
+
+  const refreshTopConfigs = useCallback(
+    async (levelId: string) => {
+      try {
+        const configs = await actions.getTopControlConfigs(levelId);
+        setTopConfigs(configs);
+        return configs;
+      } catch {
+        setTopConfigs([]);
+        return [];
+      }
+    },
+    [actions],
+  );
+
+  const refreshGhostTrace = useCallback(
+    async (levelId: string, tier: LevelTier) => {
+      try {
+        const trace = await actions.getPersonalBestGhostTrace(levelId, tier);
+        setGhostTrace(trace);
+      } catch {
+        setGhostTrace(null);
+      }
+    },
+    [actions, setGhostTrace],
+  );
+
+  useEffect(() => {
+    if (!selectedLevelId) return;
+    void refreshTopConfigs(selectedLevelId);
+  }, [selectedLevelId, refreshTopConfigs]);
+
+  useEffect(() => {
+    if (!selectedLevelId) return;
+    let cancelled = false;
+    void actions
+      .getControlAiHistory(selectedLevelId)
+      .then((history) => {
+        if (cancelled) return;
+        if (!history) {
+          setAiHistoryByLevel((prev) => {
+            const next = { ...prev };
+            delete next[selectedLevelId];
+            return next;
+          });
+        } else {
+          setAiHistoryByLevel((prev) => ({
+            ...prev,
+            [selectedLevelId]: history,
+          }));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedLevelId, actions]);
+
+  const fetchLeaderboard = useCallback(
+    async (levelId: string) => {
+      setIsLoadingLeaderboard(true);
+      try {
+        const data = await actions.getLevelLeaderboard(levelId);
+        setLeaderboardData(data);
+      } catch {
+        setLeaderboardData([]);
+      } finally {
+        setIsLoadingLeaderboard(false);
+      }
+    },
+    [actions],
+  );
+
+  useEffect(() => {
+    if (currentView === 'LEVEL_SELECT') {
+      void fetchLeaderboard(selectedLevelId);
+    }
+  }, [currentView, selectedLevelId, fetchLeaderboard]);
+
+  const sync = useOdysseySync({
+    selectedLevelId,
+    currentTier: effectiveTier,
+    arenaTaskId,
+    publicationId,
+    hasArenaPathContext,
+    completeArenaPath,
+    personalBestScores: profile.personalBestScores,
+    submitGameScore: actions.submitGameScore,
+    refreshProfile: profile.refreshProfile,
+    refreshTopConfigs,
+    refreshGhostTrace,
+  });
+
+  // React Doctor regression-protected details visibility
+  const showDetails = detailsState.runId === runId && detailsState.visible;
+  const toggleDetails = useCallback(() => {
+    setDetailsState((prev) => ({
+      runId,
+      visible: prev.runId === runId ? !prev.visible : true,
+    }));
+  }, [runId]);
+
+  const startMission = useCallback(
+    (levelIdOverride?: string) => {
+      const targetLevel = levelIdOverride ?? selectedLevelId;
+      const targetHighest = profile.tierProgress[targetLevel] ?? 'bronze';
+      const targetTier = isArenaAssignedSession
+        ? currentTier
+        : TIER_ORDER.indexOf(currentTier) <= TIER_ORDER.indexOf(targetHighest)
+          ? currentTier
+          : targetHighest;
+
+      const tierConfig = getTierConfig(targetLevel, targetTier);
+      setCurrentLevelId(targetLevel);
+      setCurrentTier(targetTier);
+      setLiveTuningOpen(false);
+      resetGame(tierConfig.distance);
+      setGameState('RUNNING');
+      setCurrentView('GAME');
+      audio.playLaunch();
+      void refreshGhostTrace(targetLevel, targetTier);
+    },
+    [
+      selectedLevelId,
+      profile.tierProgress,
+      isArenaAssignedSession,
+      currentTier,
+      setCurrentLevelId,
+      setCurrentTier,
+      setLiveTuningOpen,
+      resetGame,
+      setGameState,
+      audio,
+      refreshGhostTrace,
+    ],
+  );
+
+  const instantRestart = useCallback(() => {
+    const tierConfig = getTierConfig(selectedLevelId, effectiveTier);
+    resetGame(tierConfig.distance);
+    setGameState('RUNNING');
+    audio.playLaunch();
+  }, [selectedLevelId, effectiveTier, resetGame, setGameState, audio]);
+
+  const togglePause = useCallback(() => {
+    if (gameState === 'RUNNING') setGameState('PAUSED');
+    else if (gameState === 'PAUSED') setGameState('RUNNING');
+  }, [gameState, setGameState]);
+
+  const startOrResume = useCallback(() => {
+    if (gameState === 'IDLE') {
+      setGameState('RUNNING');
+      audio.playLaunch();
+    } else if (gameState === 'PAUSED') {
+      setGameState('RUNNING');
+    }
+  }, [gameState, setGameState, audio]);
+
+  const keyboard = useOdysseyKeyboard({
+    enabled: currentView === 'GAME',
+    gameState,
+    modalOpen: shopOpen,
+    onStart: startOrResume,
+    onTogglePause: togglePause,
+    onRestart: instantRestart,
+    onToggleLiveTuning: () => setLiveTuningOpen(!liveTuningOpen),
+  });
+
+  // Global AI optional synchronization (desensitized, zero internal IDs)
+  const ai = useOptionalGlobalAI();
+  const updateAiContext = ai?.updatePageContext;
+  const clearAiContext = ai?.clearDynamicPageContext;
+  const tierLabel = TIER_LABELS[effectiveTier] ?? effectiveTier;
+  const odysseyUrl = arenaTaskId
+    ? `/interactive-learning/control-odyssey?arenaTask=${encodeURIComponent(arenaTaskId)}`
+    : '/interactive-learning/control-odyssey';
+
+  useEffect(() => {
+    if (!updateAiContext) return;
+    const levelTitle = selectedLevel.name;
+    updateAiContext({
+      courseId: 'interactive',
+      courseTitle: '控制奥德赛',
+      pageType: 'practice',
+      stepId: '/interactive-learning/control-odyssey',
+      url: odysseyUrl,
+      topic: `${levelTitle}（${tierLabel} · ${controlMode === 'AUTO' ? controllerId : '手动舵控'}）`,
+      learningObjectives: selectedLevel.description ? [selectedLevel.description] : [],
+      knowledgeType: 'C',
+      quickQuestions: [
+        {
+          label: '当前海区怎么调参？',
+          question: `在“${levelTitle}（${tierLabel}）”中，我使用 ${controllerId} 控制器，应如何权衡超调与调节时间？`,
+        },
+        {
+          label: '暗流与延时怎么抑制？',
+          question: '当深海航道出现暗流扰动或纯延时滞后时，测速反馈、前馈、串联校正与史密斯预估分别起什么作用？',
+        },
+      ],
+      assistantEntryPoint: null,
+      systemPromptExtension: `控制奥德赛当前状态：海域关卡=${levelTitle}，难度=${tierLabel}，模式=${controlMode}，控制器=${controllerId}。请提供启发式调参思路，不要直接给出唯一答案数值。`,
+    });
+  }, [
+    controlMode,
+    controllerId,
+    odysseyUrl,
+    selectedLevel.description,
+    selectedLevel.name,
+    tierLabel,
+    updateAiContext,
+  ]);
+
+  useEffect(() => () => {
+    clearAiContext?.();
+  }, [clearAiContext]);
+
+  const applyRecommendedParams = useCallback(
+    (params: AiRecommendedParams) => {
+      applySanitizedConfig({
+        controlMode: 'AUTO',
+        controllerId: params.controllerId,
+        pidParams: {
+          ...(params.pidParams ?? {}),
+          ...(params.kp !== undefined ? { kp: params.kp } : {}),
+          ...(params.ki !== undefined ? { ki: params.ki } : {}),
+          ...(params.kd !== undefined ? { kd: params.kd } : {}),
+          ...(params.derivativeTau !== undefined ? { derivativeTau: params.derivativeTau } : {}),
+        },
+        extraParams: {
+          ...(params.extraParams ?? {}),
+          ...(params.speedFeedbackTau !== undefined ? { speedFeedbackTau: params.speedFeedbackTau } : {}),
+          ...(params.speedFeedbackGain !== undefined ? { speedFeedbackGain: params.speedFeedbackGain } : {}),
+          ...(params.feedforwardGain !== undefined ? { feedforwardGain: params.feedforwardGain } : {}),
+          ...(params.smithDelay !== undefined ? { smithDelay: params.smithDelay } : {}),
+        },
+        ...(params.compensator ? { compensator: params.compensator } : {}),
+        ...(params.twoDof ? { twoDof: params.twoDof } : {}),
+        ...(params.enableSpeedFeedback !== undefined ? { enableSpeedFeedback: params.enableSpeedFeedback } : {}),
+        ...(params.enableFeedforward !== undefined ? { enableFeedforward: params.enableFeedforward } : {}),
+        ...(params.enableSmithPredictor !== undefined ? { enableSmithPredictor: params.enableSmithPredictor } : {}),
+      });
+    },
+    [applySanitizedConfig],
+  );
+
+  const requestAiAdvice = useCallback(
+    async (contextType: 'config' | 'result') => {
+      const updateStatus = (
+        patch: Partial<{ configError: string | null; resultError: string | null; loadingContext: 'config' | 'result' | null }>,
+      ) => {
+        setAiStatusByLevel((prev) => ({
+          ...prev,
+          [selectedLevelId]: {
+            ...(prev[selectedLevelId] ?? { configError: null, resultError: null, loadingContext: null }),
+            ...patch,
+          },
+        }));
+      };
+
+      if (controlCredits < AI_ASSIST_COST) {
+        updateStatus(
+          contextType === 'config'
+            ? { configError: '积分不足，请先通过潜航闯关获取积分。' }
+            : { resultError: '积分不足，请先通过潜航闯关获取积分。' },
+        );
+        return;
+      }
+
+      updateStatus({
+        loadingContext: contextType,
+        ...(contextType === 'config' ? { configError: null } : { resultError: null }),
+      });
+
+      try {
+        const payload: AiAdviceRequestPayload = {
+          levelId: selectedLevelId,
+          tier: effectiveTier,
+          contextType,
+          ...(contextType === 'result' ? { metrics } : {}),
+          ...(contextType === 'result' && lastCollisionDiagnosis
+            ? {
+                collisionSummary: {
+                  causeCode: lastCollisionDiagnosis.causeCode,
+                  title: lastCollisionDiagnosis.title,
+                  explanation: lastCollisionDiagnosis.explanation,
+                  worldX: lastCollisionDiagnosis.worldX,
+                  edge: lastCollisionDiagnosis.edge,
+                },
+              }
+            : {}),
+        };
+
+        const response = await fetch('/api/control-odyssey/ai-advice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = (await response.json().catch(() => ({}))) as Partial<AiAdviceResponsePayload> & {
+          error?: string;
+          message?: string;
+        };
+
+        if (!response.ok || !data.content) {
+          throw new Error(data.message || data.error || 'AI 顾问暂时无法响应，请稍后重试。');
+        }
+
+        if (typeof data.credits === 'number') {
+          setControlCredits(data.credits);
+        }
+        setAiHistoryByLevel((prev) => ({
+          ...prev,
+          [selectedLevelId]: {
+            content: data.content!,
+            updatedAt: data.updatedAt ?? new Date().toISOString(),
+            recommendedParams: data.recommendedParams ?? null,
+          },
+        }));
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'AI 请求失败，请稍后重试。';
+        updateStatus(contextType === 'config' ? { configError: msg } : { resultError: msg });
+      } finally {
+        updateStatus({ loadingContext: null });
+      }
+    },
+    [selectedLevelId, effectiveTier, controlCredits, metrics, lastCollisionDiagnosis, setControlCredits],
+  );
+
+  const handleApplyDiagnosisAndRestart = useCallback(() => {
+    const adj = lastCollisionDiagnosis?.suggestedAdjustments;
+    if (adj) {
+      const curr = useGameStore.getState();
+      applySanitizedConfig({
+        controlMode: 'AUTO',
+        pidParams: {
+          kp: curr.pidParams.kp + (adj.kpDelta ?? 0),
+          ki: curr.pidParams.ki + (adj.kiDelta ?? 0),
+          kd: curr.pidParams.kd + (adj.kdDelta ?? 0),
+        },
+        ...(adj.enableCompensator
+          ? { compensator: { kind: adj.enableCompensator } }
+          : {}),
+      });
+    }
+    instantRestart();
+  }, [lastCollisionDiagnosis, applySanitizedConfig, instantRestart]);
+
+  const currentLevelIndex = levelsWithUnlock.findIndex((l) => l.id === selectedLevelId);
+  const nextLevel = currentLevelIndex >= 0 ? levelsWithUnlock[currentLevelIndex + 1] : undefined;
+  const canAdvance = !isArenaAssignedSession && Boolean(nextLevel);
+  const finalScoreValue = calculateOdysseyScore(metrics, effectiveTier, isArenaAssignedSession ? 1 : difficultyScale);
+  const tierBestScore = profile.personalBestScores[selectedLevelId]?.tiers?.[effectiveTier] ?? 0;
+
+  const currentAiStatus = aiStatusByLevel[selectedLevelId] ?? {
+    configError: null,
+    resultError: null,
+    loadingContext: null,
+  };
+  const currentAiHistory = aiHistoryByLevel[selectedLevelId];
+
+  // Ensure topConfigs reference isn't unused (available to future tooltips or quick presets)
+  void topConfigs;
+
+  return (
+    <div
+      className="relative flex w-full flex-col bg-background text-foreground"
+      style={{ minHeight: currentView === 'GAME' ? 'calc(100dvh - 4rem)' : undefined }}
+    >
+      {/* View 0: Deep-Sea Expedition Intro */}
+      {currentView === 'INTRO' && (
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-12 text-center">
+          <div className="mb-5 inline-flex rounded-3xl border border-primary/30 bg-primary/10 p-4">
+            <Compass className="h-14 w-14 text-primary" />
+          </div>
+          <h1 className="text-4xl font-black tracking-tight text-foreground sm:text-5xl">
+            控制奥德赛 · 深海潜航版
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            驾驶自主水下潜航器穿越五大海域、十五条深海航道。在海沟包线与暗流扰动中整定经典控制结构与串联校正网络，感受超调、相角裕度与抗扰控制的工程美学。
+          </p>
+
+          <div className="my-8 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
+              <Gamepad2 className="mb-2.5 h-7 w-7 text-amber-500" />
+              <h3 className="font-bold text-foreground">手动舵控体验</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                开环手动直控推力，直观理解积分惯性、水声纯延时与非最小相位反向初动。
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
+              <Settings2 className="mb-2.5 h-7 w-7 text-primary" />
+              <h3 className="font-bold text-foreground">全栈闭环整定</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                解锁 P/PI/PD/PID、Lead-Lag 串联校正、测速反馈、前馈与史密斯预估器，支持航行中实时调参。
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm">
+              <Layers className="mb-2.5 h-7 w-7 text-emerald-500" />
+              <h3 className="font-bold text-foreground">幽灵航迹与诊断</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                与个人最佳幽灵航迹同屏竞速，触壁时即时获得物理归因分析与一键微调重飞。
+              </p>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            onClick={() => setCurrentView('LEVEL_SELECT')}
+            className="h-13 gap-2 rounded-full px-10 text-base font-bold shadow-lg"
+          >
+            进入深海海图选关
+            <ArrowLeft className="h-5 w-5 rotate-180" />
+          </Button>
+        </div>
+      )}
+
+      {/* View 1: Sea Chart Level Selector */}
+      {currentView === 'LEVEL_SELECT' && (
+        <div className="relative w-full">
+          {showEducation && (
+            <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-8">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setCurrentView('INTRO')}
+                className="gap-1.5 text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                返回简介
+              </Button>
+            </div>
+          )}
+          <SeaChartLevelSelector
+            levels={levelsWithUnlock}
+            selectedLevelId={selectedLevelId}
+            leaderboardData={leaderboardData}
+            tierProgress={profile.tierProgress}
+            personalBestScores={profile.personalBestScores}
+            onSelectLevel={(id) => {
+              setSelectedLevelId(id);
+              setCurrentTier('bronze');
+            }}
+            onConfirmLevel={(levelIdOverride) => {
+              if (levelIdOverride) setSelectedLevelId(levelIdOverride);
+              setGameState('IDLE');
+              setCurrentView('MODE_SELECT');
+            }}
+            isLoadingLeaderboard={isLoadingLeaderboard}
+            controlCredits={controlCredits}
+            legacyMigrationNotice={profile.legacyMigrationNotice}
+            onOpenShop={() => {
+              profile.setShopError(null);
+              setShopOpen(true);
+            }}
+          />
+        </div>
+      )}
+
+      {/* View 2: Mission Briefing & Pre-flight Tuning */}
+      {currentView === 'MODE_SELECT' && (
+        <MissionBriefingView
+          level={selectedLevel}
+          tierProgress={profile.tierProgress}
+          isArenaAssigned={isArenaAssignedSession}
+          onBackToSeaChart={() => setCurrentView('LEVEL_SELECT')}
+          onStartMission={() => startMission()}
+          onOpenGlobalAI={ai ? () => ai.openSidebar() : undefined}
+          aiLoading={currentAiStatus.loadingContext === 'config'}
+          aiError={currentAiStatus.configError}
+          aiContent={currentAiHistory?.content ?? null}
+          aiUpdatedAt={currentAiHistory?.updatedAt ?? null}
+          aiRecommendedParams={currentAiHistory?.recommendedParams ?? null}
+          onRequestAiAdvice={() => void requestAiAdvice('config')}
+          onApplyRecommendedParams={(params) => applyRecommendedParams(params)}
+          aiAssistCost={AI_ASSIST_COST}
+        />
+      )}
+
+      {/* View 3: Active Deep-Sea Stage */}
+      {currentView === 'GAME' && (
+        <div className="relative flex flex-1 flex-col">
+          <StageViewportView
+            level={selectedLevel}
+            isArenaAssigned={isArenaAssignedSession}
+            readCommand={keyboard.readCommand}
+            onTouchCommand={keyboard.setTouchCommand}
+            audioCallbacks={{
+              onWallWarning: audio.playWallWarning,
+              onDisturbance: audio.playDisturbance,
+              onCrash: audio.playCrash,
+              onVictory: audio.playVictory,
+            }}
+            isMuted={audio.isMuted}
+            onToggleMute={audio.toggleMute}
+            onStartOrResume={startOrResume}
+            onTogglePause={togglePause}
+            onInstantRestart={instantRestart}
+            onToggleLiveTuning={() => setLiveTuningOpen(!liveTuningOpen)}
+            onBack={() => {
+              setLiveTuningOpen(false);
+              setGameState('IDLE');
+              setCurrentView(isArenaAssignedSession ? 'MODE_SELECT' : 'LEVEL_SELECT');
+            }}
+            onOpenGlobalAI={ai ? () => ai.openSidebar() : undefined}
+          />
+
+          <LiveTuningDrawer
+            open={liveTuningOpen && (gameState === 'IDLE' || gameState === 'RUNNING' || gameState === 'PAUSED')}
+            onClose={() => setLiveTuningOpen(false)}
+            isArenaAssigned={isArenaAssignedSession}
+          />
+
+          {(gameState === 'VICTORY' || gameState === 'GAME_OVER') && (
+            <ResultModal
+              gameState={gameState}
+              levelId={selectedLevelId}
+              tier={effectiveTier}
+              metrics={metrics}
+              finalScore={finalScoreValue}
+              tierBestScore={tierBestScore}
+              previousTierBest={sync.previousTierBest}
+              syncState={sync.syncState}
+              onRetrySync={sync.retrySync}
+              showDetails={showDetails}
+              onToggleDetails={toggleDetails}
+              canAdvance={canAdvance}
+              isArenaAssigned={isArenaAssignedSession}
+              collisionDiagnosis={lastCollisionDiagnosis}
+              onInstantRestart={instantRestart}
+              onApplyDiagnosisAndRestart={handleApplyDiagnosisAndRestart}
+              onAdvanceNextLevel={() => {
+                if (!nextLevel) return;
+                setSelectedLevelId(nextLevel.id);
+                setCurrentTier('bronze');
+                setGameState('IDLE');
+                setCurrentView('MODE_SELECT');
+              }}
+              onBackToMenu={() => {
+                setGameState('IDLE');
+                setCurrentView(isArenaAssignedSession ? 'MODE_SELECT' : 'LEVEL_SELECT');
+              }}
+              onBackToConfig={() => {
+                setGameState('IDLE');
+                setCurrentView('MODE_SELECT');
+              }}
+              aiLoading={currentAiStatus.loadingContext === 'result'}
+              aiError={currentAiStatus.resultError}
+              aiContent={currentAiHistory?.content ?? null}
+              aiUpdatedAt={currentAiHistory?.updatedAt ?? null}
+              aiRecommendedParams={currentAiHistory?.recommendedParams ?? null}
+              controlCredits={controlCredits}
+              aiAssistCost={AI_ASSIST_COST}
+              onRequestAiAdvice={() => void requestAiAdvice('result')}
+              onApplyRecommendedAndRestart={(params) => {
+                applyRecommendedParams(params);
+                instantRestart();
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Shop & Hardware Upgrade Dialog */}
+      <ShopDialog
+        open={shopOpen}
+        onOpenChange={(open) => {
+          setShopOpen(open);
+          if (!open) profile.setShopError(null);
+        }}
+        controlCredits={controlCredits}
+        unlockedStructures={unlockedStructures}
+        hardwareLevels={hardwareLevels}
+        legacyMigrationNotice={profile.legacyMigrationNotice}
+        shopError={profile.shopError}
+        isMutating={profile.isMutating}
+        onPurchaseStructure={(id) => void profile.handlePurchaseStructure(id)}
+        onUpgradeHardware={(dim) => void profile.handleUpgradeHardware(dim)}
+        onAcknowledgeLegacyNotice={() => void profile.handleAcknowledgeLegacyNotice()}
+      />
+    </div>
+  );
+};

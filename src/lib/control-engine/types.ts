@@ -30,6 +30,7 @@ export const CAPABILITIES = [
   'computeAnalysis',
   'computeNonlinearAnalysis',
   'computeSimulationStep',
+  'replayOdysseyRun',
   'computeVirtualSimulationStep',
   'computeRlTraining',
   'computeArenaVirtualPreview',
@@ -41,6 +42,7 @@ export const WASM_EXPORTS = [
   'compute_nonlinear_analysis',
   'compute_rl_training',
   'compute_simulation_step',
+  'replay_odyssey_run',
   'compute_virtual_simulation_step',
   'VesselSimulationSession',
 ] as const;
@@ -49,6 +51,7 @@ export type ControlEngineWasmExport = (typeof WASM_EXPORTS)[number];
 export const SIMULATION_WASM_EXPORTS = [
   'compute_rl_training',
   'compute_simulation_step',
+  'replay_odyssey_run',
   'compute_virtual_simulation_step',
   'VesselSimulationSession',
 ] as const;

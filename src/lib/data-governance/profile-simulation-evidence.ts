@@ -9,11 +9,10 @@ import { getAllRegisteredResourceMetadata } from '@/lib/resource-registry-metada
  * 普通个人中心仿真证据投影（Issue #1991）。
  *
  * canonical 来源与 AI 实验档案（#1912）同一白名单口径：仅
- * `scene_simulation` + `simulation_scene` + `completed` 的学生自有运行；
- * arena_preview / agent_experiment 等由竞技场画像与 AI 工坊专门视图消费，
- * 不在个人中心重复统计。旧 `SimulationLog`（控制奥德赛链路）做兼容回读，
- * 并按 #1912 的确定性身份键 `sceneTraceSourceRefId(userId, odysseyRunId)`
- * 桥接去重：同一底层产物只保留 canonical 代表项，不以时间或数值猜测等价。
+ * `scene_simulation` + `simulation_scene` + `completed` 以及
+ * `control-odyssey` + `control-odyssey` + `completed`（普通完成运行，非 Arena 指派）
+ * 的学生自有运行；arena_preview / agent_experiment 等由竞技场画像与 AI 工坊专门视图消费，
+ * 不在个人中心重复统计。旧 `SimulationLog`（PID/伦理沙盘等非奥德赛历史日志）做兼容回读。
  */
 
 export type ProfileSimulationEvidenceState = 'available' | 'empty' | 'unavailable';
@@ -51,9 +50,11 @@ export const PROFILE_SIMULATION_RECENT_LIMIT = 20;
 
 export const PROFILE_SIMULATION_RUN_WHERE = {
   ownerUserId: '',
-  runKind: 'scene_simulation',
-  sourceDomain: 'simulation_scene',
   status: 'completed',
+  OR: [
+    { runKind: 'scene_simulation', sourceDomain: 'simulation_scene' },
+    { runKind: 'control-odyssey', sourceDomain: 'control-odyssey' },
+  ],
 } as const;
 
 interface ProfileSimulationEvidenceDb {
@@ -63,6 +64,15 @@ interface ProfileSimulationEvidenceDb {
   simulationLog: {
     findMany: (args?: any) => Promise<LegacyLogRow[]>;
   };
+}
+
+interface CanonicalOdysseyRunDetail {
+  levelId: string;
+  tier: string;
+  score: number;
+  arenaAssigned: boolean;
+  completedAt: Date | null;
+  controllerSummary: unknown;
 }
 
 interface CanonicalRunRow {
@@ -76,6 +86,7 @@ interface CanonicalRunRow {
   summary: unknown;
   completedAt: Date | null;
   createdAt: Date;
+  controlOdysseyRun?: CanonicalOdysseyRunDetail | null;
 }
 
 interface LegacyLogRow {
@@ -86,8 +97,6 @@ interface LegacyLogRow {
   score: number | null;
   duration: number | null;
   isEthicalViolation: boolean;
-  odysseyRunId: string | null;
-  odysseyCompletedAt: Date | null;
   createdAt: Date;
 }
 
@@ -112,15 +121,30 @@ const NON_OFFICIAL_DISPLAY_VISIBILITIES = new Set<string>([
   PRACTICE_DISPLAY_BOUNDARY.evaluationVisibility,
 ]);
 
-/** canonical summary 的展示资格：完整 metrics + 显式非官方显示边界。 */
+/** canonical summary 的展示资格：scene_simulation 需完整 metrics + 非官方显示边界；
+ * control-odyssey 需为普通完成运行（非 arenaAssigned 且已结束）。 */
 function canonicalRunDisplayable(row: CanonicalRunRow): boolean {
   if (row.status !== 'completed') return false;
-  if (row.runKind !== 'scene_simulation' || row.sourceDomain !== 'simulation_scene') return false;
-  const summary = record(row.summary);
-  if (Object.keys(record(summary.metrics)).length === 0) return false;
-  const runContract = record(summary.runContract);
-  return NON_OFFICIAL_DISPLAY_VISIBILITIES.has(String(runContract.evaluationVisibility))
-    && runContract.officialEligible === false;
+  if (row.runKind === 'scene_simulation' && row.sourceDomain === 'simulation_scene') {
+    const summary = record(row.summary);
+    if (Object.keys(record(summary.metrics)).length === 0) return false;
+    const runContract = record(summary.runContract);
+    return NON_OFFICIAL_DISPLAY_VISIBILITIES.has(String(runContract.evaluationVisibility))
+      && runContract.officialEligible === false;
+  }
+  if (row.runKind === 'control-odyssey' && row.sourceDomain === 'control-odyssey') {
+    const odyssey = row.controlOdysseyRun;
+    if (odyssey) {
+      if (odyssey.arenaAssigned) return false;
+      return odyssey.completedAt !== null || row.completedAt !== null;
+    }
+    const summary = record(row.summary);
+    if (summary.arenaAssigned === true) return false;
+    return row.completedAt !== null
+      || finiteNumber(summary.score) !== null
+      || Object.keys(record(summary.metrics)).length > 0;
+  }
+  return false;
 }
 
 /** 学生安全参数白名单：顶层或 odyssey snapshot 的嵌套 pidParams 均可，其余键不透出。 */
@@ -143,7 +167,26 @@ function registeredResourceHref(resourceId: string | null): string | null {
 }
 
 function canonicalRunItem(row: CanonicalRunRow): ProfileSimulationEvidenceItem {
-  const metrics = record(record(row.summary).metrics);
+  const summary = record(row.summary);
+  const metrics = record(summary.metrics);
+  if (row.runKind === 'control-odyssey' && row.sourceDomain === 'control-odyssey') {
+    const odyssey = row.controlOdysseyRun;
+    const occurredAt = odyssey?.completedAt ?? row.completedAt ?? row.createdAt;
+    return {
+      id: `simulation-run:${row.id}`,
+      sourceKind: 'canonical-run',
+      sourceRefId: row.sourceRefId,
+      title: '控制奥德赛演练',
+      sourceLabel: '控制奥德赛',
+      resultAuthority: 'official',
+      score: finiteNumber(odyssey?.score) ?? finiteNumber(summary.score) ?? finiteNumber(metrics.score),
+      scoreScale: 'game-points',
+      durationSeconds: finiteNumber(metrics.duration),
+      parameters: pidParameters(odyssey?.controllerSummary ?? summary.controllerSummary ?? summary.metrics ?? summary),
+      occurredAt: occurredAt.toISOString(),
+      href: '/interactive-learning/control-odyssey',
+    };
+  }
   const isControlWorkbench = row.sourceRefId.startsWith('control-workbench:');
   const occurredAt = row.completedAt ?? row.createdAt;
   return {
@@ -167,53 +210,35 @@ function canonicalRunItem(row: CanonicalRunRow): ProfileSimulationEvidenceItem {
 }
 
 function legacyOdysseyRunId(log: LegacyLogRow): string | null {
-  return nonEmptyString(log.odysseyRunId)
-    ?? nonEmptyString(record(log.inputParams).runId);
+  return nonEmptyString(record(log.inputParams).runId);
 }
 
-/** 未完成的奥德赛日志不计入：saveScore 先落 pending 记录（odysseyRunId 已
- * 写、odysseyCompletedAt 为空），积分与 Arena 桥接结束后才写完成时间。带
- * 奥德赛身份且未完成的记录不是完成训练事实；无奥德赛身份的历史日志是
- * 旧链路一次写入的完成记录，保持计入。 */
 function legacyLogDisplayable(log: LegacyLogRow): boolean {
-  const odysseyRunId = legacyOdysseyRunId(log);
-  if (!odysseyRunId) return true;
-  return log.odysseyCompletedAt !== null;
+  return String(log.controlMode ?? '').trim().toUpperCase() !== 'GAME';
 }
 
 function legacyLogItem(log: LegacyLogRow): ProfileSimulationEvidenceItem {
   const mode = String(log.controlMode ?? '').trim();
   const odysseyRunId = legacyOdysseyRunId(log);
-  const isOdyssey = Boolean(odysseyRunId);
   const isPidMode = ['PID', 'P', 'PD', 'MANUAL'].includes(mode.toUpperCase());
   const title = log.isEthicalViolation
     ? '伦理沙盘演练'
-    : isOdyssey
-      ? '控制奥德赛演练'
-      : isPidMode
-        ? `仿真调参（${mode.toUpperCase()}）`
-        : `仿真实验（${mode || '未标注模式'}）`;
+    : isPidMode
+      ? `仿真调参（${mode.toUpperCase()}）`
+      : `仿真实验（${mode || '未标注模式'}）`;
   return {
     id: `simulation:${log.id}`,
     sourceKind: 'legacy-log',
     sourceRefId: odysseyRunId ? sceneTraceSourceRefId(log.userId, odysseyRunId) : null,
     title,
-    sourceLabel: log.isEthicalViolation
-      ? '伦理沙盘'
-      : isOdyssey
-        ? '控制奥德赛'
-        : '仿真训练',
-    resultAuthority: log.odysseyCompletedAt ? 'official' : 'preview',
+    sourceLabel: log.isEthicalViolation ? '伦理沙盘' : '仿真训练',
+    resultAuthority: 'preview',
     score: finiteNumber(log.score),
-    scoreScale: mode.toUpperCase() === 'GAME' ? 'game-points' : 'quality-percent',
+    scoreScale: 'quality-percent',
     durationSeconds: finiteNumber(log.duration),
     parameters: pidParameters(log.inputParams),
     occurredAt: log.createdAt.toISOString(),
-    href: isOdyssey
-      ? '/interactive-learning/control-odyssey'
-      : isPidMode
-        ? '/simulations/destroyer'
-        : null,
+    href: isPidMode ? '/simulations/destroyer' : null,
   };
 }
 
@@ -255,6 +280,12 @@ export async function readProfileSimulationEvidence(
           id: true, ownerUserId: true, runKind: true, sourceDomain: true,
           sourceRefId: true, resourceId: true, status: true, summary: true,
           completedAt: true, createdAt: true,
+          controlOdysseyRun: {
+            select: {
+              levelId: true, tier: true, score: true, arenaAssigned: true,
+              completedAt: true, controllerSummary: true,
+            },
+          },
         },
       }),
       db.simulationLog.findMany({
@@ -263,7 +294,7 @@ export async function readProfileSimulationEvidence(
         select: {
           id: true, userId: true, controlMode: true, inputParams: true,
           score: true, duration: true, isEthicalViolation: true,
-          odysseyRunId: true, odysseyCompletedAt: true, createdAt: true,
+          createdAt: true,
         },
       }),
     ]);

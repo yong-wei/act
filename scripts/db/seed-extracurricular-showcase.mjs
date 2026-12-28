@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createPrismaClient } from '../lib/prisma-client.mjs';
@@ -482,46 +483,61 @@ function buildPromptAssessments(userId, studentNumber, seed, baseTime) {
   })
 }
 
-function buildSimulationLogs(userId, studentNumber, seed, baseTime) {
+function sceneTraceSourceRefId(ownerUserId, runId) {
+  const digest = createHash('sha256')
+    .update(JSON.stringify({ ownerUserId, runId }))
+    .digest('hex')
+  return `scene-trace:${digest}`
+}
+
+function buildOdysseyRuns(userId, studentNumber, seed, baseTime) {
   const random = mulberry32(hashSeed(`sim:${studentNumber}`))
-  const logs = []
+  const runs = []
   const maxLevel = clamp(seed.recommendedLevel + 1, 5, 13)
 
   for (let i = 0; i < 4; i += 1) {
-    const levelId = clamp(maxLevel - 2 + i, 1, 15)
+    const levelNum = clamp(maxLevel - 2 + i, 1, 15)
+    const levelId = `level-${levelNum}`
     const tier = i <= 1 ? 'bronze' : i === 2 ? 'silver' : 'gold'
 
     let score = clamp(Math.round(seed.postAverage + (random() - 0.5) * 14 + i * 3), 45, 98)
 
-    if (studentNumber === FOCUS_ACCOUNT_A && levelId === 7 && i === 1) {
+    if (studentNumber === FOCUS_ACCOUNT_A && levelNum === 7 && i === 1) {
       score = 56
     }
 
-    logs.push({
+    const createdAt = new Date(baseTime.getTime() + i * 80 * 60 * 1000)
+    const odysseyRunId = `showcase-${studentNumber}-${levelId}-${i + 1}`
+    const controllerId = seed.postAverage >= 72 ? 'PID' : 'PD'
+    const duration = Number(clamp(220 + random() * 160, 180, 420).toFixed(1))
+    const metrics = {
+      avgError: Number(clamp(22 - seed.postAverage / 8 + random() * 6, 3, 28).toFixed(2)),
+      maxRudderRate: Number(clamp(2.8 - seed.postAverage / 120 + random() * 0.6, 0.9, 3.5).toFixed(2)),
+      settlingTime: Number(clamp(58 - seed.postAverage / 3 + random() * 18, 18, 75).toFixed(2)),
+      overshoot: Number(clamp(24 - seed.postAverage / 5 + random() * 12, 3, 35).toFixed(2)),
+      duration,
+    }
+    const controllerSummary = {
+      controlMode: 'AUTO',
+      controllerId,
+      seaStateLevel: i <= 1 ? 3 : 4,
+      source: 'extracurricular-showcase-seed',
+    }
+    runs.push({
       userId,
-      missionId: null,
-      controlMode: 'GAME',
-      inputParams: {
-        levelId: `level-${levelId}`,
-        tier,
-        controllerId: seed.postAverage >= 72 ? 'PID' : 'PD',
-        seaStateLevel: i <= 1 ? 3 : 4,
-      },
-      metrics: {
-        avgError: Number(clamp(22 - seed.postAverage / 8 + random() * 6, 3, 28).toFixed(2)),
-        maxRudderRate: Number(clamp(2.8 - seed.postAverage / 120 + random() * 0.6, 0.9, 3.5).toFixed(2)),
-        settlingTime: Number(clamp(58 - seed.postAverage / 3 + random() * 18, 18, 75).toFixed(2)),
-        overshoot: Number(clamp(24 - seed.postAverage / 5 + random() * 12, 3, 35).toFixed(2)),
-      },
-      trajectoryData: [],
-      isEthicalViolation: false,
+      odysseyRunId,
+      sourceRefId: sceneTraceSourceRefId(userId, odysseyRunId),
+      levelId,
+      tier,
       score,
-      duration: Number(clamp(220 + random() * 160, 180, 420).toFixed(1)),
-      createdAt: new Date(baseTime.getTime() + i * 80 * 60 * 1000),
+      difficultyScale: 1,
+      metrics,
+      controllerSummary,
+      createdAt,
     })
   }
 
-  return logs
+  return runs
 }
 
 function buildControlProfile(seed, studentNumber) {
@@ -532,16 +548,6 @@ function buildControlProfile(seed, studentNumber) {
   if (seed.postAverage >= 74) unlocks.push('VFB')
   if (seed.postAverage >= 78) unlocks.push('FF')
   if (seed.postAverage >= 82) unlocks.push('SMITH')
-
-  const controllerLevels = {
-    P: clamp(Math.round(seed.postAverage / 18), 1, 6),
-    PI: unlocks.includes('PI') ? clamp(Math.round(seed.postAverage / 16), 1, 7) : 0,
-    PD: unlocks.includes('PD') ? clamp(Math.round(seed.postAverage / 17), 1, 7) : 0,
-    PID: unlocks.includes('PID') ? clamp(Math.round(seed.postAverage / 15), 1, 8) : 0,
-    VFB: unlocks.includes('VFB') ? clamp(Math.round(seed.postAverage / 20), 1, 6) : 0,
-    FF: unlocks.includes('FF') ? clamp(Math.round(seed.postAverage / 21), 1, 6) : 0,
-    SMITH: unlocks.includes('SMITH') ? clamp(Math.round(seed.postAverage / 22), 1, 6) : 0,
-  }
 
   const recommendedLevel = clamp(seed.recommendedLevel, 4, 13)
   const tierProgress = {}
@@ -563,7 +569,7 @@ function buildControlProfile(seed, studentNumber) {
   return {
     credits: clamp(Math.round(120 + seed.postAverage * 2.2), 140, 360),
     unlocks,
-    controllerLevels,
+    hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
     tierProgress,
   }
 }
@@ -674,6 +680,9 @@ async function main() {
 
   await prisma.$transaction([
     prisma.controlOdysseyAiHistory.deleteMany({ where: { userId: { in: userIds } } }),
+    prisma.controlOdysseyRun.deleteMany({ where: { userId: { in: userIds } } }),
+    prisma.simulationRun.deleteMany({ where: { ownerUserId: { in: userIds }, sourceDomain: 'control-odyssey' } }),
+    prisma.controlOdysseyProfile.deleteMany({ where: { userId: { in: userIds } } }),
     prisma.userProgress.deleteMany({ where: { userId: { in: userIds } } }),
     prisma.learningMilestone.deleteMany({ where: { userId: { in: userIds } } }),
     prisma.achievement.deleteMany({ where: { userId: { in: userIds } } }),
@@ -753,7 +762,7 @@ async function main() {
     const promptRows = buildPromptAssessments(profile.userId, studentNumber, seed, promptBaseTime)
     const learningPathCards = buildLearningPathCards(studentNumber, seed)
     const answerRows = buildAnswerRecords(studentNumber, profile.userId, seed, answerBaseTime)
-    const simulationLogs = buildSimulationLogs(profile.userId, studentNumber, seed, simulationBaseTime)
+    const odysseyRuns = buildOdysseyRuns(profile.userId, studentNumber, seed, simulationBaseTime)
     const alignmentNoise = Math.sin((i + 1) * 0.91) * 4
     const coherenceNoise = Math.cos((i + 1) * 1.17) * 4
 
@@ -781,10 +790,23 @@ async function main() {
           year: profile.year || '2023级',
           techScore: seed.postAverage,
           ethicsScore: seed.ethicsScore,
-          controlCredits: controlProfile.credits,
-          controlUnlocks: controlProfile.unlocks,
-          controlOdysseyProgress: controlProfile.tierProgress,
-          controlControllerLevels: controlProfile.controllerLevels,
+        },
+      })
+
+      await tx.controlOdysseyProfile.upsert({
+        where: { userId: profile.userId },
+        update: {
+          credits: controlProfile.credits,
+          unlockedStructures: controlProfile.unlocks,
+          hardwareLevels: controlProfile.hardwareLevels,
+          tierProgress: controlProfile.tierProgress,
+        },
+        create: {
+          userId: profile.userId,
+          credits: controlProfile.credits,
+          unlockedStructures: controlProfile.unlocks,
+          hardwareLevels: controlProfile.hardwareLevels,
+          tierProgress: controlProfile.tierProgress,
         },
       })
 
@@ -834,7 +856,71 @@ async function main() {
       })
 
       await tx.userAnswer.createMany({ data: answerRows })
-      await tx.simulationLog.createMany({ data: simulationLogs })
+      for (const run of odysseyRuns) {
+        const checksum = createHash('sha256')
+          .update(JSON.stringify({ odysseyRunId: run.odysseyRunId, levelId: run.levelId, tier: run.tier }))
+          .digest('hex')
+        const simRun = await tx.simulationRun.create({
+          data: {
+            ownerUserId: run.userId,
+            resourceId: 'control-odyssey-v1',
+            runKind: 'control-odyssey',
+            sourceDomain: 'control-odyssey',
+            sourceRefId: run.sourceRefId,
+            status: 'completed',
+            summary: {
+              score: run.score,
+              levelId: run.levelId,
+              tier: run.tier,
+              metrics: run.metrics,
+              controllerSummary: run.controllerSummary,
+            },
+            protocolVersion: 'control-odyssey/v2',
+            runtimeVersion: 'control-engine-wasm/v2',
+            modelVersion: run.levelId,
+            startedAt: run.createdAt,
+            completedAt: run.createdAt,
+          },
+          select: { id: true },
+        })
+        await tx.simulationTrace.create({
+          data: {
+            runId: simRun.id,
+            chunkIndex: 0,
+            protocolVersion: 'control-odyssey/v2',
+            runtimeVersion: 'control-engine-wasm/v2',
+            modelVersion: run.levelId,
+            checksum,
+            summaryMetrics: {
+              metrics: run.metrics,
+              inputTrace: null,
+              ghostSamples: [],
+            },
+            sampleCount: 0,
+            sampleCadence: 60,
+            sampleStorageUri: null,
+            createdAt: run.createdAt,
+          },
+        })
+        await tx.controlOdysseyRun.create({
+          data: {
+            simulationRunId: simRun.id,
+            userId: run.userId,
+            odysseyRunId: run.odysseyRunId,
+            levelId: run.levelId,
+            tier: run.tier,
+            score: run.score,
+            difficultyScale: run.difficultyScale,
+            seedVersion: 2,
+            arenaAssigned: false,
+            arenaBridgeStatus: 'not_applicable',
+            completedAt: run.createdAt,
+            creditAppliedAt: run.createdAt,
+            controllerSummary: run.controllerSummary,
+            createdAt: run.createdAt,
+          },
+        })
+      }
 
       await tx.learningPath.createMany({
         data: learningPathCards.map((card, idx) => ({
@@ -922,9 +1008,15 @@ async function main() {
       studentNumber: true,
       techScore: true,
       ethicsScore: true,
-      controlCredits: true,
       classId: true,
       className: true,
+      user: {
+        select: {
+          controlOdysseyProfile: {
+            select: { credits: true },
+          },
+        },
+      },
     },
   })
 

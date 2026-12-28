@@ -4,10 +4,10 @@ type PendingSubmission = {
 };
 
 export type OdysseySyncState =
-  | { status: 'idle'; message: string }
-  | { status: 'pending'; message: string }
-  | { status: 'succeeded'; message: string }
-  | { status: 'failed'; message: string };
+  | { status: 'idle'; message: string; retryable?: boolean }
+  | { status: 'pending'; message: string; retryable?: boolean }
+  | { status: 'succeeded'; message: string; retryable?: boolean }
+  | { status: 'failed'; message: string; retryable?: boolean };
 
 export const ODYSSEY_SYNC_STATE: Record<OdysseySyncState['status'], OdysseySyncState> = {
   idle: { status: 'idle', message: '等待航行结果。' },
@@ -16,7 +16,8 @@ export const ODYSSEY_SYNC_STATE: Record<OdysseySyncState['status'], OdysseySyncS
   failed: { status: 'failed', message: '同步未完成，请重试。' },
 };
 
-export const shouldOfferOdysseySyncRetry = (state: OdysseySyncState) => state.status === 'failed';
+export const shouldOfferOdysseySyncRetry = (state: OdysseySyncState) =>
+  state.status === 'failed' && state.retryable !== false;
 
 const isPendingSubmission = (value: unknown): value is PendingSubmission =>
   Boolean(
@@ -84,9 +85,28 @@ export async function synchronizeOdysseySubmission<T>(input: {
         result,
       };
     }
-    if (!submissionResult || submissionResult.status === 'failed') {
+    if (!submissionResult) {
       return {
-        state: { status: 'failed', message: submissionResult?.message ?? '成绩同步失败，请重试。' },
+        state: { status: 'failed', message: '成绩同步失败，请重试。' },
+        result,
+      };
+    }
+    if (submissionResult.status === 'failed_permanent') {
+      return {
+        state: {
+          status: 'failed',
+          message: submissionResult.message ?? '本次运行未通过服务端校验，无法同步。',
+          retryable: false,
+        },
+        result,
+      };
+    }
+    if (submissionResult.status === 'failed' || submissionResult.status === 'failed_retryable') {
+      return {
+        state: {
+          status: 'failed',
+          message: submissionResult.message ?? '成绩同步失败，请重试。',
+        },
         result,
       };
     }

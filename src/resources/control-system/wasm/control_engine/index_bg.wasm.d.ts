@@ -7,6 +7,7 @@ export const compute_nonlinear_analysis: (a: number, b: number, c: number) => vo
 export const compute_rl_training: (a: number, b: number, c: number) => void;
 export const compute_simulation_step: (a: number, b: number, c: number) => void;
 export const compute_virtual_simulation_step: (a: number, b: number, c: number) => void;
+export const replay_odyssey_run: (a: number, b: number, c: number) => void;
 export const vesselsimulationsession_advance: (a: number, b: number, c: number, d: number, e: number) => void;
 export const vesselsimulationsession_advanceCompact: (a: number, b: number, c: number, d: number, e: number) => void;
 export const vesselsimulationsession_new: (a: number, b: number, c: number) => void;

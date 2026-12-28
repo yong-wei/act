@@ -621,6 +621,8 @@ model User {
   stepSubmissionAttempts    StepSubmissionAttempt[]
   ethicalLogs               EthicalLog[]
   controlOdysseyAiHistories ControlOdysseyAiHistory[]
+  controlOdysseyProfile     ControlOdysseyProfile?
+  controlOdysseyRuns        ControlOdysseyRun[]
 
   // 新增关系：学习模块
   learningProfile LearningProfile?
@@ -1531,26 +1533,70 @@ model SmartCoursewareGenerationCommand {
 }
 
 model StudentProfile {
-  id                      String   @id @default(cuid())
-  userId                  String   @unique
-  studentNumber           String?
-  classId                 String? // 班级ID
-  techScore               Float    @default(0) // 技术能力分
-  ethicsScore             Float    @default(100) // 伦理分（初始满分，违规扣减）
-  major                   String?
-  year                    String?
-  className               String?
-  controlCredits          Int      @default(0)
-  controlUnlocks          Json     @default("[]")
-  controlOdysseyProgress  Json     @default("{}")
-  controlControllerLevels Json     @default("{}")
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @updatedAt
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  studentNumber String?
+  classId       String? // 班级ID
+  techScore     Float    @default(0) // 技术能力分
+  ethicsScore   Float    @default(100) // 伦理分（初始满分，违规扣减）
+  major         String?
+  year          String?
+  className     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   class Class? @relation(fields: [classId], references: [id])
 
   @@index([studentNumber])
+}
+
+model ControlOdysseyProfile {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  credits               Int       @default(0)
+  unlockedStructures    Json      @default("[\"P\"]")
+  hardwareLevels        Json      @default("{\"actuator\":1,\"sensor\":1,\"avionics\":1}")
+  tierProgress          Json      @default("{}")
+  legacyMigrationNotice Json?
+  migratedFromLegacyAt  DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ControlOdysseyRun {
+  id                String    @id @default(cuid())
+  simulationRunId   String    @unique
+  userId            String
+  odysseyRunId      String
+  levelId           String
+  tier              String
+  score             Int
+  difficultyScale   Float
+  seedVersion       Int       @default(2)
+  arenaAssigned     Boolean   @default(false)
+  arenaTaskId       String?
+  publicationId     String?
+  arenaSubmissionId String?
+  arenaBridgeStatus String    @default("not_applicable")
+  completedAt       DateTime?
+  creditAppliedAt   DateTime?
+  leaseToken        String?
+  leaseExpiresAt    DateTime?
+  controllerSummary Json      @default("{}")
+  officialMetrics   Json?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  simulationRun SimulationRun @relation(fields: [simulationRunId], references: [id], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, odysseyRunId])
+  @@index([arenaAssigned, levelId, userId, score(sort: Desc)])
+  @@index([userId, arenaAssigned, levelId, tier, score(sort: Desc)])
+  @@index([arenaTaskId, arenaSubmissionId])
 }
 
 model ControlOdysseyAiHistory {
@@ -3770,31 +3816,23 @@ model UserProgress {
 
 // 仿真详细日志
 model SimulationLog {
-  id                     String    @id @default(cuid())
-  userId                 String
-  missionId              String?
-  sessionId              String? // 关联 SimulationSession
-  controlMode            String    @default("PID") // 控制模式: Manual, P, PD, PID
-  inputParams            Json // { kp, ki, kd, targetHeading, seaState }
-  metrics                Json // { avgError, maxRudderRate, energyConsumption, settlingTime }
-  trajectoryData         Json? // 轨迹数据数组 [{ time, x, z, heading, rudder }]
-  isEthicalViolation     Boolean   @default(false) // 是否触发伦理违规
-  score                  Float? // 得分
-  duration               Float? // 实际仿真时长（秒）
-  odysseyRunId           String? // 控制奥德赛提交幂等键；历史非奥德赛日志保持为空
-  odysseyCompletedAt     DateTime? // 该 run 的积分与 Arena 桥接副作用已结束
-  odysseyCreditAppliedAt DateTime?
-  odysseyOfficialMetrics Json?
-  odysseySubmissionId    String?
-  odysseyLeaseToken      String?
-  odysseyLeaseExpiresAt  DateTime?
-  createdAt              DateTime  @default(now())
+  id                 String   @id @default(cuid())
+  userId             String
+  missionId          String?
+  sessionId          String? // 关联 SimulationSession
+  controlMode        String   @default("PID") // 控制模式: Manual, P, PD, PID
+  inputParams        Json // { kp, ki, kd, targetHeading, seaState }
+  metrics            Json // { avgError, maxRudderRate, energyConsumption, settlingTime }
+  trajectoryData     Json? // 轨迹数据数组 [{ time, x, z, heading, rudder }]
+  isEthicalViolation Boolean  @default(false) // 是否触发伦理违规
+  score              Float? // 得分
+  duration           Float? // 实际仿真时长（秒）
+  createdAt          DateTime @default(now())
 
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   mission    Mission?    @relation(fields: [missionId], references: [id])
   ethicalLog EthicalLog?
 
-  @@unique([userId, odysseyRunId])
   @@index([userId])
   @@index([missionId])
 }
@@ -5960,6 +5998,7 @@ model SimulationRun {
   traces              SimulationTrace[]
   evidenceObjects     SimulationEvidenceObject[]
   arenaVirtualPreview ArenaVirtualSimulationRun?
+  controlOdysseyRun   ControlOdysseyRun?
 
   @@unique([sourceDomain, sourceRefId])
   @@index([ownerUserId, createdAt])

@@ -76,7 +76,7 @@ describe('Odyssey Arena bridge shell helpers', () => {
     const url = new URL(href, 'https://example.edu');
     expect(url.searchParams.get('pathId')).toBe('path-odyssey');
     expect(url.searchParams.get('nodeId')).toBe('arena-task:task-odyssey-level-one-growth');
-    expect(url.searchParams.get('returnHref')).toContain('/assessment/adaptive-practice?');
+    expect(url.searchParams.get('returnHref')).toContain('/learning-path?');
   });
 
   it('does not treat public submissions as current viewer status when viewer is unknown', () => {

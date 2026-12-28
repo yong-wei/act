@@ -73,7 +73,7 @@ describe('resource React Doctor regressions', () => {
   });
 
   it('keeps Control Odyssey telemetry details available outside victory state', () => {
-    const source = readSource('src/resources/interactive-learning/control-odyssey/index.tsx');
+    const source = readSource('src/features/control-odyssey/ui/ControlOdysseyWorkspace.tsx');
 
     expect(source).toContain('const showDetails = detailsState.runId === runId && detailsState.visible;');
     expect(source).not.toContain("const showDetails = gameState === 'VICTORY'");

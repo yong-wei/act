@@ -55,8 +55,7 @@ describe('assembleAiWorkshopCollections', () => {
     ]);
     db.simulationLog.findMany.mockResolvedValue([{
       id: 'sim-1', controlMode: 'PID', inputParams: { kp: 1.2, ki: 0.3, kd: 0.05, raw: 'x' },
-      score: 86, isEthicalViolation: false, odysseyRunId: null,
-      odysseyCompletedAt: new Date('2026-08-20T08:00:00Z'),
+      score: 86, isEthicalViolation: false,
       createdAt: new Date('2026-08-20T08:00:00Z'),
     }]);
     db.simulationLog.count.mockResolvedValue(1);
@@ -117,7 +116,7 @@ describe('assembleAiWorkshopCollections', () => {
     const arena = collections.experiments.items.find((item) => item.id === 'arena:arena-1');
     expect(arena).toMatchObject({ resultAuthority: 'preview', score: null, type: 'ARENA_SUBMISSION' });
     const simulation = collections.experiments.items.find((item) => item.id === 'simulation:sim-1');
-    expect(simulation).toMatchObject({ resultAuthority: 'official', parameters: { kp: 1.2, ki: 0.3, kd: 0.05 } });
+    expect(simulation).toMatchObject({ resultAuthority: 'preview', parameters: { kp: 1.2, ki: 0.3, kd: 0.05 } });
     expect(JSON.stringify(collections.experiments.items)).not.toContain('raw');
     // 日志：反思与已整改伦理决策进入，草稿与候选没有入口。
     expect(collections.journals.state).toBe('available');
@@ -267,21 +266,21 @@ describe('experiment archive lineage (Issue #1912)', () => {
     studentListAssignments.mockResolvedValue([]);
   });
 
-  it('merges one odyssey activity across canonical run, legacy log and arena submission into a single item', async () => {
+  it('merges one odyssey activity across canonical run and arena submission into a single item', async () => {
     const db = createDb();
     db.simulationRun.findMany.mockResolvedValue([{
-      id: 'run-1', runKind: 'scene_simulation', sourceDomain: 'simulation_scene',
+      id: 'run-1', runKind: 'control-odyssey', sourceDomain: 'control-odyssey',
       sourceRefId: sceneTraceSourceRefId('student-1', 'run-od-1'),
-      resourceId: 'sim-scene-cruise', summary: { metrics: { score: 77, kp: 1.5 } },
+      resourceId: 'control-odyssey-v1', summary: { score: 77, metrics: { kp: 1.5 } },
       completedAt: new Date('2026-09-01T08:00:00Z'),
+      controlOdysseyRun: {
+        odysseyRunId: 'run-od-1',
+        score: 77,
+        completedAt: new Date('2026-09-01T08:00:00Z'),
+        controllerSummary: { pidParams: { kp: 1.5 } },
+      },
     }]);
     db.simulationRun.count.mockResolvedValue(1);
-    db.simulationLog.findMany.mockResolvedValue([{
-      id: 'log-bridged', controlMode: 'PID', inputParams: {}, score: 90, isEthicalViolation: false,
-      odysseyRunId: 'run-od-1', odysseyCompletedAt: new Date('2026-09-01T08:00:00Z'),
-      createdAt: new Date('2026-09-01T08:00:00Z'),
-    }]);
-    db.simulationLog.count.mockResolvedValue(1);
     db.arenaSubmission.findMany.mockResolvedValue([{
       id: 'arena-bridged', taskId: 'task-od', method: 'pid', score: 91, valid: true,
       submittedAt: new Date('2026-09-01T08:00:00Z'),
@@ -298,27 +297,29 @@ describe('experiment archive lineage (Issue #1912)', () => {
     expect(item).toMatchObject({
       id: 'simulation-run:run-1',
       sourceKind: 'simulation_run',
-      type: 'SCENE_SIMULATION',
+      type: 'ODYSSEY_RUN',
       resultAuthority: 'official',
-      navigation: { href: '/interactive-learning/resources/sim-scene-cruise' },
+      parameters: { kp: 1.5 },
+      navigation: { href: '/interactive-learning/control-odyssey' },
     });
     // 合并不丢最高适用权威：有效 Arena 提交的正式分数成为该活动结果（Codex R1 review）。
     expect(item.score).toBe(91);
-    // 被归并来源的完整已验证链路保留（Codex R2 review）：奥德赛日志与 Arena 挑战入口可达。
+    // 被归并来源的完整已验证链路保留（Codex R2 review）：Arena 挑战入口可达。
     expect(item.bridgedSources).toEqual([
-      { sourceLabel: '控制奥德赛', navigation: { href: '/interactive-learning/control-odyssey', label: '回到控制奥德赛' } },
       { sourceLabel: '竞技场', navigation: { href: '/arena/challenges/task-od', label: '查看挑战详情' } },
     ]);
   });
 
-  it('keeps an odyssey log as the representative when no canonical run exists and merges its arena bridge', async () => {
+  it('keeps an odyssey SimulationRun as the representative and merges its arena bridge', async () => {
     const db = createDb();
-    db.simulationLog.findMany.mockResolvedValue([{
-      id: 'log-od', controlMode: 'PID', inputParams: { kp: 2 }, score: 88, isEthicalViolation: false,
-      odysseyRunId: 'run-od-2', odysseyCompletedAt: new Date('2026-09-01T09:00:00Z'),
-      createdAt: new Date('2026-09-01T09:00:00Z'),
+    db.simulationRun.findMany.mockResolvedValue([{
+      id: 'run-od-2', runKind: 'control-odyssey', sourceDomain: 'control-odyssey',
+      sourceRefId: sceneTraceSourceRefId('student-1', 'run-od-2'),
+      resourceId: 'control-odyssey-v1',
+      summary: { score: 88, controllerSummary: { pidParams: { kp: 2 } } },
+      completedAt: new Date('2026-09-01T09:00:00Z'),
     }]);
-    db.simulationLog.count.mockResolvedValue(1);
+    db.simulationRun.count.mockResolvedValue(1);
     db.arenaSubmission.findMany.mockResolvedValue([{
       id: 'arena-od', taskId: 'task-od-2', method: 'pid', score: 92, valid: true,
       submittedAt: new Date('2026-09-01T09:05:00Z'),
@@ -330,9 +331,10 @@ describe('experiment archive lineage (Issue #1912)', () => {
 
     expect(collections.experiments.items).toHaveLength(1);
     expect(collections.experiments.items[0]).toMatchObject({
-      id: 'simulation:log-od',
+      id: 'simulation-run:run-od-2',
       type: 'ODYSSEY_RUN',
       resultAuthority: 'official',
+      score: 92,
       navigation: { href: '/interactive-learning/control-odyssey' },
     });
     expect(collections.experiments.total).toBe(1);
@@ -355,7 +357,6 @@ describe('experiment archive lineage (Issue #1912)', () => {
     db.simulationRun.count.mockResolvedValue(2);
     db.simulationLog.findMany.mockResolvedValue([{
       id: 'log-mpc', controlMode: 'MPC', inputParams: {}, score: 70, isEthicalViolation: false,
-      odysseyRunId: null, odysseyCompletedAt: null,
       createdAt: new Date('2026-09-01T12:00:00Z'),
     }]);
 
@@ -379,7 +380,7 @@ describe('experiment archive lineage (Issue #1912)', () => {
     const db = createDb();
     db.simulationLog.findMany.mockResolvedValue([{
       id: 'log-legacy', controlMode: 'PID', inputParams: { runId: 'legacy-run-1', kp: 2 },
-      score: 80, isEthicalViolation: false, odysseyRunId: null, odysseyCompletedAt: null,
+      score: 80, isEthicalViolation: false,
       createdAt: new Date('2026-09-01T07:00:00Z'),
     }]);
     db.simulationLog.count.mockResolvedValue(1);
@@ -421,7 +422,11 @@ describe('experiment archive lineage (Issue #1912)', () => {
     expect(db.simulationRun.findMany).toHaveBeenCalledWith(expect.objectContaining({
       // 来源白名单（Codex R1 review）：arena_preview / agent_experiment 不得混入。
       where: expect.objectContaining({
-        ownerUserId: 'student-1', runKind: 'scene_simulation', sourceDomain: 'simulation_scene',
+        ownerUserId: 'student-1',
+        OR: [
+          { runKind: 'scene_simulation', sourceDomain: 'simulation_scene' },
+          { runKind: 'control-odyssey', sourceDomain: 'control-odyssey' },
+        ],
       }),
       take: 12,
     }));

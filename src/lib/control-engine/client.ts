@@ -1,5 +1,10 @@
 import type { ControlAnalysisRequest, ControlAnalysisResult } from '@/resources/control-system/analysis/types';
-import type { RustSimulationRequest, RustSimulationResult } from '@/resources/interactive-learning/control-odyssey/engine/rust-runtime-adapter';
+import type {
+  OdysseyBatchReplayRequest,
+  OdysseyBatchReplayResult,
+  RustSimulationRequest,
+  RustSimulationResult,
+} from './odyssey-types';
 
 import {
   assertFiniteTree,
@@ -63,7 +68,7 @@ async function withTimeout<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
 }
 
 async function invokeJson<TResult>(input: {
-  exportName: 'compute_analysis' | 'compute_nonlinear_analysis' | 'compute_rl_training' | 'compute_simulation_step' | 'compute_virtual_simulation_step';
+  exportName: 'compute_analysis' | 'compute_nonlinear_analysis' | 'compute_rl_training' | 'compute_simulation_step' | 'replay_odyssey_run' | 'compute_virtual_simulation_step';
   capability: ControlEngineCapability;
   request: unknown;
   executor: ControlEngineExecutor;
@@ -133,12 +138,28 @@ export function computeSimulationStepBrowserSync(request: RustSimulationRequest)
     throw new ControlEngineFailure({
       state: 'unavailable',
       category: 'wasm-not-ready',
-      message: '控制奥德赛 Rust 仿真内核尚未加载完成。',
+      message: '控制奥德赛仿真内核尚未加载完成。',
       retryable: true,
     });
   }
   const result = JSON.parse(invokeBrowserWasm('compute_simulation_step', JSON.stringify(request))) as RustSimulationResult;
   assertFiniteTree(result, 'computeSimulationStep');
+  return result;
+}
+
+export function replayControlOdysseyRunBrowserSync(
+  request: OdysseyBatchReplayRequest,
+): OdysseyBatchReplayResult {
+  if (!isBrowserControlEngineReady()) {
+    throw new ControlEngineFailure({
+      state: 'unavailable',
+      category: 'wasm-not-ready',
+      message: '控制奥德赛仿真内核尚未加载完成。',
+      retryable: true,
+    });
+  }
+  const result = JSON.parse(invokeBrowserWasm('replay_odyssey_run', JSON.stringify(request))) as OdysseyBatchReplayResult;
+  assertFiniteTree(result, 'replayOdysseyRun');
   return result;
 }
 

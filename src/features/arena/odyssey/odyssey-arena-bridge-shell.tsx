@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Trophy } from 'lucide-react';
 
 import { arenaMethodLabels, formatArenaMetricGoal } from '../display-labels';
 import type { ArenaSubmissionRecord } from '../submissions/submission-service';
 import { resolveArenaWorkbenchContext } from '../workbench/context';
 import { appendArenaPathLaunchParams, resolveArenaPathLaunchParams } from '../arena-path-journey';
-import { AdaptivePathJourneyControlForArenaTask } from '../arena-path-journey-control';
 
 function formatScore(value: number | null | undefined): string {
   return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(1) : '暂无';
@@ -52,9 +51,11 @@ export function pickViewerBestSubmission(
 }
 
 export function OdysseyArenaBridgeShell() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const arenaTaskId = searchParams.get('arenaTask');
   const publicationId = searchParams.get('publicationId')?.trim() || undefined;
+  const [refreshNonce, setRefreshNonce] = useState(0);
   const arenaContext = useMemo(
     () => (arenaTaskId ? resolveArenaWorkbenchContext(arenaTaskId) : null),
     [arenaTaskId],
@@ -65,6 +66,17 @@ export function OdysseyArenaBridgeShell() {
   );
   const [submissions, setSubmissions] = useState<ArenaSubmissionRecord[] | null>(null);
   const [viewerUserId, setViewerUserId] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    const handleArenaSubmitted = () => {
+      setRefreshNonce((prev) => prev + 1);
+      router.refresh();
+    };
+    window.addEventListener('control-odyssey:arena-submitted', handleArenaSubmitted);
+    return () => {
+      window.removeEventListener('control-odyssey:arena-submitted', handleArenaSubmitted);
+    };
+  }, [router]);
 
   useEffect(() => {
     let cancelled = false;
@@ -103,7 +115,7 @@ export function OdysseyArenaBridgeShell() {
     return () => {
       cancelled = true;
     };
-  }, [arenaContext, publicationId]);
+  }, [arenaContext, publicationId, refreshNonce]);
 
   if (!arenaContext || arenaContext.recommendedWorkspaceMode !== 'control-odyssey') {
     return null;
@@ -116,11 +128,7 @@ export function OdysseyArenaBridgeShell() {
     .join('；');
 
   return (
-    <>
-      <div className="bg-platform-canvas px-4 pt-4 sm:px-6 lg:px-8">
-        <AdaptivePathJourneyControlForArenaTask taskId={arenaContext.task.id} />
-      </div>
-      <section className="border-b border-border bg-card/90 px-4 py-4 text-foreground shadow-sm sm:px-6 lg:px-8">
+    <section className="border-b border-border bg-card/90 px-4 py-4 text-foreground shadow-sm sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-2">
           <a
@@ -158,7 +166,6 @@ export function OdysseyArenaBridgeShell() {
           </div>
         </div>
       </div>
-      </section>
-    </>
+    </section>
   );
 }

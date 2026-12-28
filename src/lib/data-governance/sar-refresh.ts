@@ -494,7 +494,14 @@ function familyForEvidenceSource(sourceId: string): SarRefreshSourceFamily | nul
     return 'learning-evidence';
   }
   if (sourceId === 'LearningFact') return 'learning-fact-summary';
-  if (sourceId === 'SimulationSession' || sourceId === 'SimulationLog') return 'simulation-summary';
+  if (
+    sourceId === 'SimulationSession' ||
+    sourceId === 'SimulationRun' ||
+    sourceId === 'ControlOdysseyRun' ||
+    sourceId === 'SimulationLog'
+  ) {
+    return 'simulation-summary';
+  }
   if (sourceId === 'ArenaSubmission' || sourceId === 'ArenaEvaluationRun') return 'arena-official';
   if (sourceId === 'ArenaBlackBoxExperiment' || sourceId === 'ArenaVirtualSimulationRun') return 'path-summary';
   return null;

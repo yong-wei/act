@@ -11,6 +11,7 @@ import initControlEngine, {
   compute_rl_training,
   compute_simulation_step,
   compute_virtual_simulation_step,
+  replay_odyssey_run,
   VesselSimulationSession,
 } from '@/resources/control-system/wasm/control_simulation/index.js';
 
@@ -209,7 +210,10 @@ export function createBrowserVesselSessionBinding(configurationJson: string, ass
   );
 }
 
-export function invokeBrowserWasm(exportName: 'compute_rl_training' | 'compute_simulation_step' | 'compute_virtual_simulation_step', requestJson: string): string {
+export function invokeBrowserWasm(
+  exportName: 'compute_rl_training' | 'compute_simulation_step' | 'replay_odyssey_run' | 'compute_virtual_simulation_step',
+  requestJson: string,
+): string {
   if (!ready) {
     throw new ControlEngineFailure({
       state: 'unavailable',
@@ -223,6 +227,8 @@ export function invokeBrowserWasm(exportName: 'compute_rl_training' | 'compute_s
       return compute_rl_training(requestJson);
     case 'compute_simulation_step':
       return compute_simulation_step(requestJson);
+    case 'replay_odyssey_run':
+      return replay_odyssey_run(requestJson);
     case 'compute_virtual_simulation_step':
       return compute_virtual_simulation_step(requestJson);
     default: {

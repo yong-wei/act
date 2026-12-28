@@ -10,6 +10,7 @@ import {
   compute_simulation_step,
   compute_virtual_simulation_step,
   initSync,
+  replay_odyssey_run,
   VesselSimulationSession,
 } from '@/resources/control-system/wasm/control_engine/index.js';
 
@@ -103,6 +104,7 @@ export function invokeServerWasm(
     | 'compute_nonlinear_analysis'
     | 'compute_rl_training'
     | 'compute_simulation_step'
+    | 'replay_odyssey_run'
     | 'compute_virtual_simulation_step',
   requestJson: string,
   cwd = process.cwd(),
@@ -117,6 +119,8 @@ export function invokeServerWasm(
       return compute_rl_training(requestJson);
     case 'compute_simulation_step':
       return compute_simulation_step(requestJson);
+    case 'replay_odyssey_run':
+      return replay_odyssey_run(requestJson);
     case 'compute_virtual_simulation_step':
       return compute_virtual_simulation_step(requestJson);
     default: {

@@ -1,4 +1,4 @@
-import type { ControllerId, LevelTier } from '@/resources/interactive-learning/control-odyssey/level-data';
+import type { ControllerId, LevelTier } from '@/features/control-odyssey/public-api';
 
 import type { CreatePersistedArenaSubmissionInput } from '../submissions/persistence';
 import { createPersistedArenaSubmission } from '../submissions/persistence';
@@ -38,7 +38,14 @@ export interface BridgeOdysseyRunInput extends BuildOdysseyArenaArtifactInput {
   submittedAt: string;
   store?: OdysseyArenaBridgeMarkerStore;
   createSubmission?: (input: CreatePersistedArenaSubmissionInput) => Promise<ArenaSubmissionRecord>;
-  submissionStore?: CreatePersistedArenaSubmissionInput['store'];
+  submissionStore?: CreatePersistedArenaSubmissionInput['store'] & {
+    findSubmissionByOdysseyRunId?: (input: {
+      taskId: string;
+      userId: string;
+      publicationId?: string;
+      odysseyRunId: string;
+    }) => Promise<ArenaSubmissionRecord | null>;
+  };
 }
 
 export type BridgeOdysseyRunResult =
@@ -93,11 +100,18 @@ export async function bridgeOdysseyRunToArenaSubmission(input: BridgeOdysseyRunI
     return { ok: false, reason: 'Odyssey level is not eligible for Arena bridge submission.', gameScorePreserved: true };
   }
 
-  const existing = await input.store?.findByOdysseyRun({
-    runId: input.runId,
-    taskId,
-    publicationId: input.publicationId,
-  });
+  const existing = input.store
+    ? await input.store.findByOdysseyRun({
+        runId: input.runId,
+        taskId,
+        publicationId: input.publicationId,
+      })
+    : await input.submissionStore?.findSubmissionByOdysseyRunId?.({
+        taskId,
+        userId: input.userId,
+        publicationId: input.publicationId,
+        odysseyRunId: input.runId,
+      });
   if (existing) {
     return { ok: true, submission: existing, duplicate: true, gameScorePreserved: true };
   }

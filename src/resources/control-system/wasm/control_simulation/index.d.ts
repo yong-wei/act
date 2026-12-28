@@ -23,6 +23,8 @@ export function compute_simulation_step(request_json: string): string;
 
 export function compute_virtual_simulation_step(request_json: string): string;
 
+export function replay_odyssey_run(request_json: string): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
@@ -31,6 +33,7 @@ export interface InitOutput {
     readonly compute_rl_training: (a: number, b: number, c: number) => void;
     readonly compute_simulation_step: (a: number, b: number, c: number) => void;
     readonly compute_virtual_simulation_step: (a: number, b: number, c: number) => void;
+    readonly replay_odyssey_run: (a: number, b: number, c: number) => void;
     readonly vesselsimulationsession_advance: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly vesselsimulationsession_advanceCompact: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly vesselsimulationsession_new: (a: number, b: number, c: number) => void;

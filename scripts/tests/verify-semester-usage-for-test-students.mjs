@@ -49,7 +49,7 @@ async function main() {
   const userIds = profiles.map((item) => item.userId);
   const byUserId = new Map(profiles.map((item) => [item.userId, item.studentNumber]));
 
-  const [answersAgg, simulationLogs] = await Promise.all([
+  const [answersAgg, simulationLogs, odysseyRuns, odysseyProfiles] = await Promise.all([
     prisma.userAnswer.groupBy({
       by: ['userId'],
       where: { userId: { in: userIds } },
@@ -65,34 +65,47 @@ async function main() {
         inputParams: true,
       },
     }),
+    prisma.controlOdysseyRun.findMany({
+      where: { userId: { in: userIds } },
+      select: {
+        userId: true,
+        levelId: true,
+        score: true,
+      },
+    }),
+    prisma.controlOdysseyProfile.findMany({
+      where: { userId: { in: userIds } },
+      select: {
+        userId: true,
+      },
+    }),
   ]);
 
   const answerCountByUser = new Map(answersAgg.map((item) => [item.userId, item._count._all]));
+  const odysseyProfileUserIds = new Set(odysseyProfiles.map((item) => item.userId));
 
   const scenarioStatsByUser = new Map();
   const gameStatsByUser = new Map();
 
+  for (const run of odysseyRuns) {
+    const byLevel = gameStatsByUser.get(run.userId) ?? new Map();
+    const stats = byLevel.get(run.levelId ?? 'unknown') ?? {
+      attempts: 0,
+      minScore: Number.POSITIVE_INFINITY,
+      maxScore: Number.NEGATIVE_INFINITY,
+    };
+    stats.attempts += 1;
+    const score = typeof run.score === 'number' ? run.score : 0;
+    stats.minScore = Math.min(stats.minScore, score);
+    stats.maxScore = Math.max(stats.maxScore, score);
+    byLevel.set(run.levelId ?? 'unknown', stats);
+    gameStatsByUser.set(run.userId, byLevel);
+  }
+
   for (const log of simulationLogs) {
     const userId = log.userId;
     const params = safeObject(log.inputParams);
-    const levelId = typeof params.levelId === 'string' ? params.levelId : null;
     const simulationType = typeof params.simulationType === 'string' ? params.simulationType : null;
-
-    if (log.controlMode === 'GAME' || levelId) {
-      const byLevel = gameStatsByUser.get(userId) ?? new Map();
-      const stats = byLevel.get(levelId ?? 'unknown') ?? {
-        attempts: 0,
-        minScore: Number.POSITIVE_INFINITY,
-        maxScore: Number.NEGATIVE_INFINITY,
-      };
-      stats.attempts += 1;
-      const score = typeof log.score === 'number' ? log.score : 0;
-      stats.minScore = Math.min(stats.minScore, score);
-      stats.maxScore = Math.max(stats.maxScore, score);
-      byLevel.set(levelId ?? 'unknown', stats);
-      gameStatsByUser.set(userId, byLevel);
-      continue;
-    }
 
     if (!simulationType) {
       continue;
@@ -132,7 +145,14 @@ async function main() {
       }
     }
 
+    if (!odysseyProfileUserIds.has(userId)) {
+      failures.push(`[${studentNumber}] 缺少 ControlOdysseyProfile`);
+    }
+
     const levelMap = gameStatsByUser.get(userId) ?? new Map();
+    if (levelMap.size === 0) {
+      failures.push(`[${studentNumber}] 缺少 ControlOdysseyRun 记录`);
+    }
     for (const [levelId, stats] of levelMap.entries()) {
       if (stats.attempts < GAME_MIN_ATTEMPTS || stats.attempts > GAME_MAX_ATTEMPTS) {
         failures.push(
@@ -155,10 +175,11 @@ async function main() {
 
   const totalAnswers = answersAgg.reduce((acc, item) => acc + item._count._all, 0);
   const totalLogs = simulationLogs.length;
+  const totalOdysseyRuns = odysseyRuns.length;
   const totalStudents = profiles.length;
 
   console.log(
-    `semester usage verification passed: students=${totalStudents}, answers=${totalAnswers}, simulationLogs=${totalLogs}`
+    `semester usage verification passed: students=${totalStudents}, answers=${totalAnswers}, simulationLogs=${totalLogs}, odysseyRuns=${totalOdysseyRuns}`
   );
 }
 

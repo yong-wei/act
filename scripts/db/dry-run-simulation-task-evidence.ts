@@ -36,7 +36,7 @@ function hashIdentifier(kind: string, value: string): string {
 }
 
 async function collectHistoricalRecords(): Promise<HistoricalRecord[]> {
-  const [simulationRuns, controlResponses, arenaSubmissions, odysseyLogs] = await Promise.all([
+  const [simulationRuns, controlResponses, arenaSubmissions, odysseyRuns] = await Promise.all([
     prisma.simulationRun.findMany({
       where: {
         runKind: 'scene_simulation',
@@ -83,18 +83,19 @@ async function collectHistoricalRecords(): Promise<HistoricalRecord[]> {
         submittedAt: true,
       },
     }),
-    prisma.simulationLog.findMany({
+    prisma.controlOdysseyRun.findMany({
       where: {
-        odysseyCompletedAt: { not: null },
+        completedAt: { not: null },
       },
-      select: {
-        id: true,
-        userId: true,
+      include: {
         user: { select: { role: true } },
-        inputParams: true,
-        metrics: true,
-        score: true,
-        odysseyCompletedAt: true,
+        simulationRun: {
+          select: {
+            id: true,
+            summary: true,
+            modelVersion: true,
+          },
+        },
       },
     }),
   ]);
@@ -198,26 +199,27 @@ async function collectHistoricalRecords(): Promise<HistoricalRecord[]> {
     },
   })));
 
-  records.push(...odysseyLogs.map((log): HistoricalRecord => {
-    const replay = readRecord(log.inputParams);
-    const isArenaAssigned = replay.arenaAssigned === true;
+  records.push(...odysseyRuns.map((run): HistoricalRecord => {
+    const summary = readRecord(run.simulationRun?.summary);
+    const metrics = readRecord(summary.metrics);
+    const controllerSummary = readRecord(run.controllerSummary);
     return {
-      id: `SimulationLog:${log.id}`,
-      userId: log.userId,
-      actorRole: readRole(log.user.role),
-      occurredAt: log.odysseyCompletedAt?.toISOString() ?? null,
+      id: `ControlOdysseyRun:${run.id}`,
+      userId: run.userId,
+      actorRole: readRole(run.user.role),
+      occurredAt: run.completedAt?.toISOString() ?? null,
       source: 'odyssey',
       eventType: 'odyssey_persistent_clear',
-      odysseyLevelId: readString(replay, 'levelId'),
-      isArenaAssigned,
-      arenaTaskId: readString(replay, 'arenaTaskId'),
-      sourceArtifactId: log.id,
+      odysseyLevelId: run.levelId,
+      isArenaAssigned: run.arenaAssigned,
+      arenaTaskId: run.arenaTaskId,
+      sourceArtifactId: run.simulationRunId,
       tier: 'clear',
       persistentClear: true,
       fingerprint: {
-        modelRef: readString(replay, 'levelId') ?? undefined,
-        controllerConfigHash: hashSemanticFingerprintValue(replay),
-        keyInputHash: hashSemanticFingerprintValue(log.metrics),
+        modelRef: run.levelId,
+        controllerConfigHash: hashSemanticFingerprintValue(controllerSummary),
+        keyInputHash: hashSemanticFingerprintValue(metrics),
       },
     };
   }));

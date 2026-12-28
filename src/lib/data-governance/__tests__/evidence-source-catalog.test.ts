@@ -36,17 +36,18 @@ describe('evidence source catalog', () => {
     const controlWorkbench = catalog.find((entry) => entry.id === 'InteractionLog');
     const arenaSubmission = catalog.find((entry) => entry.id === 'ArenaSubmission');
     const arenaEvaluation = catalog.find((entry) => entry.id === 'ArenaEvaluationRun');
-    const odyssey = catalog.find((entry) => entry.id === 'SimulationLog');
+    const simulationLog = catalog.find((entry) => entry.id === 'SimulationLog');
 
     expect(simulationRun?.taskEvidencePolicy).toMatchObject({
       sourceFamily: 'virtual-simulation',
       requiresStudentOwnership: true,
     });
+    expect(simulationRun?.taskEvidencePolicy?.eligibleEventTypes).toContain('odyssey_persistent_clear');
     expect(controlWorkbench?.taskEvidencePolicy?.eligibleEventTypes).toContain('workspace_submission');
     expect(controlWorkbench?.taskEvidencePolicy?.ineligibleEventTypes).toContain('param_change');
     expect(arenaSubmission?.taskEvidencePolicy?.taskIdentityFields).toContain('taskId');
     expect(arenaEvaluation?.taskEvidencePolicy?.linkedSourceOnly).toBe(true);
-    expect(odyssey?.taskEvidencePolicy?.eligibleEventTypes).toContain('odyssey_persistent_clear');
+    expect(simulationLog?.taskEvidencePolicy?.summaryFields).not.toContain('odysseyCompletedAt');
   });
 
   it('uses InteractionLog.eventData.eventType before the wrapper event type', () => {

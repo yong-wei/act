@@ -29,17 +29,22 @@ describe('practice live clock and no-facade guards', () => {
       expect(source, file).not.toMatch(/setInterval\s*\(/);
     }
 
-    const odyssey = read('src/resources/interactive-learning/control-odyssey/components/GameCanvas.tsx');
+    const odyssey = read('src/features/control-odyssey/ui/GameCanvas.tsx');
     expect(odyssey).toContain('dt: 1 / 60');
     expect(odyssey).toContain('maxSubSteps: 6');
     expect(odyssey).toContain('isControlOdysseyRuntimeReady()');
+    expect(odyssey).toContain('getSimulationDeltaFromMilliseconds');
   });
 
   it('keeps Control Odyssey live physics on the control-engine step', () => {
-    const physics = read('src/resources/interactive-learning/control-odyssey/engine/physics.ts');
-    expect(physics).toContain('computeRustSimulationStep');
-    expect(physics).toContain('isControlOdysseyRuntimeReady');
-    expect(physics).not.toMatch(/setInterval/);
+    const odysseyCanvas = read('src/features/control-odyssey/ui/GameCanvas.tsx');
+    const odysseyExecution = read('src/features/control-odyssey/domain/run-execution.ts');
+    expect(odysseyCanvas).toContain('computeSimulationStepBrowserSync');
+    expect(odysseyCanvas).toContain('isControlOdysseyRuntimeReady');
+    expect(odysseyCanvas).toContain('SimulationClock');
+    expect(odysseyCanvas).not.toMatch(/setInterval/);
+    expect(odysseyExecution).toContain('buildRustSimulationRequest');
+    expect(odysseyExecution).not.toContain('createLinearPlant');
   });
 
   it('pauses live scenes when WASM is unavailable and resets the clock without extra samples', () => {

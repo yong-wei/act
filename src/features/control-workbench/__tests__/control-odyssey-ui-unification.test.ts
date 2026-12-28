@@ -1,7 +1,28 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  getServerSession: vi.fn(),
+}));
+
+vi.mock('next/link', () => ({
+  default: ({ children, href }: { children: unknown; href: string }) => createElement('a', { href }, children),
+}));
+vi.mock('next-auth', () => ({
+  getServerSession: mocks.getServerSession,
+}));
+vi.mock('@/lib/auth', () => ({
+  authOptions: {},
+}));
+vi.mock('@/app/interactive-learning/resources/control-odyssey-v1/ship/ShipSandboxClient', () => ({
+  ShipSandboxClient: () => createElement('div', { 'data-testid': 'ship-sandbox-client' }, 'ShipSandboxClient'),
+}));
+
+import ControlOdysseyShipSandboxPage from '@/app/interactive-learning/resources/control-odyssey-v1/ship/page';
 
 const repoRoot = process.cwd();
 
@@ -15,6 +36,7 @@ describe('control odyssey and workbench UI unification', () => {
     const contractSource = readRepoFile('src/lib/platform-appshell-contract.ts');
 
     expect(pageSource).toContain('<AppShell');
+    expect(pageSource).toContain('fillViewport={true}');
     expect(pageSource).toContain('JourneyCompanionBar');
     expect(pageSource).toContain('<Suspense');
     expect(pageSource).toContain('data-task-workspace-archetype="immersive-scene"');
@@ -35,20 +57,24 @@ describe('control odyssey and workbench UI unification', () => {
   });
 
   it('tracks non-blocking control-engine readiness in GameCanvas without leaking Rust/WASM copy', () => {
-    const canvasSource = readRepoFile('src/resources/interactive-learning/control-odyssey/components/GameCanvas.tsx');
-    const odysseySource = readRepoFile('src/resources/interactive-learning/control-odyssey/index.tsx');
+    const canvasSource = readRepoFile('src/features/control-odyssey/ui/GameCanvas.tsx');
+    const stageSource = readRepoFile('src/features/control-odyssey/ui/StageViewportView.tsx');
+    const workspaceSource = readRepoFile('src/features/control-odyssey/ui/ControlOdysseyWorkspace.tsx');
 
     expect(canvasSource).toContain("setRuntimeStatus('ready')");
     expect(canvasSource).toContain("setRuntimeStatus('error')");
     expect(canvasSource).toContain('data-odyssey-engine-status={runtimeStatus}');
-    expect(canvasSource).toContain('正在准备飞船控制引擎');
+    expect(canvasSource).toContain('正在准备潜航器控制引擎');
     expect(canvasSource).toContain('重试加载');
     expect(canvasSource).not.toMatch(/Rust|WASM/);
+    expect(stageSource).toContain('<GameCanvas');
+    expect(stageSource).not.toMatch(/Rust|WASM/);
 
-    expect(odysseySource).toContain('useOptionalGlobalAI');
-    expect(odysseySource).toContain('ai.openSidebar()');
-    expect(odysseySource).not.toContain('metrics.maxOvershoot.toFixed(1)}%，稳态误差=${metrics.steadyError');
-    expect(odysseySource).toContain('useEffect(() => () => {\n    clearAiContext?.();\n  }, [clearAiContext]);');
+    expect(workspaceSource).toContain('useOptionalGlobalAI');
+    expect(workspaceSource).toContain('ai.openSidebar()');
+    expect(workspaceSource).not.toContain('metrics.maxOvershoot.toFixed(1)}%，稳态误差=${metrics.steadyError');
+    expect(workspaceSource).toContain('clearAiContext?.()');
+    expect(workspaceSource).not.toMatch(/Rust|WASM/);
   });
 
   it('connects workbench shell to cloud persistence and desensitized optional GlobalAI context', () => {
@@ -70,5 +96,32 @@ describe('control odyssey and workbench UI unification', () => {
       expect(presetSource).not.toContain('bg-slate-900');
       expect(presetSource).not.toMatch(/\bRust\b|\bWASM\b/);
     }
+  });
+
+  describe('/ship sandbox 403 authorization guard', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.clearAllMocks();
+    });
+
+    it('returns 403 guard page for unauthenticated and student users in production while allowing admin', async () => {
+      vi.stubEnv('NODE_ENV', 'production');
+
+      mocks.getServerSession.mockResolvedValueOnce(null);
+      const guestHtml = renderToStaticMarkup(await ControlOdysseyShipSandboxPage());
+      expect(guestHtml).toContain('403 · 访问受限');
+      expect(guestHtml).toContain('无权访问深海潜航器外观调试实验室');
+      expect(guestHtml).not.toContain('ship-sandbox-client');
+
+      mocks.getServerSession.mockResolvedValueOnce({ user: { id: 's1', role: 'STUDENT' } });
+      const studentHtml = renderToStaticMarkup(await ControlOdysseyShipSandboxPage());
+      expect(studentHtml).toContain('403 · 访问受限');
+      expect(studentHtml).not.toContain('ship-sandbox-client');
+
+      mocks.getServerSession.mockResolvedValueOnce({ user: { id: 'a1', role: 'ADMIN' } });
+      const adminHtml = renderToStaticMarkup(await ControlOdysseyShipSandboxPage());
+      expect(adminHtml).toContain('ship-sandbox-client');
+      expect(adminHtml).not.toContain('403 · 访问受限');
+    });
   });
 });

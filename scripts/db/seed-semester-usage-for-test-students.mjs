@@ -1,4 +1,5 @@
 import { createPrismaClient } from '../lib/prisma-client.mjs';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -258,8 +259,15 @@ function buildScenarioLogs(random, userId, ability, missions) {
   };
 }
 
+function sceneTraceSourceRefId(ownerUserId, runId) {
+  const digest = createHash('sha256')
+    .update(JSON.stringify({ ownerUserId, runId }))
+    .digest('hex');
+  return `scene-trace:${digest}`;
+}
+
 function buildGameLogs(random, userId, ability) {
-  const logs = [];
+  const runs = [];
   const tierProgress = {};
   let credits = 0;
 
@@ -286,18 +294,22 @@ function buildGameLogs(random, userId, ability) {
       const tier = tierFromScore(score);
       bestTier = maxTier(bestTier, tier);
       credits += Math.floor(score / 100);
+      const odysseyRunId = `${levelId}-${i + 1}-${Math.floor(random() * 1e6)}`;
+      const controllerId = pickOne(random, CONTROLLERS);
+      const duration = randInt(random, 120, 480);
 
-      logs.push({
+      runs.push({
         userId,
-        missionId: null,
-        controlMode: 'GAME',
-        inputParams: {
+        odysseyRunId,
+        sourceRefId: sceneTraceSourceRefId(userId, odysseyRunId),
+        levelId,
+        tier,
+        score,
+        difficultyScale: 1,
+        controllerSummary: {
           source: 'semester-usage-seed',
-          simulationType: 'control-odyssey',
-          levelId,
-          tier,
-          controllerId: pickOne(random, CONTROLLERS),
-          runId: `${levelId}-${i + 1}-${Math.floor(random() * 1e6)}`,
+          controlMode: 'AUTO',
+          controllerId,
           seaStateLevel: randInt(random, 2, 7),
         },
         metrics: {
@@ -305,11 +317,8 @@ function buildGameLogs(random, userId, ability) {
           maxRudderRate: Number(clamp(1.9 - ability * 0.5 + random() * 0.7, 0.4, 3.2).toFixed(2)),
           settlingTime: Number(clamp(60 - ability * 26 + random() * 10, 8, 120).toFixed(2)),
           overshoot: Number(clamp(18 - ability * 8 + random() * 7, 1, 35).toFixed(2)),
+          duration,
         },
-        trajectoryData: [],
-        isEthicalViolation: false,
-        score,
-        duration: randInt(random, 120, 480),
         createdAt: createdTimes[i],
       });
     }
@@ -318,7 +327,7 @@ function buildGameLogs(random, userId, ability) {
   }
 
   return {
-    logs,
+    runs,
     tierProgress,
     credits,
   };
@@ -387,16 +396,6 @@ function buildControlUnlocks(ability) {
   if (ability >= 0.76) unlocks.push('FF');
   if (ability >= 0.82) unlocks.push('SMITH');
   return unlocks;
-}
-
-function buildControllerLevels(random, ability, unlocks) {
-  const levels = {};
-  for (const controller of CONTROLLERS) {
-    levels[controller] = unlocks.includes(controller)
-      ? clamp(Math.round(2 + ability * 8 + (random() - 0.5) * 2), 1, 10)
-      : 0;
-  }
-  return levels;
 }
 
 async function refreshQuestionStats(questionIds) {
@@ -497,11 +496,15 @@ async function main() {
   await prisma.$transaction([
     prisma.userAnswer.deleteMany({ where: { userId: { in: userIds } } }),
     prisma.userProgress.deleteMany({ where: { userId: { in: userIds } } }),
+    prisma.controlOdysseyRun.deleteMany({ where: { userId: { in: userIds } } }),
+    prisma.simulationRun.deleteMany({ where: { ownerUserId: { in: userIds }, sourceDomain: 'control-odyssey' } }),
+    prisma.controlOdysseyProfile.deleteMany({ where: { userId: { in: userIds } } }),
     prisma.simulationLog.deleteMany({ where: { userId: { in: userIds } } }),
   ]);
 
   let totalAnswers = 0;
   let totalSimulationLogs = 0;
+  let totalOdysseyRuns = 0;
 
   for (const profile of profiles) {
     const studentNumber = profile.studentNumber;
@@ -518,14 +521,79 @@ async function main() {
     const scenarioResult = buildScenarioLogs(random, profile.userId, ability, missions);
     const gameResult = buildGameLogs(random, profile.userId, ability);
     const progressRows = buildProgressRows(random, profile.userId, ability, missions);
-    const simulationLogs = [...scenarioResult.logs, ...gameResult.logs];
+    const simulationLogs = scenarioResult.logs;
 
     const unlocks = buildControlUnlocks(ability);
-    const controllerLevels = buildControllerLevels(random, ability, unlocks);
 
     await createManyChunked(prisma.userAnswer, answerRows);
     await createManyChunked(prisma.simulationLog, simulationLogs);
     await createManyChunked(prisma.userProgress, progressRows);
+
+    for (const run of gameResult.runs) {
+      const checksum = createHash('sha256')
+        .update(JSON.stringify({ odysseyRunId: run.odysseyRunId, levelId: run.levelId, tier: run.tier }))
+        .digest('hex');
+      const simRun = await prisma.simulationRun.create({
+        data: {
+          ownerUserId: run.userId,
+          resourceId: 'control-odyssey-v1',
+          runKind: 'control-odyssey',
+          sourceDomain: 'control-odyssey',
+          sourceRefId: run.sourceRefId,
+          status: 'completed',
+          summary: {
+            score: run.score,
+            levelId: run.levelId,
+            tier: run.tier,
+            metrics: run.metrics,
+            controllerSummary: run.controllerSummary,
+          },
+          protocolVersion: 'control-odyssey/v2',
+          runtimeVersion: 'control-engine-wasm/v2',
+          modelVersion: run.levelId,
+          startedAt: run.createdAt,
+          completedAt: run.createdAt,
+        },
+        select: { id: true },
+      });
+      await prisma.simulationTrace.create({
+        data: {
+          runId: simRun.id,
+          chunkIndex: 0,
+          protocolVersion: 'control-odyssey/v2',
+          runtimeVersion: 'control-engine-wasm/v2',
+          modelVersion: run.levelId,
+          checksum,
+          summaryMetrics: {
+            metrics: run.metrics,
+            inputTrace: null,
+            ghostSamples: [],
+          },
+          sampleCount: 0,
+          sampleCadence: 60,
+          sampleStorageUri: null,
+          createdAt: run.createdAt,
+        },
+      });
+      await prisma.controlOdysseyRun.create({
+        data: {
+          simulationRunId: simRun.id,
+          userId: run.userId,
+          odysseyRunId: run.odysseyRunId,
+          levelId: run.levelId,
+          tier: run.tier,
+          score: run.score,
+          difficultyScale: run.difficultyScale,
+          seedVersion: 2,
+          arenaAssigned: false,
+          arenaBridgeStatus: 'not_applicable',
+          completedAt: run.createdAt,
+          creditAppliedAt: run.createdAt,
+          controllerSummary: run.controllerSummary,
+          createdAt: run.createdAt,
+        },
+      });
+    }
 
     await prisma.studentProfile.update({
       where: { userId: profile.userId },
@@ -534,10 +602,23 @@ async function main() {
         year: profile.year || '2023级',
         techScore: clamp(Math.round((profile.techScore > 0 ? profile.techScore : 70) * 0.35 + ability * 100 * 0.65), 55, 98),
         ethicsScore: clamp(profile.ethicsScore > 0 ? profile.ethicsScore : 92, 80, 100),
-        controlCredits: gameResult.credits,
-        controlUnlocks: unlocks,
-        controlOdysseyProgress: gameResult.tierProgress,
-        controlControllerLevels: controllerLevels,
+      },
+    });
+
+    await prisma.controlOdysseyProfile.upsert({
+      where: { userId: profile.userId },
+      update: {
+        credits: gameResult.credits,
+        unlockedStructures: unlocks,
+        hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
+        tierProgress: gameResult.tierProgress,
+      },
+      create: {
+        userId: profile.userId,
+        credits: gameResult.credits,
+        unlockedStructures: unlocks,
+        hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
+        tierProgress: gameResult.tierProgress,
       },
     });
 
@@ -562,12 +643,13 @@ async function main() {
 
     totalAnswers += answerRows.length;
     totalSimulationLogs += simulationLogs.length;
+    totalOdysseyRuns += gameResult.runs.length;
   }
 
   await refreshQuestionStats(questionPool.map((item) => item.id));
 
   console.log(
-    `semester usage seeded: students=${profiles.length}, answers=${totalAnswers}, simulationLogs=${totalSimulationLogs}`
+    `semester usage seeded: students=${profiles.length}, answers=${totalAnswers}, simulationLogs=${totalSimulationLogs}, odysseyRuns=${totalOdysseyRuns}`
   );
 }
 

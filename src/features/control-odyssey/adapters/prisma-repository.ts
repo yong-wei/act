@@ -1,0 +1,1047 @@
+import { createHash } from 'node:crypto';
+import { Prisma } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { createControlOdysseyReplayStep } from '@/lib/control-engine/server';
+import { materializeOdysseyTaskEvidence } from '@/lib/data-governance/simulation-task-materialization';
+import { persistAcceptedSimulationTaskEvidence } from '@/lib/data-governance/simulation-task-learning-fact';
+import { hashSemanticFingerprintValue } from '@/lib/data-governance/simulation-task-evidence';
+import { requestRealtimeSimulationTaskReconciliation } from '@/lib/data-governance/simulation-task-reconciliation';
+import { sceneTraceSourceRefId } from '@/lib/data-governance/simulation-scene-run-persistence';
+import {
+  DEFAULT_HARDWARE_LEVELS,
+  OdysseyExecution,
+  normalizeHardwareLevels,
+  resolveTierUnlock,
+} from '../domain/public-api';
+import type {
+  ArenaBridgeStatus,
+  ControlAiHistory,
+  ControlBestScores,
+  ControlConfigSnapshot,
+  ControlHardwareLevels,
+  ControllerId,
+  GhostTraceSample,
+  LeaderboardEntry,
+  LegacyMigrationNotice,
+  LevelTier,
+  OdysseyInputTrace,
+  OdysseyStructureId,
+} from '../public-api';
+
+const VALID_STRUCTURE_IDS = new Set<OdysseyStructureId>([
+  'P',
+  'PI',
+  'PD',
+  'PID',
+  'VFB',
+  'FF',
+  'SMITH',
+  'LEAD',
+  'LAG',
+  'LEAD_LAG',
+  'TWO_DOF',
+]);
+
+const VALID_CONTROLLER_IDS = new Set<ControllerId>([
+  'P',
+  'PI',
+  'PD',
+  'PID',
+  'VFB',
+  'FF',
+  'SMITH',
+]);
+
+export const MAX_AI_HISTORY_CONTENT_LENGTH = 16384;
+const MAX_GHOST_SAMPLES = 240;
+
+export class OdysseyLeaseLostError extends Error {
+  constructor(message = 'Odyssey run lease ownership was lost.') {
+    super(message);
+    this.name = 'OdysseyLeaseLostError';
+  }
+}
+
+export interface ProfileRowData {
+  userId: string;
+  credits: number;
+  unlockedStructures: OdysseyStructureId[];
+  hardwareLevels: ControlHardwareLevels;
+  tierProgress: Record<string, LevelTier>;
+  legacyMigrationNotice: LegacyMigrationNotice | null;
+}
+
+export interface PersistedOdysseyRunRecord {
+  id: string;
+  simulationRunId: string;
+  userId: string;
+  odysseyRunId: string;
+  levelId: string;
+  tier: string;
+  score: number;
+  difficultyScale: number;
+  seedVersion: number;
+  arenaAssigned: boolean;
+  arenaTaskId: string | null;
+  publicationId: string | null;
+  arenaSubmissionId: string | null;
+  arenaBridgeStatus: ArenaBridgeStatus;
+  completedAt: Date | null;
+  creditAppliedAt: Date | null;
+  leaseToken: string | null;
+  leaseExpiresAt: Date | null;
+  controllerSummary: Record<string, unknown>;
+  officialMetrics: Record<string, unknown> | null;
+  createdAt: Date;
+  updatedAt: Date;
+  simulationRunSummary: Record<string, unknown>;
+  traceSummaryMetrics: Record<string, unknown>;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value && typeof value === 'object' && !Array.isArray(value));
+
+export const isLevelTier = (value: unknown): value is LevelTier =>
+  value === 'bronze' || value === 'silver' || value === 'gold';
+
+const isArenaBridgeStatus = (value: unknown): value is ArenaBridgeStatus =>
+  value === 'not_applicable'
+  || value === 'pending'
+  || value === 'succeeded'
+  || value === 'failed_retryable'
+  || value === 'failed_permanent';
+
+export const isPrismaUniqueConflict = (error: unknown): boolean =>
+  isRecord(error) && error.code === 'P2002';
+
+export function normalizeUnlockedStructures(value: unknown): OdysseyStructureId[] {
+  const result: OdysseyStructureId[] = ['P'];
+  if (!Array.isArray(value)) return result;
+  for (const item of value) {
+    if (typeof item === 'string' && VALID_STRUCTURE_IDS.has(item as OdysseyStructureId)) {
+      const typed = item as OdysseyStructureId;
+      if (!result.includes(typed)) result.push(typed);
+    }
+  }
+  return result;
+}
+
+export function normalizeTierProgress(value: unknown): Record<string, LevelTier> {
+  if (!isRecord(value)) return {};
+  const progress: Record<string, LevelTier> = {};
+  for (const [levelId, tier] of Object.entries(value)) {
+    if (isLevelTier(tier)) {
+      progress[levelId] = tier;
+    }
+  }
+  return progress;
+}
+
+export function normalizeLegacyMigrationNotice(value: unknown): LegacyMigrationNotice | null {
+  if (!isRecord(value)) return null;
+  const refundedCredits = typeof value.refundedCredits === 'number' && Number.isFinite(value.refundedCredits)
+    ? Math.max(0, Math.floor(value.refundedCredits))
+    : 0;
+  const acknowledged = value.acknowledged === true;
+  const migratedAt = typeof value.migratedAt === 'string' ? value.migratedAt : new Date(0).toISOString();
+  const breakdown: Partial<Record<ControllerId, number>> = {};
+  if (isRecord(value.breakdown)) {
+    for (const [key, amount] of Object.entries(value.breakdown)) {
+      if (
+        VALID_CONTROLLER_IDS.has(key as ControllerId)
+        && typeof amount === 'number'
+        && Number.isFinite(amount)
+      ) {
+        breakdown[key as ControllerId] = amount;
+      }
+    }
+  }
+  return {
+    refundedCredits,
+    breakdown,
+    acknowledged,
+    migratedAt,
+  };
+}
+
+function toProfileData(row: {
+  userId: string;
+  credits: number;
+  unlockedStructures: unknown;
+  hardwareLevels: unknown;
+  tierProgress: unknown;
+  legacyMigrationNotice: unknown;
+}): ProfileRowData {
+  return {
+    userId: row.userId,
+    credits: row.credits,
+    unlockedStructures: normalizeUnlockedStructures(row.unlockedStructures),
+    hardwareLevels: normalizeHardwareLevels(row.hardwareLevels as Record<string, unknown> | null),
+    tierProgress: normalizeTierProgress(row.tierProgress),
+    legacyMigrationNotice: normalizeLegacyMigrationNotice(row.legacyMigrationNotice),
+  };
+}
+
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, nested]) => [key, canonicalize(nested)]),
+    );
+  }
+  return value;
+}
+
+function sha256Hex(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(canonicalize(value))).digest('hex');
+}
+
+export function sanitizeGhostSamples(raw: unknown): GhostTraceSample[] {
+  if (!Array.isArray(raw) || raw.length === 0) return [];
+  const valid: GhostTraceSample[] = [];
+  for (const item of raw) {
+    if (!isRecord(item)) continue;
+    const distance = typeof item.distance === 'number'
+      ? item.distance
+      : (typeof item.x === 'number' ? item.x : item.worldX);
+    const y = typeof item.y === 'number' ? item.y : item.shipY;
+    const r = typeof item.r === 'number' ? item.r : item.referenceY;
+    const time = typeof item.time === 'number' ? item.time : item.t;
+    if (
+      typeof distance === 'number' && Number.isFinite(distance)
+      && typeof y === 'number' && Number.isFinite(y)
+    ) {
+      valid.push({
+        distance,
+        y,
+        ...(typeof r === 'number' && Number.isFinite(r) ? { r } : {}),
+        ...(typeof time === 'number' && Number.isFinite(time) ? { time } : {}),
+      });
+    }
+    if (valid.length >= 1000) break;
+  }
+  if (valid.length <= MAX_GHOST_SAMPLES) return valid;
+  const stride = Math.ceil(valid.length / MAX_GHOST_SAMPLES);
+  const sampled: GhostTraceSample[] = [];
+  for (let index = 0; index < valid.length; index += stride) {
+    sampled.push(valid[index]);
+  }
+  const last = valid[valid.length - 1];
+  if (sampled[sampled.length - 1] !== last) {
+    sampled.push(last);
+  }
+  return sampled;
+}
+
+function toPersistedRunRecord(row: Record<string, any>): PersistedOdysseyRunRecord {
+  const simRun = isRecord(row.simulationRun) ? row.simulationRun : {};
+  const traces = Array.isArray(simRun.traces) ? simRun.traces : [];
+  const firstTrace = isRecord(traces[0]) ? traces[0] : {};
+  return {
+    id: String(row.id),
+    simulationRunId: String(row.simulationRunId),
+    userId: String(row.userId),
+    odysseyRunId: String(row.odysseyRunId),
+    levelId: String(row.levelId),
+    tier: String(row.tier),
+    score: Number(row.score),
+    difficultyScale: Number(row.difficultyScale),
+    seedVersion: Number(row.seedVersion ?? 2),
+    arenaAssigned: Boolean(row.arenaAssigned),
+    arenaTaskId: typeof row.arenaTaskId === 'string' ? row.arenaTaskId : null,
+    publicationId: typeof row.publicationId === 'string' ? row.publicationId : null,
+    arenaSubmissionId: typeof row.arenaSubmissionId === 'string' ? row.arenaSubmissionId : null,
+    arenaBridgeStatus: isArenaBridgeStatus(row.arenaBridgeStatus) ? row.arenaBridgeStatus : 'not_applicable',
+    completedAt: row.completedAt instanceof Date ? row.completedAt : null,
+    creditAppliedAt: row.creditAppliedAt instanceof Date ? row.creditAppliedAt : null,
+    leaseToken: typeof row.leaseToken === 'string' ? row.leaseToken : null,
+    leaseExpiresAt: row.leaseExpiresAt instanceof Date ? row.leaseExpiresAt : null,
+    controllerSummary: isRecord(row.controllerSummary) ? row.controllerSummary : {},
+    officialMetrics: isRecord(row.officialMetrics) ? row.officialMetrics : null,
+    createdAt: row.createdAt instanceof Date ? row.createdAt : new Date(0),
+    updatedAt: row.updatedAt instanceof Date ? row.updatedAt : new Date(0),
+    simulationRunSummary: isRecord(simRun.summary) ? simRun.summary : {},
+    traceSummaryMetrics: isRecord(firstTrace.summaryMetrics) ? firstTrace.summaryMetrics : {},
+  };
+}
+
+export async function withOdysseyAccountLock<T>(
+  userId: string,
+  action: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${`control-odyssey:${userId}`}))`);
+    return action(tx);
+  });
+}
+
+export async function findOrCreateProfile(
+  userId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
+): Promise<ProfileRowData> {
+  const row = await db.controlOdysseyProfile.upsert({
+    where: { userId },
+    update: {},
+    create: {
+      userId,
+      credits: 0,
+      unlockedStructures: ['P'] as unknown as Prisma.InputJsonValue,
+      hardwareLevels: DEFAULT_HARDWARE_LEVELS as unknown as Prisma.InputJsonValue,
+      tierProgress: {} as Prisma.InputJsonValue,
+    },
+    select: {
+      userId: true,
+      credits: true,
+      unlockedStructures: true,
+      hardwareLevels: true,
+      tierProgress: true,
+      legacyMigrationNotice: true,
+    },
+  });
+  return toProfileData(row);
+}
+
+export async function findProfile(
+  userId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
+): Promise<ProfileRowData | null> {
+  const row = await db.controlOdysseyProfile.findUnique({
+    where: { userId },
+    select: {
+      userId: true,
+      credits: true,
+      unlockedStructures: true,
+      hardwareLevels: true,
+      tierProgress: true,
+      legacyMigrationNotice: true,
+    },
+  });
+  return row ? toProfileData(row) : null;
+}
+
+export async function saveProfileUpdate(
+  userId: string,
+  update: {
+    credits?: number | { increment: number } | { decrement: number };
+    unlockedStructures?: OdysseyStructureId[];
+    hardwareLevels?: ControlHardwareLevels;
+    tierProgress?: Record<string, LevelTier>;
+    legacyMigrationNotice?: LegacyMigrationNotice | null;
+  },
+  createDefaults: {
+    credits: number;
+    unlockedStructures: OdysseyStructureId[];
+    hardwareLevels: ControlHardwareLevels;
+    tierProgress: Record<string, LevelTier>;
+    legacyMigrationNotice?: LegacyMigrationNotice | null;
+  },
+  db: Prisma.TransactionClient | typeof prisma = prisma,
+): Promise<ProfileRowData> {
+  const row = await db.controlOdysseyProfile.upsert({
+    where: { userId },
+    update: {
+      ...(update.credits !== undefined ? { credits: update.credits } : {}),
+      ...(update.unlockedStructures !== undefined
+        ? { unlockedStructures: update.unlockedStructures as unknown as Prisma.InputJsonValue }
+        : {}),
+      ...(update.hardwareLevels !== undefined
+        ? { hardwareLevels: update.hardwareLevels as unknown as Prisma.InputJsonValue }
+        : {}),
+      ...(update.tierProgress !== undefined
+        ? { tierProgress: update.tierProgress as unknown as Prisma.InputJsonValue }
+        : {}),
+      ...(update.legacyMigrationNotice !== undefined
+        ? {
+            legacyMigrationNotice:
+              update.legacyMigrationNotice === null
+                ? Prisma.JsonNull
+                : (update.legacyMigrationNotice as unknown as Prisma.InputJsonValue),
+          }
+        : {}),
+    },
+    create: {
+      userId,
+      credits: createDefaults.credits,
+      unlockedStructures: createDefaults.unlockedStructures as unknown as Prisma.InputJsonValue,
+      hardwareLevels: createDefaults.hardwareLevels as unknown as Prisma.InputJsonValue,
+      tierProgress: createDefaults.tierProgress as unknown as Prisma.InputJsonValue,
+      ...(createDefaults.legacyMigrationNotice !== undefined
+        ? {
+            legacyMigrationNotice:
+              createDefaults.legacyMigrationNotice === null
+                ? Prisma.JsonNull
+                : (createDefaults.legacyMigrationNotice as unknown as Prisma.InputJsonValue),
+          }
+        : {}),
+    },
+    select: {
+      userId: true,
+      credits: true,
+      unlockedStructures: true,
+      hardwareLevels: true,
+      tierProgress: true,
+      legacyMigrationNotice: true,
+    },
+  });
+  return toProfileData(row);
+}
+
+export async function queryBestScores(
+  userId: string,
+  db: Pick<Prisma.TransactionClient, '$queryRaw'> = prisma,
+): Promise<ControlBestScores> {
+  const rows = await db.$queryRaw<{ levelId: string; tier: string | null; score: number }[]>(Prisma.sql`
+    SELECT "levelId", "tier", MAX("score")::int AS "score"
+    FROM "ControlOdysseyRun"
+    WHERE "userId" = ${userId}
+      AND "arenaAssigned" = false
+      AND "completedAt" IS NOT NULL
+    GROUP BY "levelId", "tier"
+  `);
+  const best: ControlBestScores = {};
+  for (const row of rows) {
+    if (!row.levelId) continue;
+    const score = Number(row.score);
+    if (!Number.isFinite(score)) continue;
+    const item = (best[row.levelId] ??= { overall: score, tiers: {} });
+    item.overall = Math.max(item.overall, score);
+    const tier = row.tier;
+    if (isLevelTier(tier)) {
+      item.tiers[tier] = Math.max(item.tiers[tier] ?? 0, score);
+    }
+  }
+  return best;
+}
+
+export async function findRunByUserAndRunId(
+  userId: string,
+  odysseyRunId: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma,
+): Promise<PersistedOdysseyRunRecord | null> {
+  const row = await db.controlOdysseyRun.findUnique({
+    where: {
+      userId_odysseyRunId: {
+        userId,
+        odysseyRunId,
+      },
+    },
+    include: {
+      simulationRun: {
+        select: {
+          summary: true,
+          traces: {
+            where: { chunkIndex: 0 },
+            take: 1,
+            select: {
+              summaryMetrics: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  return row ? toPersistedRunRecord(row as unknown as Record<string, unknown>) : null;
+}
+
+export async function createRunWithLease(input: {
+  userId: string;
+  odysseyRunId: string;
+  levelId: string;
+  tier: LevelTier;
+  score: number;
+  difficultyScale: number;
+  seedVersion: number;
+  arenaAssigned: boolean;
+  arenaTaskId: string | null;
+  publicationId: string | null;
+  arenaBridgeStatus: ArenaBridgeStatus;
+  leaseToken: string;
+  leaseExpiresAt: Date;
+  controllerSummary: Record<string, unknown>;
+  metrics: Record<string, unknown>;
+  inputTrace: OdysseyInputTrace;
+  ghostSamples: GhostTraceSample[];
+}): Promise<{ created: true; run: PersistedOdysseyRunRecord } | { created: false }> {
+  const sourceRefId = sceneTraceSourceRefId(input.userId, input.odysseyRunId);
+  const checksum = sha256Hex(input.inputTrace);
+  const now = new Date();
+  const runSummary = {
+    score: input.score,
+    levelId: input.levelId,
+    tier: input.tier,
+    metrics: input.metrics,
+    controllerSummary: input.controllerSummary,
+    arenaAssigned: input.arenaAssigned,
+    arenaTaskId: input.arenaTaskId,
+  };
+  const traceSummaryMetrics = {
+    metrics: input.metrics,
+    inputTrace: input.inputTrace,
+    ghostSamples: input.ghostSamples,
+  };
+
+  try {
+    const createdRun = await prisma.$transaction(async (tx) => {
+      const simRun = await tx.simulationRun.create({
+        data: {
+          ownerUserId: input.userId,
+          resourceId: 'control-odyssey-v1',
+          publicationId: input.publicationId,
+          runKind: 'control-odyssey',
+          sourceDomain: 'control-odyssey',
+          sourceRefId,
+          status: 'running',
+          summary: runSummary as unknown as Prisma.InputJsonValue,
+          protocolVersion: 'control-odyssey/v2',
+          runtimeVersion: 'control-engine-wasm/v2',
+          modelVersion: input.levelId,
+          startedAt: now,
+        },
+        select: { id: true, summary: true },
+      });
+
+      await tx.simulationTrace.create({
+        data: {
+          runId: simRun.id,
+          chunkIndex: 0,
+          protocolVersion: 'control-odyssey/v2',
+          runtimeVersion: 'control-engine-wasm/v2',
+          modelVersion: input.levelId,
+          checksum,
+          summaryMetrics: traceSummaryMetrics as unknown as Prisma.InputJsonValue,
+          sampleCount: input.inputTrace.totalSteps,
+          sampleCadence: 60,
+          sampleStorageUri: null,
+        },
+      });
+
+      const odysseyRun = await tx.controlOdysseyRun.create({
+        data: {
+          simulationRunId: simRun.id,
+          userId: input.userId,
+          odysseyRunId: input.odysseyRunId,
+          levelId: input.levelId,
+          tier: input.tier,
+          score: input.score,
+          difficultyScale: input.difficultyScale,
+          seedVersion: input.seedVersion,
+          arenaAssigned: input.arenaAssigned,
+          arenaTaskId: input.arenaTaskId,
+          publicationId: input.publicationId,
+          arenaBridgeStatus: input.arenaBridgeStatus,
+          leaseToken: input.leaseToken,
+          leaseExpiresAt: input.leaseExpiresAt,
+          controllerSummary: input.controllerSummary as unknown as Prisma.InputJsonValue,
+        },
+        include: {
+          simulationRun: {
+            select: {
+              summary: true,
+              traces: {
+                where: { chunkIndex: 0 },
+                take: 1,
+                select: {
+                  summaryMetrics: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      return toPersistedRunRecord(odysseyRun as unknown as Record<string, unknown>);
+    });
+
+    return { created: true, run: createdRun };
+  } catch (error) {
+    if (isPrismaUniqueConflict(error)) {
+      return { created: false };
+    }
+    throw error;
+  }
+}
+
+export async function claimRunLease(
+  runDbId: string,
+  userId: string,
+  odysseyRunId: string,
+  leaseToken: string,
+  leaseExpiresAt: Date,
+): Promise<{ claimed: boolean; run: PersistedOdysseyRunRecord | null }> {
+  const now = new Date();
+  const acquired = await prisma.controlOdysseyRun.updateMany({
+    where: {
+      id: runDbId,
+      OR: [
+        { leaseToken: null },
+        { leaseExpiresAt: null },
+        { leaseExpiresAt: { lte: now } },
+      ],
+    },
+    data: {
+      leaseToken,
+      leaseExpiresAt,
+    },
+  });
+
+  const latest = await findRunByUserAndRunId(userId, odysseyRunId);
+  return {
+    claimed: acquired.count === 1,
+    run: latest,
+  };
+}
+
+function resolveNextTierProgressValue(
+  currentTier: LevelTier | undefined,
+  completedTier: LevelTier,
+): LevelTier {
+  const rank = (tier: LevelTier) => (tier === 'gold' ? 2 : tier === 'silver' ? 1 : 0);
+  const current = currentTier ?? 'bronze';
+  if (rank(completedTier) < rank(current)) return current;
+  return current === 'bronze' ? 'silver' : 'gold';
+}
+
+export async function applyRunRewardsInLock(input: {
+  userId: string;
+  runDbId: string;
+  leaseToken: string;
+  leaseExpiresAt: Date;
+  levelId: string;
+  tier: LevelTier;
+  creditsEarned: number;
+}): Promise<{
+  creditAppliedAt: Date;
+  credits: number;
+  tierProgress: Record<string, LevelTier>;
+}> {
+  const creditAppliedAt = new Date();
+  return withOdysseyAccountLock(input.userId, async (tx) => {
+    const claimed = await tx.controlOdysseyRun.updateMany({
+      where: {
+        id: input.runDbId,
+        leaseToken: input.leaseToken,
+        creditAppliedAt: null,
+        arenaAssigned: false,
+      },
+      data: {
+        creditAppliedAt,
+        leaseExpiresAt: input.leaseExpiresAt,
+      },
+    });
+    if (claimed.count !== 1) {
+      throw new OdysseyLeaseLostError();
+    }
+
+    const currentProfile = await findProfile(input.userId, tx);
+    const unlockedStructures = currentProfile?.unlockedStructures ?? ['P'];
+    const hardwareLevels = currentProfile?.hardwareLevels ?? DEFAULT_HARDWARE_LEVELS;
+    const latestProgress = currentProfile?.tierProgress ?? {};
+    const nextProgress = {
+      ...latestProgress,
+      [input.levelId]: resolveNextTierProgressValue(latestProgress[input.levelId], input.tier),
+    };
+
+    const updated = await saveProfileUpdate(
+      input.userId,
+      {
+        credits: { increment: input.creditsEarned },
+        tierProgress: nextProgress,
+      },
+      {
+        credits: input.creditsEarned,
+        unlockedStructures,
+        hardwareLevels,
+        tierProgress: nextProgress,
+      },
+      tx,
+    );
+
+    return {
+      creditAppliedAt,
+      credits: updated.credits,
+      tierProgress: updated.tierProgress,
+    };
+  });
+}
+
+export async function saveRunOfficialMetrics(input: {
+  runDbId: string;
+  leaseToken: string;
+  leaseExpiresAt: Date;
+  officialMetrics: Record<string, unknown>;
+}): Promise<void> {
+  const res = await prisma.controlOdysseyRun.updateMany({
+    where: {
+      id: input.runDbId,
+      leaseToken: input.leaseToken,
+    },
+    data: {
+      officialMetrics: input.officialMetrics as unknown as Prisma.InputJsonValue,
+      leaseExpiresAt: input.leaseExpiresAt,
+    },
+  });
+  if (res.count !== 1) {
+    throw new OdysseyLeaseLostError();
+  }
+}
+
+export async function finalizeRunWithLease(input: {
+  runDbId: string;
+  simulationRunId: string;
+  leaseToken: string;
+  completedAt: Date;
+  arenaBridgeStatus: ArenaBridgeStatus;
+  arenaSubmissionId?: string | null;
+  simulationRunSummary?: Record<string, unknown>;
+}): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.controlOdysseyRun.updateMany({
+      where: {
+        id: input.runDbId,
+        leaseToken: input.leaseToken,
+      },
+      data: {
+        completedAt: input.completedAt,
+        arenaBridgeStatus: input.arenaBridgeStatus,
+        ...(input.arenaSubmissionId !== undefined
+          ? { arenaSubmissionId: input.arenaSubmissionId }
+          : {}),
+        leaseToken: null,
+        leaseExpiresAt: null,
+      },
+    });
+    if (updated.count !== 1) {
+      throw new OdysseyLeaseLostError();
+    }
+
+    await tx.simulationRun.update({
+      where: { id: input.simulationRunId },
+      data: {
+        status: 'completed',
+        completedAt: input.completedAt,
+        ...(input.simulationRunSummary
+          ? { summary: input.simulationRunSummary as unknown as Prisma.InputJsonValue }
+          : {}),
+      },
+    });
+  });
+}
+
+export async function persistOrdinaryOdysseyEvidence(input: {
+  userId: string;
+  role: string | null;
+  simulationRunId: string;
+  levelId: string;
+  score: number;
+  completedAt: Date;
+  controllerSummary: Record<string, unknown>;
+}): Promise<void> {
+  if (input.role?.toUpperCase() !== 'STUDENT') return;
+
+  const taskEvidence = materializeOdysseyTaskEvidence({
+    actor: { userId: input.userId, role: 'student' },
+    eventType: 'odyssey_persistent_clear',
+    levelId: input.levelId,
+    isArenaAssigned: false,
+    sourceArtifactId: input.simulationRunId,
+    occurredAt: input.completedAt.toISOString(),
+    persistentClear: true,
+    fingerprint: {
+      modelRef: input.levelId,
+      controllerConfigHash: hashSemanticFingerprintValue(input.controllerSummary),
+    },
+    summary: {
+      sourceRef: `SimulationRun:${input.simulationRunId}`,
+      qualityBand: 'full',
+      metrics: {
+        score: Number.isFinite(input.score) ? input.score : 0,
+      },
+      label: 'Odyssey persistent clear',
+    },
+  });
+
+  const persisted = await persistAcceptedSimulationTaskEvidence(prisma, taskEvidence, {
+    userId: input.userId,
+    sourceLogId: `odyssey-simulation-run:${input.simulationRunId}`,
+  });
+
+  if (persisted) {
+    await requestRealtimeSimulationTaskReconciliation(prisma, {
+      userId: input.userId,
+      reason: 'odyssey-task-evidence',
+    });
+  }
+}
+
+export async function queryLevelLeaderboard(levelId: string): Promise<LeaderboardEntry[]> {
+  const rows = await prisma.$queryRaw<
+    {
+      userId: string;
+      score: number;
+      tier: string | null;
+      createdAt: Date;
+      metrics: unknown;
+      name: string | null;
+      image: string | null;
+    }[]
+  >(Prisma.sql`
+    WITH best AS (
+      SELECT DISTINCT ON ("userId")
+        "userId",
+        "score",
+        "tier",
+        "simulationRunId",
+        "createdAt",
+        "id"
+      FROM "ControlOdysseyRun"
+      WHERE "arenaAssigned" = false
+        AND "completedAt" IS NOT NULL
+        AND "levelId" = ${levelId}
+      ORDER BY "userId", "score" DESC, "createdAt" ASC, "id" ASC
+    )
+    SELECT
+      best."userId",
+      best."score",
+      best."tier",
+      best."createdAt",
+      sr."summary"->'metrics' AS "metrics",
+      u."name",
+      u."image"
+    FROM best
+    JOIN "User" u ON u."id" = best."userId"
+    JOIN "SimulationRun" sr ON sr."id" = best."simulationRunId"
+    ORDER BY best."score" DESC, best."createdAt" ASC, best."userId" ASC
+    LIMIT 50
+  `);
+
+  return rows.map((row, index) => {
+    const tier: LevelTier | undefined = isLevelTier(row.tier) ? row.tier : undefined;
+    return {
+      rank: index + 1,
+      userName: row.name?.trim() || '匿名舰长',
+      userImage: row.image,
+      score: Number(row.score),
+      metrics: isRecord(row.metrics) ? row.metrics : null,
+      tier,
+      createdAt: row.createdAt,
+    };
+  });
+}
+
+export async function queryTopControlConfigs(
+  userId: string,
+  levelId: string,
+): Promise<ControlConfigSnapshot[]> {
+  const rows = await prisma.controlOdysseyRun.findMany({
+    where: {
+      userId,
+      levelId,
+      arenaAssigned: false,
+      completedAt: { not: null },
+    },
+    orderBy: [{ score: 'desc' }, { createdAt: 'asc' }],
+    take: 3,
+    select: {
+      score: true,
+      tier: true,
+      difficultyScale: true,
+      controllerSummary: true,
+      createdAt: true,
+    },
+  });
+
+  return rows.map((row) => {
+    const summary = isRecord(row.controllerSummary) ? row.controllerSummary : {};
+    const tier: LevelTier | undefined = isLevelTier(row.tier) ? row.tier : undefined;
+    return {
+      score: row.score,
+      createdAt: row.createdAt.toISOString(),
+      metrics: null,
+      config: {
+        tier,
+        controlMode: typeof summary.controlMode === 'string' ? summary.controlMode : undefined,
+        controllerId:
+          typeof summary.controllerId === 'string'
+            ? (summary.controllerId as ControlConfigSnapshot['config']['controllerId'])
+            : undefined,
+        pidParams: isRecord(summary.pidParams)
+          ? (summary.pidParams as ControlConfigSnapshot['config']['pidParams'])
+          : undefined,
+        extraParams: isRecord(summary.extraParams)
+          ? (summary.extraParams as ControlConfigSnapshot['config']['extraParams'])
+          : undefined,
+        enableSpeedFeedback:
+          typeof summary.enableSpeedFeedback === 'boolean'
+            ? summary.enableSpeedFeedback
+            : undefined,
+        enableFeedforward:
+          typeof summary.enableFeedforward === 'boolean'
+            ? summary.enableFeedforward
+            : undefined,
+        enableSmithPredictor:
+          typeof summary.enableSmithPredictor === 'boolean'
+            ? summary.enableSmithPredictor
+            : undefined,
+        compensator: isRecord(summary.compensator)
+          ? (summary.compensator as unknown as ControlConfigSnapshot['config']['compensator'])
+          : undefined,
+        twoDof: isRecord(summary.twoDof)
+          ? (summary.twoDof as unknown as ControlConfigSnapshot['config']['twoDof'])
+          : undefined,
+        difficultyScale: row.difficultyScale,
+      },
+    };
+  });
+}
+
+export async function queryPersonalBestGhostTrace(
+  userId: string,
+  levelId: string,
+  tier: LevelTier,
+): Promise<GhostTraceSample[] | null> {
+  const bestRun = await prisma.controlOdysseyRun.findFirst({
+    where: {
+      userId,
+      levelId,
+      tier,
+      arenaAssigned: false,
+      completedAt: { not: null },
+    },
+    orderBy: [{ score: 'desc' }, { createdAt: 'asc' }],
+    select: {
+      seedVersion: true,
+      simulationRun: {
+        select: {
+          traces: {
+            where: { chunkIndex: 0 },
+            take: 1,
+            select: {
+              summaryMetrics: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!bestRun) return null;
+  const trace = bestRun.simulationRun?.traces?.[0];
+  const summaryMetrics = isRecord(trace?.summaryMetrics) ? trace.summaryMetrics : {};
+  const directSamples = sanitizeGhostSamples(summaryMetrics.ghostSamples);
+  if (directSamples.length > 0) {
+    return directSamples;
+  }
+
+  const inputTrace = isRecord(summaryMetrics.inputTrace) ? summaryMetrics.inputTrace : null;
+  if (!inputTrace || !Array.isArray(inputTrace.changes) || inputTrace.changes.length === 0) {
+    return null;
+  }
+
+  try {
+    const firstChange = isRecord(inputTrace.changes[0]) ? inputTrace.changes[0] : null;
+    const firstConfig = firstChange && isRecord(firstChange.config)
+      ? firstChange.config
+      : {};
+    const isV2 = inputTrace.version === 2;
+    const legacyLevels = isRecord(firstConfig.outputLevels)
+      ? (firstConfig.outputLevels as Record<ControllerId, number>)
+      : { P: 5, PI: 5, PD: 5, PID: 5, VFB: 5, FF: 5, SMITH: 5 };
+    const hardwareLevels = isRecord(firstConfig.hardwareLevels)
+      ? normalizeHardwareLevels(firstConfig.hardwareLevels)
+      : DEFAULT_HARDWARE_LEVELS;
+    const seedVersion: 1 | 2 = bestRun.seedVersion === 1 || inputTrace.version === 1 ? 1 : 2;
+    const execution = new OdysseyExecution(
+      levelId,
+      tier,
+      isV2
+        ? {
+            unlockedStructures: Array.from(VALID_STRUCTURE_IDS),
+            hardwareLevels,
+            seedVersion,
+          }
+        : legacyLevels,
+    );
+    const stepFn = createControlOdysseyReplayStep();
+    const typedTrace = inputTrace as unknown as OdysseyInputTrace;
+    let changeIdx = 0;
+    let currentChange = typedTrace.changes[0];
+    while (!execution.terminal && execution.trace.totalSteps < typedTrace.totalSteps) {
+      while (
+        changeIdx + 1 < typedTrace.changes.length
+        && typedTrace.changes[changeIdx + 1].step <= execution.trace.totalSteps
+      ) {
+        changeIdx += 1;
+        currentChange = typedTrace.changes[changeIdx];
+      }
+      const command = currentChange.step === execution.trace.totalSteps ? currentChange.command : 0;
+      execution.advance(currentChange.config, command, stepFn);
+    }
+    const points = execution.telemetry.getPoints().map((point) => ({
+      distance: point.distance,
+      y: point.y,
+      r: point.r,
+      time: point.time,
+    }));
+    const sampled = sanitizeGhostSamples(points);
+    return sampled.length > 0 ? sampled : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function queryAiHistory(
+  userId: string,
+  levelId: string,
+): Promise<ControlAiHistory | null> {
+  const row = await prisma.controlOdysseyAiHistory.findUnique({
+    where: {
+      userId_levelId: {
+        userId,
+        levelId,
+      },
+    },
+    select: {
+      content: true,
+      updatedAt: true,
+    },
+  });
+  if (!row) return null;
+  return {
+    content: row.content,
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export async function upsertAiHistory(
+  userId: string,
+  levelId: string,
+  content: string,
+): Promise<ControlAiHistory> {
+  const boundedContent = content.slice(0, MAX_AI_HISTORY_CONTENT_LENGTH);
+  const row = await prisma.controlOdysseyAiHistory.upsert({
+    where: {
+      userId_levelId: {
+        userId,
+        levelId,
+      },
+    },
+    update: {
+      content: boundedContent,
+    },
+    create: {
+      userId,
+      levelId,
+      content: boundedContent,
+    },
+    select: {
+      content: true,
+      updatedAt: true,
+    },
+  });
+  return {
+    content: row.content,
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}

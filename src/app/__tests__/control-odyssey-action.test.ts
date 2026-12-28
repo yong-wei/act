@@ -1,33 +1,43 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
 
 const mocks = vi.hoisted(() => ({
   getServerSession: vi.fn(),
+  getServerAuthSession: vi.fn(),
   bridgeOdysseyRunToArenaSubmission: vi.fn(),
   getArenaTaskForOdysseyLevel: vi.fn(),
   resolveAccessibleArenaPublicationForStudent: vi.fn(),
+  findSubmissionByOdysseyRunId: vi.fn(),
   requestRealtimeSimulationTaskReconciliation: vi.fn(),
-  computeOfficialOdysseyTelemetry: vi.fn(),
   replayOdysseyInput: vi.fn(),
-  listSubmissions: vi.fn(),
+  generateText: vi.fn(),
+  getConfiguredAIModel: vi.fn(),
+  isConfiguredAIServiceAvailable: vi.fn(),
   prisma: {
     $transaction: vi.fn(),
     $executeRaw: vi.fn(),
     $queryRaw: vi.fn(),
-    mission: {
+    controlOdysseyProfile: {
       findUnique: vi.fn(),
+      upsert: vi.fn(),
     },
-    simulationLog: {
+    simulationRun: {
+      create: vi.fn(),
+      update: vi.fn(),
+    },
+    simulationTrace: {
+      create: vi.fn(),
+    },
+    controlOdysseyRun: {
       findUnique: vi.fn(),
       findFirst: vi.fn(),
-      create: vi.fn(),
-      update: vi.fn(),
-      updateMany: vi.fn(),
       findMany: vi.fn(),
-    },
-    studentProfile: {
-      findUnique: vi.fn(),
       create: vi.fn(),
-      update: vi.fn(),
+      updateMany: vi.fn(),
+    },
+    controlOdysseyAiHistory: {
+      findUnique: vi.fn(),
       upsert: vi.fn(),
     },
     learningFact: {
@@ -42,14 +52,11 @@ vi.mock('next-auth', () => ({
 
 vi.mock('@/lib/auth', () => ({
   authOptions: {},
+  getServerAuthSession: mocks.getServerAuthSession,
 }));
 
 vi.mock('@/lib/prisma', () => ({
   prisma: mocks.prisma,
-}));
-
-vi.mock('next/cache', () => ({
-  revalidatePath: vi.fn(),
 }));
 
 vi.mock('@/features/arena/odyssey/bridge', () => ({
@@ -59,111 +66,255 @@ vi.mock('@/features/arena/odyssey/bridge', () => ({
 
 vi.mock('@/features/arena/submissions/prisma-store', () => ({
   prismaArenaSubmissionStore: {
-    listSubmissions: mocks.listSubmissions,
+    findSubmissionByOdysseyRunId: mocks.findSubmissionByOdysseyRunId,
   },
 }));
 
 vi.mock('@/features/arena/teacher/publication-store', () => ({
   resolveAccessibleArenaPublicationForStudent: mocks.resolveAccessibleArenaPublicationForStudent,
-  ArenaPublicationAccessError: class ArenaPublicationAccessError extends Error {},
-}));
-
-vi.mock('@/resources/interactive-learning/control-odyssey/engine/official-simulation', () => ({
-  computeOfficialOdysseyTelemetry: mocks.computeOfficialOdysseyTelemetry,
-  replayOdysseyInput: mocks.replayOdysseyInput,
+  ArenaPublicationAccessError: class ArenaPublicationAccessError extends Error {
+    constructor(message: string) {
+      super(message);
+      this.name = 'ArenaPublicationAccessError';
+    }
+  },
 }));
 
 vi.mock('@/lib/data-governance/simulation-task-reconciliation', () => ({
   requestRealtimeSimulationTaskReconciliation: mocks.requestRealtimeSimulationTaskReconciliation,
 }));
 
-import { getControlProfile, getLevelLeaderboard, submitGameScore as rawSubmitGameScore } from '../actions/control-odyssey';
-
-const inputTrace = (overrides: Record<string, unknown> = {}) => ({
-  version: 1 as const, totalSteps: 1160, changes: [{ step: 0, command: 0, config: {
-    controlMode: 'AUTO' as const, controllerId: 'PID' as const,
-    pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-    extraParams: { speedFeedbackTau: 0.05, feedforwardGain: 0.05, smithDelay: 0.1 },
-    enableSpeedFeedback: false, enableFeedforward: false, enableSmithPredictor: false, difficultyScale: 1,
-    ...overrides,
-  } }],
-});
-const submitGameScore: typeof rawSubmitGameScore = (levelId, score, metrics, context) =>
-  rawSubmitGameScore(levelId, score, metrics, context ? { inputTrace: inputTrace(context), ...context } : context);
-
-const officialSnapshot = (runId: string, overrides: Record<string, unknown> = {}) => ({
-  inputTrace: inputTrace(),
-  replaySnapshotVersion: 1,
-  levelId: 'level-1',
-  runId,
-  tier: 'gold',
-  controllerId: 'PID',
-  controlMode: 'AUTO',
-  pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-  extraParams: { speedFeedbackTau: 0.05, feedforwardGain: 0.05, smithDelay: 0.1 },
-  enableSpeedFeedback: false,
-  enableFeedforward: false,
-  enableSmithPredictor: false,
-  difficultyScale: 1,
-  controllerLevels: { P: 1, PI: 1, PD: 1, PID: 1, VFB: 0, FF: 0, SMITH: 0 },
-  arenaTaskId: 'task-odyssey-level-one-growth',
-  publicationId: 'publication-1',
-  ...overrides,
+vi.mock('@/features/control-odyssey/domain/official-simulation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/features/control-odyssey/domain/official-simulation')>();
+  return {
+    ...actual,
+    replayOdysseyInput: mocks.replayOdysseyInput,
+  };
 });
 
-describe('submitGameScore Arena publication bridge', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-    mocks.getServerSession.mockResolvedValue({ user: { id: 'student-1', name: '学生甲', role: 'STUDENT' } });
-    mocks.prisma.mission.findUnique.mockResolvedValue({ id: 'level-1' });
-    mocks.prisma.simulationLog.findFirst.mockResolvedValue(null);
-    mocks.prisma.simulationLog.findUnique.mockResolvedValue(null);
-    mocks.prisma.simulationLog.updateMany.mockResolvedValue({ count: 1 });
-    mocks.prisma.$transaction.mockImplementation(async (callback: (tx: typeof mocks.prisma) => unknown) => callback(mocks.prisma));
-    mocks.prisma.simulationLog.findMany.mockResolvedValue([]);
-    mocks.prisma.$executeRaw.mockResolvedValue(1);
-    mocks.prisma.$queryRaw.mockResolvedValue([]);
-    mocks.replayOdysseyInput.mockImplementation((input) => ({
-      trace: input.inputTrace, metrics: {
-        settlingTime: 4.2, maxOvershoot: 5, steadyError: 1.5, avgRelativeError: 2,
-        controlEnergy: 3.4, controlSmoothness: 0.8,
+vi.mock('ai', () => ({
+  generateText: mocks.generateText,
+}));
+
+vi.mock('@/lib/ai/provider-runtime', () => ({
+  getConfiguredAIModel: mocks.getConfiguredAIModel,
+  isConfiguredAIServiceAvailable: mocks.isConfiguredAIServiceAvailable,
+}));
+
+import { resetQuotaFallbackForTests } from '@/lib/rate-limiter';
+import {
+  acknowledgeLegacyMigrationNotice,
+  getControlProfile,
+  getLevelLeaderboard,
+  getPersonalBestGhostTrace,
+  getTopControlConfigs,
+  purchaseStructure,
+  submitGameScore,
+  upgradeHardware,
+} from '../actions/control-odyssey';
+import { POST as postAiAdvice } from '../api/control-odyssey/ai-advice/route';
+import { POST as postFrontendLog } from '../api/log/frontend/route';
+
+const makeV2Trace = (overrides: Record<string, unknown> = {}) => ({
+  version: 2 as const,
+  seedVersion: 2 as const,
+  totalSteps: 1160,
+  changes: [
+    {
+      step: 0,
+      command: 0,
+      config: {
+        controlMode: 'AUTO' as const,
+        controllerId: 'PID' as const,
+        pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
+        extraParams: {
+          speedFeedbackTau: 0,
+          speedFeedbackGain: 0,
+          feedforwardGain: 0,
+          smithDelay: 0,
+        },
+        enableSpeedFeedback: false,
+        enableFeedforward: false,
+        enableSmithPredictor: false,
+        difficultyScale: 1,
+        ...overrides,
       },
-    }));
-    mocks.listSubmissions.mockResolvedValue([]);
-    mocks.prisma.simulationLog.create.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+    },
+  ],
+});
+
+function installDurableStore() {
+  let profileRow = {
+    userId: 'student-1',
+    credits: 100,
+    unlockedStructures: ['P', 'PI', 'PD', 'PID'],
+    hardwareLevels: { actuator: 2, sensor: 2, avionics: 2 },
+    tierProgress: { 'level-1': 'gold', 'level-2': 'gold' } as Record<string, string>,
+    legacyMigrationNotice: null as Record<string, unknown> | null,
+  };
+  const runsByRunId = new Map<string, Record<string, any>>();
+  const simRunsById = new Map<string, Record<string, any>>();
+  const tracesBySimRunId = new Map<string, Record<string, any>>();
+  const aiHistory = new Map<string, { content: string; updatedAt: Date }>();
+  let idSeq = 1;
+
+  mocks.prisma.$transaction.mockImplementation(async (cb: (tx: typeof mocks.prisma) => unknown) =>
+    cb(mocks.prisma),
+  );
+  mocks.prisma.$executeRaw.mockResolvedValue(1);
+  mocks.prisma.$queryRaw.mockResolvedValue([]);
+
+  mocks.prisma.controlOdysseyProfile.findUnique.mockImplementation(async () => ({ ...profileRow }));
+  mocks.prisma.controlOdysseyProfile.upsert.mockImplementation(
+    async ({ update }: { update: Record<string, any> }) => {
+      if (update.credits && typeof update.credits === 'object') {
+        if ('increment' in update.credits) profileRow.credits += update.credits.increment;
+        if ('decrement' in update.credits) profileRow.credits -= update.credits.decrement;
+      } else if (typeof update.credits === 'number') {
+        profileRow.credits = update.credits;
+      }
+      if (update.unlockedStructures) profileRow.unlockedStructures = update.unlockedStructures;
+      if (update.hardwareLevels) profileRow.hardwareLevels = update.hardwareLevels;
+      if (update.tierProgress) profileRow.tierProgress = update.tierProgress;
+      if ('legacyMigrationNotice' in update) {
+        profileRow.legacyMigrationNotice = update.legacyMigrationNotice;
+      }
+      return { ...profileRow };
+    },
+  );
+
+  mocks.prisma.simulationRun.create.mockImplementation(async ({ data }: { data: Record<string, any> }) => {
+    const row = { ...data, id: `sim-${idSeq++}`, createdAt: new Date('2026-05-15T10:00:00.000Z') };
+    simRunsById.set(row.id, row);
+    return row;
+  });
+  mocks.prisma.simulationRun.update.mockImplementation(
+    async ({ where, data }: { where: { id: string }; data: Record<string, any> }) => {
+      const existing = simRunsById.get(where.id) ?? {};
+      const next = { ...existing, ...data };
+      simRunsById.set(where.id, next);
+      return next;
+    },
+  );
+  mocks.prisma.simulationTrace.create.mockImplementation(async ({ data }: { data: Record<string, any> }) => {
+    const row = { ...data, id: `trace-${idSeq++}` };
+    tracesBySimRunId.set(data.runId, row);
+    return row;
+  });
+
+  const hydrateRun = (run: Record<string, any>) => ({
+    ...run,
+    simulationRun: {
+      summary: simRunsById.get(run.simulationRunId)?.summary ?? {},
+      traces: tracesBySimRunId.has(run.simulationRunId)
+        ? [tracesBySimRunId.get(run.simulationRunId)]
+        : [],
+    },
+  });
+
+  mocks.prisma.controlOdysseyRun.findUnique.mockImplementation(
+    async ({ where }: { where: { userId_odysseyRunId: { userId: string; odysseyRunId: string } } }) => {
+      const found = runsByRunId.get(`${where.userId_odysseyRunId.userId}:${where.userId_odysseyRunId.odysseyRunId}`);
+      return found ? hydrateRun(found) : null;
+    },
+  );
+  mocks.prisma.controlOdysseyRun.create.mockImplementation(async ({ data }: { data: Record<string, any> }) => {
+    const key = `${data.userId}:${data.odysseyRunId}`;
+    if (runsByRunId.has(key)) {
+      throw Object.assign(new Error('unique constraint'), { code: 'P2002' });
+    }
+    const row = {
       ...data,
-      id: 'log-1',
+      id: `cor-${idSeq++}`,
+      completedAt: null,
+      creditAppliedAt: null,
+      arenaSubmissionId: null,
+      officialMetrics: null,
       createdAt: new Date('2026-05-15T10:00:00.000Z'),
-    }));
-    mocks.prisma.studentProfile.findUnique.mockResolvedValue({
-      controlCredits: 10,
-      controlUnlocks: ['P'],
-      controlOdysseyProgress: { 'level-1': 'gold', 'level-2': 'gold' },
-      controlControllerLevels: {},
+      updatedAt: new Date('2026-05-15T10:00:00.000Z'),
+    };
+    runsByRunId.set(key, row);
+    return hydrateRun(row);
+  });
+  mocks.prisma.controlOdysseyRun.updateMany.mockImplementation(
+    async ({ where, data }: { where: Record<string, any>; data: Record<string, any> }) => {
+      const target = [...runsByRunId.values()].find((r) => r.id === where.id);
+      if (!target) return { count: 0 };
+      if (where.leaseToken && target.leaseToken !== where.leaseToken) return { count: 0 };
+      if (where.creditAppliedAt === null && target.creditAppliedAt !== null) return { count: 0 };
+      if (where.arenaAssigned === false && target.arenaAssigned !== false) return { count: 0 };
+      if (where.OR) {
+        const now = new Date();
+        const free =
+          target.leaseToken === null
+          || target.leaseExpiresAt === null
+          || target.leaseExpiresAt <= now;
+        if (!free) return { count: 0 };
+      }
+      Object.assign(target, data);
+      return { count: 1 };
+    },
+  );
+
+  mocks.prisma.controlOdysseyAiHistory.findUnique.mockImplementation(
+    async ({ where }: { where: { userId_levelId: { userId: string; levelId: string } } }) => {
+      const key = `${where.userId_levelId.userId}:${where.userId_levelId.levelId}`;
+      return aiHistory.get(key) ?? null;
+    },
+  );
+  mocks.prisma.controlOdysseyAiHistory.upsert.mockImplementation(
+    async ({ where, create, update }: { where: any; create: any; update: any }) => {
+      const key = `${where.userId_levelId.userId}:${where.userId_levelId.levelId}`;
+      const row = {
+        content: aiHistory.has(key) ? update.content : create.content,
+        updatedAt: new Date('2026-05-15T12:00:00.000Z'),
+      };
+      aiHistory.set(key, row);
+      return row;
+    },
+  );
+
+  return {
+    get profile() {
+      return profileRow;
+    },
+    setProfile(patch: Partial<typeof profileRow>) {
+      profileRow = { ...profileRow, ...patch };
+    },
+    getRun(userId: string, runId: string) {
+      return runsByRunId.get(`${userId}:${runId}`) ?? null;
+    },
+    expireLease(userId: string, runId: string) {
+      const row = runsByRunId.get(`${userId}:${runId}`);
+      if (row) row.leaseExpiresAt = new Date(0);
+    },
+  };
+}
+
+describe('Control Odyssey v2 actions, Arena bridge & API security', () => {
+  const originalEnv = { ...process.env };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetQuotaFallbackForTests();
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'student-1', name: '学生甲', role: 'STUDENT' },
     });
-    mocks.prisma.studentProfile.create.mockResolvedValue({});
-    mocks.prisma.studentProfile.update.mockResolvedValue({});
-    mocks.prisma.studentProfile.upsert.mockImplementation(async ({ create }) => ({
-      controlCredits: 0, controlUnlocks: ['P'], controlOdysseyProgress: {},
-      controlControllerLevels: { P: 1, PI: 0, PD: 0, PID: 0, VFB: 0, FF: 0, SMITH: 0 }, ...create,
-    }));
+    mocks.getServerAuthSession.mockResolvedValue({
+      user: { id: 'student-1', name: '学生甲', role: 'STUDENT' },
+    });
     mocks.prisma.learningFact.createMany.mockResolvedValue({ count: 1 });
     mocks.requestRealtimeSimulationTaskReconciliation.mockResolvedValue(1);
-    mocks.getArenaTaskForOdysseyLevel.mockReturnValue('task-odyssey-level-one-growth');
-    mocks.computeOfficialOdysseyTelemetry.mockReturnValue({
-      settlingTime: 4.2,
-      maxOvershoot: 5,
-      steadyError: 1.5,
-      controlEnergy: 3.4,
-      controlSmoothness: 0.8,
-      officialTelemetrySource: 'server-rust-simulation',
-    });
+    mocks.getArenaTaskForOdysseyLevel.mockImplementation((levelId: string) =>
+      levelId === 'level-1' ? 'task-odyssey-level-one-growth' : undefined,
+    );
+    mocks.findSubmissionByOdysseyRunId.mockResolvedValue(null);
     mocks.resolveAccessibleArenaPublicationForStudent.mockResolvedValue({
       id: 'publication-1',
       taskId: 'task-odyssey-level-one-growth',
       classId: 'class-a',
       seasonId: 'season-2026',
-      isLate: true,
+      isLate: false,
     });
     mocks.bridgeOdysseyRunToArenaSubmission.mockResolvedValue({
       ok: true,
@@ -171,881 +322,527 @@ describe('submitGameScore Arena publication bridge', () => {
       gameScorePreserved: true,
       submission: { id: 'submission-1' },
     });
+    mocks.replayOdysseyInput.mockImplementation((input) => ({
+      trace: input.inputTrace,
+      metrics: {
+        settlingTime: 4.2,
+        maxOvershoot: 5,
+        steadyError: 1.5,
+        avgRelativeError: 2,
+        controlEnergy: 3.4,
+        controlSmoothness: 0.8,
+      },
+    }));
+    mocks.isConfiguredAIServiceAvailable.mockResolvedValue(true);
+    mocks.getConfiguredAIModel.mockResolvedValue({ id: 'mock-model' });
   });
 
-  it('rejects unauthenticated score submissions before reading or mutating gameplay state', async () => {
+  afterEach(() => {
+    process.env = { ...originalEnv };
+    resetQuotaFallbackForTests();
+  });
+
+  it('rejects unauthenticated submitGameScore before DB reads', async () => {
+    installDurableStore();
     mocks.getServerSession.mockResolvedValueOnce(null);
 
-    const result = await submitGameScore('level-1', 820, { settlingTime: 2.8 });
+    const res = await submitGameScore('level-1', {
+      runId: 'unauth-run',
+      tier: 'bronze',
+      inputTrace: makeV2Trace(),
+    });
 
-    expect(result).toMatchObject({ status: 'failed', errorCode: 'AUTH_REQUIRED' });
-    expect(mocks.prisma.mission.findUnique).not.toHaveBeenCalled();
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
+    expect(res).toMatchObject({ status: 'failed', errorCode: 'AUTH_REQUIRED' });
+    expect(mocks.prisma.controlOdysseyRun.create).not.toHaveBeenCalled();
   });
 
-  it('rejects a new run with no input record before creating a rewardable log', async () => {
-    const result = await rawSubmitGameScore('level-1', 1e9, {}, { runId: 'missing-trace', tier: 'bronze' });
-    expect(result).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_INPUT_REQUIRED' });
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
-  });
+  it('rejects locked level or tier for ordinary runs and rejects mid-run difficultyScale cheating', async () => {
+    const store = installDurableStore();
+    store.setProfile({ tierProgress: {} });
 
-  it('computes the ordinary score from server replay rather than forged client metrics', async () => {
-    const result = await submitGameScore('level-1', 1e9, { maxOvershoot: -1e9, steadyError: -1e9 }, { runId: 'forged-score', tier: 'gold' });
-    expect(result).toMatchObject({ score: 14765, metrics: { maxOvershoot: 5, steadyError: 1.5, gameTelemetrySource: 'server-rust-replay' } });
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledWith(expect.objectContaining({ update: expect.objectContaining({ controlCredits: { increment: 147 } }) }));
-  });
+    const lockedLevel = await submitGameScore('level-5', {
+      runId: 'locked-lvl',
+      tier: 'bronze',
+      inputTrace: makeV2Trace(),
+    });
+    expect(lockedLevel).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_LEVEL_LOCKED' });
 
-  it('rejects an ordinary locked level or tier before creating a completed log', async () => {
-    mocks.prisma.studentProfile.findUnique.mockResolvedValue({ controlCredits: 10, controlUnlocks: ['P'], controlOdysseyProgress: {}, controlControllerLevels: {} });
-    for (const [levelId, tier] of [['level-5', 'bronze'], ['level-1', 'gold']]) {
-      const result = await submitGameScore(levelId, 1e9, {}, { runId: 'locked-' + levelId, tier });
-      expect(result).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_LEVEL_LOCKED' });
-    }
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
-  });
-
-  it('writes task evidence after an ordinary Odyssey run is persistently completed', async () => {
-    mocks.getArenaTaskForOdysseyLevel.mockReturnValue(undefined);
-
-    const result = await submitGameScore('level-2', 760, { settlingTime: 3.1 }, {
-      runId: 'ordinary-run-1',
+    const lockedTier = await submitGameScore('level-1', {
+      runId: 'locked-tier',
       tier: 'gold',
-      controllerId: 'PID',
-      pidParams: { kp: 1.8, ki: 0.3, kd: 0.1 },
+      inputTrace: makeV2Trace(),
     });
+    expect(lockedTier).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_LEVEL_LOCKED' });
 
-    expect(result).toMatchObject({ id: 'log-1' });
-    expect(mocks.prisma.learningFact.createMany).toHaveBeenCalledWith(expect.objectContaining({
-      skipDuplicates: true,
-      data: [
-        expect.objectContaining({
-          userId: 'student-1',
-          factType: 'simulation_task_evidence',
-          moduleId: 'odyssey:level-2',
-          sourceLogId: 'odyssey-simulation-log:log-1',
-          competencyContribution: {},
-        }),
-      ],
-    }));
-    expect(mocks.requestRealtimeSimulationTaskReconciliation).toHaveBeenCalledWith(
-      expect.anything(),
-      {
-        userId: 'student-1',
-        reason: 'odyssey-task-evidence',
-      },
+    const actualOfficial = await vi.importActual<typeof import('@/features/control-odyssey/domain/official-simulation')>(
+      '@/features/control-odyssey/domain/official-simulation',
     );
-  });
-
-  it('repairs missing task evidence when an already completed ordinary run is retried', async () => {
-    mocks.getArenaTaskForOdysseyLevel.mockReturnValue(undefined);
-    mocks.prisma.simulationLog.findFirst.mockResolvedValueOnce({
-      id: 'completed-ordinary-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: officialSnapshot('ordinary-run-retry', {
-        levelId: 'level-2',
-        arenaTaskId: undefined,
-        arenaAssigned: false,
-      }),
-      score: 760,
-      odysseyCompletedAt: new Date('2026-05-15T10:05:00.000Z'),
-    });
-
-    const result = await submitGameScore('level-2', 999, {}, {
-      runId: 'ordinary-run-retry',
-    });
-
-    expect(result).toMatchObject({ id: 'completed-ordinary-log' });
-    expect(mocks.prisma.learningFact.createMany).toHaveBeenCalledWith(expect.objectContaining({
-      data: [
-        expect.objectContaining({
-          moduleId: 'odyssey:level-2',
-          sourceLogId: 'odyssey-simulation-log:completed-ordinary-log',
-        }),
+    const cheatTrace = {
+      version: 2 as const,
+      seedVersion: 2 as const,
+      totalSteps: 1160,
+      changes: [
+        makeV2Trace().changes[0],
+        {
+          ...makeV2Trace().changes[0],
+          step: 600,
+          config: { ...makeV2Trace().changes[0].config, difficultyScale: 0.7 },
+        },
       ],
-      skipDuplicates: true,
-    }));
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
+    };
+    mocks.replayOdysseyInput.mockImplementationOnce((args) => actualOfficial.replayOdysseyInput(args));
+
+    const cheatRes = await submitGameScore('level-1', {
+      runId: 'cheat-scale',
+      tier: 'bronze',
+      inputTrace: cheatTrace,
+    });
+    expect(cheatRes).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_INPUT_INVALID' });
+    expect(mocks.prisma.controlOdysseyRun.create).not.toHaveBeenCalled();
   });
 
-  it('re-enters the idempotent reconciliation helper for duplicate ordinary Odyssey evidence', async () => {
-    mocks.getArenaTaskForOdysseyLevel.mockReturnValue(undefined);
-    mocks.prisma.learningFact.createMany.mockResolvedValueOnce({ count: 0 });
-    mocks.prisma.simulationLog.findFirst.mockResolvedValueOnce({
-      id: 'completed-ordinary-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: officialSnapshot('ordinary-run-duplicate', {
-        levelId: 'level-2',
-        arenaTaskId: undefined,
-        arenaAssigned: false,
+  it('computes ordinary score from server replay and writes governed learning fact', async () => {
+    const store = installDurableStore();
+
+    const res = await submitGameScore('level-2', {
+      runId: 'ord-run-1',
+      tier: 'gold',
+      inputTrace: makeV2Trace(),
+    });
+
+    expect(res).toMatchObject({
+      status: 'completed',
+      score: 14765,
+      creditsEarned: 147,
+      arenaAssigned: false,
+      arenaBridgeStatus: 'not_applicable',
+      metrics: { gameTelemetrySource: 'server-rust-replay' },
+    });
+    expect(store.profile.credits).toBe(247);
+    expect(mocks.prisma.learningFact.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skipDuplicates: true,
+        data: [
+          expect.objectContaining({
+            factType: 'simulation_task_evidence',
+            moduleId: 'odyssey:level-2',
+            sourceLogId: expect.stringMatching(/^odyssey-simulation-run:/),
+          }),
+        ],
       }),
-      score: 760,
-      odysseyCompletedAt: new Date('2026-05-15T10:05:00.000Z'),
-    });
-
-    await submitGameScore('level-2', 760, {}, {
-      runId: 'ordinary-run-duplicate',
-    });
-
-    expect(mocks.prisma.learningFact.createMany).toHaveBeenCalledTimes(1);
+    );
     expect(mocks.requestRealtimeSimulationTaskReconciliation).toHaveBeenCalledTimes(1);
   });
 
-  it('returns the deterministic existing Arena submission id when an Odyssey run is replayed', async () => {
-    mocks.prisma.simulationLog.findFirst.mockResolvedValueOnce({
-      id: 'existing-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: officialSnapshot('run-replay'),
-    });
-    mocks.listSubmissions.mockResolvedValueOnce([{
-      id: 'existing-submission',
-      artifact: { params: { odysseyRunId: 'run-replay' } },
-    }]);
+  it('enforces Arena isolation law: arenaAssigned=true grants zero credits, zero tierProgress, zero ordinary facts', async () => {
+    const store = installDurableStore();
+    store.setProfile({ credits: 50, tierProgress: {} });
 
-    const result = await submitGameScore('level-1', 820, {}, {
-      runId: 'run-replay',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-1',
-    });
-
-    expect(result).toMatchObject({ id: 'existing-log', arenaSubmissionId: 'existing-submission' });
-    expect(mocks.listSubmissions).toHaveBeenCalledWith({
-      taskId: 'task-odyssey-level-one-growth',
-      userId: 'student-1',
-      publicationId: 'publication-1',
-    });
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
-  });
-
-  it('recovers a missing Arena submission from an existing Odyssey log without duplicating gameplay credit', async () => {
-    mocks.prisma.simulationLog.findFirst.mockResolvedValueOnce({
-      id: 'existing-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: officialSnapshot('run-recover'),
-      metrics: { settlingTime: 2.8 },
-    });
-    mocks.listSubmissions.mockResolvedValueOnce([]);
-
-    const result = await submitGameScore('level-1', 820, { settlingTime: 2.8 }, {
-      runId: 'run-recover',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-1',
+    const res = await submitGameScore('level-1', {
+      runId: 'arena-isolated-1',
       tier: 'gold',
-      controllerId: 'PID',
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-    });
-
-    expect(result).toMatchObject({ id: 'existing-log', arenaSubmissionId: 'submission-1' });
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(1);
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
-  });
-
-  it('retries the same existing Odyssey log after the first Arena bridge failure', async () => {
-    const existingLog = {
-      id: 'existing-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: officialSnapshot('run-retry'),
-      metrics: { settlingTime: 2.8 },
-    };
-    mocks.prisma.simulationLog.findFirst.mockResolvedValue(existingLog);
-    mocks.listSubmissions.mockResolvedValue([]);
-    mocks.bridgeOdysseyRunToArenaSubmission
-      .mockResolvedValueOnce({ ok: false, reason: 'temporary failure', gameScorePreserved: true })
-      .mockResolvedValueOnce({
-        ok: true,
-        duplicate: false,
-        gameScorePreserved: true,
-        submission: { id: 'submission-after-retry' },
-      });
-    const context = {
-      runId: 'run-retry',
       arenaTaskId: 'task-odyssey-level-one-growth',
+      arenaAssigned: true,
       publicationId: 'publication-1',
-      tier: 'gold',
-      controllerId: 'PID' as const,
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-    };
-
-    const first = await submitGameScore('level-1', 820, { settlingTime: 2.8 }, context);
-    const second = await submitGameScore('level-1', 820, { settlingTime: 2.8 }, context);
-
-    expect(first).toMatchObject({ id: 'existing-log' });
-    expect(first).toMatchObject({ arenaSubmissionId: undefined });
-    expect(second).toMatchObject({ id: 'existing-log', arenaSubmissionId: 'submission-after-retry' });
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(2);
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
-  });
-
-  it('replays an existing Odyssey bridge from persisted run inputs instead of altered retry payloads', async () => {
-    mocks.prisma.simulationLog.findFirst.mockResolvedValueOnce({
-      id: 'existing-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: {
-        inputTrace: inputTrace(),
-        replaySnapshotVersion: 1,
-        levelId: 'level-1',
-        runId: 'run-stable',
-        tier: 'silver',
-        controllerId: 'PID',
-        controlMode: 'AUTO',
-        pidParams: { kp: 1.8, ki: 0.3, kd: 0.08 },
-        arenaTaskId: 'task-odyssey-level-one-growth',
-        publicationId: 'publication-1',
-        controllerLevels: { P: 1, PI: 2, PD: 2, PID: 3, VFB: 0, FF: 0, SMITH: 0 },
-        extraParams: { speedFeedbackTau: 0.05, feedforwardGain: 0.05, smithDelay: 0.1 },
-        enableSpeedFeedback: false,
-        enableFeedforward: false,
-        enableSmithPredictor: false,
-        difficultyScale: 1,
-      },
-      metrics: { settlingTime: 3.1 },
-    });
-    mocks.listSubmissions.mockResolvedValueOnce([]);
-
-    await submitGameScore('level-1', 1, { settlingTime: 99 }, {
-      runId: 'run-stable',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-forged-retry',
-      tier: 'gold',
-      controllerId: 'P',
-      pidParams: { kp: 99, ki: 99, kd: 99 },
+      inputTrace: makeV2Trace(),
     });
 
-    expect(mocks.resolveAccessibleArenaPublicationForStudent).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      publicationId: 'publication-1',
-    }));
-    expect(mocks.replayOdysseyInput).toHaveBeenCalledWith(expect.objectContaining({
-      tier: 'silver',
-      inputTrace: inputTrace(),
-    }));
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledWith(expect.objectContaining({
-      runId: 'run-stable',
-      tier: 'silver',
-      publicationId: 'publication-1',
-    }));
-  });
-
-  it('fails closed when a legacy Odyssey Arena log lacks the official replay snapshot', async () => {
-    mocks.prisma.simulationLog.findFirst.mockResolvedValueOnce({
-      id: 'legacy-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: {
-        replaySnapshotVersion: 1,
-        runId: 'run-legacy',
-        arenaTaskId: 'task-odyssey-level-one-growth',
-        publicationId: 'publication-1',
-      },
-      metrics: {},
+    expect(res).toMatchObject({
+      status: 'completed',
+      arenaAssigned: true,
+      arenaBridgeStatus: 'succeeded',
+      arenaSubmissionId: 'submission-1',
+      creditsEarned: 0,
     });
-
-    const result = await submitGameScore('level-1', 820, {}, {
-      runId: 'run-legacy',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-forged',
-      controllerId: 'PID',
-      pidParams: { kp: 99, ki: 99, kd: 99 },
-    });
-
-    expect(result).toMatchObject({
-      status: 'failed', errorCode: 'ODYSSEY_INPUT_REQUIRED',
-    });
-    expect(mocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
-  });
-
-  it.each([null, new Date('2026-05-15T09:00:00.000Z')])('recovers a legacy AUTO Arena run with persisted inputs and no ordinary side effects (old credit %s)', async (creditAppliedAt) => {
-    const store = installDurableRunStore('legacy-auto-recovery');
-    const { inputTrace: _trace, ...snapshot } = officialSnapshot('legacy-auto-recovery', {
-      tier: 'bronze', controllerId: 'P', pidParams: { kp: 1.6, ki: 0, kd: 0 },
-      controllerLevels: { P: 5, PI: 0, PD: 0, PID: 0, VFB: 0, FF: 0, SMITH: 0 },
-      arenaAssigned: false,
-    });
-    store.seed({
-      id: 'legacy-auto-log', controlMode: 'GAME', odysseyRunId: 'legacy-auto-recovery',
-      inputParams: snapshot, score: 820, metrics: { settlingTime: 2.8 },
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      odysseyCompletedAt: null, odysseyCreditAppliedAt: creditAppliedAt,
-      odysseyLeaseToken: 'expired-owner', odysseyLeaseExpiresAt: new Date(0),
-      odysseyOfficialMetrics: null, odysseySubmissionId: null,
-    });
-
-    const result = await submitGameScore('level-15', 1e9, { settlingTime: -1e9 }, {
-      runId: 'legacy-auto-recovery', arenaTaskId: 'forged-task', publicationId: 'forged-publication',
-      tier: 'gold', controlMode: 'MANUAL', controllerId: 'PID', pidParams: { kp: 99, ki: 99, kd: 99 },
-      inputTrace: { version: 1, totalSteps: 1, changes: [] },
-    });
-
-    expect(result).toMatchObject({ id: 'legacy-auto-log', score: 820, arenaSubmissionId: 'submission-1' });
-    expect(mocks.computeOfficialOdysseyTelemetry).toHaveBeenCalledWith(expect.objectContaining({
-      levelId: 'level-1', tier: 'bronze', controllerId: 'P', controlMode: 'AUTO',
-      pidParams: { kp: 1.6, ki: 0, kd: 0 },
-      controllerLevels: { P: 5, PI: 0, PD: 0, PID: 0, VFB: 0, FF: 0, SMITH: 0 },
-    }));
-    expect(mocks.resolveAccessibleArenaPublicationForStudent).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ publicationId: 'publication-1' }));
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledWith(expect.objectContaining({
-      levelId: 'level-1', tier: 'bronze', controllerId: 'P', publicationId: 'publication-1',
-    }));
-    expect(mocks.replayOdysseyInput).not.toHaveBeenCalled();
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
+    expect(store.profile.credits).toBe(50);
+    expect(store.profile.tierProgress).toEqual({});
     expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
     expect(mocks.requestRealtimeSimulationTaskReconciliation).not.toHaveBeenCalled();
-    expect(store.log).toMatchObject({ inputParams: snapshot, score: 820, metrics: { settlingTime: 2.8 }, odysseyCreditAppliedAt: creditAppliedAt, odysseyCompletedAt: expect.any(Date) });
-    expect(store.log?.inputParams).not.toHaveProperty('inputTrace');
-
-    // A completed legacy retry must not enter the ordinary evidence repair branch.
-    await submitGameScore('level-15', 1e9, {}, { runId: 'legacy-auto-recovery' });
-    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { label: 'ordinary', arenaTaskId: undefined, controlMode: 'AUTO' },
-    { label: 'manual official', arenaTaskId: 'task-odyssey-level-one-growth', controlMode: 'MANUAL' },
-    { label: 'mismatched task', arenaTaskId: 'wrong-task', controlMode: 'AUTO' },
-  ])('rejects a trace-less old $label run and cannot replace it with retry inputs', async ({ arenaTaskId, controlMode }) => {
-    const store = installDurableRunStore('legacy-ineligible');
-    const { inputTrace: _trace, ...snapshot } = officialSnapshot('legacy-ineligible', { arenaTaskId, controlMode });
-    store.seed({
-      id: 'legacy-ineligible-log', controlMode: 'GAME', odysseyRunId: 'legacy-ineligible',
-      inputParams: snapshot, score: 820, metrics: {}, createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      odysseyCompletedAt: null, odysseyCreditAppliedAt: null, odysseyLeaseToken: null, odysseyLeaseExpiresAt: null,
-    });
-    const result = await submitGameScore('level-1', 1e9, {}, {
-      runId: 'legacy-ineligible', controlMode: 'AUTO', arenaTaskId: 'task-odyssey-level-one-growth',
-    });
-    expect(result).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_INPUT_REQUIRED' });
-    expect(mocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
-    expect(mocks.replayOdysseyInput).not.toHaveBeenCalled();
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
-    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
-    expect(store.log?.odysseyCompletedAt).toBeNull();
-    expect(store.log?.inputParams).toEqual(snapshot);
-  });
-
-  it('uses the persisted controller-level snapshot when the profile changes before retry', async () => {
-    mocks.prisma.simulationLog.findFirst.mockResolvedValueOnce({
-      id: 'existing-log',
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-      inputParams: {
-        inputTrace: inputTrace(),
-        replaySnapshotVersion: 1,
-        runId: 'run-profile-stable',
-        levelId: 'level-1',
-        tier: 'gold',
-        controllerId: 'PID',
-        controlMode: 'AUTO',
-        pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-        extraParams: { speedFeedbackTau: 0.05, feedforwardGain: 0.05, smithDelay: 0.1 },
-        enableSpeedFeedback: false,
-        enableFeedforward: false,
-        enableSmithPredictor: false,
-        difficultyScale: 1,
-        arenaTaskId: 'task-odyssey-level-one-growth',
-        publicationId: 'publication-1',
-        controllerLevels: { P: 2, PI: 2, PD: 2, PID: 2, VFB: 0, FF: 0, SMITH: 0 },
-      },
-      metrics: {},
-    });
-    mocks.prisma.studentProfile.findUnique.mockResolvedValueOnce({
-      controlCredits: 10,
-      controlUnlocks: ['P', 'PID'],
-      controlOdysseyProgress: {},
-      controlControllerLevels: { P: 9, PID: 9 },
+  it('derives arenaAssigned=true from arenaTaskId, replays with Arena official structures/hardware for P-only Lv1 profile, and rejects invalid arena flags', async () => {
+    const store = installDurableStore();
+    store.setProfile({
+      credits: 0,
+      unlockedStructures: ['P'],
+      hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
+      tierProgress: {},
     });
 
-    await submitGameScore('level-1', 820, {}, {
-      runId: 'run-profile-stable',
+    // Rejects arenaAssigned: true without arenaTaskId
+    const missingTask = await submitGameScore('level-1', {
+      runId: 'missing-arena-task',
+      tier: 'bronze',
+      arenaAssigned: true,
+      inputTrace: makeV2Trace(),
+    });
+    expect(missingTask).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_INPUT_INVALID' });
+
+    // Rejects mismatched arenaTaskId even without arenaAssigned flag
+    const mismatchedTask = await submitGameScore('level-2', {
+      runId: 'wrong-arena-task',
+      tier: 'bronze',
       arenaTaskId: 'task-odyssey-level-one-growth',
-      controllerId: 'P',
-      pidParams: { kp: 99, ki: 99, kd: 99 },
+      inputTrace: makeV2Trace(),
+    });
+    expect(mismatchedTask).toMatchObject({ status: 'failed', errorCode: 'ODYSSEY_INPUT_INVALID' });
+    expect(mocks.prisma.controlOdysseyRun.create).not.toHaveBeenCalled();
+
+    // Real replay with PID + FF + LEAD on a P-only / Lv1 ordinary profile when arenaTaskId is supplied WITHOUT arenaAssigned: true
+    const actualDomain = await vi.importActual<typeof import('@/features/control-odyssey/domain/public-api')>(
+      '@/features/control-odyssey/domain/public-api',
+    );
+    const actualOfficial = await vi.importActual<typeof import('@/features/control-odyssey/domain/official-simulation')>(
+      '@/features/control-odyssey/domain/official-simulation',
+    );
+    const { computeControlOdysseyServerStep } = await import('@/lib/control-engine/server');
+    const exec = new actualDomain.OdysseyExecution('level-1', 'bronze', {
+      unlockedStructures: ['P', 'PI', 'PD', 'PID', 'LEAD', 'LAG', 'LEAD_LAG', 'VFB', 'FF', 'TWO_DOF', 'SMITH'],
+      hardwareLevels: actualDomain.ARENA_STANDARD_HARDWARE_LEVELS,
+      seedVersion: 2,
+      arenaAssigned: true,
+    });
+    const arenaCfg = {
+      controlMode: 'AUTO' as const,
+      controllerId: 'PID' as const,
+      pidParams: { kp: 1.6, ki: 0.05, kd: 0.02 },
+      extraParams: { speedFeedbackTau: 0, speedFeedbackGain: 0, feedforwardGain: 0.1, smithDelay: 0 },
+      enableSpeedFeedback: false,
+      enableFeedforward: true,
+      enableSmithPredictor: false,
+      compensator: { kind: 'lead' as const, gain: 1, zeroFreq: 2, poleFreq: 4 },
+      difficultyScale: 1,
+      hardwareLevels: actualDomain.ARENA_STANDARD_HARDWARE_LEVELS,
+      seedVersion: 2 as const,
+    };
+    while (!exec.terminal) {
+      exec.advance(arenaCfg, 0, computeControlOdysseyServerStep);
+    }
+    expect(exec.terminal).toBe('VICTORY');
+
+    mocks.replayOdysseyInput.mockImplementationOnce((args) => actualOfficial.replayOdysseyInput(args));
+    const res = await submitGameScore('level-1', {
+      runId: 'arena-official-structures-without-flag',
+      tier: 'bronze',
+      arenaTaskId: 'task-odyssey-level-one-growth',
+      inputTrace: exec.getInputTrace(),
     });
 
-    expect(mocks.replayOdysseyInput).toHaveBeenCalledWith(expect.objectContaining({
-      controllerLevels: { P: 2, PI: 2, PD: 2, PID: 2, VFB: 0, FF: 0, SMITH: 0 },
-      inputTrace: inputTrace(),
-    }));
+    expect(res).toMatchObject({
+      status: 'completed',
+      arenaAssigned: true,
+      arenaBridgeStatus: 'succeeded',
+      arenaSubmissionId: 'submission-1',
+      creditsEarned: 0,
+    });
+    expect(store.profile.credits).toBe(0);
+    expect(store.profile.tierProgress).toEqual({});
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
   });
 
-  it('claims a run atomically under Promise.all and executes official side effects once', async () => {
-    let storedLog: Record<string, any> | null = null;
-    mocks.prisma.simulationLog.findUnique.mockImplementation(async () => storedLog);
-    mocks.prisma.simulationLog.findFirst.mockResolvedValue(null);
-    mocks.prisma.simulationLog.create.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => {
-      if (storedLog) {
-        throw Object.assign(new Error('unique constraint'), { code: 'P2002' });
-      }
-      storedLog = {
-        ...data,
-        id: 'concurrent-log',
-        createdAt: new Date('2026-05-15T10:00:00.000Z'),
-        odysseyCompletedAt: null,
-      };
-      await Promise.resolve();
-      return storedLog;
-    });
-    mocks.prisma.simulationLog.update.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => {
-      storedLog = { ...storedLog, ...data };
-      return storedLog;
-    });
-    mocks.prisma.simulationLog.updateMany.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => {
-      storedLog = { ...storedLog, ...data };
-      return { count: 1 };
-    });
+  it('immediately returns pending (400ms) on active lease conflict without spinning and retries transient Arena failure', async () => {
+    const store = installDurableStore();
 
-    const context = {
-      runId: 'run-concurrent',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-1',
+    // First call: transient Arena failure -> completedAt set, arenaBridgeStatus = failed_retryable, lease released
+    mocks.bridgeOdysseyRunToArenaSubmission.mockResolvedValueOnce({
+      ok: false,
+      reason: 'temporary database timeout',
+      gameScorePreserved: true,
+    });
+    const first = await submitGameScore('level-1', {
+      runId: 'retryable-run',
       tier: 'gold',
-      controllerId: 'PID' as const,
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-    };
-    const [first, second] = await Promise.all([
-      submitGameScore('level-1', 820, { settlingTime: 2.8 }, context),
-      submitGameScore('level-1', 820, { settlingTime: 2.8 }, context),
-    ]);
-
-    expect(first).toMatchObject({ id: 'concurrent-log' });
-    expect(second).toMatchObject({ id: 'concurrent-log' });
-    expect(mocks.prisma.simulationLog.create).toHaveBeenCalledTimes(2);
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledTimes(1);
-    expect(mocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
-    expect(mocks.resolveAccessibleArenaPublicationForStudent).toHaveBeenCalledTimes(1);
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(1);
-  });
-
-  const installDurableRunStore = (runId: string) => {
-    let storedLog: Record<string, any> | null = null;
-    const submissions = new Map<string, { id: string; artifact: { params: { odysseyRunId: string } } }>();
-    mocks.prisma.simulationLog.findUnique.mockImplementation(async () => storedLog);
-    mocks.prisma.simulationLog.findFirst.mockResolvedValue(null);
-    mocks.prisma.simulationLog.create.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => {
-      if (storedLog) throw Object.assign(new Error('unique constraint'), { code: 'P2002' });
-      storedLog = {
-        ...data,
-        id: `log-${runId}`,
-        createdAt: new Date('2026-05-15T10:00:00.000Z'),
-        odysseyCompletedAt: null,
-        odysseyCreditAppliedAt: null,
-        odysseyOfficialMetrics: null,
-        odysseySubmissionId: null,
-      };
-      return storedLog;
-    });
-    mocks.prisma.simulationLog.updateMany.mockImplementation(async ({ where, data }: { where: Record<string, any>; data: Record<string, unknown> }) => {
-      const ownsLease = where.odysseyLeaseToken && where.odysseyLeaseToken === storedLog?.odysseyLeaseToken;
-      if (!storedLog || (!ownsLease && storedLog.odysseyLeaseExpiresAt && storedLog.odysseyLeaseExpiresAt > new Date())) {
-        return { count: 0 };
-      }
-      storedLog = { ...storedLog, ...data };
-      return { count: 1 };
-    });
-    mocks.prisma.simulationLog.update.mockImplementation(async ({ data }: { data: Record<string, unknown> }) => {
-      storedLog = { ...storedLog, ...data };
-      return storedLog;
-    });
-    mocks.listSubmissions.mockImplementation(async () => [...submissions.values()]);
-    return {
-      get log() { return storedLog; },
-      seed(log: Record<string, any>) { storedLog = log; },
-      expireLease() {
-        if (storedLog) storedLog.odysseyLeaseExpiresAt = new Date(0);
-      },
-      submissions,
-    };
-  };
-
-  it('takes over an expired claim after a crash immediately after log creation', async () => {
-    const store = installDurableRunStore('run-crash-create');
-    mocks.prisma.$transaction
-      .mockImplementationOnce(async (callback: (tx: typeof mocks.prisma) => unknown) => callback(mocks.prisma))
-      .mockRejectedValueOnce(new Error('process crashed after create'))
-      .mockImplementation(async (callback: (tx: typeof mocks.prisma) => unknown) => callback(mocks.prisma));
-    const context = {
-      runId: 'run-crash-create',
       arenaTaskId: 'task-odyssey-level-one-growth',
+      arenaAssigned: true,
       publicationId: 'publication-1',
-      controllerId: 'PID' as const,
-    };
-
-    expect(await submitGameScore('level-1', 820, {}, context)).toMatchObject({ status: 'failed' });
-    store.expireLease();
-    const recovered = await submitGameScore('level-1', 820, {}, context);
-
-    expect(recovered).toMatchObject({ id: 'log-run-crash-create' });
-    expect(store.log).toMatchObject({ odysseyCompletedAt: expect.any(Date) });
-    expect(mocks.prisma.simulationLog.create).toHaveBeenCalledTimes(1);
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledTimes(1);
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(1);
-  });
-
-  it('credits an expired takeover from the first persisted score instead of a forged retry score', async () => {
-    const store = installDurableRunStore('run-score-stable');
-    mocks.prisma.$transaction
-      .mockImplementationOnce(async (callback: (tx: typeof mocks.prisma) => unknown) => callback(mocks.prisma))
-      .mockRejectedValueOnce(new Error('process crashed before credit'))
-      .mockImplementation(async (callback: (tx: typeof mocks.prisma) => unknown) => callback(mocks.prisma));
-    const context = {
-      runId: 'run-score-stable',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-1',
-      controllerId: 'PID' as const,
-    };
-
-    expect(await submitGameScore('level-1', 100, {}, context)).toMatchObject({ status: 'failed' });
-    store.expireLease();
-    await submitGameScore('level-1', 99_900, {}, context);
-
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      update: expect.objectContaining({ controlCredits: { increment: 97 } }),
-    }));
-  });
-
-  it('resumes after a crash following the atomic credit stage without crediting twice', async () => {
-    const store = installDurableRunStore('run-crash-credit');
-    mocks.bridgeOdysseyRunToArenaSubmission
-      .mockRejectedValueOnce(new Error('process crashed after credit'))
-      .mockResolvedValueOnce({
-        ok: true,
-        duplicate: false,
-        gameScorePreserved: true,
-        submission: { id: 'submission-credit-recovery' },
-      });
-    const context = {
-      runId: 'run-crash-credit',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-1',
-      controllerId: 'PID' as const,
-    };
-
-    expect(await submitGameScore('level-1', 820, {}, context)).toMatchObject({ status: 'failed' });
-    store.expireLease();
-    await submitGameScore('level-1', 820, {}, context);
-
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledTimes(1);
-    expect(mocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
-    expect(store.log).toMatchObject({
-      odysseyCreditAppliedAt: expect.any(Date),
-      odysseyOfficialMetrics: expect.any(Object),
-      odysseySubmissionId: 'submission-credit-recovery',
-      odysseyCompletedAt: expect.any(Date),
+      inputTrace: makeV2Trace(),
     });
-  });
-
-  it('recovers a persisted Arena submission after crashing before its stage marker', async () => {
-    const store = installDurableRunStore('run-crash-submission');
-    mocks.bridgeOdysseyRunToArenaSubmission.mockImplementation(async ({ runId }: { runId: string }) => {
-      const existing = store.submissions.get(runId);
-      if (existing) {
-        return { ok: true, duplicate: true, gameScorePreserved: true, submission: existing };
-      }
-      const submission = { id: 'submission-crash-recovery', artifact: { params: { odysseyRunId: runId } } };
-      store.submissions.set(runId, submission);
-      throw new Error('process crashed after submission persistence');
+    expect(first).toMatchObject({
+      status: 'completed',
+      arenaBridgeStatus: 'failed_retryable',
     });
-    const context = {
-      runId: 'run-crash-submission',
+    expect(store.getRun('student-1', 'retryable-run')?.leaseToken).toBeNull();
+
+    // Second call with same runId succeeds Arena bridge without duplicating credits
+    const second = await submitGameScore('level-1', {
+      runId: 'retryable-run',
+      tier: 'gold',
       arenaTaskId: 'task-odyssey-level-one-growth',
+      arenaAssigned: true,
       publicationId: 'publication-1',
-      controllerId: 'PID' as const,
-    };
-
-    expect(await submitGameScore('level-1', 820, {}, context)).toMatchObject({ status: 'failed' });
-    store.expireLease();
-    await submitGameScore('level-1', 820, {}, context);
-
-    expect(store.submissions.size).toBe(1);
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledTimes(1);
-    expect(mocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
-    expect(store.log).toMatchObject({
-      odysseySubmissionId: 'submission-crash-recovery',
-      odysseyCompletedAt: expect.any(Date),
+      inputTrace: makeV2Trace(),
     });
+    expect(second).toMatchObject({
+      status: 'completed',
+      arenaBridgeStatus: 'succeeded',
+      arenaSubmissionId: 'submission-1',
+      creditsEarned: 0,
+    });
+    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(2);
   });
 
-  it('allows only one concurrent caller to take over an expired durable claim', async () => {
-    const store = installDurableRunStore('run-takeover');
-    store.seed({
-      id: 'log-run-takeover',
-      userId: 'student-1',
-      inputParams: officialSnapshot('run-takeover'),
-      odysseyRunId: 'run-takeover',
-      odysseyLeaseToken: 'dead-owner',
-      odysseyLeaseExpiresAt: new Date(0),
-      odysseyCreditAppliedAt: null,
-      odysseyOfficialMetrics: null,
-      odysseySubmissionId: null,
-      odysseyCompletedAt: null,
-      createdAt: new Date('2026-05-15T10:00:00.000Z'),
-    });
-    const context = {
-      runId: 'run-takeover',
+  it('marks permanent Arena rejections as failed_permanent, releases lease immediately, and does not retry', async () => {
+    const store = installDurableStore();
+
+    const first = await submitGameScore('level-1', {
+      runId: 'manual-permanent',
+      tier: 'bronze',
       arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-1',
-      controllerId: 'PID' as const,
-    };
+      arenaAssigned: true,
+      inputTrace: makeV2Trace({ controlMode: 'MANUAL' }),
+    });
+    expect(first).toMatchObject({
+      status: 'completed',
+      arenaBridgeStatus: 'failed_permanent',
+    });
+    expect(store.getRun('student-1', 'manual-permanent')?.leaseToken).toBeNull();
+    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
 
-    const [first, second] = await Promise.all([
-      submitGameScore('level-1', 820, {}, context),
-      submitGameScore('level-1', 820, {}, context),
-    ]);
-
-    expect(first).toMatchObject({ id: 'log-run-takeover' });
-    expect(second).toMatchObject({ id: 'log-run-takeover' });
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledTimes(1);
-    expect(mocks.computeOfficialOdysseyTelemetry).not.toHaveBeenCalled();
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(1);
+    // Re-calling does NOT retry Arena bridge
+    const second = await submitGameScore('level-1', {
+      runId: 'manual-permanent',
+      tier: 'bronze',
+      arenaTaskId: 'task-odyssey-level-one-growth',
+      arenaAssigned: true,
+      inputTrace: makeV2Trace(),
+    });
+    expect(second).toMatchObject({
+      status: 'completed',
+      arenaBridgeStatus: 'failed_permanent',
+    });
+    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
   });
 
-  it('returns pending for a slow active winner and binds the same submission on retry', async () => {
-    installDurableRunStore('run-slow-winner');
+  it('returns pending immediately with retryAfterMs=400 when lease is held by another caller', async () => {
+    installDurableStore();
+    let releaseFirst!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
     mocks.bridgeOdysseyRunToArenaSubmission.mockImplementationOnce(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 700));
+      await gate;
       return {
         ok: true,
         duplicate: false,
         gameScorePreserved: true,
-        submission: { id: 'submission-slow-winner' },
+        submission: { id: 'sub-concurrent' },
       };
     });
-    const context = {
-      runId: 'run-slow-winner',
+
+    const p1 = submitGameScore('level-1', {
+      runId: 'concurrent-lease',
+      tier: 'gold',
       arenaTaskId: 'task-odyssey-level-one-growth',
-      publicationId: 'publication-1',
-      controllerId: 'PID' as const,
-    };
-
-    const results = await Promise.all([
-      submitGameScore('level-1', 820, {}, context),
-      submitGameScore('level-1', 99_900, {}, context),
-    ]);
-    const pending = results.find((result) => result && 'status' in result && result.status === 'pending');
-    const winner = results.find((result) => result && 'arenaSubmissionId' in result && result.arenaSubmissionId);
-
-    expect(pending).toMatchObject({ status: 'pending', runId: 'run-slow-winner' });
-    expect(winner).toMatchObject({ id: 'log-run-slow-winner', arenaSubmissionId: 'submission-slow-winner' });
-    const recovered = await submitGameScore('level-1', 99_900, {}, context);
-    expect(recovered).toMatchObject({
-      id: 'log-run-slow-winner',
-      arenaSubmissionId: 'submission-slow-winner',
+      arenaAssigned: true,
+      inputTrace: makeV2Trace(),
     });
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledTimes(1);
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 10));
+    const p2 = await submitGameScore('level-1', {
+      runId: 'concurrent-lease',
+      tier: 'gold',
+      arenaTaskId: 'task-odyssey-level-one-growth',
+      arenaAssigned: true,
+      inputTrace: makeV2Trace(),
+    });
+    expect(p2).toEqual({ status: 'pending', runId: 'concurrent-lease', retryAfterMs: 400 });
+
+    releaseFirst();
+    const r1 = await p1;
+    expect(r1).toMatchObject({ status: 'completed', arenaSubmissionId: 'sub-concurrent' });
   });
 
-  it('creates fresh default controller state for a missing authenticated profile', async () => {
-    mocks.prisma.studentProfile.findUnique.mockResolvedValueOnce(null);
-
-    const profile = await getControlProfile();
-
-    expect(profile).toMatchObject({
-      credits: 0,
-      unlocks: ['P'],
-      controllerLevels: expect.objectContaining({ P: 1, PID: 0 }),
+  it('supports purchaseStructure, upgradeHardware, and acknowledgeLegacyMigrationNotice', async () => {
+    const store = installDurableStore();
+    store.setProfile({
+      credits: 3000,
+      unlockedStructures: ['P'],
+      hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
+      legacyMigrationNotice: {
+        refundedCredits: 1800,
+        breakdown: { P: 600, PID: 1200 },
+        acknowledged: false,
+        migratedAt: '2026-05-15T00:00:00.000Z',
+      },
     });
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({
-        userId: 'student-1',
-        controlUnlocks: ['P'],
-        controlControllerLevels: expect.objectContaining({ P: 1, PID: 0 }),
-      }),
-    }));
+
+    const afterShop = await purchaseStructure('LEAD');
+    expect(afterShop?.credits).toBe(2000);
+    expect(afterShop?.unlockedStructures).toContain('LEAD');
+
+    await expect(purchaseStructure('LEAD_LAG')).rejects.toThrow('未满足前置解锁条件');
+
+    const afterHw = await upgradeHardware('actuator');
+    expect(afterHw?.credits).toBe(1600);
+    expect(afterHw?.hardwareLevels.actuator).toBe(2);
+
+    const afterAck = await acknowledgeLegacyMigrationNotice();
+    expect(afterAck?.legacyMigrationNotice?.acknowledged).toBe(true);
+    expect((await getControlProfile())?.legacyMigrationNotice?.acknowledged).toBe(true);
   });
 
-  it('keeps the public leaderboard readable for unauthenticated visitors', async () => {
-    mocks.getServerSession.mockResolvedValueOnce(null);
+  it('reads anonymous leaderboard without email projection and reads top configs / ghost trace', async () => {
+    installDurableStore();
     mocks.prisma.$queryRaw.mockResolvedValueOnce([
       {
-        userId: 'student-1',
-        score: 910,
-        metrics: { maxOvershoot: 5 },
-        tier: 'gold',
-        createdAt: new Date('2026-06-12T00:00:00.000Z'),
-        name: '学生甲', image: null, email: 'student@example.com',
+        userId: 'u-1',
+        score: 9800,
+        tier: 'silver',
+        createdAt: new Date('2026-05-15T10:00:00.000Z'),
+        metrics: { settlingTime: 2.8 },
+        name: null,
+        image: null,
       },
     ]);
 
-    const leaderboard = await getLevelLeaderboard('level-1');
+    const board = await getLevelLeaderboard('level-1');
+    expect(board).toHaveLength(1);
+    expect(board[0].userName).toBe('匿名舰长');
+    expect(board[0]).not.toHaveProperty('email');
 
-    expect(leaderboard).toEqual([
-      expect.objectContaining({
-        rank: 1,
-        userName: '学生甲',
-        score: 910,
-        tier: 'gold',
-      }),
+    // Unknown levelId is rejected before touching DB or cache (including when cache is active)
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevVitest = process.env.VITEST;
+    try {
+      (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+      delete process.env.VITEST;
+      expect(await getLevelLeaderboard('nonexistent-level')).toEqual([]);
+      expect(await getLevelLeaderboard('nonexistent-level')).toEqual([]);
+      expect(mocks.prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    } finally {
+      (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
+      if (prevVitest !== undefined) process.env.VITEST = prevVitest;
+    }
+    expect(await getTopControlConfigs('nonexistent-level')).toEqual([]);
+    expect(mocks.prisma.controlOdysseyRun.findMany).not.toHaveBeenCalled();
+    expect(await getPersonalBestGhostTrace('nonexistent-level', 'bronze')).toBeNull();
+    expect(mocks.prisma.controlOdysseyRun.findFirst).not.toHaveBeenCalled();
+
+    mocks.prisma.controlOdysseyRun.findMany.mockResolvedValueOnce([
+      {
+        score: 9900,
+        tier: 'bronze',
+        difficultyScale: 1,
+        controllerSummary: { controlMode: 'AUTO', controllerId: 'P', pidParams: { kp: 1.6, ki: 0, kd: 0 } },
+        createdAt: new Date('2026-05-15T10:00:00.000Z'),
+      },
     ]);
-    expect(mocks.prisma.$queryRaw).toHaveBeenCalled();
+    const configs = await getTopControlConfigs('level-1');
+    expect(configs[0]).toMatchObject({ score: 9900, config: { controllerId: 'P' } });
+
+    mocks.prisma.controlOdysseyRun.findFirst.mockResolvedValueOnce({
+      seedVersion: 2,
+      simulationRun: {
+        traces: [
+          {
+            summaryMetrics: {
+              ghostSamples: [{ distance: 100, y: 200, r: 200, time: 0 }],
+            },
+          },
+        ],
+      },
+    });
+    const ghost = await getPersonalBestGhostTrace('level-1', 'bronze');
+    expect(ghost).toEqual([{ distance: 100, y: 200, r: 200, time: 0 }]);
   });
 
-  it('resolves publication context before creating an Odyssey Arena bridge submission', async () => {
-    await submitGameScore('level-1', 820, { settlingTime: 2.8 }, {
-      runId: 'run-001',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      tier: 'gold',
-      controllerId: 'PID',
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-      publicationId: 'publication-1',
+  it('atomically reserves 20 credits for AI advice, clamps params, and refunds on LLM failure', async () => {
+    const store = installDurableStore();
+    store.setProfile({
+      credits: 45,
+      unlockedStructures: ['P'],
+      hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
     });
+    mocks.prisma.controlOdysseyRun.findMany.mockResolvedValue([]);
 
-    expect(mocks.resolveAccessibleArenaPublicationForStudent).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      publicationId: 'publication-1',
-      studentId: 'student-1',
-      taskId: 'task-odyssey-level-one-growth',
-    }));
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledWith(expect.objectContaining({
-      publicationId: 'publication-1',
-      classId: 'class-a',
-      seasonId: 'season-2026',
-      isLate: true,
-      metrics: expect.objectContaining({
-        settlingTime: 4.2,
-        officialTelemetrySource: 'server-rust-simulation',
+    // 1. Unauthenticated -> 401
+    mocks.getServerAuthSession.mockResolvedValueOnce(null);
+    const unauth = await postAiAdvice(
+      new Request('http://localhost/api/control-odyssey/ai-advice', {
+        method: 'POST',
+        body: JSON.stringify({ levelId: 'level-1', tier: 'bronze', contextType: 'config' }),
       }),
-    }));
-  });
-
-  it('keeps normal Odyssey gameplay out of official Arena submissions without matching arenaTask', async () => {
-    await submitGameScore('level-1', 820, {
-      settlingTime: 2.8,
-      maxOvershoot: 7,
-      steadyError: 3,
-      controlEnergy: 5,
-    }, {
-      runId: 'run-regular-game',
-      tier: 'gold',
-      controllerId: 'PID',
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-    });
-
-    expect(mocks.resolveAccessibleArenaPublicationForStudent).not.toHaveBeenCalled();
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).toHaveBeenCalled();
-  });
-
-  it('keeps an Arena-assigned run out of ordinary Odyssey progression', async () => {
-    mocks.prisma.studentProfile.findUnique.mockResolvedValue({ controlCredits: 10, controlUnlocks: ['P'], controlOdysseyProgress: {}, controlControllerLevels: {} });
-    await submitGameScore('level-1', 820, {
-      settlingTime: 2.8,
-      maxOvershoot: 7,
-      steadyError: 3,
-      controlEnergy: 5,
-    }, {
-      runId: 'run-arena-assigned',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      arenaAssigned: true,
-      tier: 'gold',
-      controllerId: 'PID',
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-      publicationId: 'publication-1',
-    });
-
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledTimes(1);
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
-    expect(mocks.requestRealtimeSimulationTaskReconciliation).not.toHaveBeenCalled();
-  });
-
-  it('does not trust season scope from the Odyssey score submission context', async () => {
-    await submitGameScore('level-1', 820, {
-      settlingTime: 2.8,
-      maxOvershoot: 7,
-      steadyError: 3,
-      controlEnergy: 5,
-    }, {
-      runId: 'run-open-task',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      tier: 'gold',
-      controllerId: 'PID',
-      controlMode: 'AUTO',
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-      seasonId: 'forged-season',
-    } as any);
-
-    expect(mocks.resolveAccessibleArenaPublicationForStudent).not.toHaveBeenCalled();
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).toHaveBeenCalledWith(expect.not.objectContaining({
-      seasonId: 'forged-season',
-    }));
-  });
-
-  it('does not create an Arena bridge submission when publication access is denied', async () => {
-    const { ArenaPublicationAccessError } = await import('@/features/arena/teacher/publication-store');
-    mocks.resolveAccessibleArenaPublicationForStudent.mockRejectedValueOnce(
-      new ArenaPublicationAccessError('Student is not allowed to access this Arena publication.'),
     );
+    expect(unauth.status).toBe(401);
 
-    await submitGameScore('level-1', 820, { settlingTime: 2.8 }, {
-      runId: 'run-001',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      tier: 'gold',
-      controllerId: 'PID',
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-      publicationId: 'publication-1',
-    });
-
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
-    expect(mocks.prisma.simulationLog.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ id: 'log-1' }),
-      data: expect.objectContaining({
-        metrics: expect.objectContaining({
-          arenaBridge: expect.objectContaining({
-            ok: false,
-            gameScorePreserved: true,
-          }),
-        }),
+    // 2. LLM failure -> refunds 20 credits
+    mocks.generateText.mockRejectedValueOnce(new Error('upstream timeout'));
+    const failedRes = await postAiAdvice(
+      new Request('http://localhost/api/control-odyssey/ai-advice', {
+        method: 'POST',
+        body: JSON.stringify({ levelId: 'level-1', tier: 'bronze', contextType: 'config' }),
       }),
-    }));
-  });
+    );
+    expect(failedRes.status).toBe(503);
+    const failedBody = await failedRes.json();
+    expect(failedBody).toMatchObject({ refunded: true, credits: 45 });
+    expect(store.profile.credits).toBe(45);
 
-  it('does not create an Arena bridge submission when server-side telemetry cannot be verified', async () => {
-    mocks.replayOdysseyInput.mockImplementationOnce(() => {
-      throw new Error('Server-side Odyssey telemetry simulation failed.');
+    // 3. LLM success -> charges 20 credits, clamps disallowed PID/FF down to P-only bounds
+    mocks.generateText.mockResolvedValueOnce({
+      text: [
+        '## 推荐控制器/模块',
+        '建议使用 P 控制。',
+        '```json',
+        JSON.stringify({
+          controllerId: 'PID',
+          pidParams: { kp: 99, ki: 5, kd: 5 },
+          enableFeedforward: true,
+          extraParams: { feedforwardGain: 1.5 },
+        }),
+        '```',
+      ].join('\n'),
     });
-
-    await submitGameScore('level-1', 820, { settlingTime: 2.8 }, {
-      runId: 'run-001',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      tier: 'gold',
-      controllerId: 'PID',
-      pidParams: { kp: 2.1, ki: 0.4, kd: 0.12 },
-      publicationId: 'publication-1',
-    });
-
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
-    expect(mocks.prisma.simulationLog.create).not.toHaveBeenCalled();
-    expect(mocks.prisma.studentProfile.upsert).not.toHaveBeenCalled();
-  });
-
-  it('does not create an Arena bridge submission for manual runs without input trace replay', async () => {
-    mocks.computeOfficialOdysseyTelemetry.mockImplementationOnce(() => {
-      throw new Error('Manual Odyssey runs require input trace replay before official Arena submission.');
-    });
-
-    await submitGameScore('level-1', 820, { settlingTime: 2.8 }, {
-      runId: 'run-manual',
-      arenaTaskId: 'task-odyssey-level-one-growth',
-      tier: 'gold',
+    const okRes = await postAiAdvice(
+      new Request('http://localhost/api/control-odyssey/ai-advice', {
+        method: 'POST',
+        body: JSON.stringify({ levelId: 'level-15', tier: 'gold', contextType: 'config' }),
+      }),
+    );
+    expect(okRes.status).toBe(200);
+    const okBody = await okRes.json();
+    expect(okBody.credits).toBe(25);
+    expect(okBody.recommendedParams).toMatchObject({
       controllerId: 'P',
-      controlMode: 'MANUAL',
-      pidParams: { kp: 2.1, ki: 0, kd: 0 },
-      publicationId: 'publication-1',
+      pidParams: { kp: 10, ki: 0, kd: 0 },
+      enableFeedforward: false,
     });
+  });
 
-    expect(mocks.bridgeOdysseyRunToArenaSubmission).not.toHaveBeenCalled();
-    expect(mocks.prisma.simulationLog.updateMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: expect.objectContaining({ id: 'log-1' }),
-      data: expect.objectContaining({
-        metrics: expect.objectContaining({
-          arenaBridge: expect.objectContaining({
-            ok: false,
-            reason: '此运行包含手动操作，不能作为竞技场官方成绩。',
-            gameScorePreserved: true,
+  it('hardens POST /api/log/frontend with 401 auth, 413 4KB cap, and 429 rate limit', async () => {
+    mocks.getServerAuthSession.mockResolvedValueOnce(null);
+    expect(
+      (
+        await postFrontendLog(
+          new Request('http://localhost/api/log/frontend', {
+            method: 'POST',
+            body: JSON.stringify({ content: 'hello' }),
           }),
-        }),
+        )
+      ).status,
+    ).toBe(401);
+
+    const oversized = await postFrontendLog(
+      new Request('http://localhost/api/log/frontend', {
+        method: 'POST',
+        body: JSON.stringify({ content: 'x'.repeat(5000) }),
       }),
-    }));
+    );
+    expect(oversized.status).toBe(413);
+
+    process.env.FRONTEND_LOG_RATE_LIMIT_MAX = '1';
+    const r1 = await postFrontendLog(
+      new Request('http://localhost/api/log/frontend', {
+        method: 'POST',
+        body: JSON.stringify({ type: 'ui', content: 'ok' }),
+      }),
+    );
+    const r2 = await postFrontendLog(
+      new Request('http://localhost/api/log/frontend', {
+        method: 'POST',
+        body: JSON.stringify({ type: 'ui', content: 'ok-2' }),
+      }),
+    );
+    expect(r1.status).toBe(200);
+    expect(r2.status).toBe(429);
   });
 });

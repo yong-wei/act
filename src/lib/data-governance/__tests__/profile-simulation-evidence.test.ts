@@ -44,9 +44,37 @@ function logRow(overrides: Record<string, unknown> = {}) {
     score: 90,
     duration: 600,
     isEthicalViolation: false,
-    odysseyRunId: null,
-    odysseyCompletedAt: null,
     createdAt: new Date('2026-08-20T00:00:00.000Z'),
+    ...overrides,
+  };
+}
+
+function odysseyRunRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'run-odyssey-1',
+    ownerUserId: 'student-1',
+    runKind: 'control-odyssey',
+    sourceDomain: 'control-odyssey',
+    sourceRefId: sceneTraceSourceRefId('student-1', 'od-1'),
+    resourceId: 'control-odyssey-v1',
+    status: 'completed',
+    summary: {
+      score: 12450,
+      levelId: 'level-1',
+      tier: 'gold',
+      metrics: { settlingTime: 2.8, duration: 42 },
+      controllerSummary: { pidParams: { kp: 1.6, ki: 0, kd: 0 } },
+    },
+    completedAt: new Date('2026-08-21T00:00:00.000Z'),
+    createdAt: new Date('2026-08-21T00:00:00.000Z'),
+    controlOdysseyRun: {
+      levelId: 'level-1',
+      tier: 'gold',
+      score: 12450,
+      arenaAssigned: false,
+      completedAt: new Date('2026-08-21T00:00:00.000Z'),
+      controllerSummary: { pidParams: { kp: 1.6, ki: 0, kd: 0 } },
+    },
     ...overrides,
   };
 }
@@ -105,9 +133,11 @@ describe('readProfileSimulationEvidence', () => {
     expect(db.simulationRun.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({
         ownerUserId: 'student-1',
-        runKind: 'scene_simulation',
-        sourceDomain: 'simulation_scene',
         status: 'completed',
+        OR: [
+          { runKind: 'scene_simulation', sourceDomain: 'simulation_scene' },
+          { runKind: 'control-odyssey', sourceDomain: 'control-odyssey' },
+        ],
       }),
     }));
     expect(db.simulationLog.findMany).toHaveBeenCalledWith(expect.objectContaining({
@@ -160,48 +190,64 @@ describe('readProfileSimulationEvidence', () => {
     expect(projection.total).toBe(2);
   });
 
-  it('excludes pending odyssey logs until bridging completes them', async () => {
+  it('excludes pending or arena-assigned odyssey runs and keeps completed ordinary odyssey runs', async () => {
     const projection = await readProfileSimulationEvidence(
-      makeDb([], [
-        logRow({
-          id: 'log-pending',
-          controlMode: 'GAME',
-          odysseyRunId: 'od-pending',
-          odysseyCompletedAt: null,
+      makeDb([
+        odysseyRunRow({
+          id: 'run-od-pending',
+          status: 'running',
+          completedAt: null,
+          controlOdysseyRun: {
+            levelId: 'level-1',
+            tier: 'bronze',
+            score: 0,
+            arenaAssigned: false,
+            completedAt: null,
+            controllerSummary: {},
+          },
         }),
-        logRow({
-          id: 'log-pending-legacy-shape',
-          controlMode: 'GAME',
-          odysseyRunId: null,
-          inputParams: { runId: 'od-pending-2' },
-          odysseyCompletedAt: null,
+        odysseyRunRow({
+          id: 'run-od-arena',
+          controlOdysseyRun: {
+            levelId: 'level-1',
+            tier: 'bronze',
+            score: 11200,
+            arenaAssigned: true,
+            completedAt: new Date('2026-08-21T00:00:00.000Z'),
+            controllerSummary: {},
+          },
         }),
-        logRow({
-          id: 'log-completed',
-          controlMode: 'GAME',
-          odysseyRunId: 'od-done',
-          odysseyCompletedAt: new Date('2026-08-21T00:00:00.000Z'),
+        odysseyRunRow({
+          id: 'run-od-done',
         }),
-      ]),
+      ], []),
       'student-1',
     );
 
     expect(projection.total).toBe(1);
-    expect(projection.items[0].id).toBe('simulation:log-completed');
-    expect(projection.items[0].resultAuthority).toBe('official');
+    expect(projection.items[0]).toEqual(expect.objectContaining({
+      id: 'simulation-run:run-od-done',
+      sourceKind: 'canonical-run',
+      title: '控制奥德赛演练',
+      sourceLabel: '控制奥德赛',
+      href: '/interactive-learning/control-odyssey',
+      resultAuthority: 'official',
+      score: 12450,
+      scoreScale: 'game-points',
+    }));
   });
 
-  it('keeps eligible legacy logs visible with odyssey and PID labeling', async () => {
+  it('keeps eligible legacy logs visible with PID and ethics labeling and canonical odyssey via summary fallback', async () => {
     const projection = await readProfileSimulationEvidence(
-      makeDb([], [
-        logRow({ id: 'log-pid' }),
-        logRow({
-          id: 'log-odyssey',
-          controlMode: 'GAME',
-          odysseyRunId: 'od-legacy-only',
-          odysseyCompletedAt: new Date('2026-08-21T00:00:00.000Z'),
+      makeDb([
+        odysseyRunRow({
+          id: 'run-od-summary-only',
+          controlOdysseyRun: undefined,
         }),
+      ], [
+        logRow({ id: 'log-pid' }),
         logRow({ id: 'log-ethics', controlMode: 'PID', isEthicalViolation: true }),
+        logRow({ id: 'log-legacy-game', controlMode: 'GAME', score: 9999 }),
       ]),
       'student-1',
     );
@@ -214,11 +260,12 @@ describe('readProfileSimulationEvidence', () => {
       href: '/simulations/destroyer',
       resultAuthority: 'preview',
     }));
-    expect(byId.get('simulation:log-odyssey')).toEqual(expect.objectContaining({
+    expect(byId.get('simulation-run:run-od-summary-only')).toEqual(expect.objectContaining({
       title: '控制奥德赛演练',
       sourceLabel: '控制奥德赛',
       href: '/interactive-learning/control-odyssey',
       resultAuthority: 'official',
+      scoreScale: 'game-points',
     }));
     expect(byId.get('simulation:log-ethics')).toEqual(expect.objectContaining({
       title: '伦理沙盘演练',
@@ -230,7 +277,7 @@ describe('readProfileSimulationEvidence', () => {
     const projection = await readProfileSimulationEvidence(
       makeDb(
         [runRow({ id: 'run-bridged', sourceRefId: bridgedRefId })],
-        [logRow({ id: 'log-bridged', odysseyRunId: 'od-1', odysseyCompletedAt: new Date('2026-08-21T00:00:00.000Z') })],
+        [logRow({ id: 'log-bridged', inputParams: { runId: 'od-1', kp: 1.2 } })],
       ),
       'student-1',
     );
@@ -238,20 +285,6 @@ describe('readProfileSimulationEvidence', () => {
     expect(projection.total).toBe(1);
     expect(projection.items).toHaveLength(1);
     expect(projection.items[0].sourceKind).toBe('canonical-run');
-  });
-
-  it('also bridges legacy logs that only carry the odyssey id inside inputParams', async () => {
-    const bridgedRefId = sceneTraceSourceRefId('student-1', 'od-2');
-    const projection = await readProfileSimulationEvidence(
-      makeDb(
-        [runRow({ id: 'run-bridged', sourceRefId: bridgedRefId })],
-        [logRow({ id: 'log-bridged', odysseyRunId: null, inputParams: { runId: 'od-2' }, odysseyCompletedAt: new Date('2026-08-21T00:00:00.000Z') })],
-      ),
-      'student-1',
-    );
-
-    expect(projection.total).toBe(1);
-    expect(projection.items[0].id).toBe('simulation-run:run-bridged');
   });
 
   it('does not fabricate zero aggregates when records lack score or duration', async () => {
@@ -284,17 +317,22 @@ describe('readProfileSimulationEvidence', () => {
 
   it('exposes only the whitelisted pid parameters from nested or flat inputs', async () => {
     const projection = await readProfileSimulationEvidence(
-      makeDb([], [
+      makeDb([
+        odysseyRunRow({
+          id: 'run-od-nested',
+          controlOdysseyRun: {
+            levelId: 'level-1',
+            tier: 'gold',
+            score: 12000,
+            arenaAssigned: false,
+            completedAt: new Date('2026-08-21T00:00:00.000Z'),
+            controllerSummary: { pidParams: { kp: 2.4, ki: 0.15, kd: 0.8 }, secret: 'private-trajectory' },
+          },
+        }),
+      ], [
         logRow({
           id: 'log-flat',
           inputParams: { kp: 1.2, secret: 'do-not-expose', trajectoryData: 'private-trajectory' },
-        }),
-        logRow({
-          id: 'log-nested',
-          controlMode: 'GAME',
-          odysseyRunId: 'od-nested',
-          odysseyCompletedAt: new Date('2026-08-21T00:00:00.000Z'),
-          inputParams: { pidParams: { kp: 2.4, ki: 0.15, kd: 0.8 }, trajectoryData: 'private' },
         }),
       ]),
       'student-1',
@@ -302,7 +340,7 @@ describe('readProfileSimulationEvidence', () => {
 
     const byId = new Map(projection.items.map((item) => [item.id, item]));
     expect(byId.get('simulation:log-flat')?.parameters).toEqual({ kp: 1.2 });
-    expect(byId.get('simulation:log-nested')?.parameters).toEqual({ kp: 2.4, ki: 0.15, kd: 0.8 });
+    expect(byId.get('simulation-run:run-od-nested')?.parameters).toEqual({ kp: 2.4, ki: 0.15, kd: 0.8 });
     expect(JSON.stringify(projection.items)).not.toContain('do-not-expose');
     expect(JSON.stringify(projection.items)).not.toContain('private-trajectory');
   });
@@ -320,11 +358,12 @@ describe('readProfileSimulationEvidence', () => {
   });
 
   it('averages only quality-scale scores and keeps odyssey game points out of the mean', async () => {
-    // 奥德赛生产者以 10000/12000/15000 为基数写游戏积分（control-odyssey
-    // index.tsx saveScore），与 0-100 质量分混算会伪造数千分平均得分。
+    // 奥德赛万级积分与 0-100 质量分混算会伪造数千分平均得分。
     const projection = await readProfileSimulationEvidence(
-      makeDb([runRow({ summary: { metrics: { score: 80, duration: 120 }, runContract: { evaluationVisibility: PRACTICE_DISPLAY_BOUNDARY.evaluationVisibility, officialEligible: false } } })], [
-        logRow({ id: 'log-odyssey-points', controlMode: 'GAME', score: 12450, odysseyRunId: 'od-points', odysseyCompletedAt: new Date('2026-08-21T00:00:00.000Z') }),
+      makeDb([
+        runRow({ summary: { metrics: { score: 80, duration: 120 }, runContract: { evaluationVisibility: PRACTICE_DISPLAY_BOUNDARY.evaluationVisibility, officialEligible: false } } }),
+        odysseyRunRow({ id: 'run-od-points' }),
+      ], [
         logRow({ id: 'log-pid-percent', controlMode: 'PID', score: 90 }),
       ]),
       'student-1',
@@ -333,7 +372,7 @@ describe('readProfileSimulationEvidence', () => {
     expect(projection.total).toBe(3);
     expect(projection.averageScore).toBe(85);
     const byId = new Map(projection.items.map((item) => [item.id, item]));
-    expect(byId.get('simulation:log-odyssey-points')).toEqual(expect.objectContaining({
+    expect(byId.get('simulation-run:run-od-points')).toEqual(expect.objectContaining({
       score: 12450,
       scoreScale: 'game-points',
     }));

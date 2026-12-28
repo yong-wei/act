@@ -1,35 +1,93 @@
 import { appendFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { z } from 'zod';
 import { getServerAuthSession } from '@/lib/auth';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
+import { buildRateLimitKey, checkRateLimitOrQuota } from '@/lib/rate-limiter';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-type FrontendLogPayload = {
-  type?: string;
-  content?: string;
-  context?: Record<string, unknown>;
-};
+const MAX_FRONTEND_LOG_BYTES = 4096;
+
+const frontendLogSchema = z.object({
+  type: z.string().trim().min(1).max(64).optional(),
+  content: z.string().trim().min(1).max(2048),
+  context: z.record(z.string(), z.unknown()).optional(),
+});
 
 export async function POST(request: Request) {
   try {
     const session = await getServerAuthSession();
-    const body = (await request.json().catch(() => null)) as FrontendLogPayload | null;
+    if (!session?.user?.id) {
+      return new Response(JSON.stringify({ error: '未授权' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
 
-    if (!body || typeof body.content !== 'string' || body.content.trim().length === 0) {
+    const contentLengthHeader = request.headers.get('content-length');
+    if (contentLengthHeader) {
+      const declaredBytes = Number(contentLengthHeader);
+      if (Number.isFinite(declaredBytes) && declaredBytes > MAX_FRONTEND_LOG_BYTES) {
+        return new Response(JSON.stringify({ error: 'Payload too large' }), {
+          status: 413,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    const rawText = await request.text();
+    if (Buffer.byteLength(rawText, 'utf8') > MAX_FRONTEND_LOG_BYTES) {
+      return new Response(JSON.stringify({ error: 'Payload too large' }), {
+        status: 413,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = JSON.parse(rawText);
+    } catch {
       return new Response(JSON.stringify({ error: 'Invalid log payload' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
+    const parsed = frontendLogSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: 'Invalid log payload' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const quota = await checkRateLimitOrQuota({
+      key: buildRateLimitKey('frontend-log', request, session.user.id),
+      windowMs: 60 * 1000,
+      maxRequests: Number(process.env.FRONTEND_LOG_RATE_LIMIT_MAX || 60),
+      blockDuration: 60 * 1000,
+    });
+    if (!quota.allowed) {
+      return new Response(
+        JSON.stringify({ error: 'RATE_LIMIT_EXCEEDED', retryAfter: quota.retryAfter ?? 60 }),
+        {
+          status: 429,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(quota.retryAfter ? { 'Retry-After': String(quota.retryAfter) } : {}),
+          },
+        },
+      );
+    }
+
     const entry = {
       ts: new Date().toISOString(),
-      userId: session?.user?.id ?? null,
-      type: body.type ?? 'frontend',
-      content: body.content,
-      context: body.context ?? null,
+      userId: session.user.id,
+      type: parsed.data.type ?? 'frontend',
+      content: parsed.data.content,
+      context: parsed.data.context ?? null,
     };
 
     const logDir = path.join(process.cwd(), '.logs');
@@ -47,7 +105,7 @@ export async function POST(request: Request) {
       {
         status: 500,
         headers: { 'Content-Type': 'application/json' },
-      }
+      },
     );
   }
 }

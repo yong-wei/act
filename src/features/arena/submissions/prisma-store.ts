@@ -162,6 +162,12 @@ function duplicateEvaluationKeyFromSubmission(submission: ArenaSubmissionRecord)
 
 export const prismaArenaSubmissionStore: ArenaSubmissionStore & {
   listSubmissions(options?: ArenaSubmissionListOptions): Promise<ArenaSubmissionRecord[]>;
+  findSubmissionByOdysseyRunId(input: {
+    taskId: string;
+    userId: string;
+    publicationId?: string;
+    odysseyRunId: string;
+  }): Promise<ArenaSubmissionRecord | null>;
 } = {
   async findEvaluationByHash(taskId, artifactHash, protocolVersion) {
     if (!isCompleteArenaEvaluationCacheIdentity({ taskId, artifactHash, protocolVersion })) {
@@ -359,6 +365,81 @@ export const prismaArenaSubmissionStore: ArenaSubmissionStore & {
       if (!row) throw error;
       return toStoredSubmission(row);
     }
+  },
+
+  async findSubmissionByOdysseyRunId(input) {
+    let prisma: PrismaModule['prisma'];
+    try {
+      prisma = await getPrismaClient();
+    } catch (error) {
+      if (isLocalDatabaseUrlMissing(error)) {
+        return null;
+      }
+      throw error;
+    }
+
+    const arenaSubmissionDelegate = (prisma as any).arenaSubmission as
+      | { findFirst?: (args: unknown) => Promise<Record<string, unknown> | null> }
+      | undefined;
+    if (typeof arenaSubmissionDelegate?.findFirst !== 'function') {
+      if (process.env.NODE_ENV !== 'production') {
+        return null;
+      }
+      throw new Error('ArenaSubmission Prisma delegate is not available.');
+    }
+
+    let row: Record<string, unknown> | null;
+    try {
+      row = await arenaSubmissionDelegate.findFirst({
+        where: {
+          taskId: input.taskId,
+          userId: input.userId,
+          ...(input.publicationId ? { publicationId: input.publicationId } : {}),
+          controllerArtifact: {
+            is: {
+              payload: {
+                path: ['params', 'odysseyRunId'],
+                equals: input.odysseyRunId,
+              },
+            },
+          },
+        },
+        include: {
+          controllerArtifact: true,
+          evaluationRun: true,
+          user: {
+            select: {
+              profile: {
+                select: {
+                  studentNumber: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy: {
+          submittedAt: 'asc',
+        },
+      });
+    } catch (error) {
+      if (isMissingArenaSubmissionSchema(error) || isLocalDatabaseUrlMissing(error)) {
+        return null;
+      }
+      throw error;
+    }
+
+    if (!row) return null;
+    const record = toSubmissionRecord(row);
+    const writebacks = await readArenaSubmissionEvidenceWritebacks(
+      prisma as any,
+      [record.id],
+      'student',
+    );
+    const evidenceWriteback = writebacks.get(record.id);
+    return {
+      ...record,
+      evidenceWriteback,
+    };
   },
 
   async listSubmissions(options) {
