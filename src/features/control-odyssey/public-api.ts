@@ -181,6 +181,7 @@ export type SubmitOdysseyRunResult =
       metrics: OdysseyMetrics & Record<string, unknown>;
       arenaAssigned: boolean;
       arenaBridgeStatus: ArenaBridgeStatus;
+      arenaBridgeReason?: string;
       arenaSubmissionId?: string;
       creditsEarned: number;
       credits?: number;

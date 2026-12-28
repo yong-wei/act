@@ -1,9 +1,12 @@
 import 'dotenv/config';
 import { createHash, randomUUID } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import { Pool, type PoolClient } from 'pg';
 
 import { sceneTraceSourceRefId } from '../../src/lib/data-governance/simulation-scene-run-persistence';
+import { getArenaTaskForOdysseyLevel } from '../../src/features/arena/odyssey/bridge';
 
 type ScriptMode = 'dry-run' | 'apply' | 'verify';
 type LevelTier = 'bronze' | 'silver' | 'gold';
@@ -59,11 +62,32 @@ const LEGACY_LOG_COLUMNS = [
 interface CliOptions {
   mode: ScriptMode;
   databaseUrl: string;
+  allowNonLocal: boolean;
+  allowEmpty: boolean;
+  baselinePath: string | null;
+  baselineOutPath: string | null;
+}
+
+interface ConvergenceBaseline {
+  schemaVersion: 1;
+  capturedAt: string;
+  expectedProfiles: number;
+  migratedProfiles: number;
+  totalExpectedCredits: number;
+  totalGameLogs: number;
+  completedRuns: number;
+  arenaSubmissionCount: number;
+  traceCount: number;
+  bestScoresDigest: string;
 }
 
 function parseCliArgs(argv: string[]): CliOptions {
   let mode: ScriptMode = 'dry-run';
   let databaseUrl = process.env.ODYSSEY_TEST_DATABASE_URL || process.env.DATABASE_URL || '';
+  let allowNonLocal = false;
+  let allowEmpty = false;
+  let baselinePath: string | null = null;
+  let baselineOutPath: string | null = null;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -89,6 +113,24 @@ function parseCliArgs(argv: string[]): CliOptions {
       if (!value) throw new Error('Missing value for --database-url');
       databaseUrl = value;
       i += 1;
+    } else if (arg === '--allow-non-local') {
+      allowNonLocal = true;
+    } else if (arg === '--allow-empty') {
+      allowEmpty = true;
+    } else if (arg.startsWith('--baseline=')) {
+      baselinePath = arg.slice('--baseline='.length) || null;
+    } else if (arg === '--baseline') {
+      const value = argv[i + 1];
+      if (!value) throw new Error('Missing value for --baseline');
+      baselinePath = value;
+      i += 1;
+    } else if (arg.startsWith('--baseline-out=')) {
+      baselineOutPath = arg.slice('--baseline-out='.length) || null;
+    } else if (arg === '--baseline-out') {
+      const value = argv[i + 1];
+      if (!value) throw new Error('Missing value for --baseline-out');
+      baselineOutPath = value;
+      i += 1;
     }
   }
 
@@ -96,10 +138,13 @@ function parseCliArgs(argv: string[]): CliOptions {
     throw new Error('Database connection string is required (--database-url, ODYSSEY_TEST_DATABASE_URL, or DATABASE_URL).');
   }
 
-  return { mode, databaseUrl };
+  return { mode, databaseUrl, allowNonLocal, allowEmpty, baselinePath, baselineOutPath };
 }
 
-function assertLocalDatabaseUrl(databaseUrl: string): { connectionString: string; schema: string | null } {
+function assertDatabaseUrlAllowed(
+  databaseUrl: string,
+  allowNonLocal: boolean,
+): { connectionString: string; schema: string | null } {
   let parsed: URL;
   try {
     parsed = new URL(databaseUrl);
@@ -108,9 +153,10 @@ function assertLocalDatabaseUrl(databaseUrl: string): { connectionString: string
   }
 
   const host = parsed.hostname.toLowerCase();
-  if (host !== 'localhost' && host !== '127.0.0.1') {
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1';
+  if (!isLocalHost && !allowNonLocal) {
     throw new Error(
-      `Refusing to connect to non-local database host "${parsed.hostname}". Only localhost / 127.0.0.1 are allowed.`,
+      `Refusing to connect to non-local database host "${parsed.hostname}". Pass --allow-non-local explicitly to confirm.`,
     );
   }
 
@@ -223,7 +269,24 @@ export function computeLegacyUpgradeRefund(controllerLevelsRaw: unknown): {
   return { refundedCredits, breakdown };
 }
 
-function extractControllerSummary(inputParams: Record<string, unknown>): Record<string, unknown> {
+function normalizeLegacyLevelsRecord(
+  raw: unknown,
+  fallback?: unknown,
+): Record<LegacyControllerId, number> {
+  const src = isRecord(raw) ? raw : isRecord(fallback) ? fallback : {};
+  const result = {} as Record<LegacyControllerId, number>;
+  for (const id of LEGACY_CONTROLLER_IDS) {
+    const val = finiteNumber(src[id]);
+    const clamped = val !== null ? Math.min(MAX_LEGACY_CONTROLLER_LEVEL, Math.max(0, Math.floor(val))) : 0;
+    result[id] = id === 'P' ? Math.max(1, clamped) : clamped;
+  }
+  return result;
+}
+
+function extractControllerSummary(
+  inputParams: Record<string, unknown>,
+  profileLegacyLevels?: unknown,
+): Record<string, unknown> {
   const summary: Record<string, unknown> = {};
   if (typeof inputParams.controlMode === 'string') summary.controlMode = inputParams.controlMode;
   if (typeof inputParams.controllerId === 'string') summary.controllerId = inputParams.controllerId;
@@ -243,6 +306,40 @@ function extractControllerSummary(inputParams: Record<string, unknown>): Record<
   }
   if (isRecord(inputParams.compensator)) summary.compensator = inputParams.compensator;
   if (isRecord(inputParams.twoDof)) summary.twoDof = inputParams.twoDof;
+
+  const inputTrace = isRecord(inputParams.inputTrace) ? inputParams.inputTrace : null;
+  const firstChange = inputTrace && Array.isArray(inputTrace.changes) && isRecord(inputTrace.changes[0])
+    ? inputTrace.changes[0]
+    : null;
+  const firstConfig = firstChange && isRecord(firstChange.config) ? firstChange.config : null;
+  const persistedLevelsSource = isRecord(inputParams.controllerLevels)
+    ? inputParams.controllerLevels
+    : isRecord(firstConfig?.outputLevels)
+      ? firstConfig.outputLevels
+      : profileLegacyLevels;
+  const legacyControllerLevels = normalizeLegacyLevelsRecord(persistedLevelsSource);
+  summary.legacyControllerLevels = legacyControllerLevels;
+
+  // Preserve narrow legacy AUTO Arena snapshot for trace-less official recovery
+  if (
+    !inputTrace
+    && inputParams.controlMode === 'AUTO'
+    && isRecord(inputParams.pidParams)
+    && typeof inputParams.controllerId === 'string'
+  ) {
+    summary.legacyOfficialSnapshot = {
+      controlMode: 'AUTO',
+      controllerId: inputParams.controllerId,
+      pidParams: inputParams.pidParams,
+      extraParams: isRecord(inputParams.extraParams) ? inputParams.extraParams : undefined,
+      enableSpeedFeedback: Boolean(inputParams.enableSpeedFeedback),
+      enableFeedforward: Boolean(inputParams.enableFeedforward),
+      enableSmithPredictor: Boolean(inputParams.enableSmithPredictor),
+      difficultyScale: finiteNumber(inputParams.difficultyScale) ?? 1,
+      controllerLevels: legacyControllerLevels,
+    };
+  }
+
   return summary;
 }
 
@@ -267,6 +364,7 @@ function resolveArenaBridgeStatus(params: {
   metrics: Record<string, unknown>;
   arenaTaskId: string | null;
   isCompleted: boolean;
+  hasRecoverableLegacyAutoSnapshot: boolean;
 }): string {
   if (params.arenaSubmissionId) return 'succeeded';
   const arenaBridge = asRecord(params.metrics.arenaBridge);
@@ -282,6 +380,9 @@ function resolveArenaBridgeStatus(params: {
     ) {
       return 'failed_permanent';
     }
+    return 'failed_retryable';
+  }
+  if (params.arenaTaskId && params.hasRecoverableLegacyAutoSnapshot) {
     return 'failed_retryable';
   }
   if (params.arenaTaskId && !params.isCompleted) {
@@ -376,10 +477,36 @@ interface LegacyGameLogRow {
   createdAt: Date;
 }
 
-function buildPreparedRun(log: LegacyGameLogRow) {
+function buildPreparedRun(
+  log: LegacyGameLogRow,
+  claimedRunIdsByUser: Map<string, Set<string>>,
+  profileLegacyLevelsByUser: Map<string, unknown>,
+) {
   const inputParams = asRecord(log.inputParams);
   const metrics = asRecord(log.metrics);
-  const odysseyRunId = nonEmptyString(log.odysseyRunId) ?? `legacy:${log.id}`;
+  const rawColumnRunId = nonEmptyString(log.odysseyRunId);
+  const rawInputRunId = nonEmptyString(inputParams.runId);
+  const preferredRunId = rawColumnRunId ?? rawInputRunId;
+
+  let userSet = claimedRunIdsByUser.get(log.userId);
+  if (!userSet) {
+    userSet = new Set<string>();
+    claimedRunIdsByUser.set(log.userId, userSet);
+  }
+  let odysseyRunId: string;
+  let originalRunIdDisambiguatedFrom: string | null = null;
+  if (preferredRunId) {
+    if (!userSet.has(preferredRunId)) {
+      odysseyRunId = preferredRunId;
+    } else {
+      odysseyRunId = `${preferredRunId}:legacy:${log.id}`;
+      originalRunIdDisambiguatedFrom = preferredRunId;
+    }
+  } else {
+    odysseyRunId = `legacy:${log.id}`;
+  }
+  userSet.add(odysseyRunId);
+
   const sourceRefId = sceneTraceSourceRefId(log.userId, odysseyRunId);
   const levelId = nonEmptyString(inputParams.levelId) ?? nonEmptyString(log.missionId) ?? 'level-1';
   const tier = isLevelTier(inputParams.tier) ? inputParams.tier : 'bronze';
@@ -388,19 +515,39 @@ function buildPreparedRun(log: LegacyGameLogRow) {
   const inputTrace = isRecord(inputParams.inputTrace) ? inputParams.inputTrace : null;
   const seedVersion = inputTrace?.version === 2 || inputParams.seedVersion === 2 ? 2 : 1;
   const arenaAssigned = inputParams.arenaAssigned === true;
-  const arenaTaskId = nonEmptyString(inputParams.arenaTaskId);
+  const requestedArenaTaskId = nonEmptyString(inputParams.arenaTaskId);
+  const expectedArenaTaskId = getArenaTaskForOdysseyLevel(levelId) ?? null;
+  const arenaTaskId = requestedArenaTaskId && requestedArenaTaskId === expectedArenaTaskId
+    ? requestedArenaTaskId
+    : requestedArenaTaskId;
   const publicationId = nonEmptyString(inputParams.publicationId);
   const arenaSubmissionId = nonEmptyString(log.odysseySubmissionId);
-  const isCompleted = log.odysseyCompletedAt !== null || log.odysseyRunId === null;
-  const completedAt = log.odysseyCompletedAt ?? (log.odysseyRunId === null ? log.createdAt : null);
-  const creditAppliedAt = log.odysseyCreditAppliedAt ?? (log.odysseyRunId === null ? log.createdAt : null);
+
+  // Only true pre-idempotency rows (no odysseyRunId AND no inputParams.runId) were legacy one-shot completed writes.
+  // Rows with a runId (in column or inputParams) and null odysseyCompletedAt remain uncompleted until verified.
+  const isLegacyOneShotWithoutRunId = rawColumnRunId === null && rawInputRunId === null;
+  const isCompleted = log.odysseyCompletedAt !== null || isLegacyOneShotWithoutRunId;
+  const completedAt = log.odysseyCompletedAt ?? (isLegacyOneShotWithoutRunId ? log.createdAt : null);
+  const creditAppliedAt = log.odysseyCreditAppliedAt ?? (isLegacyOneShotWithoutRunId ? log.createdAt : null);
+
+  const controllerSummary = extractControllerSummary(
+    inputParams,
+    profileLegacyLevelsByUser.get(log.userId),
+  );
+  const hasRecoverableLegacyAutoSnapshot = Boolean(
+    !inputTrace
+    && !arenaSubmissionId
+    && arenaTaskId
+    && expectedArenaTaskId === arenaTaskId
+    && isRecord(controllerSummary.legacyOfficialSnapshot),
+  );
   const arenaBridgeStatus = resolveArenaBridgeStatus({
     arenaSubmissionId,
     metrics,
     arenaTaskId,
     isCompleted,
+    hasRecoverableLegacyAutoSnapshot,
   });
-  const controllerSummary = extractControllerSummary(inputParams);
   const ghostSamples = extractGhostSamples(log.trajectoryData);
   const sampleCount =
     finitePositiveInt(inputTrace?.totalSteps) ??
@@ -421,6 +568,8 @@ function buildPreparedRun(log: LegacyGameLogRow) {
     arenaAssigned,
     arenaTaskId,
     legacySimulationLogId: log.id,
+    ...(inputTrace === null ? { legacyHistoricalNoTrace: true } : {}),
+    ...(originalRunIdDisambiguatedFrom ? { originalRunIdDisambiguatedFrom } : {}),
   };
 
   const traceSummaryMetrics = {
@@ -656,6 +805,10 @@ async function runDryRunOrApply(client: PoolClient, mode: 'dry-run' | 'apply', s
   }
 
   // Batch migrate SimulationLog(controlMode = 'GAME')
+  const profileLegacyLevelsByUser = new Map(
+    profileSources.map((src) => [src.userId, src.controlControllerLevels]),
+  );
+  const claimedRunIdsByUser = new Map<string, Set<string>>();
   const batchSize = 500;
   let lastCreatedAt: Date | null = null;
   let lastId = '';
@@ -689,7 +842,9 @@ async function runDryRunOrApply(client: PoolClient, mode: 'dry-run' | 'apply', s
 
     if (batchRes.rows.length === 0) break;
 
-    const preparedBatch = batchRes.rows.map(buildPreparedRun);
+    const preparedBatch = batchRes.rows.map((row) =>
+      buildPreparedRun(row, claimedRunIdsByUser, profileLegacyLevelsByUser),
+    );
     const lastRow = batchRes.rows[batchRes.rows.length - 1];
     lastCreatedAt = lastRow.createdAt;
     lastId = lastRow.id;
@@ -875,7 +1030,17 @@ async function runDryRunOrApply(client: PoolClient, mode: 'dry-run' | 'apply', s
   );
 }
 
-async function runVerify(client: PoolClient, schema: SchemaInspection) {
+async function computeCurrentBestScoresDigest(client: PoolClient): Promise<string> {
+  const res = await client.query<{ userId: string; levelId: string; tier: string; bestScore: number }>(`
+    SELECT "userId", "levelId", tier, MAX(score)::int AS "bestScore"
+    FROM "ControlOdysseyRun"
+    GROUP BY "userId", "levelId", tier
+    ORDER BY "userId" ASC, "levelId" ASC, tier ASC
+  `);
+  return sha256Hex(res.rows);
+}
+
+async function runVerify(client: PoolClient, schema: SchemaInspection, options: CliOptions) {
   const isExpandPhase =
     schema.legacyStudentColumns.length === LEGACY_STUDENT_COLUMNS.length &&
     schema.legacyLogColumns.length === LEGACY_LOG_COLUMNS.length;
@@ -986,11 +1151,27 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
 
     const runParityRes = await client.query<{
       missingRuns: string;
+      scoreMismatches: string;
+      completionMismatches: string;
       arenaAssignedMismatches: string;
       arenaSubmissionMismatches: string;
     }>(`
       SELECT
         count(*) FILTER (WHERE cor.id IS NULL)::text AS "missingRuns",
+        count(*) FILTER (
+          WHERE cor.id IS NOT NULL
+            AND cor.score IS DISTINCT FROM ROUND(COALESCE(sl.score, 0))::int
+        )::text AS "scoreMismatches",
+        count(*) FILTER (
+          WHERE cor.id IS NOT NULL
+            AND (cor."completedAt" IS NOT NULL) IS DISTINCT FROM (
+              sl."odysseyCompletedAt" IS NOT NULL
+              OR (
+                NULLIF(btrim(sl."odysseyRunId"), '') IS NULL
+                AND NULLIF(btrim(sl."inputParams"->>'runId'), '') IS NULL
+              )
+            )
+        )::text AS "completionMismatches",
         count(*) FILTER (
           WHERE cor.id IS NOT NULL
             AND cor."arenaAssigned" IS DISTINCT FROM COALESCE((sl."inputParams"->>'arenaAssigned') = 'true', false)
@@ -1000,14 +1181,20 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
             AND cor."arenaSubmissionId" IS DISTINCT FROM sl."odysseySubmissionId"
         )::text AS "arenaSubmissionMismatches"
       FROM "SimulationLog" sl
+      LEFT JOIN "SimulationRun" sr
+        ON sr."sourceDomain" = 'control-odyssey'
+       AND sr."summary"->>'legacySimulationLogId' = sl.id
       LEFT JOIN "ControlOdysseyRun" cor
-        ON cor."userId" = sl."userId"
-       AND cor."odysseyRunId" = COALESCE(NULLIF(btrim(sl."odysseyRunId"), ''), 'legacy:' || sl.id)
+        ON cor."simulationRunId" = sr.id
+       AND cor."userId" = sl."userId"
       WHERE sl."controlMode" = 'GAME'
     `);
     const missingRuns = Number(runParityRes.rows[0].missingRuns);
+    const scoreMismatches = Number(runParityRes.rows[0].scoreMismatches);
+    const completionMismatches = Number(runParityRes.rows[0].completionMismatches);
     const arenaAssignedMismatches = Number(runParityRes.rows[0].arenaAssignedMismatches);
     const arenaSubmissionMismatches = Number(runParityRes.rows[0].arenaSubmissionMismatches);
+    const runCountMismatch = odysseyRunCount < gameLogCount ? gameLogCount - odysseyRunCount : 0;
 
     const bestScoreDiffRes = await client.query<{ mismatches: string }>(`
       WITH legacy_best AS (
@@ -1040,6 +1227,25 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
     `);
     const bestScoreMismatches = Number(bestScoreDiffRes.rows[0].mismatches);
 
+    const baselineStatsRes = await client.query<{
+      migratedProfiles: string;
+      totalCredits: string;
+      completedRuns: string;
+      arenaSubmissionCount: string;
+      traceCount: string;
+    }>(`
+      SELECT
+        (SELECT count(*)::text FROM "ControlOdysseyProfile" WHERE "migratedFromLegacyAt" IS NOT NULL) AS "migratedProfiles",
+        (SELECT COALESCE(SUM(credits), 0)::text FROM "ControlOdysseyProfile") AS "totalCredits",
+        (SELECT count(*)::text FROM "ControlOdysseyRun" WHERE "completedAt" IS NOT NULL) AS "completedRuns",
+        (SELECT count(*)::text FROM "ControlOdysseyRun" WHERE "arenaSubmissionId" IS NOT NULL) AS "arenaSubmissionCount",
+        (SELECT count(*)::text FROM "SimulationTrace" st
+         JOIN "SimulationRun" sr ON sr.id = st."runId"
+         WHERE sr."sourceDomain" = 'control-odyssey' AND st."chunkIndex" = 0) AS "traceCount"
+    `);
+    const baselineRow = baselineStatsRes.rows[0];
+    const bestScoresDigest = await computeCurrentBestScoresDigest(client);
+
     const errors = {
       missingProfiles,
       creditConservationErrors,
@@ -1047,7 +1253,10 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
       tierProgressMismatches,
       unlockMismatches,
       hardwareMismatches,
+      runCountMismatch,
       missingRuns,
+      scoreMismatches,
+      completionMismatches,
       bestScoreMismatches,
       arenaAssignedMismatches,
       arenaSubmissionMismatches,
@@ -1057,6 +1266,23 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
     };
 
     const totalErrors = Object.values(errors).reduce((sum, n) => sum + n, 0);
+    if (totalErrors === 0 && options.baselineOutPath) {
+      const baseline: ConvergenceBaseline = {
+        schemaVersion: 1,
+        capturedAt: new Date().toISOString(),
+        expectedProfiles: profileSources.length,
+        migratedProfiles: Number(baselineRow.migratedProfiles),
+        totalExpectedCredits: Number(baselineRow.totalCredits),
+        totalGameLogs: gameLogCount,
+        completedRuns: Number(baselineRow.completedRuns),
+        arenaSubmissionCount: Number(baselineRow.arenaSubmissionCount),
+        traceCount: Number(baselineRow.traceCount),
+        bestScoresDigest,
+      };
+      mkdirSync(path.dirname(path.resolve(options.baselineOutPath)), { recursive: true });
+      writeFileSync(options.baselineOutPath, `${JSON.stringify(baseline, null, 2)}\n`, 'utf8');
+    }
+
     console.log(
       JSON.stringify(
         {
@@ -1068,7 +1294,10 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
             actualProfiles: newProfilesRes.rows.length,
             gameLogs: gameLogCount,
             controlOdysseyRuns: odysseyRunCount,
+            completedRuns: Number(baselineRow.completedRuns),
+            totalCredits: Number(baselineRow.totalCredits),
           },
+          ...(options.baselineOutPath && totalErrors === 0 ? { baselineOut: options.baselineOutPath } : {}),
           errors,
         },
         null,
@@ -1084,14 +1313,19 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
     remainingLegacyGameLogs: string;
     totalProfiles: string;
     migratedProfiles: string;
+    totalCredits: string;
     invalidProfiles: string;
     totalRuns: string;
+    completedRuns: string;
+    arenaSubmissionCount: string;
+    traceCount: string;
     invalidRuns: string;
   }>(`
     SELECT
       (SELECT count(*)::text FROM "SimulationLog" WHERE "controlMode" = 'GAME') AS "remainingLegacyGameLogs",
       (SELECT count(*)::text FROM "ControlOdysseyProfile") AS "totalProfiles",
       (SELECT count(*)::text FROM "ControlOdysseyProfile" WHERE "migratedFromLegacyAt" IS NOT NULL) AS "migratedProfiles",
+      (SELECT COALESCE(SUM(credits), 0)::text FROM "ControlOdysseyProfile") AS "totalCredits",
       (SELECT count(*)::text FROM "ControlOdysseyProfile"
        WHERE credits < 0
           OR jsonb_typeof("unlockedStructures") <> 'array'
@@ -1103,6 +1337,11 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
           OR COALESCE(("hardwareLevels"->>'avionics')::int, 0) NOT BETWEEN 1 AND 5
           OR jsonb_typeof("tierProgress") <> 'object') AS "invalidProfiles",
       (SELECT count(*)::text FROM "ControlOdysseyRun") AS "totalRuns",
+      (SELECT count(*)::text FROM "ControlOdysseyRun" WHERE "completedAt" IS NOT NULL) AS "completedRuns",
+      (SELECT count(*)::text FROM "ControlOdysseyRun" WHERE "arenaSubmissionId" IS NOT NULL) AS "arenaSubmissionCount",
+      (SELECT count(*)::text FROM "SimulationTrace" st
+       JOIN "SimulationRun" sr ON sr.id = st."runId"
+       WHERE sr."sourceDomain" = 'control-odyssey' AND st."chunkIndex" = 0) AS "traceCount",
       (SELECT count(*)::text FROM "ControlOdysseyRun" cor
        JOIN "SimulationRun" sr ON sr.id = cor."simulationRunId"
        WHERE sr."sourceDomain" <> 'control-odyssey'
@@ -1113,6 +1352,52 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
   `, [[...VALID_BRIDGE_STATUSES]]);
 
   const row = contractRes.rows[0];
+  const totalProfiles = Number(row.totalProfiles);
+  const migratedProfiles = Number(row.migratedProfiles);
+  const totalCredits = Number(row.totalCredits);
+  const totalRuns = Number(row.totalRuns);
+  const completedRuns = Number(row.completedRuns);
+  const arenaSubmissionCount = Number(row.arenaSubmissionCount);
+  const traceCount = Number(row.traceCount);
+
+  let baselineMissingOrEmptyError = 0;
+  let baselineProfileCountMismatch = 0;
+  let baselineRunCountMismatch = 0;
+  let baselineCompletedRunMismatch = 0;
+  let baselineCreditMismatch = 0;
+  let baselineArenaSubmissionMismatch = 0;
+  let baselineTraceCountMismatch = 0;
+  let baselineBestScoreDigestMismatch = 0;
+
+  if (options.baselinePath) {
+    const baseline = JSON.parse(readFileSync(options.baselinePath, 'utf8')) as ConvergenceBaseline;
+    const actualDigest = await computeCurrentBestScoresDigest(client);
+    if (totalProfiles < baseline.expectedProfiles || migratedProfiles < baseline.migratedProfiles) {
+      baselineProfileCountMismatch = 1;
+    }
+    if (totalRuns < baseline.totalGameLogs) {
+      baselineRunCountMismatch = 1;
+    }
+    if (completedRuns < baseline.completedRuns) {
+      baselineCompletedRunMismatch = 1;
+    }
+    if (totalCredits < baseline.totalExpectedCredits) {
+      baselineCreditMismatch = 1;
+    }
+    if (arenaSubmissionCount < baseline.arenaSubmissionCount) {
+      baselineArenaSubmissionMismatch = 1;
+    }
+    if (traceCount < baseline.traceCount) {
+      baselineTraceCountMismatch = 1;
+    }
+    if (totalRuns === baseline.totalGameLogs && actualDigest !== baseline.bestScoresDigest) {
+      baselineBestScoreDigestMismatch = 1;
+    }
+  } else if (totalProfiles === 0 && totalRuns === 0 && !options.allowEmpty) {
+    // Prevent silent pass when Contract wiped all data into empty tables
+    baselineMissingOrEmptyError = 1;
+  }
+
   const errors = {
     remainingLegacyGameLogs: Number(row.remainingLegacyGameLogs),
     remainingLegacyColumns: schema.legacyStudentColumns.length + schema.legacyLogColumns.length,
@@ -1121,6 +1406,14 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
     orphanOdysseyRuns,
     orphanSimRuns,
     missingTraces,
+    baselineMissingOrEmptyError,
+    baselineProfileCountMismatch,
+    baselineRunCountMismatch,
+    baselineCompletedRunMismatch,
+    baselineCreditMismatch,
+    baselineArenaSubmissionMismatch,
+    baselineTraceCountMismatch,
+    baselineBestScoreDigestMismatch,
   };
   const totalErrors = Object.values(errors).reduce((sum, n) => sum + n, 0);
 
@@ -1131,9 +1424,13 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
         phase: 'contract',
         status: totalErrors === 0 ? 'passed' : 'failed',
         counts: {
-          totalProfiles: Number(row.totalProfiles),
-          migratedProfiles: Number(row.migratedProfiles),
-          totalRuns: Number(row.totalRuns),
+          totalProfiles,
+          migratedProfiles,
+          totalCredits,
+          totalRuns,
+          completedRuns,
+          arenaSubmissionCount,
+          traceCount,
         },
         errors,
       },
@@ -1146,7 +1443,10 @@ async function runVerify(client: PoolClient, schema: SchemaInspection) {
 
 async function main() {
   const options = parseCliArgs(process.argv.slice(2));
-  const { connectionString, schema: targetSchema } = assertLocalDatabaseUrl(options.databaseUrl);
+  const { connectionString, schema: targetSchema } = assertDatabaseUrlAllowed(
+    options.databaseUrl,
+    options.allowNonLocal,
+  );
   const pool = new Pool({ connectionString, max: 4 });
 
   try {
@@ -1163,7 +1463,7 @@ async function main() {
       }
 
       if (options.mode === 'verify') {
-        await runVerify(client, schemaInfo);
+        await runVerify(client, schemaInfo, options);
       } else {
         await runDryRunOrApply(client, options.mode, schemaInfo);
       }

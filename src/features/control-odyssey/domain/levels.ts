@@ -231,6 +231,47 @@ const pickStepAmplitude = (
   return raw;
 };
 
+const pickBoundedStepAmplitude = (
+  minAmplitude: number,
+  maxAmplitude: number,
+  minAbsAmplitude: number,
+  cumulativeY: number,
+  safeMinY: number,
+  safeMaxY: number,
+  random: () => number,
+): number => {
+  const boundMin = Math.max(minAmplitude, Math.ceil(safeMinY - cumulativeY));
+  const boundMax = Math.min(maxAmplitude, Math.floor(safeMaxY - cumulativeY));
+
+  const negLow = boundMin;
+  const negHigh = Math.min(boundMax, -minAbsAmplitude);
+  const posLow = Math.max(boundMin, minAbsAmplitude);
+  const posHigh = boundMax;
+
+  const hasNeg = negLow <= negHigh;
+  const hasPos = posLow <= posHigh;
+
+  if (hasNeg && hasPos) {
+    if (random() < 0.5) {
+      return Math.round(negLow + random() * (negHigh - negLow));
+    }
+    return Math.round(posLow + random() * (posHigh - posLow));
+  }
+  if (hasNeg) {
+    return Math.round(negLow + random() * (negHigh - negLow));
+  }
+  if (hasPos) {
+    return Math.round(posLow + random() * (posHigh - posLow));
+  }
+  // Fallback: step toward the center of the safe band
+  const targetCenter = Math.round((safeMinY + safeMaxY) / 2);
+  const delta = targetCenter - cumulativeY;
+  if (Math.abs(delta) >= minAbsAmplitude) {
+    return Math.max(boundMin, Math.min(boundMax, delta));
+  }
+  return delta >= 0 ? Math.min(boundMax, minAbsAmplitude) : Math.max(boundMin, -minAbsAmplitude);
+};
+
 const createStepSequence = (
   count: number,
   minAt: number,
@@ -240,7 +281,44 @@ const createStepSequence = (
   minGap: number,
   random: () => number = Math.random,
   minAbsAmplitude = 0,
+  safeBounds?: { base: number; minY: number; maxY: number },
 ) => {
+  if (safeBounds) {
+    // Generate timestamps first and sort chronologically so prefix sums stay strictly within [minY, maxY]
+    const timestamps: number[] = [];
+    let attempts = 0;
+    while (timestamps.length < count && attempts < 200) {
+      attempts += 1;
+      const at = Math.round(minAt + random() * (maxAt - minAt));
+      if (timestamps.some((existing) => Math.abs(existing - at) < minGap)) {
+        continue;
+      }
+      timestamps.push(at);
+    }
+    if (timestamps.length < count) {
+      const step = Math.max(minGap, Math.floor((maxAt - minAt) / count));
+      for (let i = timestamps.length; i < count; i += 1) {
+        timestamps.push(Math.round(minAt + i * step));
+      }
+    }
+    timestamps.sort((a, b) => a - b);
+
+    let cumulativeY = safeBounds.base;
+    return timestamps.map((at) => {
+      const amplitude = pickBoundedStepAmplitude(
+        minAmplitude,
+        maxAmplitude,
+        minAbsAmplitude,
+        cumulativeY,
+        safeBounds.minY,
+        safeBounds.maxY,
+        random,
+      );
+      cumulativeY += amplitude;
+      return { at, amplitude };
+    });
+  }
+
   const events: SignalEvent[] = [];
   let attempts = 0;
   while (events.length < count && attempts < 200) {
@@ -757,6 +835,14 @@ export const buildRuntimeTierConfig = (
       : hashSeed(`${levelId}:${tierConfig.tier}:v2:${count}:${minAt}:${maxAt}:${minAmplitude}:${maxAmplitude}:${minGap}`)
   );
 
+  const safeBounds = seedVersion === 2
+    ? {
+        base: reference.base ?? 200,
+        minY: Math.max(95, Math.ceil(tierConfig.envelope.margin + 35)),
+        maxY: Math.min(305, Math.floor(400 - tierConfig.envelope.margin - 35)),
+      }
+    : undefined;
+
   return {
     ...tierConfig,
     seedVersion,
@@ -772,6 +858,7 @@ export const buildRuntimeTierConfig = (
         minGap,
         createSeededRandom(seed),
         seedVersion === 2 ? MIN_V2_STEP_AMPLITUDE : 0,
+        safeBounds,
       ),
     },
   };

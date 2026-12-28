@@ -31,6 +31,7 @@ export {
 } from './leaderboard-service';
 
 export {
+  AiAdviceConflictError,
   AiAdviceGenerationError,
   ODYSSEY_AI_ADVICE_COST,
   clampRecommendedParams,

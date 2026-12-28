@@ -220,7 +220,7 @@ export function sanitizeGhostSamples(raw: unknown): GhostTraceSample[] {
         ...(typeof time === 'number' && Number.isFinite(time) ? { time } : {}),
       });
     }
-    if (valid.length >= 1000) break;
+    if (valid.length >= 20_000) break;
   }
   if (valid.length <= MAX_GHOST_SAMPLES) return valid;
   const stride = Math.ceil(valid.length / MAX_GHOST_SAMPLES);
@@ -574,10 +574,24 @@ export async function claimRunLease(
   const acquired = await prisma.controlOdysseyRun.updateMany({
     where: {
       id: runDbId,
-      OR: [
-        { leaseToken: null },
-        { leaseExpiresAt: null },
-        { leaseExpiresAt: { lte: now } },
+      AND: [
+        {
+          OR: [
+            { leaseToken: null },
+            { leaseExpiresAt: null },
+            { leaseExpiresAt: { lte: now } },
+          ],
+        },
+        {
+          OR: [
+            { completedAt: null },
+            {
+              arenaTaskId: { not: null },
+              arenaSubmissionId: null,
+              arenaBridgeStatus: { in: ['pending', 'failed_retryable'] },
+            },
+          ],
+        },
       ],
     },
     data: {
@@ -591,6 +605,19 @@ export async function claimRunLease(
     claimed: acquired.count === 1,
     run: latest,
   };
+}
+
+export async function releaseRunLease(runDbId: string, leaseToken: string): Promise<void> {
+  await prisma.controlOdysseyRun.updateMany({
+    where: {
+      id: runDbId,
+      leaseToken,
+    },
+    data: {
+      leaseToken: null,
+      leaseExpiresAt: null,
+    },
+  });
 }
 
 function resolveNextTierProgressValue(
@@ -818,12 +845,31 @@ export async function queryLevelLeaderboard(levelId: string): Promise<Leaderboar
 
   return rows.map((row, index) => {
     const tier: LevelTier | undefined = isLevelTier(row.tier) ? row.tier : undefined;
+    const rawName = row.name?.trim() ?? '';
+    const safeUserName = rawName && !rawName.includes('@') ? rawName : '匿名舰长';
+    const rawMetrics = isRecord(row.metrics) ? row.metrics : null;
+    const safeMetrics = rawMetrics
+      ? {
+          ...(typeof rawMetrics.maxOvershoot === 'number' && Number.isFinite(rawMetrics.maxOvershoot)
+            ? { maxOvershoot: rawMetrics.maxOvershoot }
+            : {}),
+          ...(typeof rawMetrics.steadyError === 'number' && Number.isFinite(rawMetrics.steadyError)
+            ? { steadyError: rawMetrics.steadyError }
+            : {}),
+          ...(typeof rawMetrics.avgRelativeError === 'number' && Number.isFinite(rawMetrics.avgRelativeError)
+            ? { avgRelativeError: rawMetrics.avgRelativeError }
+            : {}),
+          ...(typeof rawMetrics.settlingTime === 'number' && Number.isFinite(rawMetrics.settlingTime)
+            ? { settlingTime: rawMetrics.settlingTime }
+            : {}),
+        }
+      : null;
     return {
       rank: index + 1,
-      userName: row.name?.trim() || '匿名舰长',
+      userName: safeUserName,
       userImage: row.image,
       score: Number(row.score),
-      metrics: isRecord(row.metrics) ? row.metrics : null,
+      metrics: safeMetrics && Object.keys(safeMetrics).length > 0 ? safeMetrics : null,
       tier,
       createdAt: row.createdAt,
     };
@@ -975,12 +1021,12 @@ export async function queryPersonalBestGhostTrace(
         changeIdx += 1;
         currentChange = typedTrace.changes[changeIdx];
       }
-      const command = currentChange.step === execution.trace.totalSteps ? currentChange.command : 0;
+      const command = currentChange.command;
       execution.advance(currentChange.config, command, stepFn);
     }
     const points = execution.telemetry.getPoints().map((point) => ({
       distance: point.distance,
-      y: point.y,
+      y: point.rawY ?? point.y,
       r: point.r,
       time: point.time,
     }));

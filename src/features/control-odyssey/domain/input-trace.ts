@@ -20,6 +20,7 @@ import {
   calculateOdysseyScore,
   getEffectiveTuningBounds,
   getLegacyParameterCap,
+  isValidCompensatorFrequencies,
   normalizeHardwareLevels,
 } from './rules';
 
@@ -295,8 +296,10 @@ function validateV2Trace(
     ) {
       fail();
     }
-    if (ctx.arenaAssigned && c.controlMode !== 'AUTO') {
-      fail();
+    if (ctx.arenaAssigned) {
+      if (c.controlMode !== 'AUTO') fail();
+      if (change.command !== 0) fail();
+      if (Math.abs(c.difficultyScale - 1) > 1e-9) fail();
     }
     if (expectedDifficultyScale === null) {
       expectedDifficultyScale = c.difficultyScale;
@@ -406,17 +409,16 @@ function validateV2Trace(
       }
       if (c.compensator.kind === 'lead_lag') {
         if (
-          c.compensator.zeroFreq2 !== undefined
-          && !inRange(c.compensator.zeroFreq2, bounds.compensatorFreq[0], bounds.compensatorFreq[1])
+          c.compensator.zeroFreq2 === undefined
+          || c.compensator.poleFreq2 === undefined
+          || !inRange(c.compensator.zeroFreq2, bounds.compensatorFreq[0], bounds.compensatorFreq[1])
+          || !inRange(c.compensator.poleFreq2, bounds.compensatorFreq[0], bounds.compensatorFreq[1])
         ) {
           fail();
         }
-        if (
-          c.compensator.poleFreq2 !== undefined
-          && !inRange(c.compensator.poleFreq2, bounds.compensatorFreq[0], bounds.compensatorFreq[1])
-        ) {
-          fail();
-        }
+      }
+      if (!isValidCompensatorFrequencies(c.compensator)) {
+        fail();
       }
     }
 
@@ -447,6 +449,15 @@ function validateV2Trace(
   }
 
   if (trace.changes[0]?.step !== 0) fail();
+
+  if (ctx.arenaAssigned && sanitizedChanges.length > 1) {
+    const baselineKey = JSON.stringify(sanitizedChanges[0].config);
+    for (let i = 1; i < sanitizedChanges.length; i += 1) {
+      if (JSON.stringify(sanitizedChanges[i].config) !== baselineKey) {
+        fail();
+      }
+    }
+  }
 
   return {
     version: 2,
@@ -489,8 +500,10 @@ export function validateOdysseyInputTrace(
 
   if (isValidationContextV2(authority)) {
     if (trace.version === 1) {
-      if (authority.allowLegacyV1 === false) fail();
-      return validateLegacyV1Trace(trace, levelId, typedTier, authority.legacyLevels ?? {});
+      if (authority.allowLegacyV1 === false) return fail();
+      const legacyLevels = authority.legacyLevels;
+      if (!legacyLevels || (legacyLevels.P ?? 0) < 1) return fail();
+      return validateLegacyV1Trace(trace, levelId, typedTier, legacyLevels);
     }
     const resolvedAuthority: OdysseyValidationContextV2 = {
       ...authority,

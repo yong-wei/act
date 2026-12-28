@@ -405,18 +405,20 @@ export class GameRenderer {
       : 999;
     const nearWall = clearance < 18 && scene.gameState === 'RUNNING';
 
-    if (scene.segments.length > 1) {
+    if (scene.segments.length > 0) {
       const segs = scene.segments;
       const firstX = segs[0].x - scene.scrollX;
       const lastX = segs[segs.length - 1].x + SEGMENT_WIDTH - scene.scrollX;
 
-      // Top trench wall polygon
+      // Exact piecewise-constant top trench wall polygon (matches collision boundaries 1:1)
       ctx.beginPath();
       ctx.moveTo(firstX, 0);
       for (const seg of segs) {
-        ctx.lineTo(seg.x + SEGMENT_WIDTH * 0.5 - scene.scrollX, seg.topY);
+        const leftEdge = seg.x - scene.scrollX;
+        const rightEdge = leftEdge + SEGMENT_WIDTH;
+        ctx.lineTo(leftEdge, seg.topY);
+        ctx.lineTo(rightEdge, seg.topY);
       }
-      ctx.lineTo(lastX, segs[segs.length - 1].topY);
       ctx.lineTo(lastX, 0);
       ctx.closePath();
       ctx.fillStyle = safeLinearGradient(
@@ -433,13 +435,15 @@ export class GameRenderer {
       );
       ctx.fill();
 
-      // Bottom trench wall polygon
+      // Exact piecewise-constant bottom trench wall polygon (matches collision boundaries 1:1)
       ctx.beginPath();
       ctx.moveTo(firstX, VIEWPORT_HEIGHT);
       for (const seg of segs) {
-        ctx.lineTo(seg.x + SEGMENT_WIDTH * 0.5 - scene.scrollX, seg.bottomY);
+        const leftEdge = seg.x - scene.scrollX;
+        const rightEdge = leftEdge + SEGMENT_WIDTH;
+        ctx.lineTo(leftEdge, seg.bottomY);
+        ctx.lineTo(rightEdge, seg.bottomY);
       }
-      ctx.lineTo(lastX, segs[segs.length - 1].bottomY);
       ctx.lineTo(lastX, VIEWPORT_HEIGHT);
       ctx.closePath();
       ctx.fillStyle = safeLinearGradient(
@@ -456,7 +460,7 @@ export class GameRenderer {
       );
       ctx.fill();
 
-      // Glowing inner sonar barrier edge
+      // Glowing inner sonar barrier edge along exact collision boundaries
       const barrierColor = nearWall ? '#ef4444' : palette.accent;
       ctx.save();
       ctx.strokeStyle = barrierColor;
@@ -466,17 +470,21 @@ export class GameRenderer {
 
       ctx.beginPath();
       segs.forEach((seg, idx) => {
-        const px = seg.x + SEGMENT_WIDTH * 0.5 - scene.scrollX;
-        if (idx === 0) ctx.moveTo(px, seg.topY);
-        else ctx.lineTo(px, seg.topY);
+        const leftEdge = seg.x - scene.scrollX;
+        const rightEdge = leftEdge + SEGMENT_WIDTH;
+        if (idx === 0) ctx.moveTo(leftEdge, seg.topY);
+        else ctx.lineTo(leftEdge, seg.topY);
+        ctx.lineTo(rightEdge, seg.topY);
       });
       ctx.stroke();
 
       ctx.beginPath();
       segs.forEach((seg, idx) => {
-        const px = seg.x + SEGMENT_WIDTH * 0.5 - scene.scrollX;
-        if (idx === 0) ctx.moveTo(px, seg.bottomY);
-        else ctx.lineTo(px, seg.bottomY);
+        const leftEdge = seg.x - scene.scrollX;
+        const rightEdge = leftEdge + SEGMENT_WIDTH;
+        if (idx === 0) ctx.moveTo(leftEdge, seg.bottomY);
+        else ctx.lineTo(leftEdge, seg.bottomY);
+        ctx.lineTo(rightEdge, seg.bottomY);
       });
       ctx.stroke();
       ctx.restore();

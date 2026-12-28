@@ -103,19 +103,28 @@ export function useOdysseyProfile(
     [actions, applyProfileSnapshot],
   );
 
+  const [noticeAckError, setNoticeAckError] = useState<string | null>(null);
+
   const handleAcknowledgeLegacyNotice = useCallback(async () => {
     setIsMutating(true);
+    setNoticeAckError(null);
     try {
       const profile = await actions.acknowledgeLegacyMigrationNotice();
       if (profile) {
         applyProfileSnapshot(profile);
-      } else if (mountedRef.current) {
-        setLegacyMigrationNotice((prev) => (prev ? { ...prev, acknowledged: true } : null));
+        return true;
       }
-    } catch {
       if (mountedRef.current) {
-        setLegacyMigrationNotice((prev) => (prev ? { ...prev, acknowledged: true } : null));
+        setNoticeAckError('确认状态同步失败，请稍后重试。');
       }
+      return false;
+    } catch (error) {
+      if (mountedRef.current) {
+        setNoticeAckError(
+          error instanceof Error ? error.message : '确认状态同步失败，请稍后重试。',
+        );
+      }
+      return false;
     } finally {
       if (mountedRef.current) setIsMutating(false);
     }
@@ -125,6 +134,7 @@ export function useOdysseyProfile(
     tierProgress,
     personalBestScores,
     legacyMigrationNotice,
+    noticeAckError,
     shopError,
     setShopError,
     isMutating,

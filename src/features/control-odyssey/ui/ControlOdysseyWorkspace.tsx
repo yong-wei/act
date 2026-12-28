@@ -366,11 +366,14 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
   const keyboard = useOdysseyKeyboard({
     enabled: currentView === 'GAME',
     gameState,
-    modalOpen: shopOpen,
+    modalOpen: shopOpen || Boolean(profile.legacyMigrationNotice && !profile.legacyMigrationNotice.acknowledged && profile.legacyMigrationNotice.refundedCredits > 0),
     onStart: startOrResume,
     onTogglePause: togglePause,
     onRestart: instantRestart,
-    onToggleLiveTuning: () => setLiveTuningOpen(!liveTuningOpen),
+    onToggleLiveTuning: () => {
+      if (isArenaAssignedSession) return;
+      setLiveTuningOpen(!liveTuningOpen);
+    },
   });
 
   // Global AI optional synchronization (desensitized, zero internal IDs)
@@ -479,10 +482,15 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
       });
 
       try {
-        const payload: AiAdviceRequestPayload = {
+        const requestId =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `ai-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        const payload: AiAdviceRequestPayload & { requestId: string } = {
           levelId: selectedLevelId,
           tier: effectiveTier,
           contextType,
+          requestId,
           ...(contextType === 'result' ? { metrics } : {}),
           ...(contextType === 'result' && lastCollisionDiagnosis
             ? {
@@ -508,13 +516,14 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
           message?: string;
         };
 
+        if (typeof data.credits === 'number') {
+          setControlCredits(data.credits);
+        }
+
         if (!response.ok || !data.content) {
           throw new Error(data.message || data.error || 'AI 顾问暂时无法响应，请稍后重试。');
         }
 
-        if (typeof data.credits === 'number') {
-          setControlCredits(data.credits);
-        }
         setAiHistoryByLevel((prev) => ({
           ...prev,
           [selectedLevelId]: {
@@ -703,7 +712,10 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
             onStartOrResume={startOrResume}
             onTogglePause={togglePause}
             onInstantRestart={instantRestart}
-            onToggleLiveTuning={() => setLiveTuningOpen(!liveTuningOpen)}
+            onToggleLiveTuning={() => {
+              if (isArenaAssignedSession) return;
+              setLiveTuningOpen(!liveTuningOpen);
+            }}
             onBack={() => {
               setLiveTuningOpen(false);
               setGameState('IDLE');
@@ -713,7 +725,7 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
           />
 
           <LiveTuningDrawer
-            open={liveTuningOpen && (gameState === 'IDLE' || gameState === 'RUNNING' || gameState === 'PAUSED')}
+            open={!isArenaAssignedSession && liveTuningOpen && (gameState === 'IDLE' || gameState === 'RUNNING' || gameState === 'PAUSED')}
             onClose={() => setLiveTuningOpen(false)}
             isArenaAssigned={isArenaAssignedSession}
           />
@@ -765,6 +777,66 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
               }}
             />
           )}
+        </div>
+      )}
+
+      {/* Proactive Legacy Upgrade Refund Notice Dialog */}
+      {profile.legacyMigrationNotice && !profile.legacyMigrationNotice.acknowledged && profile.legacyMigrationNotice.refundedCredits > 0 && !shopOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="装备升级重置与积分全额返还公告"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-emerald-500/40 bg-card p-6 text-foreground shadow-2xl">
+            <h2 className="text-xl font-bold text-foreground">深海潜航版装备升级重置与积分全额返还</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              您原有的关卡进度与已解锁控制器已 100% 保留。历史投入旧版控制器升级的全部积分已按原价全额退还至您的账户余额：
+            </p>
+            <div className="my-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center">
+              <div className="text-xs text-muted-foreground">本次全额返还积分</div>
+              <div className="mt-1 font-mono text-3xl font-black text-emerald-600 dark:text-emerald-400">
+                +{profile.legacyMigrationNotice.refundedCredits.toLocaleString()}
+              </div>
+              {Object.keys(profile.legacyMigrationNotice.breakdown).length > 0 && (
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5 text-[11px] text-muted-foreground">
+                  {Object.entries(profile.legacyMigrationNotice.breakdown).map(([key, amount]) => (
+                    <span key={key} className="rounded bg-background/80 px-2 py-0.5 font-mono">
+                      {key}: +{Number(amount).toLocaleString()}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            {profile.noticeAckError && (
+              <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
+                {profile.noticeAckError}
+              </div>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={profile.isMutating}
+                onClick={async () => {
+                  const ok = await profile.handleAcknowledgeLegacyNotice();
+                  if (ok) {
+                    profile.setShopError(null);
+                    setShopOpen(true);
+                  }
+                }}
+              >
+                确认并前往装备库
+              </Button>
+              <Button
+                type="button"
+                disabled={profile.isMutating}
+                onClick={() => void profile.handleAcknowledgeLegacyNotice()}
+              >
+                {profile.isMutating ? '确认中…' : '我知道了'}
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 

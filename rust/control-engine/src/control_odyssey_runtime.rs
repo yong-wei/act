@@ -313,13 +313,39 @@ impl PreparedCompensator {
         match kind {
             "none" => Ok((Self::None, "none")),
             "lead" | "lag" | "lead_lag" => {
-                let stage1 = TustinFirstOrder::try_from_freqs(cfg.gain, cfg.zero_freq, cfg.pole_freq, dt)?;
+                if kind == "lead" && !(cfg.zero_freq < cfg.pole_freq) {
+                    return Err("lead compensator requires zeroFreq < poleFreq".to_string());
+                }
+                if kind == "lag" && !(cfg.zero_freq > cfg.pole_freq) {
+                    return Err("lag compensator requires zeroFreq > poleFreq".to_string());
+                }
                 if kind == "lead_lag" {
-                    let z2 = cfg.zero_freq2.unwrap_or(cfg.zero_freq);
-                    let p2 = cfg.pole_freq2.unwrap_or(cfg.pole_freq);
+                    if !(cfg.zero_freq < cfg.pole_freq) {
+                        return Err(
+                            "lead_lag compensator lead stage requires zeroFreq < poleFreq"
+                                .to_string(),
+                        );
+                    }
+                    let z2 = cfg
+                        .zero_freq2
+                        .ok_or_else(|| "lead_lag compensator requires zeroFreq2".to_string())?;
+                    let p2 = cfg
+                        .pole_freq2
+                        .ok_or_else(|| "lead_lag compensator requires poleFreq2".to_string())?;
+                    if !(z2 > p2) {
+                        return Err(
+                            "lead_lag compensator lag stage requires zeroFreq2 > poleFreq2"
+                                .to_string(),
+                        );
+                    }
+                    let stage1 =
+                        TustinFirstOrder::try_from_freqs(cfg.gain, cfg.zero_freq, cfg.pole_freq, dt)?;
                     let stage2 = TustinFirstOrder::try_from_freqs(1.0, z2, p2, dt)?;
-                    Ok((Self::Double(stage1, stage2), "lead_lag"))
-                } else if kind == "lead" {
+                    return Ok((Self::Double(stage1, stage2), "lead_lag"));
+                }
+                let stage1 =
+                    TustinFirstOrder::try_from_freqs(cfg.gain, cfg.zero_freq, cfg.pole_freq, dt)?;
+                if kind == "lead" {
                     Ok((Self::Single(stage1), "lead"))
                 } else {
                     Ok((Self::Single(stage1), "lag"))
@@ -512,6 +538,14 @@ fn compute_simulation_step_inner(
             .as_ref()
             .map(|config| config.enabled)
             .unwrap_or(false);
+
+    if request.controller.actuator.is_some() {
+        if let Some(vfb) = request.controller.speed_feedback.as_ref().filter(|cfg| cfg.enabled) {
+            if !vfb.tau.is_finite() || vfb.tau < 0.02 || vfb.tau > 1.5 {
+                return Err("v2 speed feedback tau must be within [0.02, 1.5]".to_string());
+            }
+        }
+    }
 
     let feedback_tau = request
         .controller
@@ -2004,13 +2038,40 @@ mod execution_tests {
         });
         ctrl.speed_feedback = Some(SpeedFeedbackConfig {
             enabled: true,
-            tau: 0.0,
+            tau: 0.02,
             gain: Some(2.5),
         });
+        let dt = 1.0 / 60.0;
         let step = compute_simulation_step_inner(SimulationStepRequest {
             model: level1_model(),
             controller: ctrl,
             state,
+            input: SimulationInput {
+                dt,
+                input_command: 0.0,
+                disturbance: 0.0,
+                step_index: None,
+            },
+        })
+        .unwrap();
+        let expected_v_filt = 40.0 * (dt / (0.02 + dt));
+        assert_eq!(step.sample.reference, 300.0);
+        assert!(step.sample.filtered_reference > 200.0 && step.sample.filtered_reference < 300.0);
+        assert!((step.sample.controller_terms.vfb - (-2.5 * expected_v_filt / 200.0)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn v2_rejects_out_of_range_vfb_tau_and_inverted_compensator_frequencies() {
+        let mut ctrl_bad_tau = base_v2_controller(1.0, 0.0, 0.0);
+        ctrl_bad_tau.speed_feedback = Some(SpeedFeedbackConfig {
+            enabled: true,
+            tau: 0.0,
+            gain: Some(1.0),
+        });
+        assert!(compute_simulation_step_inner(SimulationStepRequest {
+            model: level1_model(),
+            controller: ctrl_bad_tau,
+            state: SimulationState::initial(200.0),
             input: SimulationInput {
                 dt: 1.0 / 60.0,
                 input_command: 0.0,
@@ -2018,10 +2079,51 @@ mod execution_tests {
                 step_index: None,
             },
         })
-        .unwrap();
-        assert_eq!(step.sample.reference, 300.0);
-        assert!(step.sample.filtered_reference > 200.0 && step.sample.filtered_reference < 300.0);
-        assert!((step.sample.controller_terms.vfb - (-2.5 * 40.0 / 200.0)).abs() < 1e-12);
+        .is_err());
+
+        let mut ctrl_bad_lead = base_v2_controller(1.0, 0.0, 0.0);
+        ctrl_bad_lead.compensator = Some(CompensatorConfig {
+            kind: "lead".into(),
+            gain: 1.0,
+            zero_freq: 8.0,
+            pole_freq: 2.0,
+            zero_freq2: None,
+            pole_freq2: None,
+        });
+        assert!(compute_simulation_step_inner(SimulationStepRequest {
+            model: level1_model(),
+            controller: ctrl_bad_lead,
+            state: SimulationState::initial(200.0),
+            input: SimulationInput {
+                dt: 1.0 / 60.0,
+                input_command: 0.0,
+                disturbance: 0.0,
+                step_index: None,
+            },
+        })
+        .is_err());
+
+        let mut ctrl_bad_lag = base_v2_controller(1.0, 0.0, 0.0);
+        ctrl_bad_lag.compensator = Some(CompensatorConfig {
+            kind: "lag".into(),
+            gain: 1.0,
+            zero_freq: 2.0,
+            pole_freq: 8.0,
+            zero_freq2: None,
+            pole_freq2: None,
+        });
+        assert!(compute_simulation_step_inner(SimulationStepRequest {
+            model: level1_model(),
+            controller: ctrl_bad_lag,
+            state: SimulationState::initial(200.0),
+            input: SimulationInput {
+                dt: 1.0 / 60.0,
+                input_command: 0.0,
+                disturbance: 0.0,
+                step_index: None,
+            },
+        })
+        .is_err());
     }
 
     #[test]

@@ -356,7 +356,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({
                 {collisionDiagnosis?.explanation ?? '建议检查当前控制模式与参数增益后重新试飞。'}
               </p>
 
-              {collisionDiagnosis && Object.keys(collisionDiagnosis.suggestedAdjustments).length > 0 && (
+              {!isArenaAssigned && collisionDiagnosis && Object.keys(collisionDiagnosis.suggestedAdjustments).length > 0 && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rose-500/20 pt-3">
                   <span className="text-xs font-medium text-foreground">
                     建议动作：{collisionDiagnosis.actionLabel}
@@ -374,8 +374,8 @@ export const ResultModal: React.FC<ResultModalProps> = ({
               )}
             </div>
 
-            {/* In-place Quick Parameter Tweak for <150ms Re-flight */}
-            {controlMode === 'AUTO' && (
+            {/* In-place Quick Parameter Tweak for <150ms Re-flight (disabled in Arena official sessions) */}
+            {controlMode === 'AUTO' && !isArenaAssigned && (
               <div className="mb-5 rounded-2xl border border-border bg-background/70 p-4 text-left">
                 <div className="mb-3 flex items-center justify-between text-xs font-semibold text-foreground">
                   <span>原地快速微调参数</span>

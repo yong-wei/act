@@ -4,6 +4,7 @@ import { getServerAuthSession } from '@/lib/auth';
 import { rethrowIfNextDynamicError } from '@/lib/nextjs-dynamic-error';
 import { buildRateLimitKey, checkRateLimitOrQuota } from '@/lib/rate-limiter';
 import {
+  AiAdviceConflictError,
   AiAdviceGenerationError,
   InsufficientCreditsError,
   InvalidAccountOperationError,
@@ -15,10 +16,38 @@ export const dynamic = 'force-dynamic';
 
 const MAX_BODY_BYTES = 32 * 1024;
 
+async function readBoundedText(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) {
+    const text = await request.text();
+    return Buffer.byteLength(text, 'utf8') > maxBytes ? null : text;
+  }
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel().catch(() => {});
+          return null;
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8');
+}
+
 const aiAdviceSchema = z.object({
   levelId: z.string().trim().min(1).max(64),
   tier: z.enum(['bronze', 'silver', 'gold']),
   contextType: z.enum(['config', 'result']),
+  requestId: z.string().trim().min(1).max(128).optional(),
   currentConfig: z.record(z.string(), z.unknown()).optional(),
   metrics: z
     .object({
@@ -55,8 +84,8 @@ export async function POST(request: Request) {
       }
     }
 
-    const rawText = await request.text();
-    if (Buffer.byteLength(rawText, 'utf8') > MAX_BODY_BYTES) {
+    const rawText = await readBoundedText(request, MAX_BODY_BYTES);
+    if (rawText === null) {
       return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
     }
 
@@ -114,6 +143,12 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: 'INVALID_REQUEST', message: error.message },
         { status: 400 },
+      );
+    }
+    if (error instanceof AiAdviceConflictError) {
+      return NextResponse.json(
+        { error: 'AI_REQUEST_IN_PROGRESS', message: error.message },
+        { status: 409 },
       );
     }
     if (error instanceof AiAdviceGenerationError) {

@@ -172,17 +172,19 @@ export const StageViewportView: React.FC<StageViewportViewProps> = ({
               <span className="hidden sm:inline">重飞</span>
             </Button>
 
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={onToggleLiveTuning}
-              className="h-8 gap-1 px-2.5 text-xs"
-              title="打开实时调参抽屉 (T)"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">实时调参</span>
-            </Button>
+            {!isArenaAssigned && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={onToggleLiveTuning}
+                className="h-8 gap-1 px-2.5 text-xs"
+                title="打开实时调参抽屉 (T)"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">实时调参</span>
+              </Button>
+            )}
 
             <Button
               type="button"

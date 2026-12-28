@@ -112,7 +112,7 @@ export async function orchestrateArenaBridge(input: {
   existingSubmissionId: string | null;
   existingOfficialMetrics: Record<string, unknown> | null;
   verifiedMetrics: OdysseyMetrics;
-  verifiedTrace: OdysseyInputTrace;
+  verifiedTrace?: OdysseyInputTrace | null;
   controllerId: BaseControllerId;
   pidParams: { kp: number; ki: number; kd: number };
   submittedAt: Date;
@@ -134,15 +134,42 @@ export async function orchestrateArenaBridge(input: {
     };
   }
 
-  const hasManualOperation = input.verifiedTrace.changes.some(
-    (change) => change.config.controlMode !== 'AUTO' || change.command !== 0,
-  );
-  if (hasManualOperation) {
-    return {
-      status: 'failed_permanent',
-      reason: '此运行包含手动操作，不能作为竞技场官方成绩。',
-      officialMetrics: input.existingOfficialMetrics,
-    };
+  if (input.verifiedTrace) {
+    const hasManualOperation = input.verifiedTrace.changes.some(
+      (change) => change.config.controlMode !== 'AUTO' || change.command !== 0,
+    );
+    if (hasManualOperation) {
+      return {
+        status: 'failed_permanent',
+        reason: '此运行包含手动操作，不能作为竞技场官方成绩。',
+        officialMetrics: input.existingOfficialMetrics,
+      };
+    }
+
+    const hasNonStandardDifficulty = input.verifiedTrace.changes.some(
+      (change) => Math.abs(change.config.difficultyScale - 1) > 1e-9,
+    );
+    if (hasNonStandardDifficulty) {
+      return {
+        status: 'failed_permanent',
+        reason: '竞技场官方评定要求标准难度系数（1.0），不允许放宽通道包络。',
+        officialMetrics: input.existingOfficialMetrics,
+      };
+    }
+
+    if (input.verifiedTrace.changes.length > 1) {
+      const baselineKey = JSON.stringify(input.verifiedTrace.changes[0].config);
+      const hasMidFlightTuning = input.verifiedTrace.changes
+        .slice(1)
+        .some((change) => JSON.stringify(change.config) !== baselineKey);
+      if (hasMidFlightTuning) {
+        return {
+          status: 'failed_permanent',
+          reason: '竞技场官方评定要求全程固定控制参数，禁止飞行中修改参数。',
+          officialMetrics: input.existingOfficialMetrics,
+        };
+      }
+    }
   }
 
   let officialMetrics = input.existingOfficialMetrics;

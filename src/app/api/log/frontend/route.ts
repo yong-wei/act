@@ -10,6 +10,33 @@ export const dynamic = 'force-dynamic';
 
 const MAX_FRONTEND_LOG_BYTES = 4096;
 
+async function readBoundedText(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) {
+    const text = await request.text();
+    return Buffer.byteLength(text, 'utf8') > maxBytes ? null : text;
+  }
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel().catch(() => {});
+          return null;
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks.map((c) => Buffer.from(c))).toString('utf8');
+}
+
 const frontendLogSchema = z.object({
   type: z.string().trim().min(1).max(64).optional(),
   content: z.string().trim().min(1).max(2048),
@@ -37,8 +64,8 @@ export async function POST(request: Request) {
       }
     }
 
-    const rawText = await request.text();
-    if (Buffer.byteLength(rawText, 'utf8') > MAX_FRONTEND_LOG_BYTES) {
+    const rawText = await readBoundedText(request, MAX_FRONTEND_LOG_BYTES);
+    if (rawText === null) {
       return new Response(JSON.stringify({ error: 'Payload too large' }), {
         status: 413,
         headers: { 'Content-Type': 'application/json' },

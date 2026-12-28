@@ -334,11 +334,12 @@ export const SeaChartLevelSelector: React.FC<SeaChartLevelSelectorProps> = ({
                           <div className="flex items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1">
                               {MEDAL_TIERS.map((medal) => {
+                                // tierProgress stores highest UNLOCKED tier ('silver' => bronze cleared, 'gold' => silver cleared).
+                                // Gold medal is ONLY earned when an actual gold clear score exists.
                                 const earned =
-                                  Boolean(tierScores[medal.tier])
-                                  || (medal.tier === 'bronze' && Boolean(highestCleared))
-                                  || (medal.tier === 'silver' && (highestCleared === 'silver' || highestCleared === 'gold'))
-                                  || (medal.tier === 'gold' && highestCleared === 'gold');
+                                  (tierScores[medal.tier] ?? 0) > 0
+                                  || (medal.tier === 'bronze' && (highestCleared === 'silver' || highestCleared === 'gold'))
+                                  || (medal.tier === 'silver' && highestCleared === 'gold');
                                 return (
                                   <span
                                     key={`${level.id}-${medal.tier}`}

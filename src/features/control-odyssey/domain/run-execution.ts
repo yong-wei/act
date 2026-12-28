@@ -49,6 +49,9 @@ export interface TelemetryPoint {
   time: number;
   error: number;
   actuatorSaturated?: boolean;
+  stepStartTime?: number | null;
+  stepTarget?: number;
+  stepDirection?: number;
   terms?: {
     p: number;
     i: number;
@@ -665,6 +668,9 @@ export class OdysseyExecution {
       time: metrics.elapsedTime,
       error,
       actuatorSaturated: stepResult.sample.actuatorSaturated,
+      stepStartTime: step.currentStartTime,
+      stepTarget: step.currentTarget,
+      stepDirection: step.direction,
       terms: stepResult.sample.controllerTerms,
     });
 

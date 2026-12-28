@@ -5,13 +5,19 @@ import {
   CONTROL_SHOP_CONFIG,
   calculateOdysseyScore,
   getLevelConfigById,
+  normalizeHardwareLevels,
   resolveLevelUnlock,
   resolveTierUnlock,
 } from '../domain/public-api';
-import { replayOdysseyInput } from '../domain/official-simulation';
+import {
+  computeOfficialOdysseyTelemetry,
+  replayOdysseyInput,
+} from '../domain/official-simulation';
 import type {
   ArenaBridgeStatus,
   BaseControllerId,
+  ControlHardwareLevels,
+  ControllerId,
   LevelTier,
   OdysseyMetrics,
   OdysseyStructureId,
@@ -29,6 +35,7 @@ import {
   isLevelTier,
   persistOrdinaryOdysseyEvidence,
   queryBestScores,
+  releaseRunLease,
   sanitizeGhostSamples,
   withOdysseyAccountLock,
   type PersistedOdysseyRunRecord,
@@ -61,6 +68,13 @@ const failure = (errorCode: string, message: string): SubmitOdysseyRunResult => 
 
 function buildControllerSummary(
   config: ReturnType<typeof replayOdysseyInput>['trace']['changes'][number]['config'],
+  authoritySnapshot?: {
+    unlockedStructures: readonly OdysseyStructureId[];
+    hardwareLevels: ControlHardwareLevels;
+    arenaAssigned: boolean;
+    seedVersion: 1 | 2;
+    legacyControllerLevels?: Record<ControllerId, number>;
+  },
 ): Record<string, unknown> {
   return {
     controlMode: config.controlMode,
@@ -74,13 +88,66 @@ function buildControllerSummary(
     ...(config.compensator ? { compensator: config.compensator } : {}),
     ...(config.twoDof ? { twoDof: config.twoDof } : {}),
     ...(config.hardwareLevels ? { hardwareLevels: config.hardwareLevels } : {}),
+    ...(authoritySnapshot ? { authoritySnapshot } : {}),
+    ...(authoritySnapshot?.legacyControllerLevels
+      ? { legacyControllerLevels: authoritySnapshot.legacyControllerLevels }
+      : {}),
   };
+}
+
+function readPersistedLegacyLevels(
+  controllerSummary: Record<string, unknown>,
+  persistedTrace: unknown,
+): Record<ControllerId, number> | undefined {
+  const direct = isRecord(controllerSummary.legacyControllerLevels)
+    ? controllerSummary.legacyControllerLevels
+    : isRecord(controllerSummary.authoritySnapshot) && isRecord(controllerSummary.authoritySnapshot.legacyControllerLevels)
+      ? controllerSummary.authoritySnapshot.legacyControllerLevels
+      : null;
+  const traceFirstOutputLevels = (() => {
+    if (!isRecord(persistedTrace) || !Array.isArray(persistedTrace.changes)) return null;
+    const firstChange = isRecord(persistedTrace.changes[0]) ? persistedTrace.changes[0] : null;
+    const firstConfig = firstChange && isRecord(firstChange.config) ? firstChange.config : null;
+    return firstConfig && isRecord(firstConfig.outputLevels) ? firstConfig.outputLevels : null;
+  })();
+  const src = direct ?? traceFirstOutputLevels;
+  if (!src) return undefined;
+  const ids: readonly ControllerId[] = ['P', 'PI', 'PD', 'PID', 'VFB', 'FF', 'SMITH'];
+  const out = {} as Record<ControllerId, number>;
+  for (const id of ids) {
+    const raw = src[id];
+    const n = typeof raw === 'number' && Number.isFinite(raw) ? Math.min(10, Math.max(0, Math.floor(raw))) : 0;
+    out[id] = id === 'P' ? Math.max(1, n) : n;
+  }
+  return out;
+}
+
+function deriveLegacyLevelsFromV2Profile(unlockedStructures: readonly OdysseyStructureId[]): Record<ControllerId, number> {
+  const set = new Set(unlockedStructures);
+  const lvl = (id: ControllerId) => (id === 'P' || set.has(id) ? 10 : 0);
+  return {
+    P: lvl('P'),
+    PI: lvl('PI'),
+    PD: lvl('PD'),
+    PID: lvl('PID'),
+    VFB: lvl('VFB'),
+    FF: lvl('FF'),
+    SMITH: lvl('SMITH'),
+  };
+}
+
+function readArenaBridgeReason(summary: Record<string, unknown>): string | undefined {
+  const bridge = isRecord(summary.arenaBridge) ? summary.arenaBridge : null;
+  return bridge && typeof bridge.reason === 'string' && bridge.reason.trim()
+    ? bridge.reason.trim()
+    : undefined;
 }
 
 function buildCompletedResult(input: {
   run: PersistedOdysseyRunRecord;
   metrics: OdysseyMetrics & Record<string, unknown>;
   arenaBridgeStatus: ArenaBridgeStatus;
+  arenaBridgeReason?: string;
   arenaSubmissionId?: string;
   creditsEarned: number;
   credits?: number;
@@ -96,6 +163,7 @@ function buildCompletedResult(input: {
     metrics: input.metrics,
     arenaAssigned: input.run.arenaAssigned,
     arenaBridgeStatus: input.arenaBridgeStatus,
+    ...(input.arenaBridgeReason ? { arenaBridgeReason: input.arenaBridgeReason } : {}),
     ...(input.arenaSubmissionId ? { arenaSubmissionId: input.arenaSubmissionId } : {}),
     creditsEarned: input.creditsEarned,
     ...(input.credits !== undefined ? { credits: input.credits } : {}),
@@ -160,15 +228,20 @@ export async function submitOdysseyRun(input: {
   const leaseToken = randomUUID();
   const nextLeaseExpiresAt = () => new Date(Date.now() + ODYSSEY_CLAIM_LEASE_MS);
 
+  let activeRun: PersistedOdysseyRunRecord | null = null;
+  let ownsLease = false;
+  let leaseReleased = false;
+
   try {
-    let activeRun = await findRunByUserAndRunId(user.id, runId);
+    activeRun = await findRunByUserAndRunId(user.id, runId);
     let verifiedRun: ReturnType<typeof replayOdysseyInput> | null = null;
-    let ownsLease = false;
 
     if (activeRun) {
       const completedArenaAssigned = activeRun.arenaAssigned || Boolean(activeRun.arenaTaskId);
       if (!needsRunProcessing(activeRun)) {
-        if (!completedArenaAssigned && activeRun.completedAt) {
+        const hasVerifiedTrace = Boolean(activeRun.traceSummaryMetrics.inputTrace)
+          && activeRun.simulationRunSummary.legacyHistoricalNoTrace !== true;
+        if (!completedArenaAssigned && activeRun.completedAt && hasVerifiedTrace) {
           await persistOrdinaryOdysseyEvidence({
             userId: user.id,
             role: user.role,
@@ -190,6 +263,7 @@ export async function submitOdysseyRun(input: {
           run: activeRun,
           metrics: storedMetrics,
           arenaBridgeStatus: activeRun.arenaBridgeStatus,
+          arenaBridgeReason: readArenaBridgeReason(activeRun.simulationRunSummary),
           arenaSubmissionId: activeRun.arenaSubmissionId ?? undefined,
           creditsEarned: 0,
           completedAt: activeRun.completedAt ?? new Date(),
@@ -234,17 +308,25 @@ export async function submitOdysseyRun(input: {
         }
       }
 
+      const effectiveStructures = isArenaAssigned
+        ? ARENA_OFFICIAL_STRUCTURES
+        : permission!.profile.unlockedStructures;
+      const effectiveHardware = isArenaAssigned
+        ? ARENA_STANDARD_HARDWARE_LEVELS
+        : permission!.profile.hardwareLevels;
+      const derivedLegacyLevels =
+        payload.inputTrace.version === 1
+          ? deriveLegacyLevelsFromV2Profile(effectiveStructures)
+          : undefined;
+
       try {
         verifiedRun = replayOdysseyInput({
           levelId,
           tier: payload.tier,
           inputTrace: payload.inputTrace,
-          unlockedStructures: isArenaAssigned
-            ? ARENA_OFFICIAL_STRUCTURES
-            : permission!.profile.unlockedStructures,
-          hardwareLevels: isArenaAssigned
-            ? ARENA_STANDARD_HARDWARE_LEVELS
-            : permission!.profile.hardwareLevels,
+          unlockedStructures: effectiveStructures,
+          hardwareLevels: effectiveHardware,
+          controllerLevels: derivedLegacyLevels,
           arenaAssigned: isArenaAssigned,
           allowLegacyV1: true,
         });
@@ -265,7 +347,15 @@ export async function submitOdysseyRun(input: {
         ...verifiedRun.metrics,
         gameTelemetrySource: 'server-rust-replay',
       };
-      const controllerSummary = buildControllerSummary(finalConfig);
+      const resolvedSeedVersion: 1 | 2 =
+        verifiedRun.trace.seedVersion ?? (verifiedRun.trace.version === 2 ? 2 : 1);
+      const controllerSummary = buildControllerSummary(finalConfig, {
+        unlockedStructures: effectiveStructures,
+        hardwareLevels: effectiveHardware,
+        arenaAssigned: isArenaAssigned,
+        seedVersion: resolvedSeedVersion,
+        ...(derivedLegacyLevels ? { legacyControllerLevels: derivedLegacyLevels } : {}),
+      });
       const ghostSamples = sanitizeGhostSamples(payload.ghostSamples);
       const publicationId = requestedPublicationId;
 
@@ -276,7 +366,7 @@ export async function submitOdysseyRun(input: {
         tier: payload.tier,
         score: authoritativeScore,
         difficultyScale: finalConfig.difficultyScale,
-        seedVersion: verifiedRun.trace.seedVersion ?? (verifiedRun.trace.version === 2 ? 2 : 1),
+        seedVersion: resolvedSeedVersion,
         arenaAssigned: isArenaAssigned,
         arenaTaskId: requestedArenaTaskId,
         publicationId,
@@ -293,6 +383,8 @@ export async function submitOdysseyRun(input: {
         activeRun = created.run;
         ownsLease = true;
       } else {
+        // Drop current request's replay result — any takeover must replay the first persisted run!
+        verifiedRun = null;
         const raced = await findRunByUserAndRunId(user.id, runId);
         if (!raced) {
           throw new Error('Failed to load concurrent ControlOdysseyRun after conflict.');
@@ -307,6 +399,7 @@ export async function submitOdysseyRun(input: {
             run: raced,
             metrics: storedMetrics,
             arenaBridgeStatus: raced.arenaBridgeStatus,
+            arenaBridgeReason: readArenaBridgeReason(raced.simulationRunSummary),
             arenaSubmissionId: raced.arenaSubmissionId ?? undefined,
             creditsEarned: 0,
             completedAt: raced.completedAt ?? new Date(),
@@ -335,25 +428,202 @@ export async function submitOdysseyRun(input: {
     const persistedLevelId = getLevelConfigById(activeRun.levelId).id;
     const effectiveArenaAssigned = activeRun.arenaAssigned || Boolean(activeRun.arenaTaskId);
 
+    // Narrow legacy AUTO Arena recovery path (trace-less migrated run with frozen legacyOfficialSnapshot)
+    const persistedTrace = activeRun.traceSummaryMetrics.inputTrace;
+    const legacyOfficialSnapshot = !persistedTrace && isRecord(activeRun.controllerSummary.legacyOfficialSnapshot)
+      ? activeRun.controllerSummary.legacyOfficialSnapshot
+      : null;
+
+    if (!verifiedRun && legacyOfficialSnapshot) {
+      if (
+        !activeRun.arenaTaskId
+        || activeRun.arenaBridgeStatus === 'succeeded'
+        || activeRun.arenaBridgeStatus === 'failed_permanent'
+      ) {
+        return failure('ODYSSEY_INPUT_REQUIRED', '该运行缺少验证记录，请重新完成关卡。');
+      }
+
+      let recoveredOfficialMetrics: Record<string, unknown> | null = activeRun.officialMetrics;
+      let recoveryFailureReason: string | null = null;
+      if (!recoveredOfficialMetrics) {
+        try {
+          const snapshotLevels = readPersistedLegacyLevels(activeRun.controllerSummary, null);
+          recoveredOfficialMetrics = computeOfficialOdysseyTelemetry({
+            levelId: persistedLevelId,
+            tier: persistedTier,
+            controlMode: 'AUTO',
+            controllerId:
+              typeof legacyOfficialSnapshot.controllerId === 'string'
+                ? (legacyOfficialSnapshot.controllerId as ControllerId)
+                : 'P',
+            pidParams: isRecord(legacyOfficialSnapshot.pidParams)
+              ? (legacyOfficialSnapshot.pidParams as { kp: number; ki: number; kd: number })
+              : undefined,
+            extraParams: isRecord(legacyOfficialSnapshot.extraParams)
+              ? (legacyOfficialSnapshot.extraParams as {
+                  speedFeedbackTau: number;
+                  feedforwardGain: number;
+                  smithDelay?: number;
+                })
+              : undefined,
+            enableSpeedFeedback: Boolean(legacyOfficialSnapshot.enableSpeedFeedback),
+            enableFeedforward: Boolean(legacyOfficialSnapshot.enableFeedforward),
+            enableSmithPredictor: Boolean(legacyOfficialSnapshot.enableSmithPredictor),
+            difficultyScale:
+              typeof legacyOfficialSnapshot.difficultyScale === 'number'
+                ? legacyOfficialSnapshot.difficultyScale
+                : 1,
+            controllerLevels: snapshotLevels,
+            seedVersion: 1,
+          });
+        } catch (error) {
+          recoveryFailureReason =
+            error instanceof Error ? error.message : '历史自动运行官方遥测恢复失败。';
+        }
+      }
+
+      let nextBridgeStatus: ArenaBridgeStatus = activeRun.arenaBridgeStatus;
+      let arenaSubmissionId: string | undefined = activeRun.arenaSubmissionId ?? undefined;
+      let bridgeReason: string | undefined;
+      const updatedSummary: Record<string, unknown> = {
+        ...activeRun.simulationRunSummary,
+      };
+
+      if (recoveryFailureReason || !recoveredOfficialMetrics) {
+        nextBridgeStatus = 'failed_permanent';
+        bridgeReason = recoveryFailureReason ?? '历史自动运行官方遥测恢复失败。';
+        updatedSummary.arenaBridge = {
+          ok: false,
+          reason: bridgeReason,
+          permanent: true,
+          gameScorePreserved: true,
+        };
+      } else {
+        const snapPid = isRecord(legacyOfficialSnapshot.pidParams)
+          ? legacyOfficialSnapshot.pidParams
+          : {};
+        const bridgeOutcome = await orchestrateArenaBridge({
+          arenaPort,
+          userId: user.id,
+          studentLabel: user.name ?? '匿名学生',
+          runDbId: activeRun.id,
+          odysseyRunId: activeRun.odysseyRunId,
+          leaseToken,
+          leaseExpiresAt: nextLeaseExpiresAt(),
+          levelId: persistedLevelId,
+          tier: persistedTier,
+          arenaTaskId: activeRun.arenaTaskId,
+          publicationId: activeRun.publicationId,
+          existingSubmissionId: activeRun.arenaSubmissionId,
+          existingOfficialMetrics: recoveredOfficialMetrics,
+          verifiedMetrics: recoveredOfficialMetrics as unknown as OdysseyMetrics,
+          verifiedTrace: null,
+          controllerId:
+            typeof legacyOfficialSnapshot.controllerId === 'string'
+              ? (legacyOfficialSnapshot.controllerId as BaseControllerId)
+              : 'P',
+          pidParams: {
+            kp: typeof snapPid.kp === 'number' ? snapPid.kp : 1,
+            ki: typeof snapPid.ki === 'number' ? snapPid.ki : 0,
+            kd: typeof snapPid.kd === 'number' ? snapPid.kd : 0,
+          },
+          submittedAt: activeRun.createdAt,
+        });
+        if (bridgeOutcome.status === 'succeeded') {
+          nextBridgeStatus = 'succeeded';
+          arenaSubmissionId = bridgeOutcome.arenaSubmissionId;
+          updatedSummary.arenaSubmissionId = arenaSubmissionId;
+          updatedSummary.arenaBridge = {
+            ok: true,
+            submissionId: arenaSubmissionId,
+            gameScorePreserved: true,
+          };
+        } else {
+          nextBridgeStatus = bridgeOutcome.status;
+          bridgeReason = bridgeOutcome.reason;
+          updatedSummary.arenaBridge = {
+            ok: false,
+            reason: bridgeOutcome.reason,
+            permanent: bridgeOutcome.status === 'failed_permanent',
+            gameScorePreserved: true,
+          };
+        }
+      }
+
+      const completedAt = activeRun.completedAt ?? new Date();
+      await finalizeRunWithLease({
+        runDbId: activeRun.id,
+        simulationRunId: activeRun.simulationRunId,
+        leaseToken,
+        completedAt,
+        arenaBridgeStatus: nextBridgeStatus,
+        arenaSubmissionId: arenaSubmissionId ?? null,
+        simulationRunSummary: updatedSummary,
+      });
+      leaseReleased = true;
+
+      const storedMetrics = (
+        isRecord(activeRun.traceSummaryMetrics.metrics)
+          ? activeRun.traceSummaryMetrics.metrics
+          : recoveredOfficialMetrics ?? {}
+      ) as OdysseyMetrics & Record<string, unknown>;
+      return buildCompletedResult({
+        run: activeRun,
+        metrics: storedMetrics,
+        arenaBridgeStatus: nextBridgeStatus,
+        arenaBridgeReason: bridgeReason,
+        arenaSubmissionId,
+        creditsEarned: 0,
+        completedAt,
+      });
+    }
+
     if (!verifiedRun) {
-      const persistedTrace = activeRun.traceSummaryMetrics.inputTrace;
       if (!persistedTrace) {
         return failure('ODYSSEY_INPUT_REQUIRED', '该运行缺少验证记录，请重新完成关卡。');
       }
-      const profile = effectiveArenaAssigned
-        ? null
-        : await withOdysseyAccountLock(user.id, (tx) => findOrCreateProfile(user.id, tx));
+      const authoritySnap = isRecord(activeRun.controllerSummary.authoritySnapshot)
+        ? activeRun.controllerSummary.authoritySnapshot
+        : null;
+      const persistedHardware =
+        effectiveArenaAssigned
+          ? ARENA_STANDARD_HARDWARE_LEVELS
+          : authoritySnap && isRecord(authoritySnap.hardwareLevels)
+            ? normalizeHardwareLevels(authoritySnap.hardwareLevels)
+            : isRecord(activeRun.controllerSummary.hardwareLevels)
+              ? normalizeHardwareLevels(activeRun.controllerSummary.hardwareLevels)
+              : null;
+      const persistedStructures =
+        effectiveArenaAssigned
+          ? ARENA_OFFICIAL_STRUCTURES
+          : authoritySnap && Array.isArray(authoritySnap.unlockedStructures)
+            ? (authoritySnap.unlockedStructures as OdysseyStructureId[])
+            : null;
+      const persistedLegacyLevels = readPersistedLegacyLevels(
+        activeRun.controllerSummary,
+        persistedTrace,
+      );
+
+      const profile =
+        effectiveArenaAssigned || (persistedHardware && persistedStructures)
+          ? null
+          : await withOdysseyAccountLock(user.id, (tx) => findOrCreateProfile(user.id, tx));
+      const replayStructures = persistedStructures ?? profile?.unlockedStructures ?? ['P'];
+      const replayHardware = persistedHardware ?? profile?.hardwareLevels ?? { actuator: 1, sensor: 1, avionics: 1 };
+      const replayLegacyLevels =
+        persistedLegacyLevels
+        ?? (isRecord(persistedTrace) && persistedTrace.version === 1
+          ? deriveLegacyLevelsFromV2Profile(replayStructures)
+          : undefined);
+
       try {
         verifiedRun = replayOdysseyInput({
           levelId: persistedLevelId,
           tier: persistedTier,
           inputTrace: persistedTrace,
-          unlockedStructures: effectiveArenaAssigned
-            ? ARENA_OFFICIAL_STRUCTURES
-            : profile!.unlockedStructures,
-          hardwareLevels: effectiveArenaAssigned
-            ? ARENA_STANDARD_HARDWARE_LEVELS
-            : profile!.hardwareLevels,
+          unlockedStructures: replayStructures,
+          hardwareLevels: replayHardware,
+          controllerLevels: replayLegacyLevels,
           arenaAssigned: effectiveArenaAssigned,
           allowLegacyV1: true,
         });
@@ -393,6 +663,7 @@ export async function submitOdysseyRun(input: {
 
     // 2. Arena bridge orchestration (isolated from ordinary credits & progression)
     let nextArenaBridgeStatus: ArenaBridgeStatus = activeRun.arenaBridgeStatus;
+    let arenaBridgeReason: string | undefined = readArenaBridgeReason(activeRun.simulationRunSummary);
     let arenaSubmissionId: string | undefined = activeRun.arenaSubmissionId ?? undefined;
     const updatedSummary: Record<string, unknown> = {
       ...activeRun.simulationRunSummary,
@@ -438,6 +709,7 @@ export async function submitOdysseyRun(input: {
 
       if (bridgeOutcome.status === 'succeeded') {
         nextArenaBridgeStatus = 'succeeded';
+        arenaBridgeReason = undefined;
         arenaSubmissionId = bridgeOutcome.arenaSubmissionId;
         updatedSummary.arenaSubmissionId = arenaSubmissionId;
         updatedSummary.arenaBridge = {
@@ -447,6 +719,7 @@ export async function submitOdysseyRun(input: {
         };
       } else {
         nextArenaBridgeStatus = bridgeOutcome.status;
+        arenaBridgeReason = bridgeOutcome.reason;
         updatedSummary.arenaBridge = {
           ok: false,
           reason: bridgeOutcome.reason,
@@ -467,6 +740,7 @@ export async function submitOdysseyRun(input: {
       arenaSubmissionId: arenaSubmissionId ?? null,
       simulationRunSummary: updatedSummary,
     });
+    leaseReleased = true;
 
     // 4. Ordinary learning fact & leaderboard cache invalidation (strictly skipped for arenaAssigned)
     if (!effectiveArenaAssigned) {
@@ -486,6 +760,7 @@ export async function submitOdysseyRun(input: {
       run: activeRun,
       metrics: verifiedMetrics,
       arenaBridgeStatus: nextArenaBridgeStatus,
+      arenaBridgeReason,
       arenaSubmissionId,
       creditsEarned,
       credits: updatedCredits,
@@ -494,9 +769,14 @@ export async function submitOdysseyRun(input: {
     });
   } catch (error) {
     if (error instanceof OdysseyLeaseLostError) {
+      leaseReleased = true;
       return { status: 'pending', runId, retryAfterMs: PENDING_RETRY_AFTER_MS };
     }
     console.error('Failed to submit Control Odyssey run:', error);
     return failure('SCORE_SUBMISSION_FAILED', '成绩同步失败，请稍后重试。');
+  } finally {
+    if (ownsLease && activeRun && !leaseReleased) {
+      await releaseRunLease(activeRun.id, leaseToken).catch(() => {});
+    }
   }
 }

@@ -263,7 +263,7 @@ export function computeOfficialOdysseyTelemetry(
       },
       extraParams: {
         speedFeedbackTau: input.enableSpeedFeedback
-          ? clampValue(finiteNumber(input.extraParams?.speedFeedbackTau, 0.05), 0, 2)
+          ? clampValue(finiteNumber(input.extraParams?.speedFeedbackTau, 0.05), 0.02, 1.5)
           : 0,
         ...(input.extraParams?.speedFeedbackGain !== undefined
           ? {

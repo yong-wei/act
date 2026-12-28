@@ -236,21 +236,40 @@ function installDurableStore() {
     runsByRunId.set(key, row);
     return hydrateRun(row);
   });
+  const matchesRunWhere = (target: Record<string, any>, where: Record<string, any>): boolean => {
+    for (const [key, expected] of Object.entries(where)) {
+      if (key === 'AND') {
+        const list = Array.isArray(expected) ? expected : [expected];
+        if (!list.every((clause) => matchesRunWhere(target, clause))) return false;
+        continue;
+      }
+      if (key === 'OR') {
+        const list = Array.isArray(expected) ? expected : [expected];
+        if (!list.some((clause) => matchesRunWhere(target, clause))) return false;
+        continue;
+      }
+      const actual = target[key];
+      if (expected !== null && typeof expected === 'object' && !(expected instanceof Date)) {
+        if ('lte' in expected) {
+          if (actual === null || actual === undefined || actual > expected.lte) return false;
+        }
+        if ('not' in expected) {
+          if (actual === expected.not) return false;
+        }
+        if ('in' in expected && Array.isArray(expected.in)) {
+          if (!expected.in.includes(actual)) return false;
+        }
+      } else if (actual !== expected) {
+        return false;
+      }
+    }
+    return true;
+  };
+
   mocks.prisma.controlOdysseyRun.updateMany.mockImplementation(
     async ({ where, data }: { where: Record<string, any>; data: Record<string, any> }) => {
-      const target = [...runsByRunId.values()].find((r) => r.id === where.id);
+      const target = [...runsByRunId.values()].find((r) => matchesRunWhere(r, where));
       if (!target) return { count: 0 };
-      if (where.leaseToken && target.leaseToken !== where.leaseToken) return { count: 0 };
-      if (where.creditAppliedAt === null && target.creditAppliedAt !== null) return { count: 0 };
-      if (where.arenaAssigned === false && target.arenaAssigned !== false) return { count: 0 };
-      if (where.OR) {
-        const now = new Date();
-        const free =
-          target.leaseToken === null
-          || target.leaseExpiresAt === null
-          || target.leaseExpiresAt <= now;
-        if (!free) return { count: 0 };
-      }
       Object.assign(target, data);
       return { count: 1 };
     },

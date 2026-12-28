@@ -112,13 +112,15 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
 
       const distanceSpan = Math.max(maxDistance, 1);
 
-      // Single-pass min/max computation (no flatMap allocation)
+      // Single-pass min/max computation + locate last reference step for accurate settling & overshoot markers
       let minSignal = Infinity;
       let maxSignal = -Infinity;
       let minU = Infinity;
       let maxU = -Infinity;
-      let peakPoint = points[0];
-      let peakDiff = -1;
+      let lastStepIdx = -1;
+      let lastStepStartTime: number | null = null;
+      let lastStepDirection = 0;
+      let lastStepTarget = points[points.length - 1]?.r ?? VIEWPORT_HEIGHT / 2;
 
       for (let i = 0; i < points.length; i += 1) {
         const pt = points[i];
@@ -128,10 +130,35 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
         if (pt.y > maxSignal) maxSignal = pt.y;
         if (pt.u < minU) minU = pt.u;
         if (pt.u > maxU) maxU = pt.u;
-        const diff = Math.abs(pt.y - pt.r);
-        if (diff > peakDiff) {
-          peakDiff = diff;
-          peakPoint = pt;
+        if (typeof pt.stepStartTime === 'number' && Number.isFinite(pt.stepStartTime)) {
+          if (lastStepStartTime === null || pt.stepStartTime > lastStepStartTime + 1e-6) {
+            lastStepStartTime = pt.stepStartTime;
+            lastStepIdx = i;
+            lastStepDirection = pt.stepDirection ?? 0;
+            lastStepTarget = pt.stepTarget ?? pt.r;
+          }
+        } else if (i > 0 && Math.abs(pt.r - points[i - 1].r) > 0.5) {
+          lastStepStartTime = pt.time;
+          lastStepIdx = i;
+          lastStepDirection = Math.sign(pt.r - points[i - 1].r);
+          lastStepTarget = pt.r;
+        }
+      }
+
+      // Compute directional overshoot peak strictly after the last active step
+      let peakPoint: (typeof points)[number] | null = null;
+      if (lastStepIdx >= 0 && lastStepDirection !== 0) {
+        let bestOvershoot = 0;
+        for (let i = lastStepIdx; i < points.length; i += 1) {
+          const pt = points[i];
+          const py = pt.rawY ?? pt.y;
+          const overshoot = lastStepDirection > 0
+            ? py - lastStepTarget
+            : lastStepTarget - py;
+          if (overshoot > bestOvershoot) {
+            bestOvershoot = overshoot;
+            peakPoint = pt;
+          }
         }
       }
 
@@ -180,31 +207,40 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
         ctx.fillText(`${Math.round(distanceSpan * frac)}m`, frac === 1 ? tx - 10 : tx, h - 3);
       }
 
-      // Settlement analysis band: highlight settling time t_s interval
-      if (analysisActive && Number.isFinite(effectiveSettlingTime) && effectiveSettlingTime > 0) {
+      // Settlement analysis band: highlight settling time t_s interval from the last active step start
+      if (
+        analysisActive
+        && Number.isFinite(effectiveSettlingTime)
+        && effectiveSettlingTime > 0
+        && lastStepIdx >= 0
+        && lastStepStartTime !== null
+      ) {
+        const stepStartX = scaleX(points[lastStepIdx].distance);
         let settledX = scaleX(points[points.length - 1].distance);
-        const startT = points[0]?.time ?? 0;
-        for (let i = 0; i < points.length; i += 1) {
-          if (points[i].time - startT >= effectiveSettlingTime) {
+        for (let i = lastStepIdx; i < points.length; i += 1) {
+          if (points[i].time - lastStepStartTime >= effectiveSettlingTime) {
             settledX = scaleX(points[i].distance);
             break;
           }
         }
-        const bandW = Math.max(2, settledX - leftPad);
-        ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.10)' : 'rgba(16, 185, 129, 0.12)';
-        ctx.fillRect(leftPad, topPadding, bandW, mainPlotHeight);
+        const bandW = Math.max(2, settledX - stepStartX);
+        ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.14)';
+        ctx.fillRect(stepStartX, topPadding, bandW, mainPlotHeight);
 
         ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
+        ctx.moveTo(stepStartX, topPadding);
+        ctx.lineTo(stepStartX, mainPlotBottom);
         ctx.moveTo(settledX, topPadding);
         ctx.lineTo(settledX, mainPlotBottom);
         ctx.stroke();
         ctx.setLineDash([]);
 
         ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
-        ctx.textAlign = 'left';
-        ctx.fillText(`调节时间 t_s = ${effectiveSettlingTime.toFixed(2)}s`, Math.min(settledX + 4, leftPad + plotW - 118), topPadding + 10);
+        ctx.textAlign = settledX > leftPad + plotW - 124 ? 'right' : 'left';
+        const labelX = settledX > leftPad + plotW - 124 ? settledX - 4 : settledX + 4;
+        ctx.fillText(`调节时间 t_s = ${effectiveSettlingTime.toFixed(2)}s`, labelX, topPadding + 10);
       }
 
       // Reference R(t)

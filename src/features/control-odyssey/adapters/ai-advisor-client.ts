@@ -32,24 +32,34 @@ const SYSTEM_PROMPT = [
 function extractRecommendedJson(text: string): {
   cleanMarkdown: string;
   parsedJson: unknown;
+  parseError: string | null;
 } {
   const fenceRegex = /```json\s*([\s\S]*?)\s*```/iu;
   const match = text.match(fenceRegex);
   if (!match) {
-    return { cleanMarkdown: text.trim(), parsedJson: null };
+    return {
+      cleanMarkdown: text.trim(),
+      parsedJson: null,
+      parseError: 'AI 回答缺少结构化推荐参数代码块。',
+    };
   }
 
   let parsedJson: unknown = null;
   try {
     parsedJson = JSON.parse(match[1]);
   } catch {
-    parsedJson = null;
+    return {
+      cleanMarkdown: text.replace(match[0], '').trim() || text.trim(),
+      parsedJson: null,
+      parseError: 'AI 返回的推荐参数 JSON 损坏或被截断。',
+    };
   }
 
   const cleanMarkdown = text.replace(match[0], '').trim();
   return {
     cleanMarkdown: cleanMarkdown || text.trim(),
     parsedJson,
+    parseError: null,
   };
 }
 
@@ -72,16 +82,27 @@ export async function generateOdysseyAiAdvice(prompt: string): Promise<Generated
     maxOutputTokens: 1400,
   });
 
+  if (result.finishReason === 'length' || result.finishReason === 'content-filter' || result.finishReason === 'error') {
+    throw new AiAdvisorUnavailableError('AI 回答生成不完整或被截断，请重试。');
+  }
+
   const rawText = result.text?.trim() ?? '';
   if (!rawText) {
     throw new AiAdvisorUnavailableError('AI 未返回有效调参建议。');
   }
 
-  const { cleanMarkdown, parsedJson } = extractRecommendedJson(rawText);
+  const { cleanMarkdown, parsedJson, parseError } = extractRecommendedJson(rawText);
+  if (parseError) {
+    throw new AiAdvisorUnavailableError(parseError);
+  }
   const rawRecommendedParams =
     parsedJson && typeof parsedJson === 'object' && !Array.isArray(parsedJson) && 'recommendedParams' in parsedJson
       ? (parsedJson as Record<string, unknown>).recommendedParams
       : parsedJson;
+
+  if (!rawRecommendedParams || typeof rawRecommendedParams !== 'object' || Array.isArray(rawRecommendedParams)) {
+    throw new AiAdvisorUnavailableError('AI 返回的结构化参数格式无效。');
+  }
 
   return {
     content: cleanMarkdown,

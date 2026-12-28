@@ -7,6 +7,7 @@ import {
   DEFAULT_HARDWARE_LEVELS,
   getEffectiveTuningBounds,
   getTierConfig,
+  normalizeCompensatorFrequencies,
   normalizeHardwareLevels,
   sanitizeUnusedParams,
 } from '@/features/control-odyssey/domain/public-api';
@@ -175,28 +176,36 @@ function enforceStateConstraints(
     ? state.compensator.kind
     : 'none';
 
-  const compensator: CompensatorConfig = {
-    kind: compensatorKind,
-    gain: compensatorKind === 'none'
-      ? 1
-      : clampValue(state.compensator.gain, bounds.compensatorGain[0], bounds.compensatorGain[1]),
-    zeroFreq: compensatorKind === 'none'
-      ? 2
-      : clampValue(state.compensator.zeroFreq, bounds.compensatorFreq[0], bounds.compensatorFreq[1]),
-    poleFreq: compensatorKind === 'none'
-      ? 8
-      : clampValue(state.compensator.poleFreq, bounds.compensatorFreq[0], bounds.compensatorFreq[1]),
-    zeroFreq2: clampValue(
-      state.compensator.zeroFreq2 ?? 1,
-      bounds.compensatorFreq[0],
-      bounds.compensatorFreq[1],
-    ),
-    poleFreq2: clampValue(
-      state.compensator.poleFreq2 ?? 0.5,
-      bounds.compensatorFreq[0],
-      bounds.compensatorFreq[1],
-    ),
-  };
+  const compensator: CompensatorConfig =
+    compensatorKind === 'none'
+      ? { kind: 'none', gain: 1, zeroFreq: 1.5, poleFreq: 6, zeroFreq2: 1, poleFreq2: 0.25 }
+      : normalizeCompensatorFrequencies(
+          {
+            kind: compensatorKind,
+            gain: clampValue(state.compensator.gain, bounds.compensatorGain[0], bounds.compensatorGain[1]),
+            zeroFreq: clampValue(
+              state.compensator.zeroFreq,
+              bounds.compensatorFreq[0],
+              bounds.compensatorFreq[1],
+            ),
+            poleFreq: clampValue(
+              state.compensator.poleFreq,
+              bounds.compensatorFreq[0],
+              bounds.compensatorFreq[1],
+            ),
+            zeroFreq2: clampValue(
+              state.compensator.zeroFreq2 ?? 1,
+              bounds.compensatorFreq[0],
+              bounds.compensatorFreq[1],
+            ),
+            poleFreq2: clampValue(
+              state.compensator.poleFreq2 ?? 0.25,
+              bounds.compensatorFreq[0],
+              bounds.compensatorFreq[1],
+            ),
+          },
+          bounds.compensatorFreq,
+        );
 
   const twoDof: TwoDofConfig = {
     enabled: twoDofEnabled,
@@ -515,8 +524,18 @@ export const useGameStore = create<ControlOdysseyState>((set, get) => ({
 
   setCompensator: (patch) =>
     set((state) => {
+      const kindChanged = patch.kind !== undefined && patch.kind !== state.compensator.kind;
+      const defaultByKind: Partial<CompensatorConfig> =
+        kindChanged && patch.kind === 'lead'
+          ? { zeroFreq: 1.5, poleFreq: 6 }
+          : kindChanged && patch.kind === 'lag'
+            ? { zeroFreq: 2.0, poleFreq: 0.4 }
+            : kindChanged && patch.kind === 'lead_lag'
+              ? { zeroFreq: 1.5, poleFreq: 6, zeroFreq2: 1.0, poleFreq2: 0.25 }
+              : {};
       const nextComp: CompensatorConfig = {
         ...state.compensator,
+        ...defaultByKind,
         ...patch,
       };
       const next = { ...state, compensator: nextComp };

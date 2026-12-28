@@ -67,6 +67,8 @@ type SubmissionResult = {
   status?: string;
   message?: string;
   arenaSubmissionId?: string;
+  arenaBridgeStatus?: string;
+  arenaBridgeReason?: string;
 };
 
 export async function synchronizeOdysseySubmission<T>(input: {
@@ -106,6 +108,32 @@ export async function synchronizeOdysseySubmission<T>(input: {
         state: {
           status: 'failed',
           message: submissionResult.message ?? '成绩同步失败，请重试。',
+        },
+        result,
+      };
+    }
+    if (submissionResult.arenaBridgeStatus === 'failed_permanent') {
+      return {
+        state: {
+          status: 'failed',
+          message:
+            submissionResult.arenaBridgeReason
+            ?? submissionResult.message
+            ?? '本次运行不符合竞技场官方评定条件，无法补交官方成绩。',
+          retryable: false,
+        },
+        result,
+      };
+    }
+    if (submissionResult.arenaBridgeStatus === 'failed_retryable') {
+      return {
+        state: {
+          status: 'failed',
+          message:
+            submissionResult.arenaBridgeReason
+            ?? submissionResult.message
+            ?? '竞技场官方提交暂未成功，请重试。',
+          retryable: true,
         },
         result,
       };

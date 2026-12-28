@@ -5,6 +5,7 @@ import {
   getLevelConfigById,
   getTierConfig,
   getTransferFunctionModel,
+  normalizeCompensatorFrequencies,
   type TuningBounds,
 } from '../domain/public-api';
 import type {
@@ -33,6 +34,42 @@ import {
 } from './account-service';
 
 export const ODYSSEY_AI_ADVICE_COST = 20;
+const MAX_AI_HISTORY_BYTES = 16 * 1024;
+const AI_IDEMPOTENCY_TTL_MS = 10 * 60 * 1000;
+
+export class AiAdviceConflictError extends Error {
+  constructor(message = '当前关卡的 AI 调参建议正在生成中，请稍候完成后再试。') {
+    super(message);
+    this.name = 'AiAdviceConflictError';
+  }
+}
+
+const inFlightByUserLevel = new Map<string, Promise<ControlAiAdviceResponse>>();
+const completedByRequestKey = new Map<string, { expiresAt: number; response: ControlAiAdviceResponse }>();
+const inFlightByRequestKey = new Map<string, Promise<ControlAiAdviceResponse>>();
+
+function pruneCompletedIdempotency(now: number): void {
+  for (const [key, entry] of completedByRequestKey.entries()) {
+    if (entry.expiresAt <= now) {
+      completedByRequestKey.delete(key);
+    }
+  }
+}
+
+function truncateUtf8Bytes(text: string, maxBytes: number): string {
+  if (Buffer.byteLength(text, 'utf8') <= maxBytes) return text;
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (Buffer.byteLength(text.slice(0, mid), 'utf8') <= maxBytes) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return text.slice(0, low);
+}
 
 export class AiAdviceGenerationError extends Error {
   readonly refunded: boolean;
@@ -50,6 +87,7 @@ export interface RequestOdysseyAiAdviceInput {
   levelId: string;
   tier: LevelTier;
   contextType: 'config' | 'result';
+  requestId?: string;
   currentConfig?: Record<string, unknown>;
   metrics?: {
     maxOvershoot: number;
@@ -92,7 +130,10 @@ export function clampRecommendedParams(
   const hasI = controllerId === 'PI' || controllerId === 'PID';
   const hasD = controllerId === 'PD' || controllerId === 'PID';
 
-  const rawPid = isRecord(raw.pidParams) ? raw.pidParams : {};
+  const rawPid = isRecord(raw.pidParams) ? raw.pidParams : null;
+  if (!rawPid || typeof rawPid.kp !== 'number' || !Number.isFinite(rawPid.kp)) {
+    return null;
+  }
   const pidParams = {
     kp: clamp(finiteOr(rawPid.kp, 1), bounds.kp),
     ki: hasI ? clamp(finiteOr(rawPid.ki, 0), bounds.ki) : 0,
@@ -141,18 +182,27 @@ export function clampRecommendedParams(
   const compensator =
     compKind === 'none'
       ? { kind: 'none' as const, gain: 1, zeroFreq: 1, poleFreq: 1 }
-      : {
-          kind: compKind,
-          gain: clamp(finiteOr(rawComp?.gain, 1), bounds.compensatorGain),
-          zeroFreq: clamp(finiteOr(rawComp?.zeroFreq, 1), bounds.compensatorFreq),
-          poleFreq: clamp(finiteOr(rawComp?.poleFreq, 2), bounds.compensatorFreq),
-          ...(compKind === 'lead_lag'
-            ? {
-                zeroFreq2: clamp(finiteOr(rawComp?.zeroFreq2, 0.5), bounds.compensatorFreq),
-                poleFreq2: clamp(finiteOr(rawComp?.poleFreq2, 0.2), bounds.compensatorFreq),
-              }
-            : {}),
-        };
+      : normalizeCompensatorFrequencies(
+          {
+            kind: compKind,
+            gain: clamp(finiteOr(rawComp?.gain, 1), bounds.compensatorGain),
+            zeroFreq: clamp(
+              finiteOr(rawComp?.zeroFreq, compKind === 'lag' ? 2 : 1),
+              bounds.compensatorFreq,
+            ),
+            poleFreq: clamp(
+              finiteOr(rawComp?.poleFreq, compKind === 'lag' ? 0.5 : 4),
+              bounds.compensatorFreq,
+            ),
+            ...(compKind === 'lead_lag'
+              ? {
+                  zeroFreq2: clamp(finiteOr(rawComp?.zeroFreq2, 1.0), bounds.compensatorFreq),
+                  poleFreq2: clamp(finiteOr(rawComp?.poleFreq2, 0.3), bounds.compensatorFreq),
+                }
+              : {}),
+          },
+          bounds.compensatorFreq,
+        );
 
   const twoDof = {
     enabled: twoDofEnabled,
@@ -207,8 +257,47 @@ function buildAdvisorPrompt(input: {
       ? `最新仿真指标：最大超调=${input.metrics.maxOvershoot.toFixed(1)}%，稳态误差=${input.metrics.steadyError.toFixed(1)}%，平均相对误差=${input.metrics.avgRelativeError.toFixed(1)}%，调节时间=${input.metrics.settlingTime.toFixed(2)}s`
       : '';
 
+  const safeCurrentConfig = (() => {
+    if (!input.currentConfig) return '';
+    const c = input.currentConfig;
+    const picked: Record<string, unknown> = {};
+    if (typeof c.controllerId === 'string') picked.controllerId = c.controllerId.slice(0, 16);
+    if (typeof c.controlMode === 'string') picked.controlMode = c.controlMode.slice(0, 16);
+    if (isRecord(c.pidParams)) {
+      picked.pidParams = {
+        kp: finiteOr(c.pidParams.kp, 0),
+        ki: finiteOr(c.pidParams.ki, 0),
+        kd: finiteOr(c.pidParams.kd, 0),
+        ...(c.pidParams.derivativeTau !== undefined ? { derivativeTau: finiteOr(c.pidParams.derivativeTau, 0.05) } : {}),
+      };
+    }
+    if (isRecord(c.extraParams)) {
+      picked.extraParams = {
+        speedFeedbackTau: finiteOr(c.extraParams.speedFeedbackTau, 0),
+        speedFeedbackGain: finiteOr(c.extraParams.speedFeedbackGain, 0),
+        feedforwardGain: finiteOr(c.extraParams.feedforwardGain, 0),
+        smithDelay: finiteOr(c.extraParams.smithDelay, 0),
+      };
+    }
+    if (isRecord(c.compensator)) {
+      picked.compensator = {
+        kind: typeof c.compensator.kind === 'string' ? c.compensator.kind.slice(0, 16) : 'none',
+        gain: finiteOr(c.compensator.gain, 1),
+        zeroFreq: finiteOr(c.compensator.zeroFreq, 1),
+        poleFreq: finiteOr(c.compensator.poleFreq, 2),
+      };
+    }
+    if (isRecord(c.twoDof)) {
+      picked.twoDof = {
+        enabled: Boolean(c.twoDof.enabled),
+        tauR: finiteOr(c.twoDof.tauR, 0),
+      };
+    }
+    return `当前参数配置：${JSON.stringify(picked)}`;
+  })();
+
   const collisionText = input.collisionSummary
-    ? `撞壁归因：${input.collisionSummary.title ?? ''} — ${input.collisionSummary.explanation ?? ''}`.trim()
+    ? `撞壁归因代码：${String(input.collisionSummary.causeCode ?? 'unknown').slice(0, 48)}，位置=${typeof input.collisionSummary.worldX === 'number' && Number.isFinite(input.collisionSummary.worldX) ? `${Math.round(input.collisionSummary.worldX)}m` : '未知'}，摘要：${String(input.collisionSummary.title ?? '').slice(0, 80)}`.trim()
     : '';
 
   return [
@@ -221,7 +310,7 @@ function buildAdvisorPrompt(input: {
     `允许主控：${input.bounds.allowedBaseControllers.join(', ')}；允许串联校正：${input.bounds.allowedCompensators.join(', ')}；允许辅助模块：${input.bounds.allowedModules.join(', ') || '无'}`,
     `参数允许区间：Kp=${JSON.stringify(input.bounds.kp)}, Ki=${JSON.stringify(input.bounds.ki)}, Kd=${JSON.stringify(input.bounds.kd)}, Tf=${JSON.stringify(input.bounds.derivativeTau)}, VFB_tau=${JSON.stringify(input.bounds.speedFeedbackTau)}, VFB_gain=${JSON.stringify(input.bounds.speedFeedbackGain)}, FF=${JSON.stringify(input.bounds.feedforwardGain)}, SMITH=${JSON.stringify(input.bounds.smithDelay)}, 2DOF_tauR=${JSON.stringify(input.bounds.twoDofTauR)}, CompGain=${JSON.stringify(input.bounds.compensatorGain)}, CompFreq=${JSON.stringify(input.bounds.compensatorFreq)}`,
     `历史 Top 配置：\n${topSummary}`,
-    input.currentConfig ? `当前参数配置：${JSON.stringify(input.currentConfig)}` : '',
+    safeCurrentConfig,
     resultSummary,
     collisionText,
   ]
@@ -247,54 +336,114 @@ export async function requestOdysseyAiAdvice(
     throw new InvalidAccountOperationError('无效的关卡标识');
   }
 
+  const now = Date.now();
+  pruneCompletedIdempotency(now);
+
+  const normalizedRequestId =
+    typeof input.requestId === 'string' && input.requestId.trim()
+      ? input.requestId.trim().slice(0, 128)
+      : null;
+  const requestKey = normalizedRequestId ? `${userId}:${input.levelId}:${normalizedRequestId}` : null;
+
+  if (requestKey) {
+    const cached = completedByRequestKey.get(requestKey);
+    if (cached && cached.expiresAt > now) {
+      return cached.response;
+    }
+    const existingRequestPromise = inFlightByRequestKey.get(requestKey);
+    if (existingRequestPromise) {
+      return existingRequestPromise;
+    }
+  }
+
+  const userLevelKey = `${userId}:${input.levelId}`;
+  if (inFlightByUserLevel.has(userLevelKey)) {
+    throw new AiAdviceConflictError();
+  }
+
   const tierConfig = getTierConfig(input.levelId, input.tier);
 
-  // 1. Atomically reserve credits inside account lock before invoking LLM
-  const remainingCredits = await reserveAiCredits(userId, ODYSSEY_AI_ADVICE_COST);
+  const execute = async (): Promise<ControlAiAdviceResponse> => {
+    // 1. Atomically reserve credits inside account lock before invoking LLM
+    const remainingCredits = await reserveAiCredits(userId, ODYSSEY_AI_ADVICE_COST);
+    let refunded = false;
 
+    try {
+      const [profile, topConfigs] = await Promise.all([
+        withOdysseyAccountLock(userId, (tx) => findOrCreateProfile(userId, tx)),
+        queryTopControlConfigs(userId, input.levelId),
+      ]);
+
+      const bounds = getEffectiveTuningBounds(
+        profile.unlockedStructures,
+        profile.hardwareLevels,
+        tierConfig.restriction,
+      );
+
+      const prompt = buildAdvisorPrompt({
+        levelId: input.levelId,
+        tier: input.tier,
+        contextType: input.contextType,
+        bounds,
+        unlockedStructures: profile.unlockedStructures,
+        hardwareLevels: profile.hardwareLevels,
+        topConfigs,
+        currentConfig: input.currentConfig,
+        metrics: input.metrics,
+        collisionSummary: input.collisionSummary,
+      });
+
+      const rawAdvice = await generateOdysseyAiAdvice(prompt);
+      const recommendedParams = clampRecommendedParams(rawAdvice.rawRecommendedParams, bounds);
+      if (!recommendedParams) {
+        throw new Error('AI 未返回有效的结构化推荐参数');
+      }
+
+      const boundedContent = truncateUtf8Bytes(
+        rawAdvice.content.slice(0, MAX_AI_HISTORY_CONTENT_LENGTH),
+        MAX_AI_HISTORY_BYTES,
+      );
+      const saved = await upsertAiHistory(userId, input.levelId, boundedContent);
+
+      const response: ControlAiAdviceResponse = {
+        content: saved.content,
+        updatedAt: saved.updatedAt,
+        credits: remainingCredits,
+        recommendedParams,
+      };
+      if (requestKey) {
+        completedByRequestKey.set(requestKey, {
+          expiresAt: Date.now() + AI_IDEMPOTENCY_TTL_MS,
+          response,
+        });
+      }
+      return response;
+    } catch (error) {
+      let refundedCredits = remainingCredits;
+      if (!refunded) {
+        refunded = true;
+        refundedCredits = await refundAiCredits(userId, ODYSSEY_AI_ADVICE_COST);
+      }
+      const message = error instanceof Error ? error.message : 'AI 建议生成失败';
+      throw new AiAdviceGenerationError(
+        `${message}（已自动退还 ${ODYSSEY_AI_ADVICE_COST} 积分）`,
+        true,
+        refundedCredits,
+      );
+    }
+  };
+
+  const promise = execute();
+  inFlightByUserLevel.set(userLevelKey, promise);
+  if (requestKey) {
+    inFlightByRequestKey.set(requestKey, promise);
+  }
   try {
-    const [profile, topConfigs] = await Promise.all([
-      withOdysseyAccountLock(userId, (tx) => findOrCreateProfile(userId, tx)),
-      queryTopControlConfigs(userId, input.levelId),
-    ]);
-
-    const bounds = getEffectiveTuningBounds(
-      profile.unlockedStructures,
-      profile.hardwareLevels,
-      tierConfig.restriction,
-    );
-
-    const prompt = buildAdvisorPrompt({
-      levelId: input.levelId,
-      tier: input.tier,
-      contextType: input.contextType,
-      bounds,
-      unlockedStructures: profile.unlockedStructures,
-      hardwareLevels: profile.hardwareLevels,
-      topConfigs,
-      currentConfig: input.currentConfig,
-      metrics: input.metrics,
-      collisionSummary: input.collisionSummary,
-    });
-
-    const rawAdvice = await generateOdysseyAiAdvice(prompt);
-    const recommendedParams = clampRecommendedParams(rawAdvice.rawRecommendedParams, bounds);
-    const boundedContent = rawAdvice.content.slice(0, MAX_AI_HISTORY_CONTENT_LENGTH);
-    const saved = await upsertAiHistory(userId, input.levelId, boundedContent);
-
-    return {
-      content: saved.content,
-      updatedAt: saved.updatedAt,
-      credits: remainingCredits,
-      recommendedParams,
-    };
-  } catch (error) {
-    const refundedCredits = await refundAiCredits(userId, ODYSSEY_AI_ADVICE_COST);
-    const message = error instanceof Error ? error.message : 'AI 建议生成失败';
-    throw new AiAdviceGenerationError(
-      `${message}（已自动退还 ${ODYSSEY_AI_ADVICE_COST} 积分）`,
-      true,
-      refundedCredits,
-    );
+    return await promise;
+  } finally {
+    inFlightByUserLevel.delete(userLevelKey);
+    if (requestKey) {
+      inFlightByRequestKey.delete(requestKey);
+    }
   }
 }

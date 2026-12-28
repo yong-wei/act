@@ -313,7 +313,7 @@ describe('control odyssey Rust runtime adapter', () => {
         mode: 'AUTO',
         state: { ...state },
         pid: { kp: 1.2, ki: 0, kd: 0 },
-        speedFeedback: { enabled: true, tau: 0, gain: 1.0 },
+        speedFeedback: { enabled: true, tau: 0.02, gain: 1.0 },
         actuator: { maxOutput: 10, maxRate: 1000 },
       }),
     );
@@ -327,7 +327,7 @@ describe('control odyssey Rust runtime adapter', () => {
         mode: 'AUTO',
         state: { ...state },
         pid: { kp: 1.2, ki: 0, kd: 0 },
-        speedFeedback: { enabled: true, tau: 0, gain: 2.5 },
+        speedFeedback: { enabled: true, tau: 0.02, gain: 2.5 },
         actuator: { maxOutput: 10, maxRate: 1000 },
       }),
     );
@@ -337,6 +337,21 @@ describe('control odyssey Rust runtime adapter', () => {
       vfbOne.sample.controllerTerms.vfb * 2.5,
       10,
     );
+    expect(() =>
+      computeControlOdysseyServerStep(
+        buildRustSimulationRequest({
+          dt: 1 / 60,
+          inputCommand: 0,
+          disturbance: 30,
+          plantModel,
+          mode: 'AUTO',
+          state: { ...state },
+          pid: { kp: 1.2, ki: 0, kd: 0 },
+          speedFeedback: { enabled: true, tau: 0, gain: 1.0 },
+          actuator: { maxOutput: 10, maxRate: 1000 },
+        }),
+      ),
+    ).toThrow(/speed feedback tau/i);
 
     const twoDofStep = computeControlOdysseyServerStep(
       buildRustSimulationRequest({

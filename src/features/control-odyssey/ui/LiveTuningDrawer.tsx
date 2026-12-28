@@ -16,7 +16,7 @@ export const LiveTuningDrawer: React.FC<LiveTuningDrawerProps> = ({
   onClose,
   isArenaAssigned = false,
 }) => {
-  if (!open) return null;
+  if (!open || isArenaAssigned) return null;
 
   return (
     <aside

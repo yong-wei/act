@@ -44,20 +44,25 @@ describe('control-odyssey domain single source of truth', () => {
     }
   });
 
-  it('mixes levelId into v2 sequence seeds and enforces |amplitude| >= 25', () => {
+  it('mixes levelId into v2 sequence seeds, enforces |amplitude| >= 25, and keeps cumulative depth strictly reachable', () => {
     const seenSeeds = new Set<number>();
     for (const level of CONTROL_ODYSSEY_LEVELS) {
-      const silver = buildRuntimeTierConfig(getTierConfig(level.id, 'silver'), level.id, 2);
-      const gold = buildRuntimeTierConfig(getTierConfig(level.id, 'gold'), level.id, 2);
-      expect(silver.seedVersion).toBe(2);
-      expect(gold.seedVersion).toBe(2);
-      expect(silver.reference.events).toHaveLength(4);
-      expect(gold.reference.events).toHaveLength(4);
-      seenSeeds.add(silver.reference.seed!);
-      seenSeeds.add(gold.reference.seed!);
+      for (const tier of ['silver', 'gold'] as const) {
+        const cfg = buildRuntimeTierConfig(getTierConfig(level.id, tier), level.id, 2);
+        expect(cfg.seedVersion).toBe(2);
+        expect(cfg.reference.events).toHaveLength(4);
+        seenSeeds.add(cfg.reference.seed!);
 
-      for (const ev of [...silver.reference.events, ...gold.reference.events]) {
-        expect(Math.abs(ev.amplitude)).toBeGreaterThanOrEqual(25);
+        let cumulativeY = cfg.reference.base ?? 200;
+        const margin = cfg.envelope.margin;
+        for (const ev of cfg.reference.events) {
+          expect(Math.abs(ev.amplitude)).toBeGreaterThanOrEqual(25);
+          cumulativeY += ev.amplitude;
+          expect(cumulativeY).toBeGreaterThanOrEqual(95);
+          expect(cumulativeY).toBeLessThanOrEqual(305);
+          expect(cumulativeY - margin).toBeGreaterThanOrEqual(35);
+          expect(cumulativeY + margin).toBeLessThanOrEqual(365);
+        }
       }
     }
     expect(seenSeeds.size).toBe(30);
@@ -192,9 +197,10 @@ describe('control-odyssey domain single source of truth', () => {
 
     expect(resolveTierUnlock('level-1', 'bronze', {})).toBe(true);
     expect(resolveTierUnlock('level-1', 'silver', {})).toBe(false);
-    expect(resolveTierUnlock('level-1', 'silver', { 'level-1': 'bronze' })).toBe(true);
-    expect(resolveTierUnlock('level-1', 'gold', { 'level-1': 'bronze' })).toBe(false);
-    expect(resolveTierUnlock('level-1', 'gold', { 'level-1': 'silver' })).toBe(true);
+    expect(resolveTierUnlock('level-1', 'silver', { 'level-1': 'bronze' })).toBe(false);
+    expect(resolveTierUnlock('level-1', 'silver', { 'level-1': 'silver' })).toBe(true);
+    expect(resolveTierUnlock('level-1', 'gold', { 'level-1': 'silver' })).toBe(false);
+    expect(resolveTierUnlock('level-1', 'gold', { 'level-1': 'gold' })).toBe(true);
 
     const score = calculateOdysseyScore(
       {
@@ -327,5 +333,138 @@ describe('control-odyssey domain single source of truth', () => {
     });
     expect(leadBatch.terminal).toBe('VICTORY');
     expect(leadBatch.metrics.settlingTime).toBeGreaterThan(0);
+  });
+
+  it('enforces Arena fixed-config/difficulty=1, Lead/Lag frequency inequalities, and VFB tau bounds [0.02, 1.5]', () => {
+    const baseCfg: OdysseyRunConfig = {
+      controlMode: 'AUTO',
+      controllerId: 'P',
+      pidParams: { kp: 1.6, ki: 0, kd: 0 },
+      extraParams: { speedFeedbackTau: 0, speedFeedbackGain: 0, feedforwardGain: 0, smithDelay: 0 },
+      enableSpeedFeedback: false,
+      enableFeedforward: false,
+      enableSmithPredictor: false,
+      difficultyScale: 1,
+    };
+
+    // Arena rejects non-standard difficultyScale=1.3
+    expect(() =>
+      validateOdysseyInputTrace(
+        {
+          version: 2,
+          totalSteps: 1160,
+          changes: [{ step: 0, command: 0, config: { ...baseCfg, difficultyScale: 1.3 } }],
+        },
+        'level-1',
+        'bronze',
+        {
+          unlockedStructures: ['P'],
+          hardwareLevels: ARENA_STANDARD_HARDWARE_LEVELS,
+          arenaAssigned: true,
+        },
+      ),
+    ).toThrow('运行输入记录无效');
+
+    // Arena rejects mid-flight Kp tuning
+    expect(() =>
+      validateOdysseyInputTrace(
+        {
+          version: 2,
+          totalSteps: 1160,
+          changes: [
+            { step: 0, command: 0, config: baseCfg },
+            { step: 300, command: 0, config: { ...baseCfg, pidParams: { kp: 2.0, ki: 0, kd: 0 } } },
+          ],
+        },
+        'level-1',
+        'bronze',
+        {
+          unlockedStructures: ['P'],
+          hardwareLevels: ARENA_STANDARD_HARDWARE_LEVELS,
+          arenaAssigned: true,
+        },
+      ),
+    ).toThrow('运行输入记录无效');
+
+    // Lead rejects zeroFreq >= poleFreq (impersonating Lag)
+    expect(() =>
+      validateOdysseyInputTrace(
+        {
+          version: 2,
+          totalSteps: 1160,
+          changes: [
+            {
+              step: 0,
+              command: 0,
+              config: {
+                ...baseCfg,
+                compensator: { kind: 'lead', gain: 1, zeroFreq: 8, poleFreq: 2 },
+              },
+            },
+          ],
+        },
+        'level-1',
+        'bronze',
+        {
+          unlockedStructures: ['P', 'LEAD'],
+          hardwareLevels: { actuator: 2, sensor: 2, avionics: 2 },
+        },
+      ),
+    ).toThrow('运行输入记录无效');
+
+    // Lag rejects zeroFreq <= poleFreq (impersonating Lead)
+    expect(() =>
+      validateOdysseyInputTrace(
+        {
+          version: 2,
+          totalSteps: 1160,
+          changes: [
+            {
+              step: 0,
+              command: 0,
+              config: {
+                ...baseCfg,
+                compensator: { kind: 'lag', gain: 1, zeroFreq: 2, poleFreq: 8 },
+              },
+            },
+          ],
+        },
+        'level-1',
+        'bronze',
+        {
+          unlockedStructures: ['P', 'LAG'],
+          hardwareLevels: { actuator: 2, sensor: 2, avionics: 2 },
+        },
+      ),
+    ).toThrow('运行输入记录无效');
+
+    // VFB rejects tau=0 (filter bypass) and tau=2.0 (above 1.5s)
+    for (const badTau of [0, 0.01, 1.6, 2.0]) {
+      expect(() =>
+        validateOdysseyInputTrace(
+          {
+            version: 2,
+            totalSteps: 1160,
+            changes: [
+              {
+                step: 0,
+                command: 0,
+                config: {
+                  ...baseCfg,
+                  enableSpeedFeedback: true,
+                  extraParams: { speedFeedbackTau: badTau, speedFeedbackGain: 1, feedforwardGain: 0, smithDelay: 0 },
+                },
+              },
+            ],
+          },
+          'level-1',
+          'bronze',
+          {
+            unlockedStructures: ['P', 'VFB'],
+            hardwareLevels: { actuator: 2, sensor: 2, avionics: 2 },
+          },
+        ),
+      ).toThrow('运行输入记录无效');
+    }
   });
 });

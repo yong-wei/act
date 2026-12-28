@@ -9,6 +9,7 @@ import {
   CONTROL_SHOP_CONFIG,
   getEffectiveTuningBounds,
   getHardwareSpecs,
+  getLevelConfigById,
   getTierConfig,
 } from '@/features/control-odyssey/domain/public-api';
 import type {
@@ -167,6 +168,7 @@ export const TuningPanel: React.FC<TuningPanelProps> = ({
     })),
   );
 
+  const levelConfig = getLevelConfigById(currentLevelId);
   const tierConfig = getTierConfig(currentLevelId, currentTier);
   const arenaActive = isArenaAssigned || storeArenaAssigned;
   const effectiveStructures = arenaActive ? ALL_ODYSSEY_STRUCTURES : unlockedStructures;
@@ -368,6 +370,7 @@ export const TuningPanel: React.FC<TuningPanelProps> = ({
             enableSmithPredictor={enableSmithPredictor}
             enableTwoDof={twoDof.enabled}
             hasDisturbance={tierConfig.disturbance.type !== 'none'}
+            hasDelay={Boolean(levelConfig.model.delay && levelConfig.model.delay > 0)}
           />
         </div>
       )}

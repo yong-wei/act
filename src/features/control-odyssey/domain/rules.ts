@@ -346,7 +346,7 @@ export function getEffectiveTuningBounds(
     ki: hasI ? [0, 5] : [0, 0],
     kd: hasD ? [0, 5] : [0, 0],
     derivativeTau: specs.adjustableDerivativeTau ? [0.01, 0.5] : [0.05, 0.05],
-    speedFeedbackTau: isAllowed('VFB') ? [0, 2.0] : [0, 0],
+    speedFeedbackTau: isAllowed('VFB') ? [0.02, 1.5] : [0, 0],
     speedFeedbackGain: isAllowed('VFB') ? [0, 4.0] : [0, 0],
     feedforwardGain: isAllowed('FF') ? [0, 2.0] : [0, 0],
     smithDelay: isAllowed('SMITH') ? [0, 2.0] : [0, 0],
@@ -386,17 +386,124 @@ export function resolveLevelUnlock(
   return (bestScores[previousLevelId]?.overall ?? 0) > 0;
 }
 
+export function isValidCompensatorFrequencies(comp: {
+  kind: CompensatorKind;
+  zeroFreq: number;
+  poleFreq: number;
+  zeroFreq2?: number;
+  poleFreq2?: number;
+}): boolean {
+  if (comp.kind === 'none') return true;
+  if (!Number.isFinite(comp.zeroFreq) || !Number.isFinite(comp.poleFreq)) return false;
+  if (comp.kind === 'lead') {
+    return comp.zeroFreq < comp.poleFreq;
+  }
+  if (comp.kind === 'lag') {
+    return comp.zeroFreq > comp.poleFreq;
+  }
+  if (comp.kind === 'lead_lag') {
+    if (
+      typeof comp.zeroFreq2 !== 'number'
+      || typeof comp.poleFreq2 !== 'number'
+      || !Number.isFinite(comp.zeroFreq2)
+      || !Number.isFinite(comp.poleFreq2)
+    ) {
+      return false;
+    }
+    return comp.zeroFreq < comp.poleFreq && comp.zeroFreq2 > comp.poleFreq2;
+  }
+  return false;
+}
+
+export function normalizeCompensatorFrequencies<
+  T extends {
+    kind: CompensatorKind;
+    gain: number;
+    zeroFreq: number;
+    poleFreq: number;
+    zeroFreq2?: number;
+    poleFreq2?: number;
+  },
+>(comp: T, freqRange: readonly [number, number] = [0.05, 50.0]): T {
+  const [minF, maxF] = freqRange;
+  const eps = 0.05;
+  const clampF = (v: number) => Math.min(maxF, Math.max(minF, Number(v.toFixed(4))));
+
+  if (comp.kind === 'none') {
+    return { ...comp };
+  }
+
+  let zeroFreq = clampF(Number.isFinite(comp.zeroFreq) ? comp.zeroFreq : 1);
+  let poleFreq = clampF(Number.isFinite(comp.poleFreq) ? comp.poleFreq : 2);
+
+  if (comp.kind === 'lead') {
+    if (zeroFreq >= poleFreq) {
+      if (zeroFreq + eps <= maxF) {
+        poleFreq = clampF(Math.max(zeroFreq + eps, zeroFreq * 2));
+      } else {
+        poleFreq = maxF;
+        zeroFreq = clampF(maxF - eps);
+      }
+    }
+    return { ...comp, zeroFreq, poleFreq };
+  }
+
+  if (comp.kind === 'lag') {
+    if (zeroFreq <= poleFreq) {
+      if (poleFreq + eps <= maxF) {
+        zeroFreq = clampF(Math.max(poleFreq + eps, poleFreq * 2));
+      } else {
+        zeroFreq = maxF;
+        poleFreq = clampF(maxF - eps);
+      }
+    }
+    return { ...comp, zeroFreq, poleFreq };
+  }
+
+  // lead_lag: stage 1 = lead (zeroFreq < poleFreq), stage 2 = lag (zeroFreq2 > poleFreq2)
+  if (zeroFreq >= poleFreq) {
+    if (zeroFreq + eps <= maxF) {
+      poleFreq = clampF(Math.max(zeroFreq + eps, zeroFreq * 2));
+    } else {
+      poleFreq = maxF;
+      zeroFreq = clampF(maxF - eps);
+    }
+  }
+  let zeroFreq2 = clampF(
+    typeof comp.zeroFreq2 === 'number' && Number.isFinite(comp.zeroFreq2) ? comp.zeroFreq2 : 1,
+  );
+  let poleFreq2 = clampF(
+    typeof comp.poleFreq2 === 'number' && Number.isFinite(comp.poleFreq2) ? comp.poleFreq2 : 0.3,
+  );
+  if (zeroFreq2 <= poleFreq2) {
+    if (poleFreq2 + eps <= maxF) {
+      zeroFreq2 = clampF(Math.max(poleFreq2 + eps, poleFreq2 * 2));
+    } else {
+      zeroFreq2 = maxF;
+      poleFreq2 = clampF(maxF - eps);
+    }
+  }
+
+  return {
+    ...comp,
+    zeroFreq,
+    poleFreq,
+    zeroFreq2,
+    poleFreq2,
+  };
+}
+
 export function resolveTierUnlock(
   levelId: string,
   tier: LevelTier,
   tierProgress: Record<string, LevelTier | undefined>,
 ): boolean {
   if (tier === 'bronze') return true;
-  const cleared = tierProgress[levelId];
+  const highestUnlocked = tierProgress[levelId];
   if (tier === 'silver') {
-    return cleared === 'bronze' || cleared === 'silver' || cleared === 'gold';
+    return highestUnlocked === 'silver' || highestUnlocked === 'gold';
   }
-  return cleared === 'silver' || cleared === 'gold';
+  return highestUnlocked === 'gold';
 }
 
 export function computeLegacyRefundBreakdown(

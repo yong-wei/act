@@ -34,6 +34,8 @@ export {
   getHardwareSpecs,
   getHardwareUpgradePrice,
   getLegacyParameterCap,
+  isValidCompensatorFrequencies,
+  normalizeCompensatorFrequencies,
   normalizeHardwareLevels,
   resolveLevelUnlock,
   resolveTierUnlock,
