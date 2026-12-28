@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import {
   ArrowUpRight,
@@ -47,7 +47,7 @@ import {
 } from '@/lib/platform-role-navigation'
 
 function homePreviewModelPath(logicalId: SimulationModelId): string {
-  return `pure-code://${resolvePureCodeShipId(logicalId)}@v2.3.0`
+  return `pure-code://${resolvePureCodeShipId(logicalId)}@v2.4.2`
 }
 
 function homePosterPath(logicalId: SimulationModelId): string {
@@ -187,6 +187,8 @@ export default function HomePage() {
   const { data: session } = useSession()
   const { mounted, theme, toggleTheme } = useTheme()
   const [currentSlide, setCurrentSlide] = useState(0)
+  const previewHost = useRef<HTMLDivElement>(null)
+  const [preview, setPreview] = useState({ entered: false, active: false })
   const [isDragging, setIsDragging] = useState(false)
   const [showCourseDesignDialog, setShowCourseDesignDialog] = useState(false)
   const [showMobileNavigation, setShowMobileNavigation] = useState(false)
@@ -234,17 +236,38 @@ export default function HomePage() {
   const shouldUseDynamicHomeModel = homeModelRenderMode === 'dynamic'
 
   useEffect(() => {
-    if (isDragging) {
-      return
+    const host = previewHost.current
+    if (!host) return
+    let inView = typeof IntersectionObserver === 'undefined'
+    const sync = () => {
+      const active = inView && document.visibilityState === 'visible'
+      setPreview((prev) => prev.active === active ? prev : { entered: prev.entered || active, active })
     }
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % totalSlides)
-    }, 6000)
-    return () => clearInterval(timer)
-  }, [isDragging, totalSlides])
+    const observer = inView ? null : new IntersectionObserver(([entry]) => {
+      inView = Boolean(entry?.isIntersecting)
+      sync()
+    })
+    observer?.observe(host)
+    document.addEventListener('visibilitychange', sync)
+    sync()
+    return () => {
+      observer?.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
 
   useEffect(() => {
-    if (!shouldUseDynamicHomeModel) {
+    if (isDragging || !preview.active) {
+      return
+    }
+    const timer = setTimeout(() => {
+      setCurrentSlide((currentSlide + 1) % totalSlides)
+    }, 6000)
+    return () => clearTimeout(timer)
+  }, [isDragging, totalSlides, preview.active, currentSlide])
+
+  useEffect(() => {
+    if (!shouldUseDynamicHomeModel || !preview.active) {
       return
     }
     const current = shipScenarios[currentSlide]
@@ -254,7 +277,7 @@ export default function HomePage() {
         .then(({ preloadShipModel }) => preloadShipModel(current.logicalId, 'high'))
         .catch(() => undefined)
     }
-  }, [currentSlide, shouldUseDynamicHomeModel])
+  }, [currentSlide, shouldUseDynamicHomeModel, preview.active])
 
   const nextSlide = () => {
     setIsDragging(false)
@@ -419,13 +442,14 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div ref={previewHost} data-home-ship-preview={preview.active ? 'active' : 'paused'} className="space-y-4">
               <div className="flex items-center justify-between text-xs text-subtle">
                 <span>{shouldUseDynamicHomeModel ? '可拖拽旋转模型' : '静态模型预览'}</span>
                 <span>{shouldUseDynamicHomeModel ? '虚拟视角：战术俯视' : '当前策略：静态模式'}</span>
               </div>
-              {shouldUseDynamicHomeModel ? (
+              {shouldUseDynamicHomeModel && preview.entered ? (
                 <ShipModelPreview
+                  active={preview.active}
                   logicalId={currentScenario.logicalId}
                   modelPath={currentScenario.modelPath}
                   onInteractionStart={() => setIsDragging(true)}

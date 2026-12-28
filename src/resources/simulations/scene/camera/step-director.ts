@@ -192,60 +192,60 @@ export function evaluateDirectorTimeline(args: {
   return { frame: startFrame, visual: IDLE_DIRECTOR_VISUAL_STATE, completed: true };
 }
 
-/** 爱达·魔都号（323m 巨轮泰坦尼克式低空仰拍滑掠长镜头） */
+/** 爱达·魔都号沿左舷上升，显露阳台层次、救生艇与艉部甲板。 */
 const CRUISE_HERO_INTRO_SHOTS: readonly DirectorKeyframe[] = [
   {
     durationSec: 0.2,
-    fovDeg: 68,
-    camera: { alongM: 215, acrossM: -48, heightM: 4.5 },
-    target: { alongM: 88, acrossM: 0, heightM: 28 },
+    fovDeg: 39,
+    camera: { alongM: 249, acrossM: -190, heightM: 25 },
+    target: { alongM: 25, acrossM: 0, heightM: 34 },
     waterCutaway: false,
   },
   {
     durationSec: 2.3,
     holdSec: 0.35,
-    fovDeg: 62,
-    camera: { alongM: 105, acrossM: -64, heightM: 46 },
-    target: { alongM: 12, acrossM: 0, heightM: 26 },
+    fovDeg: 41,
+    camera: { alongM: 79, acrossM: -277, heightM: 82 },
+    target: { alongM: 9, acrossM: 0, heightM: 32 },
     waterCutaway: false,
   },
   {
     durationSec: 2.7,
     holdSec: 0.45,
-    fovDeg: 54,
-    camera: { alongM: -115, acrossM: 122, heightM: 56 },
-    target: { alongM: -32, acrossM: 0, heightM: 22 },
+    fovDeg: 43,
+    camera: { alongM: -212, acrossM: -217, heightM: 109 },
+    target: { alongM: -17, acrossM: 0, heightM: 30 },
     waterCutaway: false,
   },
 ];
 
-/** 海洋石油 981（环太平洋式深海重型钻井平台立柱垂直爬升 + 水下 8 推透视全景） */
+/** 海洋石油 981 从立柱仰角升至井架全景，结束时揭示水下推进器。 */
 const DRILLING_HERO_INTRO_SHOTS: readonly DirectorKeyframe[] = [
   {
     durationSec: 0.2,
-    fovDeg: 70,
-    camera: { alongM: 92, acrossM: 76, heightM: 3.2 },
-    target: { alongM: 0, acrossM: 0, heightM: 24 },
+    fovDeg: 46,
+    camera: { alongM: 156, acrossM: 156, heightM: 19 },
+    target: { alongM: 0, acrossM: 0, heightM: 51 },
     waterCutaway: true,
-    waterCutawayRadiusM: 145,
+    waterCutawayRadiusM: 86,
   },
   {
     durationSec: 2.3,
     holdSec: 0.35,
-    fovDeg: 62,
-    camera: { alongM: 48, acrossM: 52, heightM: 68 },
-    target: { alongM: 0, acrossM: 0, heightM: 18 },
+    fovDeg: 44,
+    camera: { alongM: 87, acrossM: 196, heightM: 93 },
+    target: { alongM: 0, acrossM: 0, heightM: 49 },
     waterCutaway: true,
-    waterCutawayRadiusM: 145,
+    waterCutawayRadiusM: 86,
   },
   {
     durationSec: 2.6,
     holdSec: 0.5,
-    fovDeg: 56,
-    camera: { alongM: -112, acrossM: 128, heightM: 108 },
-    target: { alongM: 0, acrossM: 0, heightM: -8 },
+    fovDeg: 49,
+    camera: { alongM: -119, acrossM: 149, heightM: 165 },
+    target: { alongM: 0, acrossM: 0, heightM: 33 },
     waterCutaway: true,
-    waterCutawayRadiusM: 145,
+    waterCutawayRadiusM: 86,
     focusHighlightKey: 'thrusters',
   },
 ];
@@ -469,148 +469,143 @@ function buildDrillingStepScript(seq: number): StepDirectorScript {
   };
 }
 
-/** 055 型驱逐舰（180m 锐利剪浪舰艏贴水掠过 + 一体化桅杆与武备甲板巡礼） */
+/** 055 从舷号与舰艏方向升至前甲板、桅杆和机库的全景。 */
 const DESTROYER_HERO_INTRO_SHOTS: readonly DirectorKeyframe[] = [
   {
     durationSec: 0.2,
-    fovDeg: 66,
-    camera: { alongM: 122, acrossM: -38, heightM: 5.5 },
-    target: { alongM: 32, acrossM: 0, heightM: 14 },
+    fovDeg: 37,
+    camera: { alongM: 140, acrossM: -108, heightM: 13 },
+    target: { alongM: 14, acrossM: 0, heightM: 16 },
     waterCutaway: false,
   },
   {
     durationSec: 2.2,
     holdSec: 0.35,
-    fovDeg: 58,
-    camera: { alongM: 48, acrossM: -52, heightM: 34 },
-    target: { alongM: 10, acrossM: 0, heightM: 14 },
+    fovDeg: 39,
+    camera: { alongM: 52, acrossM: -156, heightM: 42 },
+    target: { alongM: 6, acrossM: 0, heightM: 15 },
     waterCutaway: false,
     focusHighlightKey: 'weapon-gun',
   },
   {
     durationSec: 2.5,
     holdSec: 0.4,
-    fovDeg: 54,
-    camera: { alongM: -115, acrossM: 76, heightM: 42 },
-    target: { alongM: -18, acrossM: 0, heightM: 10 },
+    fovDeg: 41,
+    camera: { alongM: -121, acrossM: -124, heightM: 61 },
+    target: { alongM: -12, acrossM: 0, heightM: 14 },
     waterCutaway: false,
   },
 ];
 
-/** 长恒系列 LNG 运输船（299m 四座薄膜型液舱纵深低空掠过 + 艉部双桨透视收尾） */
+/** 长恒型沿右舷展示货舱、管架与艉楼。 */
 const LNG_HERO_INTRO_SHOTS: readonly DirectorKeyframe[] = [
   {
     durationSec: 0.2,
-    fovDeg: 64,
-    camera: { alongM: 188, acrossM: 58, heightM: 8 },
-    target: { alongM: 40, acrossM: 0, heightM: 18 },
+    fovDeg: 38,
+    camera: { alongM: 212, acrossM: 188, heightM: 17 },
+    target: { alongM: 19, acrossM: 0, heightM: 19 },
     waterCutaway: false,
   },
   {
     durationSec: 2.3,
     holdSec: 0.35,
-    fovDeg: 58,
-    camera: { alongM: 60, acrossM: 92, heightM: 54 },
-    target: { alongM: 10, acrossM: 0, heightM: 20 },
+    fovDeg: 40,
+    camera: { alongM: 80, acrossM: 247, heightM: 68 },
+    target: { alongM: 8, acrossM: 0, heightM: 19 },
     waterCutaway: false,
-    hullXRay: true,
     focusHighlightKey: 'lng-tanks',
   },
   {
     durationSec: 2.6,
     holdSec: 0.45,
-    fovDeg: 54,
-    camera: { alongM: -195, acrossM: -95, heightM: 62 },
-    target: { alongM: -20, acrossM: 0, heightM: 16 },
+    fovDeg: 43,
+    camera: { alongM: -180, acrossM: 208, heightM: 76 },
+    target: { alongM: -12, acrossM: 0, heightM: 18 },
     waterCutaway: false,
   },
 ];
 
-/** MSC Tessa 超大型集装箱船（400m 巨型积木堆箱群拉升 + 前置驾驶台威压构图） */
+/** 泰莎轮从船艏舷侧起镜，逐渐升高展示桥楼和甲板装载。 */
 const CONTAINER_HERO_INTRO_SHOTS: readonly DirectorKeyframe[] = [
   {
     durationSec: 0.2,
-    fovDeg: 65,
-    camera: { alongM: 248, acrossM: -74, heightM: 12 },
-    target: { alongM: 75, acrossM: 0, heightM: 32 },
+    fovDeg: 37,
+    camera: { alongM: 302, acrossM: -251, heightM: 35 },
+    target: { alongM: 36, acrossM: 0, heightM: 30 },
     waterCutaway: false,
   },
   {
     durationSec: 2.4,
     holdSec: 0.35,
-    fovDeg: 58,
-    camera: { alongM: 85, acrossM: -135, heightM: 68 },
-    target: { alongM: 0, acrossM: 0, heightM: 24 },
+    fovDeg: 41,
+    camera: { alongM: 87, acrossM: -349, heightM: 87 },
+    target: { alongM: 13, acrossM: 0, heightM: 27 },
     waterCutaway: false,
     focusHighlightKey: 'cargo-stacks',
   },
   {
     durationSec: 2.7,
     holdSec: 0.45,
-    fovDeg: 54,
-    camera: { alongM: -258, acrossM: 135, heightM: 84 },
-    target: { alongM: -25, acrossM: 0, heightM: 22 },
+    fovDeg: 42,
+    camera: { alongM: -251, acrossM: -304, heightM: 141 },
+    target: { alongM: -20, acrossM: 0, heightM: 24 },
     waterCutaway: false,
   },
 ];
 
-/** 雪龙 2 号极地破冰船（双向破冰船艏特写起镜 -> 飞行甲板直升机 -> 水下双吊舱透视） */
+/** 雪龙 2 号沿右舷展示冰带与飞行甲板。 */
 const ICEBREAKER_HERO_INTRO_SHOTS: readonly DirectorKeyframe[] = [
   {
     durationSec: 0.2,
-    fovDeg: 67,
-    camera: { alongM: 94, acrossM: 36, heightM: 5.0 },
-    target: { alongM: 28, acrossM: 0, heightM: 12 },
-    waterCutaway: true,
-    waterCutawayRadiusM: 70,
+    fovDeg: 42,
+    camera: { alongM: 102, acrossM: 86, heightM: 12 },
+    target: { alongM: 9, acrossM: 0, heightM: 17 },
+    waterCutaway: false,
   },
   {
     durationSec: 2.2,
     holdSec: 0.35,
-    fovDeg: 60,
-    camera: { alongM: 18, acrossM: 56, heightM: 34 },
-    target: { alongM: -10, acrossM: 0, heightM: 14 },
-    waterCutaway: true,
-    waterCutawayRadiusM: 70,
+    fovDeg: 43,
+    camera: { alongM: 20, acrossM: 113, heightM: 32 },
+    target: { alongM: -2, acrossM: 0, heightM: 16 },
+    waterCutaway: false,
     focusHighlightKey: 'helicopter',
   },
   {
     durationSec: 2.5,
     holdSec: 0.4,
-    fovDeg: 55,
-    camera: { alongM: -92, acrossM: -52, heightM: 36 },
-    target: { alongM: -22, acrossM: 0, heightM: 8 },
+    fovDeg: 44,
+    camera: { alongM: -83, acrossM: 89, heightM: 49 },
+    target: { alongM: -9, acrossM: 0, heightM: 16 },
     waterCutaway: false,
   },
 ];
 
-/** 天鲸号绞吸挖泥船（船艏长臂绞刀桥架俯冲 + 左右锚缆绞车与艉部双钢桩工业长镜头） */
+/** 天鲸号从绞刀桥架移至甲板绞车和艉部定位桩。 */
 const DREDGER_HERO_INTRO_SHOTS: readonly DirectorKeyframe[] = [
   {
     durationSec: 0.2,
-    fovDeg: 64,
-    camera: { alongM: 102, acrossM: -34, heightM: 9 },
-    target: { alongM: 58, acrossM: 0, heightM: 9 },
-    waterCutaway: true,
-    waterCutawayRadiusM: 75,
+    fovDeg: 40,
+    camera: { alongM: 117, acrossM: -96, heightM: 16 },
+    target: { alongM: 19, acrossM: 0, heightM: 13 },
+    waterCutaway: false,
     focusHighlightKey: 'cutter',
   },
   {
     durationSec: 2.2,
     holdSec: 0.35,
-    fovDeg: 58,
-    camera: { alongM: 36, acrossM: -48, heightM: 28 },
-    target: { alongM: 12, acrossM: 0, heightM: 10 },
-    waterCutaway: true,
-    waterCutawayRadiusM: 75,
+    fovDeg: 42,
+    camera: { alongM: 37, acrossM: -132, heightM: 36 },
+    target: { alongM: 11, acrossM: 0, heightM: 12 },
+    waterCutaway: false,
     focusHighlightKey: 'winches',
   },
   {
     durationSec: 2.5,
     holdSec: 0.4,
-    fovDeg: 54,
-    camera: { alongM: -88, acrossM: 54, heightM: 38 },
-    target: { alongM: -20, acrossM: 0, heightM: 10 },
+    fovDeg: 44,
+    camera: { alongM: -90, acrossM: -104, heightM: 47 },
+    target: { alongM: 4, acrossM: 0, heightM: 11 },
     waterCutaway: false,
     focusHighlightKey: 'spuds',
   },

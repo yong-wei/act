@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 
 import { getSurfacePalette, getToneColors, KatexFormula, LiveDiagramCanvas } from './math-canvas';
@@ -28,15 +28,15 @@ export function ArchitectureFlowDiagram({
   }, [beatIndex, isPrint, scenarioId, spec.scenarios]);
 
   const hasHighlight = Boolean(selectedNodeId || activeScenario);
-  const isNodeActive = (id: string) => {
+  const isNodeActive = useCallback((id: string) => {
     if (selectedNodeId) return id === selectedNodeId;
     if (activeScenario) return activeScenario.activeNodeIds.includes(id);
     return true;
-  };
-  const isEdgeActive = (id: string) => {
+  }, [activeScenario, selectedNodeId]);
+  const isEdgeActive = useCallback((id: string) => {
     if (activeScenario) return activeScenario.activeEdgeIds.includes(id);
     return !selectedNodeId;
-  };
+  }, [activeScenario, selectedNodeId]);
 
   const anchors: DiagramMathAnchor[] = useMemo(() => {
     const list: DiagramMathAnchor[] = [];
@@ -92,7 +92,7 @@ export function ArchitectureFlowDiagram({
       });
     }
     return list;
-  }, [activeScenario, hasHighlight, selectedNodeId, spec.edges, spec.lanes, spec.nodes]);
+  }, [hasHighlight, isNodeActive, isEdgeActive, spec.edges, spec.lanes, spec.nodes]);
 
   const activeNode = spec.nodes.find((n) => n.id === selectedNodeId);
   const detailText = activeNode?.detail ?? activeScenario?.description;

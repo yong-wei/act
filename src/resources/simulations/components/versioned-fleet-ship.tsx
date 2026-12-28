@@ -13,7 +13,7 @@ import type { SimulationModelId } from '@/lib/browser-delivery/types';
 import { FLEET_ACTIVE_PACKAGES } from '../model-packages/fleet-packages';
 import {
   getPureCodeShipManifest,
-  resolvePureCodeShipId,
+  pureCodeShipUrl,
   type PureCodeShipAssembly,
 } from '../pure-code-ships/loader';
 import { PureCodeShipScene } from './pure-code-ship-scene';
@@ -66,11 +66,10 @@ export function VersionedFleetShip({
 }) {
   const { tier } = useSceneQuality();
   const groupRef = useRef<THREE.Group>(null);
-  const pureShipId = resolvePureCodeShipId(logicalId);
   const manifest = getPureCodeShipManifest(logicalId);
   const scale = sceneLengthMeters / (manifest.metadata.loaM || sceneLengthMeters);
   const designSpeedMps = FLEET_ACTIVE_PACKAGES[logicalId]?.telemetryScale?.designSpeedMps ?? 15;
-  const modelUrl = `pure-code://${pureShipId}@v2.3.0`;
+  const modelUrl = pureCodeShipUrl(logicalId);
 
   const handleAssemblyReady = useCallback(
     (assembly: PureCodeShipAssembly | null) => {

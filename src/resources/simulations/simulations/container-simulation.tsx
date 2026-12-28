@@ -1,5 +1,5 @@
 'use client';
-import { MarineGrid as Grid } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
 
 /**
@@ -27,6 +27,7 @@ import {
   simToneForMagnitude,
 } from '../components/simulation-panels';
 import { MarineCanvas } from '../scene/marine-canvas';
+import { vesselWaterlineY } from '../scene/water/water-datum';
 import { MarineWater } from '../scene/water/marine-water';
 import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
 import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
@@ -154,7 +155,7 @@ function ContainerShipModel(props: {
       simRef={props.simRef}
       poseRef={props.poseRef}
       position={props.position}
-      waterY={props.heaveM}
+      waterY={vesselWaterlineY(props.heaveM)}
       headingRad={props.heading}
       extraEuler={{ x: props.pitchAngle, z: props.rollAngle }}
       sceneLengthMeters={CONTAINER_MSC_PARAMS.LENGTH}
@@ -690,13 +691,13 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
   const livePoseRef = useRef<FleetShipLivePose>({
     position: {x: 0, z: 0},
     headingRad: 0,
-    waterY: 0,
+    waterY: vesselWaterlineY(),
     pitchRad: 0,
     rollRad: 0,
   });
   const liveSpeedRef = useRef(8);
   const [cameraMode, setCameraMode] = useState('chase');
-  const [showGrid, setShowGrid] = useState(true);
+  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [speedScale, setSpeedScale] = useState(8);
   const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
     running: Boolean(session.course?.running),
@@ -712,6 +713,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
   const sceneTheme = useSimulationSceneTheme();
 
   const handleHeroIntroComplete = useCallback(() => {
+    finishGridIntro();
     if (typeof window === 'undefined') return;
     if (new URLSearchParams(window.location.search).get('embed') === '1') return;
     let stored: string | null = null;
@@ -723,7 +725,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
     if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
       setOnboardingOpen(true);
     }
-  }, []);
+  }, [finishGridIntro]);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
   const [simState, setSimState] = useState<ContainerSimulationState>({isRunning: false, isPaused: false, isCompleted: false,
     time: 0, position: {x: 0, z: 0}, heading: 0, yawRate: 0, rudder: 0, speed: 8, loadRatio: .6,
@@ -735,7 +737,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
     livePoseRef.current = {
       position: {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]},
       headingRad: toRadians(frame.attitudeDeg.heading),
-      waterY: -frame.truth.position_ned[2],
+      waterY: vesselWaterlineY(-frame.truth.position_ned[2]),
       pitchRad: frame.attitudeDeg.pitch * Math.PI / 180,
       rollRad: frame.attitudeDeg.roll * Math.PI / 180,
     };
@@ -812,7 +814,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
       livePoseRef.current = {
         position: {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]},
         headingRad: toRadians(frame.attitudeDeg.heading),
-        waterY: -frame.truth.position_ned[2],
+        waterY: vesselWaterlineY(-frame.truth.position_ned[2]),
         pitchRad: frame.attitudeDeg.pitch * Math.PI / 180,
         rollRad: frame.attitudeDeg.roll * Math.PI / 180,
       };
@@ -951,7 +953,7 @@ export default function ContainerSimulation({ ticket = '' }: { ticket?: string }
         onViewReset={() => setViewResetCount((previous) => previous + 1)}
         views={CAMERA_SHOT_VIEWS}
         gridEnabled={showGrid}
-        onToggleGrid={() => setShowGrid((previous) => !previous)}
+        onToggleGrid={toggleGrid}
         speedScale={speedScale}
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}

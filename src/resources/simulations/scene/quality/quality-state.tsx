@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { RenderTarget, type WebGPURenderer } from 'three/webgpu';
 
 import { buildMarinePerformanceReport } from './performance-evidence';
+import { marineRendererIdentity } from '../marine-renderer';
 import { shipHeadingChannel } from './visual-acceptance';
 import {
   marineGpuTimerPassActive,
@@ -180,7 +181,12 @@ export function SceneQualityDriver({ onTierChange }: { readonly onTierChange?: (
     gl.shadowMap.needsUpdate = true;
   }, [setDpr, gl, params.dprCap, params.shadowsEnabled]);
 
-  useFrame(() => {
+  useFrame(({ frameloop }) => {
+    // 按需渲染有意留出空帧，不能把等待下一次唤醒的间隔算成设备超载。
+    if (frameloop !== 'always') {
+      lastRef.current = 0;
+      return;
+    }
     const now = performance.now();
     const frameMs = lastRef.current === 0 ? 0 : now - lastRef.current;
     lastRef.current = now;
@@ -388,11 +394,15 @@ export function MarinePerformanceEvidenceProbe({
     // 复审修复（#2120）：绑定本 Canvas 的 R3F renderer（多 canvas 页面里
     // 猜画布可能取到图表画布）。
     const canvas = renderer.domElement;
-    const gl = renderer.getContext() as WebGLRenderingContext | null;
+    // WebGPU 返回 GPUCanvasContext，其尺寸来自 canvas，也没有 WebGL 扩展接口。
+    const context = renderer.getContext();
+    const gl = context && typeof context.getExtension === 'function' ? context : null;
     // GPU 渲染器身份（二轮复审）：WEBGL_debug_renderer_info 可用时读实际字符串，
     // 不可得才回退 null——硬件分级报告可按 GPU 归因。
-    let gpuRenderer: string | null = null;
-    if (gl && typeof gl.getExtension === 'function') {
+    let gpuRenderer = !gl && 'isWebGPURenderer' in renderer
+      ? marineRendererIdentity(renderer as unknown as WebGPURenderer).hardware
+      : null;
+    if (gl) {
       const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
       if (debugInfo) {
         const raw = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
@@ -425,14 +435,14 @@ export function MarinePerformanceEvidenceProbe({
         const input = contextInputRef.current?.();
         return buildMarinePerformanceReport({
           context: {
-            drawingBufferWidth: gl?.drawingBufferWidth ?? 0,
-            drawingBufferHeight: gl?.drawingBufferHeight ?? 0,
+            drawingBufferWidth: gl?.drawingBufferWidth ?? canvas.width,
+            drawingBufferHeight: gl?.drawingBufferHeight ?? canvas.height,
             cssWidth: canvas?.clientWidth ?? 0,
             cssHeight: canvas?.clientHeight ?? 0,
             // 渲染器实际 DPR（五轮复审）：drawingBuffer/CSS 推导——质量档 cap 后的
             // 真实像素负载（设备 DPR 3 + low 档 cap 1 → 报 1，不误标 3）。
-            devicePixelRatio: canvas && canvas.clientWidth > 0 && gl
-              ? Number(((gl.drawingBufferWidth ?? 0) / canvas.clientWidth).toFixed(3))
+            devicePixelRatio: canvas.clientWidth > 0
+              ? Number(((gl?.drawingBufferWidth ?? canvas.width) / canvas.clientWidth).toFixed(3))
               : window.devicePixelRatio,
             gpuRenderer,
             browser: navigator.userAgent,

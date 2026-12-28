@@ -134,6 +134,11 @@ export function createFocusHighlightSession(
     };
   }
 
+  // 大面积箱体和罐体的发光直接叠加在线性色彩上。保留脉冲节奏与小型执行器的对比，
+  // 同时给有色涂层、舱口和箱号留出亮度空间。
+  const focusScale = focusHighlightKey === 'cargo-stacks' ? 0.065
+    : focusHighlightKey === 'lng-tanks' ? 0.115
+    : ['helicopter', 'derrick', 'ladder', 'weapon-gun'].includes(focusHighlightKey) ? 0.27 : 1;
   const nonTargetMatUsers = new Map<THREE.Material, number>();
   const matchedMeshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
@@ -230,7 +235,7 @@ export function createFocusHighlightSession(
     applyPulse(elapsedSec: number, faultThrusterIds?: readonly number[]) {
       if (entries.length === 0) return;
       const faultThrusters = faultThrusterIds && faultThrusterIds.length > 0 ? new Set(faultThrusterIds) : null;
-      const pulse = 0.72 + 0.58 * (0.5 + 0.5 * Math.sin(elapsedSec * 5.2));
+      const pulse = focusScale * (0.72 + 0.58 * (0.5 + 0.5 * Math.sin(elapsedSec * 5.2)));
       for (const entry of entries) {
         if (entry.yielded) continue;
         if (entry.mesh.material !== entry.assignedMaterial) {

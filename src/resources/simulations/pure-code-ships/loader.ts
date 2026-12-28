@@ -7,17 +7,17 @@ import type {
   PureShipPropulsionAnchor,
   PureShipQualityTier,
   PureShipTelemetryPatch,
-} from './v2.3.0/runtime/index';
+} from './v2.4.2/runtime/index';
 import { optimizeMscTessaCargoShell } from './container-cargo-shell';
 import { batchStaticPureCodeShipMeshes } from './static-mesh-batcher';
 
-import adoraManifest from './v2.3.0/manifests/adora-magic-city.json';
-import hysy981Manifest from './v2.3.0/manifests/hysy981-blender.json';
-import lngManifest from './v2.3.0/manifests/lng-changheng.json';
-import mscTessaManifest from './v2.3.0/manifests/msc-tessa.json';
-import tianjingManifest from './v2.3.0/manifests/tianjing.json';
-import type055Manifest from './v2.3.0/manifests/type055.json';
-import xuelong2Manifest from './v2.3.0/manifests/xue-long-2.json';
+import adoraManifest from './v2.4.2/manifests/adora-magic-city.json';
+import hysy981Manifest from './v2.4.2/manifests/hysy981-blender.json';
+import lngManifest from './v2.4.2/manifests/lng-changheng.json';
+import mscTessaManifest from './v2.4.2/manifests/msc-tessa.json';
+import tianjingManifest from './v2.4.2/manifests/tianjing.json';
+import type055Manifest from './v2.4.2/manifests/type055.json';
+import xuelong2Manifest from './v2.4.2/manifests/xue-long-2.json';
 
 import {
   PURE_SHIP_ID_BY_LOGICAL_ID,
@@ -26,7 +26,7 @@ import {
   type PureCodeShipId,
 } from './preload';
 
-export const PURE_CODE_SHIPS_VERSION = 'v2.3.0' as const;
+export const PURE_CODE_SHIPS_VERSION = 'v2.4.2' as const;
 
 export type {
   ComponentEntry,
@@ -78,100 +78,32 @@ export function getPureCodeShipManifest(logicalId: SimulationModelId): PureCodeS
   return PURE_CODE_SHIP_MANIFESTS[resolvePureCodeShipId(logicalId)];
 }
 
-let prewarmedSlot: { key: string; promise: Promise<PureCodeShipAssembly> } | null = null;
-let prewarmTimer: ReturnType<typeof setTimeout> | null = null;
-
-function buildAssemblyKey(shipId: PureCodeShipId, opts?: PureShipBuildOptions): string {
-  return `${shipId}|${opts?.qualityTier ?? 'high'}|${opts?.coatingResolution ?? ''}|${Boolean(opts?.includeTeachingInternals)}`;
-}
-
-async function buildPureCodeShipAssembly(
-  shipId: PureCodeShipId,
-  opts?: PureShipBuildOptions,
-): Promise<PureCodeShipAssembly> {
-  let assembly: PureCodeShipAssembly;
-  switch (shipId) {
-    case 'type055':
-      assembly = (await import('./v2.3.0/runtime/type055.mjs')).createPureType055Ship(opts);
-      break;
-    case 'adora-magic-city':
-      assembly = (await import('./v2.3.0/runtime/adora-magic-city.mjs')).createPureAdoraShip(opts);
-      break;
-    case 'xue-long-2':
-      assembly = (await import('./v2.3.0/runtime/xue-long-2.mjs')).createPureXuelong2Ship(opts);
-      break;
-    case 'lng-changheng':
-      assembly = (await import('./v2.3.0/runtime/lng-changheng.mjs')).createPureLngShip(opts);
-      break;
-    case 'msc-tessa':
-      assembly = (await import('./v2.3.0/runtime/msc-tessa.mjs')).createPureMscTessaShip(opts);
-      optimizeMscTessaCargoShell(assembly);
-      break;
-    case 'tianjing':
-      assembly = (await import('./v2.3.0/runtime/tianjing.mjs')).createPureTianjingShip(opts);
-      break;
-    case 'hysy981-blender':
-      assembly = (await import('./v2.3.0/runtime/hysy981-blender.mjs')).createPureHysy981Ship(opts);
-      break;
-  }
-  batchStaticPureCodeShipMeshes(assembly);
-  return assembly;
-}
-
-function discardPrewarmedSlot(): void {
-  const prev = prewarmedSlot;
-  prewarmedSlot = null;
-  if (prev) {
-    void prev.promise.then((assembly) => assembly.dispose()).catch(() => {});
-  }
-}
-
-export function prewarmPureCodeShip(
-  logicalId: SimulationModelId,
-  opts?: PureShipBuildOptions,
-): void {
-  if (typeof window === 'undefined') return;
-  const shipId = resolvePureCodeShipId(logicalId);
-  const key = buildAssemblyKey(shipId, opts);
-  if (prewarmedSlot?.key === key) return;
-  if (prewarmTimer !== null) {
-    clearTimeout(prewarmTimer);
-    prewarmTimer = null;
-  }
-  prewarmTimer = setTimeout(() => {
-    prewarmTimer = null;
-    if (prewarmedSlot?.key === key) return;
-    discardPrewarmedSlot();
-    const promise = buildPureCodeShipAssembly(shipId, opts);
-    prewarmedSlot = { key, promise };
-    void promise.catch(() => {
-      if (prewarmedSlot?.promise === promise) {
-        prewarmedSlot = null;
-      }
-    });
-  }, 0);
+export function pureCodeShipUrl(logicalId: SimulationModelId): string {
+  return `pure-code://${resolvePureCodeShipId(logicalId)}@${PURE_CODE_SHIPS_VERSION}`;
 }
 
 export async function loadPureCodeShip(
   logicalId: SimulationModelId,
-  opts?: PureShipBuildOptions,
+  options: PureShipBuildOptions = {},
+  signal?: AbortSignal,
 ): Promise<PureCodeShipAssembly> {
-  const shipId = resolvePureCodeShipId(logicalId);
-  const key = buildAssemblyKey(shipId, opts);
-  if (prewarmedSlot?.key === key) {
-    const consumed = prewarmedSlot;
-    prewarmedSlot = null;
-    if (prewarmTimer !== null) {
-      clearTimeout(prewarmTimer);
-      prewarmTimer = null;
-    }
-    try {
-      return await consumed.promise;
-    } catch {
-      return buildPureCodeShipAssembly(shipId, opts);
-    }
+  signal?.throwIfAborted();
+  const factory = await preloadPureCodeShipModule(logicalId);
+  // React strict-mode cleanup and rapid navigation can both happen while this
+  // module is in flight. Do not start a synchronous build for a retired view.
+  signal?.throwIfAborted();
+  const assembly = factory({
+    ...options,
+    geometryTier: options.geometryTier ?? options.qualityTier ?? 'high',
+  });
+  try {
+    if (logicalId === 'container') optimizeMscTessaCargoShell(assembly);
+    batchStaticPureCodeShipMeshes(assembly);
+    return assembly;
+  } catch (error) {
+    assembly.dispose();
+    throw error;
   }
-  return buildPureCodeShipAssembly(shipId, opts);
 }
 
 /**

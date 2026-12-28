@@ -497,17 +497,19 @@ describe('source contracts (#2115)', () => {
     expect(water).toContain('resetToken={resetToken}');
     const layer = readSource('scene/water/foam-history-layer.tsx');
     expect(layer).toContain('internalRef.current.reset()');
-    // 七个仿真都把重置令牌接入水面（无 MarineFrameProvider 的场景也复位泡沫史）。
-    for (const sim of ['dredger', 'drilling']) {
+    // 检查水面挂载本身，避免匹配到轨迹和船体上的同名参数。
+    for (const [sim, waterName] of Object.entries({
+      container: 'ContainerWater', cruise: 'CruiseWater', icebreaker: 'IcebreakerWater',
+      lng: 'LNGWater', drilling: 'DrillingWater', dredger: 'DredgerWater', destroyer: 'PresetWater',
+    })) {
       const source = readSource(`simulations/${sim}-simulation.tsx`);
-      expect(source).toContain('resetToken={resetCount}');
+      const token = ['drilling', 'dredger'].includes(sim) ? 'resetCount' : 'resetToken';
+      expect(source.slice(source.indexOf(`<${waterName}`)).split('/>')[0], sim)
+        .toContain(`resetToken={${token}}`);
+      expect(source.slice(source.indexOf('<MarineWater')).split('/>')[0], sim).toContain('resetToken={resetToken}');
     }
-    for (const sim of ['container', 'cruise', 'icebreaker', 'lng']) {
-      const source = readSource(`simulations/${sim}-simulation.tsx`);
-      expect(source).toContain('resetToken={resetToken} />');
-    }
-    const destroyer = readSource('simulations/destroyer-simulation.tsx');
-    expect(destroyer).toContain('<PresetWater simRef={simRef} resetToken={resetToken} />');
+    expect(readSource('scene/water/marine-water.tsx')).toContain('resetToken={props.resetToken ?? 0}');
+    expect(readSource('scene/water/shared-ocean-surface.tsx')).toContain('history?.reset()');
     // 飞沫受光随环境预设：七个场景的尾迹都透传 useEnvironmentWaterColors。
     for (const sim of ['container', 'cruise', 'icebreaker', 'dredger', 'lng', 'drilling', 'destroyer']) {
       const source = readSource(`simulations/${sim}-simulation.tsx`);

@@ -98,7 +98,7 @@ describe('Phase 2 pure-code marine sky, clouds, water, and scenery contracts', (
     const envSceneSrc = readFileSync(path.join(SCENE_DIR, 'environment/environment-scene.tsx'), 'utf8');
     expect(envSceneSrc).toContain("PMREMGenerator as WebGPUPMREMGenerator");
     expect(envSceneSrc).toContain("from 'three/webgpu'");
-    expect(envSceneSrc).toContain('pmremGeneratorFor(gl).fromScene(');
+    expect(envSceneSrc).toContain('pmremGeneratorFor(gl).fromEquirectangular(sky)');
     expect(envSceneSrc).not.toContain('environment.mapping = THREE.EquirectangularReflectionMapping;');
   });
 
@@ -116,7 +116,8 @@ describe('Phase 2 pure-code marine sky, clouds, water, and scenery contracts', (
 
   it('synthesizes TSL procedural foam, crest translucency, animated plume, and horizon fog in comparison-water-material', () => {
     const matSrc = readFileSync(path.join(SCENE_DIR, 'water/comparison-water-material.ts'), 'utf8');
-    expect(matSrc).toContain('mx_noise_float');
+    expect(matSrc).toContain('getCapillarySlopeTexture');
+    expect(matSrc).not.toContain('mx_noise_float');
     expect(matSrc).toContain('crestFactor');
     expect(matSrc).toContain('farFog');
     expect(matSrc).toContain('plumeCoverage');

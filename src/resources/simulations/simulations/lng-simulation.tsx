@@ -1,5 +1,5 @@
 'use client';
-import { MarineGrid as Grid } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
 
 /**
@@ -17,6 +17,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { Compass, Crosshair, Video, Orbit, ArrowDownFromLine, Droplets, Timer } from 'lucide-react';
 import { MarineCanvas } from '../scene/marine-canvas';
+import { vesselWaterlineY } from '../scene/water/water-datum';
 import { MarineWater } from '../scene/water/marine-water';
 import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
 import { resolveExperimentWaveVisual, type ExperimentWaveVisual } from '../scene/water/experiment-wave-sync';
@@ -155,7 +156,7 @@ function LNGShipModel(props: {
       simRef={props.simRef}
       poseRef={props.poseRef}
       position={props.position}
-      waterY={props.heaveM}
+      waterY={vesselWaterlineY(props.heaveM)}
       headingRad={props.heading}
       extraEuler={{ x: props.pitchRad, z: props.rollRad }}
       sceneLengthMeters={299}
@@ -675,7 +676,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   const livePoseRef = useRef<FleetShipLivePose>({
     position: {x: 0, z: 0},
     headingRad: 0,
-    waterY: 0,
+    waterY: vesselWaterlineY(),
     pitchRad: 0,
     rollRad: 0,
   });
@@ -683,7 +684,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   const liveSpeedRef = useRef(4);
   const [berthRing, setBerthRing] = useState<BerthRingVisualState>({visible: false, distanceM: null, tone: 'safe'});
   const [cameraMode, setCameraMode] = useState('chase');
-  const [showGrid, setShowGrid] = useState(true);
+  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [speedScale, setSpeedScale] = useState(8);
   const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
     running: Boolean(session.course?.running),
@@ -699,6 +700,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   const sceneTheme = useSimulationSceneTheme();
 
   const handleHeroIntroComplete = useCallback(() => {
+    finishGridIntro();
     if (typeof window === 'undefined') return;
     if (new URLSearchParams(window.location.search).get('embed') === '1') return;
     let stored: string | null = null;
@@ -710,7 +712,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
       setOnboardingOpen(true);
     }
-  }, []);
+  }, [finishGridIntro]);
   const [state, setState] = useState<LNGSimulationState>({isRunning: false, isPaused: false, isCompleted: false, time: 0,
     position: {x: 0, z: 0}, heading: 0, yawRate: 0, rudder: 0, speed: 4, sloshHeightM: 0,
     liquidWithinDomain: true, liquidDepthM: 22.1, rollRad: 0, pitchRad: 0, heaveM: 0, draftM: 11.5,
@@ -721,7 +723,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     livePoseRef.current = {
       position: {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]},
       headingRad: frame.attitudeDeg.heading * Math.PI / 180,
-      waterY: -frame.truth.position_ned[2],
+      waterY: vesselWaterlineY(-frame.truth.position_ned[2]),
       pitchRad: frame.attitudeDeg.pitch * Math.PI / 180,
       rollRad: frame.attitudeDeg.roll * Math.PI / 180,
     };
@@ -803,7 +805,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
       livePoseRef.current = {
         position: {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]},
         headingRad: frame.attitudeDeg.heading * Math.PI / 180,
-        waterY: -frame.truth.position_ned[2],
+        waterY: vesselWaterlineY(-frame.truth.position_ned[2]),
         pitchRad: frame.attitudeDeg.pitch * Math.PI / 180,
         rollRad: frame.attitudeDeg.roll * Math.PI / 180,
       };
@@ -939,7 +941,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
         onViewReset={() => setViewResetCount((previous) => previous + 1)}
         views={CAMERA_SHOT_VIEWS}
         gridEnabled={showGrid}
-        onToggleGrid={() => setShowGrid((previous) => !previous)}
+        onToggleGrid={toggleGrid}
         speedScale={speedScale}
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}

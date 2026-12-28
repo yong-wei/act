@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
+import { frameVesselIntro, type IntroInsets } from './frame-box';
 import { orbitFrameAt, ORBIT_PERIOD_SECONDS, SCENE_CAMERA_SHOTS } from './camera-shots';
 import {
   createViewOffsetStore,
@@ -75,6 +76,25 @@ interface CameraTransition {
 }
 
 const DEFAULT_FOV_DEG = 60;
+const EMPTY_INSETS: IntroInsets = { left: 0, right: 0, top: 0, bottom: 0 };
+const INTRO_EDGES = ['left', 'right', 'top', 'bottom'] as const;
+function measureIntroInsets(canvas: HTMLCanvasElement, shell: Element): IntroInsets {
+  const view = canvas.getBoundingClientRect();
+  if (view.width <= 0 || view.height <= 0) return EMPTY_INSETS;
+  const rect = (selector: string) => shell.querySelector(selector)?.getBoundingClientRect();
+  const left = rect('[data-simulation-local-panel="left"]');
+  const right = rect('[data-simulation-local-panel="right"]');
+  const top = rect('[data-simulation-mission-tracker]');
+  const hint = rect('[data-simulation-local-hint-strip]');
+  const bottom = hint?.height ? hint : rect('[data-simulation-local-bottom-tool-strip="camera-controls"]');
+  // 窄屏打开的上下浮层不占用横向视野。
+  return {
+    left: left?.width && left.width < view.width / 2 ? Math.max(0, (left.right - view.left) / view.width) : 0,
+    right: right?.width && right.width < view.width / 2 ? Math.max(0, (view.right - right.left) / view.width) : 0,
+    top: top?.height ? THREE.MathUtils.clamp((top.bottom - view.top) / view.height, 0, 0.35) : 0,
+    bottom: bottom?.height ? THREE.MathUtils.clamp((view.bottom - bottom.top) / view.height, 0, 0.4) : 0,
+  };
+}
 const RETURN_TO_STANDARD_SHOT: DirectorKeyframe = {
   durationSec: 1.75,
   holdSec: 0,
@@ -116,7 +136,9 @@ export function StayPutCameraController({
   allowInterior = false,
   director,
 }: StayPutCameraControllerProps) {
-  const { camera, gl } = useThree();
+  const { camera, gl, size } = useThree();
+  const introInsets = useRef({ ...EMPTY_INSETS });
+  const insetGoal = useRef(EMPTY_INSETS);
   const store = useMemo(() => createViewOffsetStore(), []);
   const transitionRef = useRef<CameraTransition>({
     active: false,
@@ -151,6 +173,7 @@ export function StayPutCameraController({
       | 'interrupted'
       | 'done';
     heroCompleted: boolean;
+    heroReturnAt: number;
     keyframes: readonly DirectorKeyframe[];
     holdKeyframe: DirectorKeyframe | null;
     elapsedSec: number;
@@ -166,6 +189,7 @@ export function StayPutCameraController({
   }>({
     phase: 'idle',
     heroCompleted: false,
+    heroReturnAt: 0,
     keyframes: [],
     holdKeyframe: null,
     elapsedSec: 0,
@@ -382,6 +406,30 @@ export function StayPutCameraController({
 
   const directorEnabled = Boolean(director?.enabled && director?.script);
   const directorModelReady = Boolean(director?.modelReady);
+
+  // 只在开场、尺寸变化及收放面板时读布局。用户接管镜头后不再调整。
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const shell = canvas.closest?.('[data-simulation-local-workspace]') ?? canvas.closest?.('[data-sim-ui]');
+    if (!shell || !enabled || !directorEnabled || directorStateRef.current.heroCompleted) return;
+    const measure = () => {
+      if (!directorStateRef.current.heroCompleted) insetGoal.current = measureIntroInsets(canvas, shell);
+    };
+    measure();
+    Object.assign(introInsets.current, insetGoal.current);
+    let handle = 0;
+    const onToggle = (event: Event) => {
+      if (directorStateRef.current.heroCompleted || !(event.target instanceof Element)) return;
+      if (!event.target.closest('[data-simulation-panel-collapse-button], [data-simulation-panel-restore-handle], [data-simulation-local-hint-strip]')) return;
+      cancelAnimationFrame(handle);
+      handle = requestAnimationFrame(measure);
+    };
+    shell.addEventListener('click', onToggle, true);
+    return () => {
+      shell.removeEventListener('click', onToggle, true);
+      cancelAnimationFrame(handle);
+    };
+  }, [gl, enabled, directorEnabled, directorModelReady, size.width, size.height]);
   const directorIsRunning = Boolean(director?.isRunning);
   const directorStepKey = director?.stepKey ?? '';
   const directorReplaySignal = director?.replaySignal ?? 0;
@@ -433,7 +481,11 @@ export function StayPutCameraController({
         dState.phase = 'waiting_model';
         const firstHero = script.heroIntroShots[0];
         if (firstHero) {
-          const initialFrame = resolveDirectorShotFrame(firstHero, currentShip, currentHeading);
+          const initialFrame = frameVesselIntro(
+            resolveDirectorShotFrame(firstHero, currentShip, currentHeading), hullCollider, currentShip, currentHeading,
+            firstHero.fovDeg ?? DEFAULT_FOV_DEG, (camera as THREE.PerspectiveCamera).aspect, firstHero.waterCutaway,
+            1, introInsets.current,
+          );
           camera.position.copy(initialFrame.position);
           camera.lookAt(initialFrame.target);
           applyCameraFov(camera, firstHero.fovDeg ?? DEFAULT_FOV_DEG);
@@ -461,6 +513,9 @@ export function StayPutCameraController({
         dState.phase = 'hero';
         dState.elapsedSec = 0;
         dState.keyframes = heroSequence;
+        dState.heroReturnAt = restHero.reduce(
+          (sum, k) => sum + Math.max(0.2, k.durationSec) + Math.max(0, k.holdSec ?? 0), 0,
+        );
         dState.startFrame = startFrame;
         dState.startFovDeg = firstHero?.fovDeg ?? dState.currentFovDeg;
         transitionRef.current.active = false;
@@ -587,6 +642,7 @@ export function StayPutCameraController({
   }, [
     enabled,
     directorEnabled,
+    hullCollider,
     directorModelReady,
     directorIsRunning,
     director?.script,
@@ -602,7 +658,7 @@ export function StayPutCameraController({
     notifyHeroCompleteOnce,
   ]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!enabled) return;
     const isCloseup = view === 'closeup' && Boolean(directorRef.current?.script?.closeupShot);
     const isPresetView = view in SCENE_CAMERA_SHOTS || isCloseup;
@@ -625,6 +681,11 @@ export function StayPutCameraController({
     const ship = positionSampler();
     const headingRad = headingSampler();
     const dState = directorStateRef.current;
+    const movingCamera = dState.phase === 'hero' || dState.phase === 'playing' || dState.phase === 'returning'
+      || transitionRef.current.active;
+    if (movingCamera && state.frameloop === 'demand' && document.visibilityState === 'visible') {
+      state.invalidate();
+    }
 
     if (dState.phase === 'waiting_model') {
       return;
@@ -690,14 +751,26 @@ export function StayPutCameraController({
         resolveStandardFrame: () => computeStandardShotFrame(ship, headingRad),
         hullCollider: activeCollider,
       });
-      camera.position.copy(result.frame.position);
+      const returnTime = Math.max(0, dState.elapsedSec - dState.heroReturnAt);
+      const insets = introInsets.current;
+      if (wasHero) {
+        for (const side of INTRO_EDGES) {
+          insets[side] = THREE.MathUtils.damp(insets[side], insetGoal.current[side], 10, delta);
+        }
+      }
+      const frame = wasHero ? frameVesselIntro(
+        result.frame, hullCollider, ship, headingRad, result.visual.fovDeg ?? DEFAULT_FOV_DEG,
+        (camera as THREE.PerspectiveCamera).aspect, result.visual.waterCutaway,
+        1 - easeOutCubic(returnTime / RETURN_TO_STANDARD_SHOT.durationSec), insets,
+      ) : result.frame;
+      camera.position.copy(frame.position);
       applyCameraFov(camera, result.visual.fovDeg ?? DEFAULT_FOV_DEG);
       dState.currentFovDeg = result.visual.fovDeg ?? DEFAULT_FOV_DEG;
       if (controls) {
-        controls.target.copy(result.frame.target);
+        controls.target.copy(frame.target);
         controls.update();
       } else {
-        camera.lookAt(result.frame.target);
+        camera.lookAt(frame.target);
       }
       initializedRef.current = true;
       wasInteractingRef.current = false;

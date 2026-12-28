@@ -94,10 +94,9 @@ export function marineSunFrameForSubject(
   return { direction, lightPosition, targetPosition };
 }
 
-/** PMREM 生成器端口（渲染器适配）：生产传 THREE.WebGLRenderer 封装，测试传桩。 */
+/** 船模与海面复用同一个按渲染器隔离的预过滤环境。 */
 export interface MarinePmremSource {
-  /** 以仅含天空的环境场景生成 PMREM（每个 renderer×preset 至多一次；持完整 RenderTarget）。 */
-  fromSkyScene(skyScene: THREE.Scene): { texture: THREE.Texture; dispose(): void };
+  fromEquirectangular(sky: THREE.Texture): { texture: THREE.Texture; dispose(): void };
 }
 
 export interface MarineRadianceCacheEntry {
@@ -146,15 +145,15 @@ function cacheBucket(rendererKey: string): Map<string, MarineRadianceCacheEntry>
  */
 export function resolveMarineEnvironmentRadiance(
   source: MarinePmremSource,
-  skySceneFactory: () => THREE.Scene,
+  textureFactory: () => THREE.Texture,
   presetId: string,
   rendererKey: string,
 ): MarineRadianceCacheEntry {
   const bucket = cacheBucket(rendererKey);
   const cached = bucket.get(presetId);
   if (cached) return cached;
-  const target = source.fromSkyScene(skySceneFactory());
-  const image = (target.texture as THREE.Texture & { image?: { height?: number } }).image;
+  const target = source.fromEquirectangular(textureFactory());
+  const image = (target.texture as THREE.Texture & { image?: { height?: number; width?: number } }).image;
   const entry: MarineRadianceCacheEntry = {
     presetId,
     texture: target.texture,
@@ -168,7 +167,7 @@ export function resolveMarineEnvironmentRadiance(
     id: `pmrem-rt:${rendererKey}:${presetId}`,
     kind: 'pmrem-render-target',
     shared: true,
-    estimatedBytes: 4 * 128 * 128 * 6,
+    estimatedBytes: entry.cubeUVHeight * (image?.width ?? 256) * (target.texture.type === THREE.HalfFloatType ? 8 : 4),
   });
   return entry;
 }

@@ -1,11 +1,29 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { loadVesselWaveAssets, validateVesselWaveAsset } from '@/lib/control-engine/wasm-browser';
+import { fetchVesselWaveAsset, loadVesselWaveAssets, validateVesselWaveAsset } from '@/lib/control-engine/wasm-browser';
 
 const configuration = { vessel: 'semisub-981', parameterVersion: 'research-nominal-v5' };
 
 describe('981冻结波浪数据加载', () => {
+  it.each(['localhost', '127.0.0.1', '[::1]', 'act.just.edu.cn', 'act.adapt-learn.online'])(
+    '%s 首选可用来源，载荷损坏后仍按冻结摘要核验回退副本', async hostname => {
+      const bytes = new Uint8Array([5, 8, 13]);
+      const hash = await crypto.subtle.digest('SHA-256', bytes);
+      const sha256 = Buffer.from(hash).toString('hex');
+      const request = vi.fn().mockResolvedValueOnce(new Response(new Uint8Array([5, 8, 12])))
+        .mockResolvedValueOnce(new Response(bytes));
+      vi.stubGlobal('location', { hostname });
+      vi.stubGlobal('fetch', request);
+      try {
+        const asset = await fetchVesselWaveAsset({path:'/fixture.bin',sha256,bytes:bytes.length});
+        expect(asset).toEqual(bytes);
+        const local = '/assets/fixture.bin', remote = 'https://static.adapt-learn.online/fixture.bin';
+        expect(request.mock.calls.map(args => args[0])).toEqual(hostname.startsWith('act.') ? [remote,local] : [local,remote]);
+      } finally { vi.unstubAllGlobals(); }
+    },
+  );
+
   it('无关船型无需下载，关闭差频只读一阶，开启后复用一阶并读取完整差频', async () => {
     const read = vi.fn(async (asset: { path: string }) => new Uint8Array(await readFile(path.join(process.cwd(), 'public/assets', asset.path))));
     expect(await loadVesselWaveAssets({ vessel: 'cruise-adora' }, read)).toBeUndefined();

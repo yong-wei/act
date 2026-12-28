@@ -147,7 +147,7 @@ export function resolveStepVisualLinkage(
         bindingPatch: {
           rudderDeg,
           speedMps,
-          propPortRpm: input.shaftRpm ?? input.propPortRpm,
+          propRpm: input.shaftRpm ?? input.propPortRpm,
           attainedCount: input.attainedCount ?? 0,
           advancing,
           ambientActive: true,
@@ -252,11 +252,11 @@ export function resolveStepVisualLinkage(
     case 'icebreaker': {
       const inPolarIceSteps = seq >= 8 && seq <= 19;
       const heliRotorActive = seq <= 7;
-      const iceCoverage = input.iceModeEnabled && typeof input.iceThicknessM === 'number' && input.iceThicknessM > 0
-        ? clamp(input.iceThicknessM / 1.5, 0, 1)
-        : inPolarIceSteps
-          ? clamp((seq >= 12 ? 0.65 : 0.42), 0, 1)
-          : 0;
+      // 课步默认值只供无遥测的预览使用。实况的开阔水面或零冰厚必须清空浮冰。
+      const previewCoverage = inPolarIceSteps ? (seq >= 12 ? 0.65 : 0.42) : 0;
+      const iceCoverage = input.iceModeEnabled === undefined && input.iceThicknessM === undefined
+        ? previewCoverage
+        : input.iceModeEnabled === false ? 0 : clamp((input.iceThicknessM ?? 0) / 1.5, 0, 1);
       return {
         courseKey,
         stepSeq: seq,

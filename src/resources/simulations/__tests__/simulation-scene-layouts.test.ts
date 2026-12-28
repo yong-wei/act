@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { resolveStepVisualLinkage } from '../scene/step-visual-linkage';
 import {
   MARINE_SCENE_LAYOUTS,
   shorelineAmplitudeAttenuation,
@@ -114,16 +115,17 @@ describe('visual extension slots have runtime consumers (#2102 contracts)', () =
     expect(source).not.toContain('SedimentPlumeDisc');
   });
 
-  it('reuses the shore attenuation in wake water sampling (visual consistency)', () => {
-    // #2117：岸线衰减进入 useNearFieldWaterHeight 的 shoreSegments 参数——
-    // CPU 查询与 GPU 曲面同一衰减输入（此前各 rig 的后乘近似已移除）。
-    for (const file of ['cruise-simulation.tsx', 'container-simulation.tsx', 'lng-simulation.tsx', 'dredger-simulation.tsx']) {
-      const source = readFileSync(path.join(ROOT, 'src/resources/simulations/simulations', file), 'utf-8');
-      expect(source, file).toContain('shoreSegments: MARINE_SCENE_LAYOUTS[');
+  it('feeds each coastal layout to the shared water surface and its wake', () => {
+    for (const sim of ['cruise', 'container', 'lng', 'dredger']) {
+      const source = readFileSync(path.join(ROOT, 'src/resources/simulations/simulations', sim + '-simulation.tsx'), 'utf-8');
+      const layout = LAYOUT_SUPPORT[sim];
+      expect(MARINE_SCENE_LAYOUTS[layout].shoreSegments.length).toBeGreaterThan(0);
+      expect(source, sim).toContain(`shoreSegments={MARINE_SCENE_LAYOUTS['${layout}'].shoreSegments}`);
     }
-    // CPU 查询本体接入同一衰减公式。
-    const water = readFileSync(path.join(ROOT, 'src/resources/simulations/scene/water/gerstner-water.tsx'), 'utf-8');
-    expect(water).toContain('shorelineAmplitudeAttenuation(shoreSegments');
+    const waterDir = path.join(ROOT, 'src/resources/simulations/scene/water');
+    expect(readFileSync(path.join(waterDir, 'marine-water.tsx'), 'utf-8')).toContain('shores: props.shoreSegments');
+    expect(readFileSync(path.join(waterDir, 'comparison-water-material.ts'), 'utf-8')).toContain('const shores = options.shores');
+    expect(readFileSync(path.join(waterDir, 'gerstner-water.tsx'), 'utf-8')).toContain('shorelineAmplitudeAttenuation(shoreSegments');
   });
 
   it('drives polar ice visibility from live ice condition state', () => {
@@ -132,8 +134,18 @@ describe('visual extension slots have runtime consumers (#2102 contracts)', () =
       'utf-8',
     );
     // 冰区模式关闭 → 覆盖 0（无冰块）；开启 → 冰厚映射密度。
-    expect(source).toContain('config.iceModeEnabled && config.iceThickness > 0 ? Math.min(1, config.iceThickness / 1.5) : 0');
-    expect(source).toContain('iceCoverageOverride={() => iceCoverage}');
+    expect(resolveStepVisualLinkage('icebreaker', 12).iceCoverage).toBeCloseTo(0.65);
+    expect(resolveStepVisualLinkage('icebreaker', 8).iceCoverage).toBeCloseTo(0.42);
+    expect(resolveStepVisualLinkage('icebreaker', 12, { iceModeEnabled: false }).iceCoverage).toBe(0);
+    for (const [iceModeEnabled, iceThicknessM, coverage] of [
+      [false, 1.4, 0], [true, 0, 0], [true, 0.75, 0.5], [true, 2.7, 1],
+    ] as const) {
+      const visual = resolveStepVisualLinkage('icebreaker', 12, { iceModeEnabled, iceThicknessM });
+      expect(visual.iceCoverage).toBeCloseTo(coverage);
+    }
+    expect(source).toContain('iceCoverageRef.current = initLinkage.iceCoverage ?? 0');
+    expect(source).toContain('iceCoverageRef.current = linkage.iceCoverage ?? 0');
+    expect(source).toContain('iceCoverageOverride={() => iceCoverageRef.current}');
   });
 
   it('feeds shore segments into the near-field water amplitude (GPU mirror of the pure function)', () => {

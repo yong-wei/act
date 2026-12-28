@@ -1,5 +1,5 @@
 'use client';
-import {MarineGrid as Grid} from '../scene/lines/marine-grid';
+import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
 
 /** 天鲸原场景承载钢桩、锚缆、桥架和切削的常驻物理会话。 */
 import {Suspense, useState, useRef, useCallback, useEffect, useMemo, type MutableRefObject, type RefObject} from 'react';
@@ -484,7 +484,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
   const [frame, setFrame] = useState<VesselSessionFrame | null>(null);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
   const [cameraMode, setCameraMode] = useState('chase');
-  const [showGrid, setShowGrid] = useState(true);
+  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [speedScale, setSpeedScale] = useState(8);
   const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
     running: Boolean(session.course?.running),
@@ -498,6 +498,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
   const sceneTheme = useSimulationSceneTheme();
 
   const handleHeroIntroComplete = useCallback(() => {
+    finishGridIntro();
     if (typeof window === 'undefined') return;
     if (new URLSearchParams(window.location.search).get('embed') === '1') return;
     let stored: string | null = null;
@@ -509,7 +510,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
     if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
       setOnboardingOpen(true);
     }
-  }, []);
+  }, [finishGridIntro]);
 
   const projectFrame = useCallback((next: VesselSessionFrame) => {
     const actual = next.truth.actuator_states;
@@ -656,7 +657,7 @@ export function DredgerSimulation({ticket = ''}: {ticket?: string}) {
         onViewReset={() => setViewResetCount((previous) => previous + 1)}
         views={CAMERA_SHOT_VIEWS}
         gridEnabled={showGrid}
-        onToggleGrid={() => setShowGrid((previous) => !previous)}
+        onToggleGrid={toggleGrid}
         speedScale={speedScale}
         onSpeedChange={setSpeedScale}
         maxSpeedScale={8}

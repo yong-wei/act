@@ -6,7 +6,9 @@ cd "${ROOT_DIR}"
 
 SKIP_BUILD="${SKIP_BUILD:-0}"
 DEPLOY_SCOPE="app"
+EXPLICIT_SSH_TARGET="${SSH_TARGET:-}"
 SSH_TARGET="${SSH_TARGET:-root@121.40.124.135}"
+CAMPUS_APP=0
 REMOTE_PROJECT_DIR="${REMOTE_PROJECT_DIR:-/home/projects/act}"
 LOCAL_IMAGE_TAR="${LOCAL_IMAGE_TAR:-deploy/images/act-obe.tar}"
 LOCAL_PROVENANCE_FILE="${LOCAL_PROVENANCE_FILE:-${LOCAL_IMAGE_TAR}.provenance.json}"
@@ -86,13 +88,17 @@ while [[ $# -gt 0 ]]; do
       SKIP_BUILD=1
       shift
       ;;
+    --campus)
+      CAMPUS_APP=1
+      shift
+      ;;
     --app-only)
       DEPLOY_SCOPE="app"
       shift
       ;;
     -h|--help)
       cat <<'EOF'
-用法: scripts/remote-deploy.sh [--skip-build] [--app-only]
+用法: scripts/remote-deploy.sh [--skip-build] [--app-only] [--campus]
 
 默认行为:
   1. 调用 scripts/build.sh 本地构建镜像
@@ -106,6 +112,7 @@ legacy-rsync 已退役。
 选项:
   --skip-build   跳过本地构建，直接上传并部署现有镜像产物
   --app-only     与默认行为相同，保留兼容入口
+  --campus       显式指定 SSH_TARGET 后，以相同增量包更新校内 local-blob-view 应用
 EOF
       exit 0
       ;;
@@ -126,6 +133,9 @@ fail() {
 
 if [[ "${DEPLOY_SCOPE}" != "app" ]]; then
   fail "remote-deploy.sh 只做应用部署。Runtime 请使用 npm run runtime:publish 与 npm run runtime:activate"
+fi
+if [[ "$CAMPUS_APP" == 1 && ! "$EXPLICIT_SSH_TARGET" =~ ^([a-zA-Z0-9_][a-zA-Z0-9_.-]*@)?[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]; then
+  fail "校内应用部署需要显式指定 SSH_TARGET"
 fi
 if [[ "${RUNTIME_DELIVERY_MODE}" == "legacy-rsync" ]]; then
   fail "legacy-rsync 已退役。更新 course-content/runtime 请使用 npm run runtime:publish 与 npm run runtime:activate"
@@ -157,6 +167,15 @@ remote() {
 
 remote_sha256() {
   remote "if command -v sha256sum >/dev/null 2>&1; then sha256sum '${1}' | awk '{print \$1}'; else shasum -a 256 '${1}' | awk '{print \$1}'; fi"
+}
+
+verify_remote_projections() {
+  log "- 核验 ActKG Release 与 CourseCoverage Overlay 部署投影"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-authoritative-actkg-release.ts --verify-only"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-course-coverage-overlay.ts --verify-only"
+  log "- 登记当前应用修订的资源绑定治理库存（不修改内容或绑定决策）"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts"
+  remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts --verify-only"
 }
 
 check_remote_textbook_v2_files() {
@@ -446,7 +465,9 @@ handle_failure() {
   log
   log "部署流程失败，退出码: ${exit_code}"
   log "未执行 course-content/runtime rsync；保持当前远端 runtime 选择"
-  if [[ "${CUTOVER_STARTED}" == "1" ]]; then
+  if [[ "$CAMPUS_APP" == 1 ]]; then
+    log "请核对校内应用、worker 与 /api/readyz，保留上一镜像以供回退"
+  elif [[ "${CUTOVER_STARTED}" == "1" ]]; then
     print_remote_diagnostics
   else
     log "本地预检未通过，尚未开始远端 runtime 切换"
@@ -541,56 +562,13 @@ LOCAL_SHA="$(local_sha256 "${LOCAL_IMAGE_TAR}")"
 log "本地镜像: ${LOCAL_IMAGE_TAR}"
 log "本地 SHA256: ${LOCAL_SHA}"
 
-log
-log "[2/5] 同步部署脚本"
-[[ -f "${LOCAL_APP_DEPLOY_SCRIPT}" ]] || fail "本地应用部署脚本不存在: ${LOCAL_APP_DEPLOY_SCRIPT}"
-[[ -f "${LOCAL_SERVICE_SCRIPT}" ]] || fail "本地 systemd 配置脚本不存在: ${LOCAL_SERVICE_SCRIPT}"
-[[ -f "${LOCAL_START_WRAPPER_SCRIPT}" ]] || fail "本地容器启动包装脚本不存在: ${LOCAL_START_WRAPPER_SCRIPT}"
-
-remote "mkdir -p '${REMOTE_IMAGES_DIR}' '${REMOTE_RUNTIME_PARENT_DIR}' '$(dirname "${REMOTE_APP_DEPLOY_SCRIPT}")' '$(dirname "${REMOTE_PROVENANCE_HELPER}")' '$(dirname "${REMOTE_RESOURCE_SET_CONFIG}")'"
-
-scp -q "${LOCAL_PROVENANCE_FILE}" "${SSH_TARGET}:${REMOTE_TMP_PROVENANCE_FILE}"
-remote "mv '${REMOTE_TMP_PROVENANCE_FILE}' '${REMOTE_PROVENANCE_FILE}'"
-scp -q "${LOCAL_PROVENANCE_HELPER}" "${SSH_TARGET}:${REMOTE_TMP_PROVENANCE_HELPER}"
-remote "mv '${REMOTE_TMP_PROVENANCE_HELPER}' '${REMOTE_PROVENANCE_HELPER}'"
-scp -q "${LOCAL_PROVENANCE_INPUT_HELPER}" "${SSH_TARGET}:${REMOTE_TMP_PROVENANCE_INPUT_HELPER}"
-remote "mv '${REMOTE_TMP_PROVENANCE_INPUT_HELPER}' '${REMOTE_PROVENANCE_INPUT_HELPER}'"
-scp -q "${LOCAL_RESOURCE_SET_HELPER}" "${SSH_TARGET}:${REMOTE_TMP_RESOURCE_SET_HELPER}"
-remote "mv '${REMOTE_TMP_RESOURCE_SET_HELPER}' '${REMOTE_RESOURCE_SET_HELPER}'"
-scp -q "${LOCAL_RESOURCE_SET_CONFIG}" "${SSH_TARGET}:${REMOTE_TMP_RESOURCE_SET_CONFIG}"
-remote "mv '${REMOTE_TMP_RESOURCE_SET_CONFIG}' '${REMOTE_RESOURCE_SET_CONFIG}'"
-
-log "- ossfs-blob-view：不传输 runtime 内容"
-log "- --app-only：保留当前 runtime 选择，不传输或变更 runtime 内容"
-
-scp -q "${LOCAL_APP_DEPLOY_SCRIPT}" "${SSH_TARGET}:${REMOTE_TMP_APP_DEPLOY_SCRIPT}"
-remote "chmod +x '${REMOTE_TMP_APP_DEPLOY_SCRIPT}' && mv '${REMOTE_TMP_APP_DEPLOY_SCRIPT}' '${REMOTE_APP_DEPLOY_SCRIPT}'"
-
-scp -q "${LOCAL_SERVICE_SCRIPT}" "${SSH_TARGET}:${REMOTE_TMP_SERVICE_SCRIPT}"
-remote "chmod +x '${REMOTE_TMP_SERVICE_SCRIPT}' && mv '${REMOTE_TMP_SERVICE_SCRIPT}' '${REMOTE_SERVICE_SCRIPT}'"
-
-scp -q "${LOCAL_START_WRAPPER_SCRIPT}" "${SSH_TARGET}:${REMOTE_TMP_START_WRAPPER_SCRIPT}"
-remote "chmod +x '${REMOTE_TMP_START_WRAPPER_SCRIPT}' && mv '${REMOTE_TMP_START_WRAPPER_SCRIPT}' '${REMOTE_START_WRAPPER_SCRIPT}'"
-scp -q "${LOCAL_ASSEMBLE_HELPER}" "${SSH_TARGET}:${REMOTE_PROJECT_DIR}/scripts/assemble-app-image.mjs.tmp"
-remote "mv '${REMOTE_PROJECT_DIR}/scripts/assemble-app-image.mjs.tmp' '${REMOTE_ASSEMBLE_HELPER}'"
-remote "mkdir -p '${REMOTE_PROJECT_DIR}/scripts/runtime-release'"
-for media_storage_helper in check-media-storage-image.py runtime_media_storage.py; do
-  scp -q "${ROOT_DIR}/scripts/runtime-release/${media_storage_helper}" \
-    "${SSH_TARGET}:${REMOTE_PROJECT_DIR}/scripts/runtime-release/${media_storage_helper}.tmp"
-  remote "mv '${REMOTE_PROJECT_DIR}/scripts/runtime-release/${media_storage_helper}.tmp' '${REMOTE_PROJECT_DIR}/scripts/runtime-release/${media_storage_helper}'"
-done
-
-log "远端 runtime 目录: ${REMOTE_RUNTIME_DIR}"
-log "远端应用部署脚本: ${REMOTE_APP_DEPLOY_SCRIPT}"
-log "远端 systemd 配置脚本: ${REMOTE_SERVICE_SCRIPT}"
-log "远端容器启动包装脚本: ${REMOTE_START_WRAPPER_SCRIPT}"
-
 IMAGE_KIND="$(python3 "${ROOT_DIR}/scripts/release/split-app-image.py" kind --image-tar "${LOCAL_IMAGE_TAR}")"
 LOCAL_RUNNER_OS_TAR=""
 REMOTE_RUNNER_OS_TAR=""
 if [[ "${IMAGE_KIND}" == "bundle" ]]; then
   BUNDLE_RUNNER_OS_REV="$(python3 "${ROOT_DIR}/scripts/release/split-app-image.py" print-field \
     --bundle "${LOCAL_IMAGE_TAR}" --field runnerOsRev)"
+  [[ "${BUNDLE_RUNNER_OS_REV}" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || fail "运行系统镜像版本无效"
   LOCAL_RUNNER_OS_TAR="$(dirname "${LOCAL_IMAGE_TAR}")/act-obe-runner-os-${BUNDLE_RUNNER_OS_REV}.tar"
   [[ -s "${LOCAL_RUNNER_OS_TAR}" ]] || fail "缺少与应用增量包配套的运行系统镜像: ${LOCAL_RUNNER_OS_TAR}"
   REMOTE_RUNNER_OS_TAR="${REMOTE_IMAGES_DIR}/act-obe-runner-os-${BUNDLE_RUNNER_OS_REV}.tar"
@@ -599,6 +577,75 @@ elif [[ "${IMAGE_KIND}" == "docker-image" ]]; then
   log "应用包类型: 完整 docker 镜像"
 else
   fail "无法识别的应用镜像包: ${LOCAL_IMAGE_TAR}"
+fi
+
+log
+if [[ "${CAMPUS_APP}" == 1 ]]; then
+  log "[2/5] 校验校内应用部署脚本与本地挂载"
+  [[ "${IMAGE_KIND}" == bundle ]] || fail "校内装配器只接受 app-image-bundle.v1"
+  [[ "${REMOTE_APP_IMAGE}" =~ ^localhost/act-obe-platform:([a-zA-Z0-9][a-zA-Z0-9._-]{0,127})$ ]] || fail "校内应用镜像标签无效"
+  version="${BASH_REMATCH[1]}"
+  [[ "${REMOTE_PROJECT_DIR}" == /home/projects/act && "${REMOTE_IMAGES_DIR}" == /home/projects/act/images ]] \
+    || fail "校内应用部署目录无效"
+  REMOTE_IMAGE_TAR="${REMOTE_IMAGES_DIR}/act-obe-${version}.tar"
+  REMOTE_PROVENANCE_FILE="${REMOTE_IMAGE_TAR}.provenance.json"
+  REMOTE_TMP_TAR="${REMOTE_IMAGE_TAR}.tmp-$$"
+  REMOTE_TMP_PROVENANCE_FILE="${REMOTE_PROVENANCE_FILE}.tmp-$$"
+  [[ "$APP_NAME_HINT" == act-obe-app ]] || fail "校内只支持当前应用容器"
+  CAMPUS_OPERATOR="${ROOT_DIR}/scripts/release/deploy-campus-app.sh"
+  CAMPUS_DEPLOY_SHA="$(local_sha256 "${LOCAL_APP_DEPLOY_SCRIPT}")"
+  CAMPUS_PREVIOUS="$(remote bash -s -- preflight "${CAMPUS_DEPLOY_SHA}" < "${CAMPUS_OPERATOR}")"
+  [[ "${CAMPUS_PREVIOUS}" =~ ^[0-9a-f]{64}$ ]] || fail "未识别当前校内应用"
+  if remote "test -e '${REMOTE_IMAGE_TAR}'"; then
+    [[ "$(remote_sha256 "${REMOTE_IMAGE_TAR}")" == "${LOCAL_SHA}" ]] || fail "已存在同名异内容的校内应用包"
+  fi
+  scp -q "${LOCAL_PROVENANCE_FILE}" "${SSH_TARGET}:${REMOTE_TMP_PROVENANCE_FILE}"
+  [[ "$(remote_sha256 "${REMOTE_TMP_PROVENANCE_FILE}")" == "$(local_sha256 "${LOCAL_PROVENANCE_FILE}")" ]] \
+    || fail "校内 provenance 摘要不一致"
+  remote "mv '${REMOTE_TMP_PROVENANCE_FILE}' '${REMOTE_PROVENANCE_FILE}'"
+else
+  log "[2/5] 同步部署脚本"
+  [[ -f "${LOCAL_APP_DEPLOY_SCRIPT}" ]] || fail "本地应用部署脚本不存在: ${LOCAL_APP_DEPLOY_SCRIPT}"
+  [[ -f "${LOCAL_SERVICE_SCRIPT}" ]] || fail "本地 systemd 配置脚本不存在: ${LOCAL_SERVICE_SCRIPT}"
+  [[ -f "${LOCAL_START_WRAPPER_SCRIPT}" ]] || fail "本地容器启动包装脚本不存在: ${LOCAL_START_WRAPPER_SCRIPT}"
+
+  remote "mkdir -p '${REMOTE_IMAGES_DIR}' '${REMOTE_RUNTIME_PARENT_DIR}' '$(dirname "${REMOTE_APP_DEPLOY_SCRIPT}")' '$(dirname "${REMOTE_PROVENANCE_HELPER}")' '$(dirname "${REMOTE_RESOURCE_SET_CONFIG}")'"
+
+  scp -q "${LOCAL_PROVENANCE_FILE}" "${SSH_TARGET}:${REMOTE_TMP_PROVENANCE_FILE}"
+  remote "mv '${REMOTE_TMP_PROVENANCE_FILE}' '${REMOTE_PROVENANCE_FILE}'"
+  scp -q "${LOCAL_PROVENANCE_HELPER}" "${SSH_TARGET}:${REMOTE_TMP_PROVENANCE_HELPER}"
+  remote "mv '${REMOTE_TMP_PROVENANCE_HELPER}' '${REMOTE_PROVENANCE_HELPER}'"
+  scp -q "${LOCAL_PROVENANCE_INPUT_HELPER}" "${SSH_TARGET}:${REMOTE_TMP_PROVENANCE_INPUT_HELPER}"
+  remote "mv '${REMOTE_TMP_PROVENANCE_INPUT_HELPER}' '${REMOTE_PROVENANCE_INPUT_HELPER}'"
+  scp -q "${LOCAL_RESOURCE_SET_HELPER}" "${SSH_TARGET}:${REMOTE_TMP_RESOURCE_SET_HELPER}"
+  remote "mv '${REMOTE_TMP_RESOURCE_SET_HELPER}' '${REMOTE_RESOURCE_SET_HELPER}'"
+  scp -q "${LOCAL_RESOURCE_SET_CONFIG}" "${SSH_TARGET}:${REMOTE_TMP_RESOURCE_SET_CONFIG}"
+  remote "mv '${REMOTE_TMP_RESOURCE_SET_CONFIG}' '${REMOTE_RESOURCE_SET_CONFIG}'"
+
+  log "- ossfs-blob-view：不传输 runtime 内容"
+  log "- --app-only：保留当前 runtime 选择，不传输或变更 runtime 内容"
+
+  scp -q "${LOCAL_APP_DEPLOY_SCRIPT}" "${SSH_TARGET}:${REMOTE_TMP_APP_DEPLOY_SCRIPT}"
+  remote "chmod +x '${REMOTE_TMP_APP_DEPLOY_SCRIPT}' && mv '${REMOTE_TMP_APP_DEPLOY_SCRIPT}' '${REMOTE_APP_DEPLOY_SCRIPT}'"
+
+  scp -q "${LOCAL_SERVICE_SCRIPT}" "${SSH_TARGET}:${REMOTE_TMP_SERVICE_SCRIPT}"
+  remote "chmod +x '${REMOTE_TMP_SERVICE_SCRIPT}' && mv '${REMOTE_TMP_SERVICE_SCRIPT}' '${REMOTE_SERVICE_SCRIPT}'"
+
+  scp -q "${LOCAL_START_WRAPPER_SCRIPT}" "${SSH_TARGET}:${REMOTE_TMP_START_WRAPPER_SCRIPT}"
+  remote "chmod +x '${REMOTE_TMP_START_WRAPPER_SCRIPT}' && mv '${REMOTE_TMP_START_WRAPPER_SCRIPT}' '${REMOTE_START_WRAPPER_SCRIPT}'"
+  scp -q "${LOCAL_ASSEMBLE_HELPER}" "${SSH_TARGET}:${REMOTE_PROJECT_DIR}/scripts/assemble-app-image.mjs.tmp"
+  remote "mv '${REMOTE_PROJECT_DIR}/scripts/assemble-app-image.mjs.tmp' '${REMOTE_ASSEMBLE_HELPER}'"
+  remote "mkdir -p '${REMOTE_PROJECT_DIR}/scripts/runtime-release'"
+  for media_storage_helper in check-media-storage-image.py runtime_media_storage.py; do
+    scp -q "${ROOT_DIR}/scripts/runtime-release/${media_storage_helper}" \
+      "${SSH_TARGET}:${REMOTE_PROJECT_DIR}/scripts/runtime-release/${media_storage_helper}.tmp"
+    remote "mv '${REMOTE_PROJECT_DIR}/scripts/runtime-release/${media_storage_helper}.tmp' '${REMOTE_PROJECT_DIR}/scripts/runtime-release/${media_storage_helper}'"
+  done
+
+  log "远端 runtime 目录: ${REMOTE_RUNTIME_DIR}"
+  log "远端应用部署脚本: ${REMOTE_APP_DEPLOY_SCRIPT}"
+  log "远端 systemd 配置脚本: ${REMOTE_SERVICE_SCRIPT}"
+  log "远端容器启动包装脚本: ${REMOTE_START_WRAPPER_SCRIPT}"
 fi
 
 log
@@ -630,9 +677,11 @@ fi
 
 log "远端镜像路径: ${REMOTE_IMAGE_TAR}"
 log "远端 SHA256: ${REMOTE_FINAL_SHA}"
-remote "cd '${REMOTE_PROJECT_DIR}' && node '${REMOTE_PROVENANCE_HELPER}' verify-image \
-  --image-tar '${REMOTE_IMAGE_TAR}' \
-  --sidecar '${REMOTE_PROVENANCE_FILE}'"
+if [[ "${CAMPUS_APP}" == 0 ]]; then
+  remote "cd '${REMOTE_PROJECT_DIR}' && node '${REMOTE_PROVENANCE_HELPER}' verify-image \
+    --image-tar '${REMOTE_IMAGE_TAR}' \
+    --sidecar '${REMOTE_PROVENANCE_FILE}'"
+fi
 
 if [[ "${IMAGE_KIND}" == "bundle" ]]; then
   log "上传运行系统镜像（远端已有相同文件时跳过）"
@@ -654,6 +703,15 @@ if [[ "${IMAGE_KIND}" == "bundle" ]]; then
     fi
     remote "mv '${REMOTE_RUNNER_OS_TMP}' '${REMOTE_RUNNER_OS_TAR}'"
   fi
+fi
+
+if [[ "${CAMPUS_APP}" == 1 ]]; then
+  log "[4/5] 校内装配并切换应用，保留本地运行时挂载"
+  remote bash -s -- activate "${CAMPUS_DEPLOY_SHA}" "${REMOTE_IMAGE_TAR}" "${REMOTE_RUNNER_OS_TAR}" \
+    "${REMOTE_APP_IMAGE}" "${LOCAL_SHA}" "${PROVENANCE_APP_REVISION}" "${CAMPUS_PREVIOUS}" < "${CAMPUS_OPERATOR}"
+  verify_remote_projections
+  log "[5/5] 校内应用与 worker 已切换，运行时保持原选择，应用修订 ${PROVENANCE_APP_REVISION}"
+  exit 0
 fi
 
 log
@@ -739,12 +797,7 @@ export PGPASSWORD=\"\${DB_PASSWORD_REAL}\"
 podman exec \"\${DB_CONTAINER_REAL}\" psql -U \"\${DB_USER_REAL}\" -d \"\${DB_NAME_REAL}\" -tAc \"select 1;\" | grep -qx 1
 '"
 
-log "- 核验 ActKG Release 与 CourseCoverage Overlay 部署投影"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-authoritative-actkg-release.ts --verify-only"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-course-coverage-overlay.ts --verify-only"
-log "- 登记当前应用修订的资源绑定治理库存（不修改内容或绑定决策）"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts"
-remote "podman exec '${APP_NAME_HINT}' ./node_modules/.bin/tsx scripts/db/import-canonical-resource-binding-shadow.ts --verify-only"
+verify_remote_projections
 
 log "- 校验 runtime 知识图谱已同步到数据库"
 remote "bash -lc '

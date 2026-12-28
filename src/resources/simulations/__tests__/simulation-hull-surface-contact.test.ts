@@ -6,10 +6,12 @@ import { describe, expect, it } from 'vitest';
 import {
   createNearFieldSurfaceQuery,
   DEFAULT_GERSTNER_SEA_STATE,
+  GERSTNER_WATER_BASE_Y,
   gerstnerAmplitudeScale,
   NEAR_FIELD_VISIBLE_WAVES,
 } from '../scene/water/gerstner-water';
 import { computeGerstnerDisplacement } from '../scene/water/gerstner-waves';
+import { vesselWaterlineY } from '../scene/water/water-datum';
 import type { MarineShoreSegment } from '../scene/environment/scene-layouts';
 
 const ROOT = process.cwd();
@@ -18,7 +20,7 @@ const readSource = (relative: string) =>
 
 /** 测试岸线：世界 x=400 处的南北向长直岸（近场域内、远离原点）。 */
 const SHORE: readonly MarineShoreSegment[] = [
-  { from: [400, -2000], to: [400, 2000], shoreDepthMeters: 6 },
+  { id: 'east-test-shore', from: [400, -2000], to: [400, 2000], shoreDepthMeters: 6 },
 ];
 
 describe('CPU near-field query shares the GPU surface definition (#2117)', () => {
@@ -68,10 +70,18 @@ describe('CPU near-field query shares the GPU surface definition (#2117)', () =>
 });
 
 describe('shared visual time across the fleet (#2117)', () => {
-  it('every wake rig consumes the shared water height hook, not an independent wall clock', () => {
+  it('drives wake history and wave sampling from the same visual time and pose', () => {
+    const surface = readSource('scene/water/shared-ocean-surface.tsx');
+    expect(surface).toContain('const seconds = visualTime(state, delta);');
+    expect(surface).toContain('advanceRef.current(config.timeSampler?.(seconds) ?? seconds,');
+    expect(surface).toContain('const pose = config.poseAt(seconds);');
+    expect(surface).toContain('history?.advance(seconds);');
     for (const sim of ['destroyer', 'drilling', 'container', 'cruise', 'icebreaker', 'dredger', 'lng']) {
       const source = readSource(`simulations/${sim}-simulation.tsx`);
-      expect(source, sim).toContain(sim === 'destroyer' ? 'waterSampler:' : 'useNearFieldWaterHeight({');
+      const water = source.match(/<MarineWater\b[\s\S]*?\/>/)?.[0];
+      for (const input of ['worldSpeedSampler', 'positionSampler', 'shipHeadingSampler', 'waveCondition', 'resetToken']) {
+        expect(water, sim).toContain(input + '={');
+      }
       expect(source, sim).not.toContain('timeRef.current = frameState.clock.getElapsedTime()');
       expect(source, sim).not.toContain('timeRef.current = state.clock.getElapsedTime()');
     }
@@ -86,23 +96,30 @@ describe('shared visual time across the fleet (#2117)', () => {
 });
 
 describe('explicit waterline mounts (#2117)', () => {
-  it('fleet ships sample the shared surface instead of an implicit waterY=0', () => {
+  it('mounts live heave against the shared datum once, without adding wave height a second time', () => {
     const component = readSource('components/versioned-fleet-ship.tsx');
-    expect(component).toContain('waterYSampler?: () => number');
-    expect(component).toContain('const resolvedWaterY = waterYSampler ? waterYSampler() : waterY;');
+    expect(component).toContain('waterYSampler ? waterYSampler() : (live?.waterY ?? waterY)');
+    expect(component).toContain('position.set(px, resolvedWaterY, pz)');
+    for (const heave of [-0.5, 0, 0.7]) {
+      expect(vesselWaterlineY(heave)).toBeCloseTo(GERSTNER_WATER_BASE_Y + heave);
+    }
     for (const sim of ['container', 'cruise', 'dredger', 'icebreaker', 'lng', 'drilling']) {
-      const source = readSource(`simulations/${sim}-simulation.tsx`);
-      expect(source, sim).toContain('waterYSampler={() => waterHeight(props.position.x, props.position.z)}');
+      const source = readSource('simulations/' + sim + '-simulation.tsx');
+      expect(source, sim).toContain('poseRef={props.poseRef}');
+      expect(source, sim).not.toContain('waterYSampler=');
+      expect(source, sim).toMatch(/waterY=\{(?:vesselWaterlineY\(|GERSTNER_WATER_BASE_Y \+ )/);
+      expect(source, sim).toMatch(/waterY: (?:vesselWaterlineY\(-|GERSTNER_WATER_BASE_Y - )\w+\.truth\.position_ned\[2\]/);
     }
   });
 
-  it('preserves numerical roll channels (cruise/lng) alongside the shared waterline', () => {
-    const cruise = readSource('simulations/cruise-simulation.tsx');
-    expect(cruise).toContain('extraEuler={{ z: props.rollAngle }}');
-    expect(cruise).toContain('seaState: props.seaState');
-    expect(cruise).toContain('seaState={state.seaState}');
-    const lng = readSource('simulations/lng-simulation.tsx');
-    expect(lng).toContain('extraEuler={{ z: props.sloshingAngle * 0.1 }}');
+  it('uses measured roll for cruise and LNG without substituting the sloshing angle', () => {
+    for (const sim of ['cruise', 'lng']) {
+      const source = readSource('simulations/' + sim + '-simulation.tsx');
+      expect(source, sim).toMatch(/rollRad: (?:toRadians\(frame\.attitudeDeg\.roll\)|frame\.attitudeDeg\.roll \* Math\.PI \/ 180)/);
+      expect(source, sim).toMatch(/extraEuler=\{\{ x: props\.pitch\w+, z: props\.roll\w+ \}\}/);
+      expect(source, sim).toContain('waveCondition={waveVisual}');
+    }
+    expect(readSource('components/versioned-fleet-ship.tsx')).toContain('live?.rollRad ?? extraEuler?.z ?? 0');
   });
 
   it('keeps the semi-submersible moon pool open without rectangular water cutouts', () => {
@@ -115,20 +132,13 @@ describe('explicit waterline mounts (#2117)', () => {
 });
 
 describe('simulation clocks restored after rig unification (#2117 review)', () => {
-  it('keeps engine time writes and reset zeroing in the main simulation loops', () => {
-    const specs: Array<[string, string, number]> = [
-      ['container', 'timeRef.current = nextTime;', 1],
-      ['cruise', 'timeRef.current = nextTime;', 1],
-      ['lng', 'timeRef.current = nextTime;', 1],
-      ['container', 'timeRef.current = 0;', 1],
-      ['cruise', 'timeRef.current = 0;', 1],
-      ['lng', 'timeRef.current = 0;', 1],
-      ['dredger', 'timeRef.current = 0;', 1],
-      ['drilling', 'timeRef.current = 0;', 1],
-    ];
-    for (const [sim, needle, expected] of specs) {
-      const source = readSource(`simulations/${sim}-simulation.tsx`);
-      expect(source.split(needle).length - 1, sim).toBe(expected);
+  it('advances a single fixed-step clock per experiment and resets on restart', () => {
+    for (const sim of ['container', 'cruise', 'lng', 'dredger', 'drilling', 'icebreaker', 'destroyer']) {
+      const source = readSource('simulations/' + sim + '-simulation.tsx');
+      expect(source, sim).toMatch(/new SimulationClock\(\{\s*dt:\s*SIMULATION_FIXED_STEP_SECONDS/);
+      expect(source.match(/clockRef\.current\.advance\(/g), sim).toHaveLength(1);
+      expect(source, sim).toContain('clockRef.current.reset()');
+      expect(source, sim).not.toMatch(/timeRef\.current\s*=\s*\w+\.clock\.getElapsedTime/);
     }
   });
 

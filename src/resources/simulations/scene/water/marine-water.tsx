@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useOptionalTeachingAnnotations } from '../annotations';
 import { useSceneEnvironment } from '../environment/environment-state';
 import { MarinePlanarReflection } from '../environment/planar-reflection';
+import { MARINE_WATER_BASE_Y } from './water-datum';
 import { BowBreakingSpray } from '../effects/bow-breaking-spray';
 import { SharedOceanSurface, ShallowBackdrop, type ComparisonOceanProbe, type SharedOceanConfig } from './shared-ocean-surface';
 import type { GerstnerWaterProps } from './gerstner-water';
@@ -49,7 +50,8 @@ export function MarineWater(
   const sunY = props.sunDirection?.y ?? 1;
   const sunZ = props.sunDirection?.z ?? 0;
   const effectiveTier = props.tier ?? 'medium';
-  const oceanResolution: 128 | 256 = effectiveTier === 'high' ? 256 : 128;
+  // 波场离散化只在创建时确定。运行中调档仅切换显示网格、风纹、反射和喷雾。
+  const [oceanResolution] = useState<128 | 256>(() => effectiveTier === 'high' ? 256 : 128);
   const reflectionResolution = effectiveTier === 'high' ? 384 : 256;
   const wc = props.waveCondition;
   const hasWaveCondition = Boolean(wc);
@@ -60,8 +62,9 @@ export function MarineWater(
   const wcWindSpeedMps = wc?.windSpeedMps ?? 0;
   const wcRegularWave = wc?.regularWave ?? false;
   const wcSeaState = wc?.equivalentSeaState ?? props.seaState ?? 4;
-  const config = useMemo<SharedOceanConfig>(() => {
-    const targetHsMeters = hasWaveCondition ? wcHsMeters : undefined;
+  const ocean = useMemo<SharedOceanConfig>(() => {
+    // 无显式波谱的 0 级海况也应走零谱。FFT 的自然海况换算会把 0 上调为 1。
+    const targetHsMeters = hasWaveCondition ? wcHsMeters : props.seaState === 0 ? 0 : undefined;
     const peakPeriodSeconds = hasWaveCondition && wcEnabled && wcTpSeconds > 0 ? wcTpSeconds : undefined;
     const windDirectionRad = hasWaveCondition ? (wcDirectionDeg * Math.PI) / 180 : 0.2;
     const windSpeedMps = hasWaveCondition
@@ -103,8 +106,6 @@ export function MarineWater(
         peakPeriodSeconds,
         regularWave: wcRegularWave,
       },
-      presetId: preset.id, fogColor: preset.fog.color, colors: preset.water,
-      sunDirection: latest.current.sunDirection, sunIllumination: props.sunIllumination,
       shores: props.shoreSegments,
       lengthMeters: props.vesselLengthMeters, beamMeters: props.vesselBeamMeters,
       positionSampler: () => latest.current.positionSampler?.() ?? latest.current.shipPosition ?? { x: 0, z: 0 },
@@ -140,12 +141,18 @@ export function MarineWater(
       },
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preset, hasFoamEmitters, props.seaState, hasWaveCondition, wcEnabled, wcHsMeters, wcTpSeconds, wcDirectionDeg, wcWindSpeedMps, wcRegularWave, wcSeaState, props.shoreSegments, hasSunDirection, sunX, sunY, sunZ, props.sunIllumination, props.vesselLengthMeters, props.vesselBeamMeters]);
+  }, [hasFoamEmitters, props.seaState, hasWaveCondition, wcEnabled, wcHsMeters, wcTpSeconds, wcDirectionDeg, wcWindSpeedMps, wcRegularWave, wcSeaState, props.shoreSegments, props.vesselLengthMeters, props.vesselBeamMeters]);
+  // 天气是视觉输入。切换天空不能重建波谱、清空尾迹或把已推进的求值时钟重置。
+  const config = useMemo<SharedOceanConfig>(() => ({
+    ...ocean, presetId: preset.id, colors: preset.water, fogColor: preset.fog.color,
+    sunDirection: latest.current.sunDirection, sunIllumination: props.sunIllumination,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [ocean, preset, hasSunDirection, sunX, sunY, sunZ, props.sunIllumination]);
   useEffect(() => {
     timing.current.start = NaN; timing.current.lastRawSeconds = NaN;
     timing.current.time = timing.current.previousTime = 0;
     sampling.reset();
-  }, [props.resetToken, config, sampling, effectiveTier, oceanResolution]);
+  }, [props.resetToken, ocean, sampling]);
   useEffect(() => {
     scene.userData.marineSurfaceSampling = sampling;
     return () => {
@@ -170,7 +177,7 @@ export function MarineWater(
   return <>
     <ShallowBackdrop enabled={props.shallowEnabled !== false && !!props.shoreSegments?.length} shores={props.shoreSegments} />
     <MarinePlanarReflection
-      planeY={-1}
+      planeY={MARINE_WATER_BASE_Y}
       enabled={effectiveTier === 'high'}
       resolution={reflectionResolution}
       subjectPositionSampler={props.positionSampler}

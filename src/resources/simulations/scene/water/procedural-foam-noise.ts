@@ -1,30 +1,8 @@
 import * as THREE from 'three';
+import { createPeriodicNoise } from '../periodic-noise';
 
 let cachedFoamNoiseTexture: THREE.DataTexture | null = null;
 let cachedWaterTileNoiseTexture: THREE.DataTexture | null = null;
-
-function hash2Periodic(ix: number, iy: number, period: number, seed: number): number {
-  const px = ((ix % period) + period) % period;
-  const py = ((iy % period) + period) % period;
-  const v = Math.sin(px * 127.1 + py * 311.7 + seed * 53.3) * 43758.5453123;
-  return v - Math.floor(v);
-}
-
-function periodicNoise(u: number, v: number, cells: number, seed: number): number {
-  const x = u * cells;
-  const y = v * cells;
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uy = fy * fy * (3 - 2 * fy);
-  const a = hash2Periodic(ix, iy, cells, seed);
-  const b = hash2Periodic(ix + 1, iy, cells, seed);
-  const c = hash2Periodic(ix, iy + 1, cells, seed);
-  const d = hash2Periodic(ix + 1, iy + 1, cells, seed);
-  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-}
 
 /**
  * 为保留水体路径（GerstnerWater / FFTOceanSurface）提供纯代码周期性泡沫噪声贴图，
@@ -33,14 +11,17 @@ function periodicNoise(u: number, v: number, cells: number, seed: number): numbe
 export function getProceduralFoamNoiseTexture(): THREE.DataTexture {
   if (cachedFoamNoiseTexture) return cachedFoamNoiseTexture;
   const size = 128;
+  const sample1 = createPeriodicNoise(8, 1, 53.3);
+  const sample7 = createPeriodicNoise(16, 7, 53.3);
+  const sample19 = createPeriodicNoise(32, 19, 53.3);
   const data = new Uint8Array(size * size * 4);
   for (let row = 0; row < size; row += 1) {
     const v = row / size;
     for (let col = 0; col < size; col += 1) {
       const u = col / size;
-      const n1 = periodicNoise(u, v, 8, 1);
-      const n2 = periodicNoise(u, v, 16, 7);
-      const n3 = periodicNoise(u, v, 32, 19);
+      const n1 = sample1(u, v);
+      const n2 = sample7(u, v);
+      const n3 = sample19(u, v);
       const ridged = 1 - Math.abs(n2 * 2 - 1);
       const alpha = Math.min(1, Math.max(0, n1 * 0.4 + ridged * 0.35 + n3 * 0.25));
       const byte = Math.round(alpha * 255);
@@ -69,17 +50,25 @@ export function getProceduralFoamNoiseTexture(): THREE.DataTexture {
 export function getWaterTileNoiseTexture(): THREE.DataTexture {
   if (cachedWaterTileNoiseTexture) return cachedWaterTileNoiseTexture;
   const size = 256;
+  const sample3 = createPeriodicNoise(4, 3, 53.3);
+  const sample11 = createPeriodicNoise(8, 11, 53.3);
+  const sample17 = createPeriodicNoise(16, 17, 53.3);
+  const sample29 = createPeriodicNoise(32, 29, 53.3);
+  const sample41 = createPeriodicNoise(12, 41, 53.3);
+  const sample59 = createPeriodicNoise(24, 59, 53.3);
+  const sample71 = createPeriodicNoise(32, 71, 53.3);
+  const sample83 = createPeriodicNoise(48, 83, 53.3);
   const data = new Uint8Array(size * size * 4);
   for (let row = 0; row < size; row += 1) {
     const v = row / size;
     for (let col = 0; col < size; col += 1) {
       const u = col / size;
-      const low = periodicNoise(u, v, 4, 3) * 0.65 + periodicNoise(u, v, 8, 11) * 0.35;
-      const mid = periodicNoise(u, v, 16, 17) * 0.6 + periodicNoise(u, v, 32, 29) * 0.4;
-      const ridgeA = 1 - Math.abs(periodicNoise(u, v, 12, 41) * 2 - 1);
-      const ridgeB = 1 - Math.abs(periodicNoise(u, v, 24, 59) * 2 - 1);
+      const low = sample3(u, v) * 0.65 + sample11(u, v) * 0.35;
+      const mid = sample17(u, v) * 0.6 + sample29(u, v) * 0.4;
+      const ridgeA = 1 - Math.abs(sample41(u, v) * 2 - 1);
+      const ridgeB = 1 - Math.abs(sample59(u, v) * 2 - 1);
       const web = ridgeA * 0.65 + ridgeB * 0.35;
-      const detail = periodicNoise(u, v, 32, 71) * 0.5 + periodicNoise(u, v, 48, 83) * 0.5;
+      const detail = sample71(u, v) * 0.5 + sample83(u, v) * 0.5;
       const idx = (row * size + col) * 4;
       data[idx] = Math.round(Math.min(1, Math.max(0, low)) * 255);
       data[idx + 1] = Math.round(Math.min(1, Math.max(0, mid)) * 255);

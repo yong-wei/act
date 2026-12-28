@@ -5,18 +5,14 @@ import {
   isNodeShellCandidate,
   type ShipMeshRenderPolicy,
 } from './ship-mesh-policy';
-import type { PureCodeShipAssembly } from './v2.3.0/runtime/index';
+import type { PureCodeShipAssembly } from './v2.4.2/runtime/index';
 
 const DYNAMIC_OR_FOCUS_NODE_RE =
   /^ACT\.|^ACT_|^dynamic$|__mount$|__content$|_joint$|joint_|propeller|prop_port|prop_starboard|prop_[ps]|rudder|stabilizer|^fin_|^pod_[ps]|xl2_pod_|xl2_prop_|thruster|radar|main_gun|ciws|vls_|hq10|hangar_door|vent_fan_rotor|comm_antenna_group|national_flag|heli|derrick|topdrive|cutter|ladder|spud|winch|slosh|cargo\.tank|cargo\.instances|cargo\.marks|xl2_ice_skeg|xl2_crane|crane|amc_out_|propulsion|tj-dredge-|tj-pipe-|tj-spud-|tj_main_carriage|tj-pos-003|tj-winch-|tj-swing-cable-|swing_|tj-anchor-|tj_anchor_|^door_\d+_hinge|^door_\d+\.|^internal_propulsion_plant$|^internal_steering_drive$|^internal_stabilizer_drive$/i;
 
+const IDENTITY = new THREE.Matrix4();
 const _posVec = new THREE.Vector3();
 const _normVec = new THREE.Vector3();
-const _v0 = new THREE.Vector3();
-const _v1 = new THREE.Vector3();
-const _v2 = new THREE.Vector3();
-const _e1 = new THREE.Vector3();
-const _e2 = new THREE.Vector3();
 const _normMat = new THREE.Matrix3();
 
 interface StaticCandidate {
@@ -111,14 +107,12 @@ function prepareSlice(item: StaticCandidate): SlicedCandidateData | null {
   if (!posAttr || posAttr.count === 0) return null;
 
   if (!Number.isFinite(item.subCount)) {
-    const idxCount = item.hasIndex && geo.index ? geo.index.count : 0;
     return {
       candidate: item,
       vertexIndices: null,
       indexData: null,
       nonIndexedStart: 0,
       vertCount: posAttr.count,
-      ...(idxCount > 0 ? {} : {}),
     };
   }
 
@@ -211,7 +205,18 @@ function mergeCandidatesGeometry(candidates: readonly StaticCandidate[]): THREE.
     const colAttr = geo.getAttribute('color');
     _normMat.getNormalMatrix(item.relMatrix);
 
-    if (slice.vertexIndices) {
+    if (!slice.vertexIndices && item.relMatrix.equals(IDENTITY)
+      && posAttr instanceof THREE.BufferAttribute && posAttr.array instanceof Float32Array && posAttr.itemSize === 3
+      && norAttr instanceof THREE.BufferAttribute && norAttr.array instanceof Float32Array && norAttr.itemSize === 3
+      && (!uvs || (uvAttr instanceof THREE.BufferAttribute && uvAttr.array instanceof Float32Array && uvAttr.itemSize === 2))
+      && (!colors || (colAttr instanceof THREE.BufferAttribute && colAttr.array instanceof Float32Array))) {
+      const from = slice.nonIndexedStart;
+      const to = from + slice.vertCount;
+      positions.set(posAttr.array.subarray(from * 3, to * 3), vOffset * 3);
+      normals.set(norAttr.array.subarray(from * 3, to * 3), vOffset * 3);
+      if (uvs && uvAttr) uvs.set(uvAttr.array.subarray(from * 2, to * 2), vOffset * 2);
+      if (colors && colAttr) colors.set(colAttr.array.subarray(from * colorSize, to * colorSize), vOffset * colorSize);
+    } else if (slice.vertexIndices) {
       const vis = slice.vertexIndices;
       for (let i = 0; i < vis.length; i += 1) {
         const srcVi = vis[i]!;
@@ -296,9 +301,6 @@ function mergeCandidatesGeometry(candidates: readonly StaticCandidate[]): THREE.
     vOffset += slice.vertCount;
   }
 
-  // Fallback safeguard if any source lacked normals and geo.computeVertexNormals didn't exist (BufferGeometry always has it, keep dummy refs clear)
-  void _v0; void _v1; void _v2; void _e1; void _e2;
-
   const merged = new THREE.BufferGeometry();
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
@@ -316,6 +318,7 @@ export function batchStaticPureCodeShipMeshes(assembly: PureCodeShipAssembly): {
 } {
   assembly.root.updateMatrixWorld(true);
 
+  const signatures = new Map<THREE.Material, string>();
   const compInverseWorld = new Map<string, THREE.Matrix4>();
   const buckets = new Map<string, StaticCandidate[]>();
   const multiMatBuckets = new Map<THREE.Mesh, Set<string>>();
@@ -325,14 +328,14 @@ export function batchStaticPureCodeShipMeshes(assembly: PureCodeShipAssembly): {
     if (!(obj instanceof THREE.Mesh) && mesh.isMesh !== true) return;
     if (obj instanceof THREE.InstancedMesh || (obj as THREE.InstancedMesh).isInstancedMesh === true) return;
     if ((obj as THREE.SkinnedMesh).isSkinnedMesh) return;
-    if (!mesh.visible) return;
+    if ((!mesh.visible && !mesh.userData.marineDetail) || mesh.children.length || mesh.morphTargetInfluences) return;
     if (!mesh.material || !mesh.geometry?.attributes?.position) return;
     if (isDynamicOrFocusSubtree(mesh, assembly.root)) return;
 
     const cid = assembly.registry.findComponentId(mesh);
     if (!cid || DYNAMIC_OR_FOCUS_NODE_RE.test(cid)) return;
     const compEntry = assembly.registry.get(cid);
-    if (!compEntry) return;
+    if (!compEntry || mesh === compEntry.object || compEntry.usageTag === 'teaching-internal') return;
 
     let invWorld = compInverseWorld.get(cid);
     if (!invWorld) {
@@ -355,10 +358,17 @@ export function batchStaticPureCodeShipMeshes(assembly: PureCodeShipAssembly): {
       subCount: number,
       sourceMultiMat: THREE.Mesh | null,
     ) => {
+      let signature = signatures.get(mat);
+      if (signature === undefined) {
+        signature = materialSignature(mat);
+        signatures.set(mat, signature);
+      }
       const bucketKey = [
         cid,
         compEntry.usageTag ?? 'runtime',
-        materialSignature(mat),
+        mesh.userData.marineDetail ?? 0,
+        mesh.visible ? 'shown' : 'hidden',
+        signature,
         isShell ? 'S' : 'N',
         policy.castShadow ? 'C' : 'nC',
         policy.skipReflection ? 'sR' : 'R',
@@ -450,6 +460,7 @@ export function batchStaticPureCodeShipMeshes(assembly: PureCodeShipAssembly): {
   let createdBuckets = 0;
   let bucketCounter = 0;
   const removedMeshes = new Set<THREE.Mesh>();
+  const retired = new Set<THREE.BufferGeometry>();
 
   for (const entries of buckets.values()) {
     if (entries.length < 2) continue;
@@ -462,6 +473,8 @@ export function batchStaticPureCodeShipMeshes(assembly: PureCodeShipAssembly): {
     const batchedMesh = new THREE.Mesh(mergedGeo, first.material);
     batchedMesh.name = `${prefix}.${first.cid}.${bucketCounter}`;
     batchedMesh.userData.componentId = first.cid;
+    batchedMesh.userData.marineDetail = first.mesh.userData.marineDetail ?? 0;
+    batchedMesh.visible = first.mesh.visible;
     if (first.usageTag) {
       batchedMesh.userData.usageTag = first.usageTag;
     }
@@ -483,7 +496,7 @@ export function batchStaticPureCodeShipMeshes(assembly: PureCodeShipAssembly): {
       if (!removedMeshes.has(item.mesh)) {
         removedMeshes.add(item.mesh);
         item.mesh.parent?.remove(item.mesh);
-        item.mesh.geometry?.dispose();
+        retired.add(item.mesh.geometry);
         mergedMeshes += 1;
       }
     }
@@ -491,5 +504,13 @@ export function batchStaticPureCodeShipMeshes(assembly: PureCodeShipAssembly): {
     createdBuckets += 1;
   }
 
+  // Multiple instances may share the original geometry with an unbatched
+  // sibling. Leave those live buffers under assembly ownership.
+  if (retired.size) {
+    assembly.root.traverse(obj => {
+      if ((obj as THREE.Mesh).isMesh) retired.delete((obj as THREE.Mesh).geometry);
+    });
+    for (const geo of retired) geo.dispose();
+  }
   return { mergedMeshes, createdBuckets };
 }

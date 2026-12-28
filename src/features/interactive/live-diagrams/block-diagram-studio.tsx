@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 
 import { getSurfacePalette, getToneColors, KatexFormula, LiveDiagramCanvas } from './math-canvas';
@@ -126,21 +126,21 @@ export function BlockDiagramStudio({
   );
 
   const hasHighlight = !isPrint && Boolean(activeTrace || effectiveReductionStep?.activeBlockIds?.length || clickedBlockId);
-  const isBlockActive = (id: string) => {
+  const isBlockActive = useCallback((id: string) => {
     if (clickedBlockId) return id === clickedBlockId;
     if (activeTrace) return activeTrace.activeBlockIds.includes(id);
     if (effectiveReductionStep?.activeBlockIds?.length) {
       return effectiveReductionStep.activeBlockIds.includes(id);
     }
     return true;
-  };
-  const isEdgeActive = (id: string) => {
+  }, [activeTrace, clickedBlockId, effectiveReductionStep]);
+  const isEdgeActive = useCallback((id: string) => {
     if (activeTrace) return activeTrace.activeEdgeIds.includes(id);
     if (effectiveReductionStep?.activeEdgeIds?.length) {
       return effectiveReductionStep.activeEdgeIds.includes(id);
     }
     return true;
-  };
+  }, [activeTrace, effectiveReductionStep]);
 
   const anchors: DiagramMathAnchor[] = useMemo(() => {
     const list: DiagramMathAnchor[] = [];
@@ -185,7 +185,7 @@ export function BlockDiagramStudio({
       });
     }
     return list;
-  }, [hasHighlight, visibleBlocks, visibleEdges, clickedBlockId, activeTrace, effectiveReductionStep]);
+  }, [hasHighlight, visibleBlocks, visibleEdges, isBlockActive, isEdgeActive]);
 
   const activeFormula =
     effectiveReductionStep?.formulaLatex ??

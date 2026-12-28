@@ -37,7 +37,7 @@ export interface EnvironmentSceneProps {
 }
 
 interface PmremGeneratorLike {
-  fromScene(scene: THREE.Scene, sigma?: number, near?: number, far?: number): { texture: THREE.Texture; dispose(): void };
+  fromEquirectangular(sky: THREE.Texture): { texture: THREE.Texture; dispose(): void };
   dispose(): void;
 }
 
@@ -67,6 +67,9 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
   const nodeLights = useMemo(() => {
     const sun = new DirectionalLight();
     sun.castShadow = params.shadowsEnabled;
+    // Three 的节点阴影由每盏灯独立调度，光改 renderer.shadowMap 无法停止逐帧重绘。
+    sun.shadow.autoUpdate = false;
+    sun.shadow.needsUpdate = params.shadowsEnabled;
     sun.shadow.mapSize.set(params.shadowMapSize, params.shadowMapSize);
     return { sun, fill: new DirectionalLight(), hemisphere: new HemisphereLight() };
   }, [params.shadowMapSize, params.shadowsEnabled]);
@@ -91,44 +94,26 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
   const camera = useThree((state) => state.camera);
   const shadowStateRef = useRef({ lastX: Number.NaN, lastZ: Number.NaN, lastUpdateMs: -Infinity });
 
-  // 环境辐射（#2099 + 纯代码天空）：WebGPU 与 WebGL2 统一走 PMREMGenerator.fromScene(skyScene)，
-  // 按 (renderer, preset) 缓存，不逐帧重生成，切换与卸载严格释放资源。
-  useEffect(() => {
-    const proceduralSkyTex = getCachedProceduralSkyTexture(preset);
+  // 直接预过滤同一份等距柱状辐射图，避免从球体再次捕获六面、旋转错位和水体的第二次 PMREM。
+  useLayoutEffect(() => {
     const source: MarinePmremSource = {
-      fromSkyScene: (skyScene) => {
+      fromEquirectangular: sky => {
         try {
-          const target = pmremGeneratorFor(gl).fromScene(skyScene, 0, 1, 10000);
-          return target;
+          return pmremGeneratorFor(gl).fromEquirectangular(sky);
         } catch {
-          const fallback = proceduralSkyTex.clone();
-          fallback.mapping = THREE.EquirectangularReflectionMapping;
+          const fallback = sky.clone();
           fallback.needsUpdate = true;
           return { texture: fallback, dispose: () => fallback.dispose() };
-        } finally {
-          (skyScene.userData.disposeSkyScene as (() => void) | undefined)?.();
         }
       },
     };
-    const skySceneFactory = () => {
-      const skyScene = new THREE.Scene();
-      const sphere = new THREE.Mesh(
-        new THREE.SphereGeometry(100, 32, 16),
-        new THREE.MeshBasicMaterial({ map: proceduralSkyTex, side: THREE.BackSide, toneMapped: false }),
-      );
-      skyScene.add(sphere);
-      skyScene.userData.disposeSkyScene = () => {
-        sphere.geometry.dispose();
-        (sphere.material as THREE.Material).dispose();
-      };
-      return skyScene;
-    };
-
-    const rendererKey = marineRendererKey(gl);
-    const entry = resolveMarineEnvironmentRadiance(source, skySceneFactory, preset.id, rendererKey);
+    const entry = resolveMarineEnvironmentRadiance(
+      source, () => getCachedProceduralSkyTexture(preset), preset.id, marineRendererKey(gl),
+    );
     scene.environment = entry.texture;
     scene.environmentIntensity = MARINE_ENVIRONMENT_IBL_INTENSITY;
     scene.userData.marineEnvRadiance = {
+      presetId: preset.id,
       texture: entry.texture,
       cubeUVHeight: entry.cubeUVHeight,
       intensity: MARINE_ENVIRONMENT_IBL_INTENSITY,
@@ -187,7 +172,7 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
       sunTarget.position.copy(frame.targetPosition);
       sunLight.target = sunTarget;
     }
-    if (params.shadowsEnabled && gl.shadowMap.enabled) {
+    if (params.shadowsEnabled && gl.shadowMap.enabled && sunLight) {
       if (gl.shadowMap.autoUpdate) gl.shadowMap.autoUpdate = false;
       const shadowState = shadowStateRef.current;
       const movedDist = Number.isNaN(shadowState.lastX)
@@ -196,6 +181,7 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
       const nowMs = performance.now();
       if (movedDist > 0.35 || nowMs - shadowState.lastUpdateMs >= 120) {
         gl.shadowMap.needsUpdate = true;
+        sunLight.shadow.needsUpdate = true;
         shadowState.lastX = subject.x;
         shadowState.lastZ = subject.z;
         shadowState.lastUpdateMs = nowMs;
@@ -222,8 +208,8 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
     nodeLights.sun.castShadow = params.shadowsEnabled;
     nodeLights.sun.shadow.mapSize.set(params.shadowMapSize, params.shadowMapSize);
     Object.assign(nodeLights.sun.shadow.camera, {
-      near: 100,
-      far: 2200,
+      near: 500,
+      far: 1300,
       left: -MARINE_SHADOW_BOUNDS_METERS,
       right: MARINE_SHADOW_BOUNDS_METERS,
       top: MARINE_SHADOW_BOUNDS_METERS,
@@ -231,7 +217,8 @@ export function EnvironmentScene({ subjectPositionSampler }: EnvironmentScenePro
     });
     nodeLights.sun.shadow.camera.updateProjectionMatrix();
     nodeLights.sun.shadow.bias = -0.0004;
-    nodeLights.sun.shadow.normalBias = 0.6;
+    nodeLights.sun.shadow.normalBias = 0.9 * 2 * MARINE_SHADOW_BOUNDS_METERS / params.shadowMapSize;
+    nodeLights.sun.shadow.needsUpdate = params.shadowsEnabled;
     if (sunTargetRef.current) {
       sunTargetRef.current.position.copy(frame.targetPosition);
       nodeLights.sun.target = sunTargetRef.current;

@@ -3,35 +3,8 @@ import path from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 
-declare global {
-  interface Window {
-    __type055Qa?: {
-      ready: boolean;
-      shipUrl: string | null;
-      __destroyerModelVisualProbe?: boolean;
-      boxInView: boolean;
-      skinnedIntact: boolean;
-      playAnimation: (name: string) => string;
-      sampleNode: (name: string) => { position: number[]; rotation: number[] } | null;
-      decalMaterials: () => { name: string; transparent: boolean; alphaTest: number }[];
-      demo: { loaded: boolean; load: () => void; play: (name: string) => string };
-      payload: {
-        loaded: boolean;
-        load: () => void;
-        templates: () => string[];
-        spawn: (template: string) => string;
-        spawned: () => string[];
-        destroyAll: () => number;
-      };
-    };
-    __destroyerModelVisual?: {
-      url: string;
-      __destroyerModelVisualProbe?: boolean;
-      boxInView?: boolean;
-      skinnedIntact?: boolean;
-    };
-  }
-}
+import type {} from '../src/app/simulations/type055-model-candidate/page';
+import type {} from '../src/resources/simulations/simulations/destroyer-simulation';
 
 /**
  * 纯代码 055 型驱逐舰浏览器验收：
@@ -40,7 +13,10 @@ declare global {
  * - 程序化透明标识材质与按需演示/弹药模板均无外部 GLB 请求。
  */
 
-const EVIDENCE_DIR = path.join(process.cwd(), 'artifacts/pure-code-marine-stack/type055-qa');
+const EVIDENCE_DIR = path.join(
+  process.env.MARINE_QA_OUTPUT_DIR || path.join(process.cwd(), 'artifacts/pure-code-marine-stack'),
+  'type055-qa',
+);
 
 interface NetworkLedger {
   glbUrls: string[];
@@ -73,7 +49,7 @@ test('first screen loads pure-code Type 055 with zero GLB and scene webp request
   await waitForQaReady(page, 0);
 
   const shipUrl = await page.evaluate(() => window.__type055Qa?.shipUrl ?? null);
-  expect(shipUrl).toBe('pure-code://type055@v2.3.0?tier=high');
+  expect(shipUrl).toBe('pure-code://type055@v2.4.2?tier=high');
   expect(ledger.glbUrls).toEqual([]);
   expect(ledger.sceneWebpUrls).toEqual([]);
   await expect(page.locator('canvas')).toHaveCount(1);
@@ -167,7 +143,7 @@ test('destroyer default path renders pure-code Type 055 with zero GLBs', async (
   await page.waitForFunction(() => window.__destroyerModelVisual?.boxInView === true, undefined, { timeout: 30_000 });
 
   const visual = await page.evaluate(() => window.__destroyerModelVisual);
-  expect(visual?.url).toBe('pure-code://type055@v2.3.0');
+  expect(visual?.url).toBe('pure-code://type055@v2.4.2');
   expect(visual?.boxInView).toBe(true);
   expect(visual?.skinnedIntact).toBe(true);
   expect(ledger.glbUrls).toEqual([]);

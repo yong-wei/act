@@ -20,9 +20,9 @@ const DESTROYER = path.join(process.cwd(), 'src/resources/simulations/simulation
 const LEGACY_DESTROYER = path.join(process.cwd(), 'src/resources/simulations/destroyer-simulation.tsx');
 const QA_PAGE = path.join(process.cwd(), 'src/app/simulations/type055-model-candidate/page.tsx');
 
-// 受保护旧式场景文件在集成基线（19c0dd3880）上的 blob 哈希：
+// 受保护旧式场景文件在集成基线（6f81ff328d，含 #2168 非有限采样修复）上的 blob 哈希：
 // 用内容钉死替代 diff 范围检查，浅克隆/无远端引用环境同样可判
-const LEGACY_DESTROYER_BASE_BLOB = '2237fa504b69f71ea3a0e566d4a982b1ec2eb5f8';
+const LEGACY_DESTROYER_BASE_BLOB = '59d945a86055fde2269081e156b804393c7390c8';
 
 const read = (file: string) => readFileSync(file, 'utf-8');
 
@@ -74,14 +74,15 @@ describe('type055 production activation keeps legacy fallback', () => {
   it('applies pure-code heading basis once at DestroyerModel group mount', () => {
     const source = read(DESTROYER);
     expect(source).toContain('modelHeadingBasis');
-    expect(source).toContain('pure-code://type055@v2.3.0');
+    expect(source).toContain("pureCodeShipUrl('destroyer')");
     expect(source).not.toMatch(/rotation\.set\([^)]*Math\.PI \/ 4/);
   });
 
   it('does not eagerly request legacy GLB roles from the destroyer scene', () => {
     const source = read(DESTROYER);
     for (const role of ['payload', 'demo', 'collision', 'interactive-systems'] as const) {
-      const url = TYPE055_NANCHANG_101_V2.roles[role].url;
+      const url = TYPE055_NANCHANG_101_V2.roles[role]?.url;
+      expect(url, role).toBeTruthy();
       expect(source, `${role} must not appear in destroyer scene`).not.toContain(url);
     }
     expect(source).toContain('<PureCodeShipScene');

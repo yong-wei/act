@@ -14,9 +14,10 @@ export function createMarineSurfaceGeometry(
     { extent: Math.min(512, half), cell: Math.max(4, nearCellMeters * 2) },
     { extent: half, cell: Math.max(8, domain / backgroundResolution, nearCellMeters * 4) },
   ].filter((level, i, all) => i === 0 || level.extent > all[i - 1].extent);
-  const positions: number[] = [], indices: number[] = [], vertices = new Map<string, number>();
+  const positions: number[] = [], indices: number[] = [], vertices = new Map<number, number>();
   const vertex = (x: number, z: number) => {
-    const key = x + ':' + z;
+    // 顶点落在以半个最小单元为步长的格点上，避免在热循环中分配字符串。
+    const key = (x + half) * (domain + 2) * 2 / nearCellMeters + (z + half);
     const old = vertices.get(key);
     if (old !== undefined) return old;
     const id = positions.length / 3; vertices.set(key, id); positions.push(x, 0, z); return id;
@@ -49,5 +50,31 @@ export function createMarineSurfaceGeometry(
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices); geometry.computeVertexNormals(); geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/** 与近场同心的四边环，中央无三角形。四边的内圈顶点逐点接上近场，避免远海覆盖浪谷。 */
+export function createMarineFarGeometry(domain: number, segments: number) {
+  const half = domain / 2;
+  const horizon = 30000;
+  const positions: number[] = [], indices: number[] = [];
+  const coordinates = (x: number, z: number) => {
+    positions.push(x * half, 0, z * half, x * horizon, 0, z * horizon);
+  };
+  for (let i = 0; i < segments; i++) {
+    const step = 2 * i / segments;
+    coordinates(-1, step - 1);
+  }
+  for (let i = 0; i < segments; i++) coordinates(2 * i / segments - 1, 1);
+  for (let i = 0; i < segments; i++) coordinates(1, 1 - 2 * i / segments);
+  for (let i = 0; i < segments; i++) coordinates(1 - 2 * i / segments, -1);
+  for (let i = 0; i < 8 * segments; i += 2) {
+    const next = (i + 2) % (8 * segments);
+    indices.push(i, i + 1, next + 1, i, next + 1, next);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeBoundingSphere();
   return geometry;
 }

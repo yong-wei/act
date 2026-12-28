@@ -211,8 +211,8 @@ describe('versioned ship model selects a stable source for progressive loading',
   });
 });
 
-describe('shared fleet mount disables frustum culling', () => {
-  it('keeps frustum culling disabled on PureCodeShipScene and canonical heading offset on VersionedFleetShip', () => {
+describe('shared fleet mount uses local bounding volumes', () => {
+  it('applies the shared culling policy and canonical heading offset on VersionedFleetShip', () => {
     const fleetSrc = readFileSync(
       path.join(process.cwd(), 'src/resources/simulations/components/versioned-fleet-ship.tsx'),
       'utf8',
@@ -221,7 +221,7 @@ describe('shared fleet mount disables frustum culling', () => {
       path.join(process.cwd(), 'src/resources/simulations/components/pure-code-ship-scene.tsx'),
       'utf8',
     );
-    expect(pureSceneSrc).toContain('frustumCulled = false');
+    expect(pureSceneSrc).toContain('prepareShipForRendering(loaded)');
     expect(fleetSrc).toContain('PureCodeShipScene');
     expect(fleetSrc).not.toContain('createDredgerModel');
     expect(fleetSrc).not.toContain('isProceduralFleetPackage');
@@ -234,7 +234,7 @@ describe('shared fleet mount disables frustum culling', () => {
 describe('homepage posters follow the activated package', () => {
   it('maps every activated package prefix including Tianjing and OSS URLs', async () => {
     const { getShipModelPosterPath } = await import('../ship-model-assets');
-    expect(getShipModelPosterPath('/assets/model-releases/type055-nanchang-101/v2.4.0/models/type055-nanchang-101-ship-lod2.glb')).toBe(
+    expect(getShipModelPosterPath('/assets/model-releases/type055-nanchang-101/v2.4.2/models/type055-nanchang-101-ship-lod2.glb')).toBe(
       '/assets/destroyer.webp',
     );
     expect(getShipModelPosterPath('https://static.adapt-learn.online/model-releases/lng-changheng/v1.3.0/models/lng-changheng-ship-lod2.glb')).toBe(
@@ -258,7 +258,7 @@ describe('homepage posters follow the activated package', () => {
     expect(getShipModelPosterPath('/assets/model-releases/dredger-tianjing/v1.3.0/models/dredger-tianjing-ship-lod2.glb')).toBe(
       '/assets/dredger-tianjing.webp',
     );
-    expect(getShipModelPosterPath('pure-code://tianjing@v2.3.0')).toBe('/assets/dredger-tianjing.webp');
+    expect(getShipModelPosterPath('pure-code://tianjing@v2.4.2')).toBe('/assets/dredger-tianjing.webp');
     const preview = readFileSync(path.join(process.cwd(), 'src/resources/simulations/ship-model-preview.tsx'), 'utf8');
     expect(preview).toContain('loadPureCodeShip');
     expect(preview).toContain('preloadPureCodeShipModule');

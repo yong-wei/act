@@ -61,6 +61,43 @@ describe('真实渲染器初始化期限与资源释放', () => {
     expect(destroy).toHaveBeenCalledOnce();
   });
 
+  it('同一画布在多次异步配置时仅申请一个设备，解绑后释放并允许重新创建', async () => {
+    const destroy = vi.fn();
+    const requestDevice = vi.fn(async () => ({ destroy }));
+    vi.stubGlobal('navigator', { gpu: { requestAdapter: async () => adapter(requestDevice) } });
+    const canvas = { isConnected: true };
+    const element = canvas as HTMLCanvasElement;
+    const pending = createMarineRenderer(element, 'webgpu');
+    expect(createMarineRenderer(element, 'webgpu')).toBe(pending);
+    const renderer = await pending;
+    expect(await createMarineRenderer(element, 'webgpu')).toBe(renderer);
+    expect(requestDevice).toHaveBeenCalledOnce();
+    expect(mocks.init).toHaveBeenCalledOnce();
+    await expect(createMarineRenderer(element, 'webgl')).rejects.toThrow('新的画布');
+    const root = renderer as typeof renderer & { forceContextLoss(): void };
+    root.forceContextLoss();
+    expect(destroy).not.toHaveBeenCalled();
+    canvas.isConnected = false;
+    root.forceContextLoss();
+    renderer.dispose();
+    expect(destroy).toHaveBeenCalledOnce();
+    const next = await createMarineRenderer(element, 'webgpu');
+    expect(next).not.toBe(renderer);
+    expect(requestDevice).toHaveBeenCalledTimes(2);
+    next.dispose();
+  });
+
+  it('初始化失败不会锁死同一画布', async () => {
+    const requestAdapter = vi.fn().mockResolvedValueOnce(null)
+      .mockResolvedValue(adapter(async () => ({ destroy: vi.fn() })));
+    vi.stubGlobal('navigator', { gpu: { requestAdapter } });
+    const canvas = {} as HTMLCanvasElement;
+    await expect(createMarineRenderer(canvas, 'webgpu')).rejects.toThrow('WebGPU');
+    const next = await createMarineRenderer(canvas, 'webgpu');
+    expect(requestAdapter).toHaveBeenCalledTimes(2);
+    next.dispose();
+  });
+
   it('正常初始化保存真实后端，重复释放只销毁一次设备', async () => {
     const destroy = vi.fn();
     vi.stubGlobal('navigator',{gpu:{requestAdapter:async () => adapter(async () => ({destroy}))}});

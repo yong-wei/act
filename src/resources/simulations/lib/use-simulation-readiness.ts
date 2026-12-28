@@ -7,7 +7,7 @@ import {
   probeModelCapability,
   type GraphicsCapability,
 } from './simulation-capability';
-import { subscribeMarineCanvasStatus, type MarineCanvasStatus } from './marine-status-store';
+import { getMarineCanvasStatus, subscribeMarineCanvasStatus, type MarineCanvasStatus } from './marine-status-store';
 import type { SimulationReadiness } from './simulation-capability';
 
 export interface SimulationReadinessState {
@@ -32,12 +32,15 @@ export function useSimulationReadiness(): SimulationReadinessState {
     void probeModelCapability().then((value) => {
       if (active) setModel(value);
     });
-    const explicitParam = typeof window === 'undefined'
-      ? null
-      : new URLSearchParams(window.location.search).get('graphics');
-    const explicit = explicitParam === 'webgl' || explicitParam === 'webgpu' ? explicitParam : null;
-    void probeGraphicsCapability(explicit).then((value) => {
-      if (active) setGraphics(value);
+    // 等同次挂载的 MarineCanvas 发布生命周期。真实画布已在初始化时，
+    // 状态栏无需再额外申请并销毁一个图形设备。
+    queueMicrotask(() => {
+      if (!active || getMarineCanvasStatus() !== null) return;
+      const requested = new URLSearchParams(window.location.search).get('graphics');
+      const explicit = requested === 'webgl' || requested === 'webgpu' ? requested : null;
+      void probeGraphicsCapability(explicit).then((value) => {
+        if (active && getMarineCanvasStatus() === null) setGraphics(value);
+      });
     });
     const unsubscribe = subscribeMarineCanvasStatus((value) => {
       if (active) setCanvasStatus(value);
@@ -55,7 +58,7 @@ export function useSimulationReadiness(): SimulationReadinessState {
     status = 'preparing-model';
   } else if (canvasStatus === 'runnable') {
     status = 'runnable';
-  } else if (graphics && !graphics.ok) {
+  } else if (canvasStatus === null && graphics && !graphics.ok) {
     status = 'unavailable';
   } else {
     status = 'preparing-graphics';

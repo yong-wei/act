@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
+import { clipReflectionToWater } from './reflection-clip';
 
 import { marineGpuTimerBeginPass, marineGpuTimerBind, marineGpuTimerEndPass, pollMarineGpuTimer } from '../quality/gpu-frame-timer';
 
@@ -82,6 +83,7 @@ export function MarinePlanarReflection({
   const stateRef = useRef({
     lastCameraPosition: new THREE.Vector3(Infinity, 0, 0),
     lastCameraQuaternion: new THREE.Quaternion(),
+    lastProjection: new THREE.Matrix4(),
     lastSubject: new THREE.Vector2(Infinity, 0),
     lastSubjectHeading: Number.NaN,
     textureMatrix: new THREE.Matrix4(),
@@ -142,6 +144,7 @@ export function MarinePlanarReflection({
         : Number.isNaN(state.lastSubjectHeading) ||
           Math.abs(subjectHeading - state.lastSubjectHeading) > 0.02;
     const cameraMoved =
+      !camera.projectionMatrix.equals(state.lastProjection) ||
       camera.position.distanceTo(state.lastCameraPosition) > 1.5 ||
       Math.abs(camera.quaternion.angleTo(state.lastCameraQuaternion)) > 0.004;
     // 有界时效刷新（复审修复）：主体升沉/横摇等姿态变化不经显式采样——
@@ -159,6 +162,7 @@ export function MarinePlanarReflection({
     state.lastRenderTimeSeconds = nowSeconds;
     state.lastCameraPosition.copy(camera.position);
     state.lastCameraQuaternion.copy(camera.quaternion);
+    state.lastProjection.copy(camera.projectionMatrix);
     if (subject) state.lastSubject.set(subject.x, subject.z);
     if (subjectHeading !== undefined) state.lastSubjectHeading = subjectHeading;
 
@@ -188,7 +192,14 @@ export function MarinePlanarReflection({
     mirrorCamera.up.set(source.up.x, -source.up.y, source.up.z);
     mirrorCamera.lookAt(lookAt.x, 2 * planeY - lookAt.y, lookAt.z);
     mirrorCamera.updateMatrixWorld();
+    mirrorCamera.coordinateSystem = gl.coordinateSystem;
     mirrorCamera.projectionMatrix.copy(source.projectionMatrix);
+    if (!clipReflectionToWater(mirrorCamera, planeY)) {
+      // 无有效镜面时继续使用环境反射，不能采样上一帧的船影。
+      delete scene.userData[MARINE_PLANAR_REFLECTION_SCENE_KEY];
+      state.hasRendered = false;
+      return;
+    }
 
     state.textureMatrix
       .copy(BIAS_MATRIX)

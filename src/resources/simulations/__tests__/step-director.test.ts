@@ -37,7 +37,7 @@ import {
   FOCUS_HIGHLIGHT_HEX,
 } from '../components/focus-highlight';
 import { resolvePureCodeShipId } from '../pure-code-ships/loader';
-import { createPureShipById } from '../pure-code-ships/v2.3.0/runtime/index.mjs';
+import { createPureShipById } from '../pure-code-ships/v2.4.2/runtime/index.mjs';
 
 const ROOT = process.cwd();
 
@@ -370,11 +370,11 @@ describe('step director engine and 2-vessel 20-step choreography', () => {
       DEFAULT_CAMERA_HULL_MARGIN_M - 0.05,
     );
 
-    // 全时序离散扫描 cruise & drilling 全部 20 步开场、runShots、closeupShot 与 eventBeats
+    // 全时序离散扫描七船全部 20 步开场、runShots、closeupShot 与 eventBeats
     const heading0 = platformHeadingToSceneRad(0);
     const origin = { x: 0, z: 0 };
     const sampleSeqZeroClip = (
-      courseKey: 'cruise' | 'drilling',
+      courseKey: VesselCourseKey,
       keyframes: readonly DirectorKeyframe[],
       startFrame: { position: THREE.Vector3; target: THREE.Vector3 },
       collider: ReturnType<typeof getVesselHullCollider>,

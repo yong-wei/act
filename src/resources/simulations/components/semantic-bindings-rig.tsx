@@ -50,6 +50,8 @@ export interface BindingTelemetrySource {
   /** 纯代码船模共享扩展遥测字段（只读映射，不反写物理引擎）。 */
   readonly rudderPortDeg?: number;
   readonly rudderStarboardDeg?: number;
+  /** Signed shaft speed for a single centreline propeller. */
+  readonly propRpm?: number;
   readonly propPortRpm?: number;
   readonly propStarboardRpm?: number;
   readonly ambientActive?: boolean;

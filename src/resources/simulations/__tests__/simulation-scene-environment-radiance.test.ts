@@ -144,15 +144,15 @@ describe('environment radiance cache (#2099)', () => {
     const disposed: number[] = [];
     let seq = 0;
     const source: MarinePmremSource = {
-      fromSkyScene: (skyScene) => {
-        generations.push(String((skyScene as unknown as { uuid: string }).uuid));
+      fromEquirectangular: (sky) => {
+        generations.push(sky.uuid);
         const texture = new THREE.Texture();
         const id = (seq += 1);
         // 模拟 WebGLRenderTarget：dispose 释放整体（含纹理），可观测。
         return { texture, dispose: () => disposed.push(id) };
       },
     };
-    const factory = () => new THREE.Scene();
+    const factory = () => new THREE.Texture();
     const first = resolveMarineEnvironmentRadiance(source, factory, 'open-sea', 'renderer-1');
     const second = resolveMarineEnvironmentRadiance(source, factory, 'open-sea', 'renderer-1');
     expect(second).toBe(first);

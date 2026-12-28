@@ -38,6 +38,7 @@ for (const api of ['webgl', 'webgpu'] as const) {
     );
     expect(result.fftMaxError).toBeLessThan(0.0001);
     expect(result.centerWithFar).toEqual(result.centerWithoutFar);
+    expect(result.uncoveredPixels).toBe(0);
     expect(result.centerWithFar[3]).toBe(255);
     expect(result.outsideWithFar[3]).toBe(255);
     expect(result.outsideWithoutFar[3]).toBe(0);

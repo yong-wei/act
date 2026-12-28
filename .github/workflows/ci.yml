@@ -99,6 +99,22 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Keep the full checkout for all checks above. The final Next build only
+      # needs the same two knowledge subtrees admitted to the app builder.
+      - name: Match release inputs for the Next build
+        shell: bash
+        run: |
+          {
+            echo '/*'
+            awk '/^!?course-content\/(authoring|runtime)\/knowledge\// {
+              if (sub(/^!/, "")) print "/" $0
+              else print "!/" $0
+            }' .dockerignore
+          } | git sparse-checkout set --no-cone --stdin
+          node scripts/tests/test-container-build-context.mjs
+          df -h .
+          free -h
+
       - name: Build
         env:
           NODE_MAX_OLD_SPACE_SIZE: 12288

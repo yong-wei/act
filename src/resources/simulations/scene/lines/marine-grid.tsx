@@ -1,9 +1,17 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, MeshBasicNodeMaterial, type Mesh } from 'three/webgpu';
 import { positionWorld, cameraPosition, vec4, float, abs, fract, fwidth, min, max, mix } from 'three/tsl';
 import { Grid as LegacyGrid, type GridProps } from '@react-three/drei';
+
+/** 开场镜头结束或被用户接管后显示参考网格，手动开关始终优先。 */
+export function useMarineGridVisibility() {
+  const [selection, setSelection] = useState<'intro' | boolean>('intro');
+  const toggleGrid = useCallback(() => setSelection((value) => value !== true), []);
+  const finishGridIntro = useCallback(() => setSelection((value) => value !== false), []);
+  return { showGrid: selection === true, toggleGrid, finishGridIntro };
+}
 
 function NodeGrid({ args = [10000, 10000], cellSize = 100, cellThickness = 0.5, cellColor = '#888888',
   sectionSize = 500, sectionThickness = 1, sectionColor = '#bbbbbb', fadeDistance = 9000, fadeStrength = 1,
