@@ -13,7 +13,7 @@ import {
 import { replayControlOdysseyRunServer } from '@/lib/control-engine/server';
 import {
   buildRuntimeTierConfig,
-  getLevelConfigById,
+  getLevelModelForSeedVersion,
   getTierConfig,
   getTransferFunctionModel,
 } from './levels';
@@ -142,10 +142,10 @@ export function replayOdysseyInput(input: ReplayOdysseyInputArgs) {
 
   const trace = validateOdysseyInputTrace(input.inputTrace, input.levelId, input.tier, authority);
   const tier = input.tier as LevelTier;
-  const levelConfig = getLevelConfigById(input.levelId);
   const seedVersion: 1 | 2 = trace.seedVersion ?? input.seedVersion ?? (trace.version === 2 ? 2 : 1);
   const tierConfig = buildRuntimeTierConfig(getTierConfig(input.levelId, tier), input.levelId, seedVersion);
-  const plantModel = getTransferFunctionModel(levelConfig.model);
+  const versionedPlant = getLevelModelForSeedVersion(input.levelId, seedVersion);
+  const plantModel = getTransferFunctionModel(versionedPlant.model);
 
   const isV2 = trace.version === 2;
   const effectiveHardware = input.arenaAssigned
@@ -181,7 +181,7 @@ export function replayOdysseyInput(input: ReplayOdysseyInputArgs) {
       denominator: plantModel.denominator,
       delay: plantModel.delay ?? 0,
     },
-    disturbanceTau: levelConfig.disturbanceTau ?? 0.6,
+    disturbanceTau: versionedPlant.disturbanceTau,
     tierConfig: {
       tier,
       distance: tierConfig.distance,
@@ -228,10 +228,10 @@ export function computeOfficialOdysseyTelemetry(
   const tier: LevelTier = ['bronze', 'silver', 'gold'].includes(String(input.tier))
     ? (input.tier as LevelTier)
     : 'bronze';
-  const levelConfig = getLevelConfigById(input.levelId);
   const seedVersion: 1 | 2 = input.seedVersion ?? (input.unlockedStructures ? 2 : 1);
   const tierConfig = buildRuntimeTierConfig(getTierConfig(input.levelId, tier), input.levelId, seedVersion);
-  const plantModel = getTransferFunctionModel(levelConfig.model);
+  const versionedPlant = getLevelModelForSeedVersion(input.levelId, seedVersion);
+  const plantModel = getTransferFunctionModel(versionedPlant.model);
   const difficultyScale = finiteNumber(input.difficultyScale, 1);
   const totalSteps = maximumOdysseySteps(input.levelId, tier);
 
@@ -328,7 +328,7 @@ export function computeOfficialOdysseyTelemetry(
       denominator: plantModel.denominator,
       delay: plantModel.delay ?? 0,
     },
-    disturbanceTau: levelConfig.disturbanceTau ?? 0.6,
+    disturbanceTau: versionedPlant.disturbanceTau,
     tierConfig: {
       tier,
       distance: tierConfig.distance,

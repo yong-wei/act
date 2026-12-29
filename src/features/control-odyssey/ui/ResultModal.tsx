@@ -35,6 +35,7 @@ interface ResultModalProps {
   finalScore: number;
   tierBestScore: number;
   previousTierBest: number;
+  syncReward?: { creditsEarned: number; firstClearBonus: number } | null;
   syncState: OdysseySyncState;
   onRetrySync: () => void;
   showDetails: boolean;
@@ -88,6 +89,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({
   finalScore,
   tierBestScore,
   previousTierBest,
+  syncReward,
   syncState,
   onRetrySync,
   showDetails,
@@ -252,6 +254,24 @@ export const ResultModal: React.FC<ResultModalProps> = ({
                   <span className="font-mono font-semibold text-foreground">
                     分支最佳：{tierBestScore > 0 ? tierBestScore.toLocaleString() : '暂无'}
                   </span>
+                </div>
+              )}
+
+              {!isArenaAssigned && syncReward && syncReward.creditsEarned > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
+                    <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                    本次获得 +{syncReward.creditsEarned.toLocaleString()} 积分
+                  </span>
+                  {syncReward.firstClearBonus > 0 ? (
+                    <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                      通关 +{Math.max(0, syncReward.creditsEarned - syncReward.firstClearBonus).toLocaleString()} · {TIER_LABELS[tier]}首通奖励 +{syncReward.firstClearBonus.toLocaleString()}
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      常规通关积分（本难度首通已领取）
+                    </span>
+                  )}
                 </div>
               )}
 

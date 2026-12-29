@@ -10,6 +10,7 @@ import { sceneTraceSourceRefId } from '@/lib/data-governance/simulation-scene-ru
 import {
   DEFAULT_HARDWARE_LEVELS,
   OdysseyExecution,
+  getFirstClearBonus,
   normalizeHardwareLevels,
   resolveTierUnlock,
 } from '../domain/public-api';
@@ -636,9 +637,24 @@ function resolveNextTierProgressValue(
   return current === 'bronze' ? 'silver' : 'gold';
 }
 
+function isTierAlreadyClearedByProgress(
+  currentTierProgress: LevelTier | undefined,
+  tier: LevelTier,
+): boolean {
+  if (tier === 'bronze') {
+    return currentTierProgress === 'silver' || currentTierProgress === 'gold';
+  }
+  if (tier === 'silver') {
+    return currentTierProgress === 'gold';
+  }
+  return false;
+}
+
 export async function applyRunRewardsInLock(input: {
   userId: string;
   runDbId: string;
+  simulationRunId?: string;
+  simulationRunSummary?: Record<string, unknown>;
   leaseToken: string;
   leaseExpiresAt: Date;
   levelId: string;
@@ -648,6 +664,8 @@ export async function applyRunRewardsInLock(input: {
   creditAppliedAt: Date;
   credits: number;
   tierProgress: Record<string, LevelTier>;
+  creditsEarned: number;
+  firstClearBonus: number;
 }> {
   const creditAppliedAt = new Date();
   return withOdysseyAccountLock(input.userId, async (tx) => {
@@ -657,6 +675,7 @@ export async function applyRunRewardsInLock(input: {
         leaseToken: input.leaseToken,
         creditAppliedAt: null,
         arenaAssigned: false,
+        arenaTaskId: null,
       },
       data: {
         creditAppliedAt,
@@ -671,6 +690,30 @@ export async function applyRunRewardsInLock(input: {
     const unlockedStructures = currentProfile?.unlockedStructures ?? ['P'];
     const hardwareLevels = currentProfile?.hardwareLevels ?? DEFAULT_HARDWARE_LEVELS;
     const latestProgress = currentProfile?.tierProgress ?? {};
+
+    let alreadyCleared = isTierAlreadyClearedByProgress(latestProgress[input.levelId], input.tier);
+    if (!alreadyCleared) {
+      const priorClearedRun = await tx.controlOdysseyRun.findFirst({
+        where: {
+          userId: input.userId,
+          arenaAssigned: false,
+          arenaTaskId: null,
+          levelId: input.levelId,
+          tier: input.tier,
+          id: { not: input.runDbId },
+          OR: [
+            { creditAppliedAt: { not: null } },
+            { completedAt: { not: null } },
+          ],
+        },
+        select: { id: true },
+      });
+      alreadyCleared = Boolean(priorClearedRun);
+    }
+
+    const firstClearBonus = alreadyCleared ? 0 : getFirstClearBonus(input.tier);
+    const totalCreditsEarned = input.creditsEarned + firstClearBonus;
+
     const nextProgress = {
       ...latestProgress,
       [input.levelId]: resolveNextTierProgressValue(latestProgress[input.levelId], input.tier),
@@ -679,11 +722,11 @@ export async function applyRunRewardsInLock(input: {
     const updated = await saveProfileUpdate(
       input.userId,
       {
-        credits: { increment: input.creditsEarned },
+        credits: { increment: totalCreditsEarned },
         tierProgress: nextProgress,
       },
       {
-        credits: input.creditsEarned,
+        credits: totalCreditsEarned,
         unlockedStructures,
         hardwareLevels,
         tierProgress: nextProgress,
@@ -691,10 +734,28 @@ export async function applyRunRewardsInLock(input: {
       tx,
     );
 
+    if (input.simulationRunId) {
+      await tx.simulationRun.update({
+        where: { id: input.simulationRunId },
+        data: {
+          summary: {
+            ...(input.simulationRunSummary ?? {}),
+            rewardBreakdown: {
+              baseCredits: input.creditsEarned,
+              firstClearBonus,
+              creditsEarned: totalCreditsEarned,
+            },
+          } as unknown as Prisma.InputJsonValue,
+        },
+      });
+    }
+
     return {
       creditAppliedAt,
       credits: updated.credits,
       tierProgress: updated.tierProgress,
+      creditsEarned: totalCreditsEarned,
+      firstClearBonus,
     };
   });
 }

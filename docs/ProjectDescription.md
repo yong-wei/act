@@ -485,3 +485,11 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **跨域探索自适应排布与直连全屏入口**：`/interactive-learning/cross-domain-exploration` 顶部将「控制奥德赛」重塑为明暗双主题全宽特色横幅并直达 `/interactive-learning/control-odyssey?source=cross-domain-exploration`（绕过通用资源页限高套框）；下方工具与趣味探索资源合并为自适应满宽网格，宽屏对称铺满。
 - **双主题适配与全面去“版”字**：新增浅色晴海主视觉及浅/深双套全海域海图 WebP 美术资产（`hero-fendouzhe-light.webp`、`seachart-campaign-light.webp`、`seachart-campaign-dark.webp`），统一清理主标题、公告、AI 顾问与资源目录中的“深海潜航版”及旧中英混杂名；修复平台浅色模式下全局 `.light .text-white` 对按钮及暗色 HUD 文字对比度的覆盖。
 - **去嵌入全幅选关海图、整页整备室与零黑边全屏游戏**：`SeaChartLevelSelector` 重构为全幅 15 航点五海域交互路线图（SVG 发光航迹、悬浮进化潜航器、底栏简报舱与按需滑出匿名榜单抽屉）；`MissionBriefingView` 重构为无外层套娃白卡的整页双栏潜航指挥室（顶栏常驻启航 CTA、左侧实时潜航器与同步方框图、右侧调参工作台）；`StageViewportView` 与 `GameRenderer` 支持进入游戏即占满 `100vw × 100dvh` 沉浸视口与浏览器原生全屏（快捷键 `F`）、取消 `2:1` 固定黑边并延展海底岩壁/超宽前瞻地形，配备悬浮半透明 HUD 与 3 态可折叠示波器（快捷键 `O`）。
+
+## 2026-12-29 v1.6.2 「控制奥德赛」V2.3 递进难度重构与各等级首通积分奖励
+
+`1.6.2` 版本原地修订「控制奥德赛」`seedVersion = 2` 走廊生成算法、全 15 关 × 3 难度对象参数与经济循环，解决死关/倒挂/`Kp = 0` 漏洞并建立清晰的五大海域控制器递进阶梯（零数据库 Schema 变更、完整冻结兼容历史 `seedVersion = 1`）：
+
+- **无状态非对称因果斜坡走廊（TS + Rust/WASM 双端零偏差）**：在 `EnvelopeConfig` 引入 `stepHoldPx / stepRampPx / undershootPocketPx` 非对称因果斜坡，彻底替代旧版单切片 `deltaBoost` 塌缩并取消斜坡模式暗流宽罩，反向口袋不随 `difficultyScale` 缩水；经全量验证，全航程满足 `Gold ⊂ Silver`、共享首阶跃前缀满足 `Gold ⊂ Silver ⊂ Bronze`。
+- **全 15 关 V2.3 递进模型与嵌套单调序列**：白银/黄金共享从青铜 `e1` 延展的 4 阶跃确定性序列并保留独立水声噪声种子；精修失衡/断崖对象（含补全 `L06`「积分 + 惯性 + 延时」标注与保留 `L10/L11` 标准道温和容错），形成从 `P → PI/PD → +SMITH → PID/LEAD → +FF/VFB → +LEAD+2DOF` 的递进阶梯；实测全 45 工况在 `scale = 1.0`（10 种子 100%）与 `scale = 0.7` 均稳定通关、全 135 工况（45×3 倍率）100% 封堵 `Kp = 0` 躺赢，`L01` `2.80s` 标定与 Arena 评测零误差保持，且 `seedVersion = 1` 完整冻结旧模型/扰动时间常数/青铜 `+60` 阶跃与旧暗流。
+- **校正器护栏、不稳定关警示与各等级首通积分奖励**：双端统一强制串联校正器 `compensatorGain ∈ [0.2, 2.5]` 且单级频比 `≤ 10`，开环不稳定关（`L12/L13/L15`）启用 Smith 在 `TuningPanel` 与 AI 顾问中主动提示内部发散风险，碰撞诊断检索窗扩至 `380px`；常规通关积分维持 `floor(score / 100)` 不翻倍，新增每关各等级（青铜 `+350` / 白银 `+550` / 黄金 `+800`）原子事务首通奖励，在同一数据库锁与事务内持久化 `rewardBreakdown` 以保证重试与租约接管准确恢复展示且 0 重复入账，并严格隔离 `arenaAssigned` 及存量 `arenaTaskId != null` Arena 记录。

@@ -83,6 +83,17 @@ export interface LegacyRefundBreakdown {
 
 export const HARDWARE_UPGRADE_PRICES = [400, 900, 1600, 2800] as const;
 export const HARDWARE_MAX_LEVEL = 5;
+export const COMPENSATOR_MAX_FREQ_RATIO = 10;
+
+export const FIRST_CLEAR_BONUS_BY_TIER: Readonly<Record<LevelTier, number>> = {
+  bronze: 350,
+  silver: 550,
+  gold: 800,
+};
+
+export function getFirstClearBonus(tier: LevelTier): number {
+  return FIRST_CLEAR_BONUS_BY_TIER[tier] ?? 0;
+}
 
 export const DEFAULT_HARDWARE_LEVELS: ControlHardwareLevels = {
   actuator: 1,
@@ -351,7 +362,7 @@ export function getEffectiveTuningBounds(
     feedforwardGain: isAllowed('FF') ? [0, 2.0] : [0, 0],
     smithDelay: isAllowed('SMITH') ? [0, 2.0] : [0, 0],
     twoDofTauR: isAllowed('TWO_DOF') ? [0.01, 5.0] : [0, 0],
-    compensatorGain: [0, 10.0],
+    compensatorGain: [0.2, 2.5],
     compensatorFreq: [0.05, 50.0],
     avionicsSlots: specs.avionicsSlots,
     bannedStructures: [...banned],
@@ -395,11 +406,13 @@ export function isValidCompensatorFrequencies(comp: {
 }): boolean {
   if (comp.kind === 'none') return true;
   if (!Number.isFinite(comp.zeroFreq) || !Number.isFinite(comp.poleFreq)) return false;
+  if (comp.zeroFreq <= 0 || comp.poleFreq <= 0) return false;
+  const maxRatio = COMPENSATOR_MAX_FREQ_RATIO + 1e-9;
   if (comp.kind === 'lead') {
-    return comp.zeroFreq < comp.poleFreq;
+    return comp.zeroFreq < comp.poleFreq && comp.poleFreq / comp.zeroFreq <= maxRatio;
   }
   if (comp.kind === 'lag') {
-    return comp.zeroFreq > comp.poleFreq;
+    return comp.zeroFreq > comp.poleFreq && comp.zeroFreq / comp.poleFreq <= maxRatio;
   }
   if (comp.kind === 'lead_lag') {
     if (
@@ -407,10 +420,17 @@ export function isValidCompensatorFrequencies(comp: {
       || typeof comp.poleFreq2 !== 'number'
       || !Number.isFinite(comp.zeroFreq2)
       || !Number.isFinite(comp.poleFreq2)
+      || comp.zeroFreq2 <= 0
+      || comp.poleFreq2 <= 0
     ) {
       return false;
     }
-    return comp.zeroFreq < comp.poleFreq && comp.zeroFreq2 > comp.poleFreq2;
+    return (
+      comp.zeroFreq < comp.poleFreq
+      && comp.poleFreq / comp.zeroFreq <= maxRatio
+      && comp.zeroFreq2 > comp.poleFreq2
+      && comp.zeroFreq2 / comp.poleFreq2 <= maxRatio
+    );
   }
   return false;
 }
@@ -428,6 +448,7 @@ export function normalizeCompensatorFrequencies<
   const [minF, maxF] = freqRange;
   const eps = 0.05;
   const clampF = (v: number) => Math.min(maxF, Math.max(minF, Number(v.toFixed(4))));
+  const floor4 = (v: number) => Math.floor(v * 10000) / 10000;
 
   if (comp.kind === 'none') {
     return { ...comp };
@@ -436,53 +457,59 @@ export function normalizeCompensatorFrequencies<
   let zeroFreq = clampF(Number.isFinite(comp.zeroFreq) ? comp.zeroFreq : 1);
   let poleFreq = clampF(Number.isFinite(comp.poleFreq) ? comp.poleFreq : 2);
 
-  if (comp.kind === 'lead') {
-    if (zeroFreq >= poleFreq) {
-      if (zeroFreq + eps <= maxF) {
-        poleFreq = clampF(Math.max(zeroFreq + eps, zeroFreq * 2));
+  const normalizeLeadStage = (z: number, p: number): [number, number] => {
+    let nz = z;
+    let np = p;
+    if (nz >= np) {
+      if (nz + eps <= maxF) {
+        np = clampF(Math.max(nz + eps, nz * 2));
       } else {
-        poleFreq = maxF;
-        zeroFreq = clampF(maxF - eps);
+        np = maxF;
+        nz = clampF(maxF - eps);
       }
     }
+    if (np / nz > COMPENSATOR_MAX_FREQ_RATIO) {
+      np = Math.min(maxF, floor4(nz * COMPENSATOR_MAX_FREQ_RATIO));
+    }
+    return [nz, np];
+  };
+
+  const normalizeLagStage = (z: number, p: number): [number, number] => {
+    let nz = z;
+    let np = p;
+    if (nz <= np) {
+      if (np + eps <= maxF) {
+        nz = clampF(Math.max(np + eps, np * 2));
+      } else {
+        nz = maxF;
+        np = clampF(maxF - eps);
+      }
+    }
+    if (nz / np > COMPENSATOR_MAX_FREQ_RATIO) {
+      nz = Math.min(maxF, floor4(np * COMPENSATOR_MAX_FREQ_RATIO));
+    }
+    return [nz, np];
+  };
+
+  if (comp.kind === 'lead') {
+    [zeroFreq, poleFreq] = normalizeLeadStage(zeroFreq, poleFreq);
     return { ...comp, zeroFreq, poleFreq };
   }
 
   if (comp.kind === 'lag') {
-    if (zeroFreq <= poleFreq) {
-      if (poleFreq + eps <= maxF) {
-        zeroFreq = clampF(Math.max(poleFreq + eps, poleFreq * 2));
-      } else {
-        zeroFreq = maxF;
-        poleFreq = clampF(maxF - eps);
-      }
-    }
+    [zeroFreq, poleFreq] = normalizeLagStage(zeroFreq, poleFreq);
     return { ...comp, zeroFreq, poleFreq };
   }
 
   // lead_lag: stage 1 = lead (zeroFreq < poleFreq), stage 2 = lag (zeroFreq2 > poleFreq2)
-  if (zeroFreq >= poleFreq) {
-    if (zeroFreq + eps <= maxF) {
-      poleFreq = clampF(Math.max(zeroFreq + eps, zeroFreq * 2));
-    } else {
-      poleFreq = maxF;
-      zeroFreq = clampF(maxF - eps);
-    }
-  }
+  [zeroFreq, poleFreq] = normalizeLeadStage(zeroFreq, poleFreq);
   let zeroFreq2 = clampF(
     typeof comp.zeroFreq2 === 'number' && Number.isFinite(comp.zeroFreq2) ? comp.zeroFreq2 : 1,
   );
   let poleFreq2 = clampF(
     typeof comp.poleFreq2 === 'number' && Number.isFinite(comp.poleFreq2) ? comp.poleFreq2 : 0.3,
   );
-  if (zeroFreq2 <= poleFreq2) {
-    if (poleFreq2 + eps <= maxF) {
-      zeroFreq2 = clampF(Math.max(poleFreq2 + eps, poleFreq2 * 2));
-    } else {
-      zeroFreq2 = maxF;
-      poleFreq2 = clampF(maxF - eps);
-    }
-  }
+  [zeroFreq2, poleFreq2] = normalizeLagStage(zeroFreq2, poleFreq2);
 
   return {
     ...comp,

@@ -82,7 +82,7 @@ export function diagnoseCollision(input: CollisionDiagnosisInput): CollisionDiag
     : false;
 
   const recentStep = [...referenceConfig.events]
-    .filter((event) => worldX >= event.at && worldX - event.at <= 260)
+    .filter((event) => worldX >= event.at && worldX - event.at <= 380)
     .sort((a, b) => b.at - a.at)[0];
 
   if (actuatorSaturationRatio >= 0.35) {

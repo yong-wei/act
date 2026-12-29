@@ -13,6 +13,7 @@ import type {
 import {
   buildRuntimeTierConfig,
   getLevelConfigById,
+  getLevelModelForSeedVersion,
   getTierConfig,
   getTransferFunctionModel,
   type RuntimeLevelTierConfig,
@@ -357,6 +358,7 @@ export class OdysseyExecution {
 
   private readonly legacyLevels: Record<ControllerId, number> | null;
   private readonly v2Options: OdysseyExecutionOptionsV2 | null;
+  private readonly disturbanceTau: number;
   private lastCommand: number | null = null;
   private lastConfig: OdysseyRunConfig | null = null;
   private traceOverflow = false;
@@ -389,19 +391,21 @@ export class OdysseyExecution {
     this.levelConfig = getLevelConfigById(levelId);
     const rawTier = getTierConfig(levelId, tier);
 
+    let resolvedSeedVersion: 1 | 2;
     if (isLegacyLevelsMap(levelsOrOptions)) {
       this.isV2 = false;
       this.legacyLevels = levelsOrOptions;
       this.v2Options = null;
       this.hardwareSpecs = null;
+      resolvedSeedVersion = 1;
       this.tierConfig = buildRuntimeTierConfig(rawTier, levelId, 1);
       this.trace = { version: 1, totalSteps: 0, seedVersion: 1, changes: [] };
     } else {
       this.isV2 = true;
       this.legacyLevels = null;
       this.v2Options = levelsOrOptions;
-      const seedVersion = levelsOrOptions.seedVersion ?? 2;
-      this.tierConfig = buildRuntimeTierConfig(rawTier, levelId, seedVersion);
+      resolvedSeedVersion = levelsOrOptions.seedVersion ?? 2;
+      this.tierConfig = buildRuntimeTierConfig(rawTier, levelId, resolvedSeedVersion);
       const effectiveHw = levelsOrOptions.arenaAssigned
         ? ARENA_STANDARD_HARDWARE_LEVELS
         : normalizeHardwareLevels(levelsOrOptions.hardwareLevels);
@@ -411,10 +415,12 @@ export class OdysseyExecution {
         tier,
         levelsOrOptions.sensorSeed ?? (this.tierConfig.reference.seed ?? 20261228),
       );
-      this.trace = { version: 2, totalSteps: 0, seedVersion, changes: [] };
+      this.trace = { version: 2, totalSteps: 0, seedVersion: resolvedSeedVersion, changes: [] };
     }
 
-    this.plantModel = getTransferFunctionModel(this.levelConfig.model);
+    const versionedPlant = getLevelModelForSeedVersion(levelId, resolvedSeedVersion);
+    this.disturbanceTau = versionedPlant.disturbanceTau;
+    this.plantModel = getTransferFunctionModel(versionedPlant.model);
     const { base, steps } = buildStepTimeline(this.tierConfig.reference);
     this.step = {
       base,
@@ -514,7 +520,7 @@ export class OdysseyExecution {
           0,
         )
       : 0;
-    const tau = Math.max(this.levelConfig.disturbanceTau ?? 0.6, 0.2);
+    const tau = Math.max(this.disturbanceTau, 0.2);
     this.disturbance += (raw - this.disturbance) * Math.min(dt / (tau + dt), 1);
 
     if (effectiveConfig.controlMode === 'AUTO') {

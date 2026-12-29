@@ -283,6 +283,12 @@ function installDurableStore() {
       return { count: 1 };
     },
   );
+  mocks.prisma.controlOdysseyRun.findFirst.mockImplementation(
+    async ({ where }: { where: Record<string, any> }) => {
+      const target = [...runsByRunId.values()].find((r) => matchesRunWhere(r, where));
+      return target ? hydrateRun(target) : null;
+    },
+  );
 
   mocks.prisma.controlOdysseyAiHistory.findUnique.mockImplementation(
     async ({ where }: { where: { userId_levelId: { userId: string; levelId: string } } }) => {
@@ -369,6 +375,10 @@ function installDurableStore() {
     },
     setProfile(patch: Partial<typeof profileRow>) {
       profileRow = { ...profileRow, ...patch };
+    },
+    seedRun(row: Record<string, any>) {
+      const key = `${row.userId}:${row.odysseyRunId}`;
+      runsByRunId.set(key, { ...row });
     },
     getRun(userId: string, runId: string) {
       return runsByRunId.get(`${userId}:${runId}`) ?? null;
@@ -494,9 +504,10 @@ describe('Control Odyssey v2 actions, Arena bridge & API security', () => {
     expect(mocks.prisma.controlOdysseyRun.create).not.toHaveBeenCalled();
   });
 
-  it('computes ordinary score from server replay and writes governed learning fact', async () => {
+  it('computes ordinary score from server replay, awards first-clear bonus once per tier, and writes governed learning fact', async () => {
     const store = installDurableStore();
 
+    // First clear of level-2 gold: base floor(14765/100)=147 + gold first-clear bonus 800 = 947
     const res = await submitGameScore('level-2', {
       runId: 'ord-run-1',
       tier: 'gold',
@@ -506,12 +517,13 @@ describe('Control Odyssey v2 actions, Arena bridge & API security', () => {
     expect(res).toMatchObject({
       status: 'completed',
       score: 14765,
-      creditsEarned: 147,
+      creditsEarned: 947,
+      firstClearBonus: 800,
       arenaAssigned: false,
       arenaBridgeStatus: 'not_applicable',
       metrics: { gameTelemetrySource: 'server-rust-replay' },
     });
-    expect(store.profile.credits).toBe(247);
+    expect(store.profile.credits).toBe(1047);
     expect(mocks.prisma.learningFact.createMany).toHaveBeenCalledWith(
       expect.objectContaining({
         skipDuplicates: true,
@@ -525,6 +537,188 @@ describe('Control Odyssey v2 actions, Arena bridge & API security', () => {
       }),
     );
     expect(mocks.requestRealtimeSimulationTaskReconciliation).toHaveBeenCalledTimes(1);
+
+    // Repeat clear of level-2 gold: base score credits ONLY (147), no second first-clear bonus
+    const repeat = await submitGameScore('level-2', {
+      runId: 'ord-run-2',
+      tier: 'gold',
+      inputTrace: makeV2Trace(),
+    });
+    expect(repeat).toMatchObject({
+      status: 'completed',
+      score: 14765,
+      creditsEarned: 147,
+      firstClearBonus: 0,
+    });
+    expect(store.profile.credits).toBe(1194);
+  });
+
+  it('awards per-tier first-clear bonuses for bronze (+350), silver (+550), and gold (+800) without doubling base credits, and isolates Arena clears', async () => {
+    const store = installDurableStore();
+    store.setProfile({ credits: 0, tierProgress: {} });
+
+    // Arena gold clear (including legacy migrated Arena run with arenaAssigned=false & arenaTaskId!=null)
+    // must not award or consume ordinary first-clear bonuses
+    store.seedRun({
+      id: 'cor-legacy-arena-bronze',
+      simulationRunId: 'sim-legacy-arena-bronze',
+      userId: 'student-1',
+      odysseyRunId: 'legacy-arena-bronze-1',
+      levelId: 'level-1',
+      tier: 'bronze',
+      score: 9800,
+      difficultyScale: 1,
+      seedVersion: 1,
+      arenaAssigned: false,
+      arenaTaskId: 'task-odyssey-level-one-growth',
+      publicationId: null,
+      arenaSubmissionId: 'sub-legacy-1',
+      arenaBridgeStatus: 'succeeded',
+      completedAt: new Date('2026-06-01T00:00:00.000Z'),
+      creditAppliedAt: null,
+      leaseToken: null,
+      leaseExpiresAt: null,
+      controllerSummary: {},
+      officialMetrics: null,
+      createdAt: new Date('2026-06-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-06-01T00:00:00.000Z'),
+    });
+
+    const arenaRun = await submitGameScore('level-1', {
+      runId: 'arena-before-first-clear',
+      tier: 'gold',
+      arenaTaskId: 'task-odyssey-level-one-growth',
+      arenaAssigned: true,
+      publicationId: 'publication-1',
+      inputTrace: makeV2Trace(),
+    });
+    expect(arenaRun).toMatchObject({ status: 'completed', creditsEarned: 0, firstClearBonus: 0 });
+    expect(store.profile.credits).toBe(0);
+
+    // Bronze first clear: base floor(9765/100)=97 + 350 = 447
+    const bronze1 = await submitGameScore('level-1', {
+      runId: 'fc-bronze-1',
+      tier: 'bronze',
+      inputTrace: makeV2Trace(),
+    });
+    expect(bronze1).toMatchObject({ status: 'completed', creditsEarned: 447, firstClearBonus: 350 });
+
+    // Bronze repeat clear: base 97 + 0
+    const bronze2 = await submitGameScore('level-1', {
+      runId: 'fc-bronze-2',
+      tier: 'bronze',
+      inputTrace: makeV2Trace(),
+    });
+    expect(bronze2).toMatchObject({ status: 'completed', creditsEarned: 97, firstClearBonus: 0 });
+
+    // Silver first clear: base floor(11765/100)=117 + 550 = 667
+    const silver1 = await submitGameScore('level-1', {
+      runId: 'fc-silver-1',
+      tier: 'silver',
+      inputTrace: makeV2Trace(),
+    });
+    expect(silver1).toMatchObject({ status: 'completed', creditsEarned: 667, firstClearBonus: 550 });
+
+    // Silver repeat clear: base 117 + 0
+    const silver2 = await submitGameScore('level-1', {
+      runId: 'fc-silver-2',
+      tier: 'silver',
+      inputTrace: makeV2Trace(),
+    });
+    expect(silver2).toMatchObject({ status: 'completed', creditsEarned: 117, firstClearBonus: 0 });
+
+    // Gold first clear: base floor(14765/100)=147 + 800 = 947
+    const gold1 = await submitGameScore('level-1', {
+      runId: 'fc-gold-1',
+      tier: 'gold',
+      inputTrace: makeV2Trace(),
+    });
+    expect(gold1).toMatchObject({ status: 'completed', creditsEarned: 947, firstClearBonus: 800 });
+
+    // Gold repeat clear: base 147 + 0
+    const gold2 = await submitGameScore('level-1', {
+      runId: 'fc-gold-2',
+      tier: 'gold',
+      inputTrace: makeV2Trace(),
+    });
+    expect(gold2).toMatchObject({ status: 'completed', creditsEarned: 147, firstClearBonus: 0 });
+
+    expect(store.profile.credits).toBe(447 + 97 + 667 + 117 + 947 + 147);
+
+    // Duplicate retry of completed first-clear run returns creditsEarned=0 (no double credit)
+    // while preserving authoritative runReward breakdown for UI display
+    const dupRetry = await submitGameScore('level-1', {
+      runId: 'fc-gold-1',
+      tier: 'gold',
+      inputTrace: makeV2Trace(),
+    });
+    expect(dupRetry).toMatchObject({
+      status: 'completed',
+      creditsEarned: 0,
+      runReward: { creditsEarned: 947, firstClearBonus: 800 },
+    });
+    expect(store.profile.credits).toBe(447 + 97 + 667 + 117 + 947 + 147);
+
+    // True lease takeover test: simulate PostgreSQL transaction rollback when finalizeRunWithLease fails
+    // so creditAppliedAt != null, rewardBreakdown is persisted, and completedAt remains null
+    const originalTx = mocks.prisma.$transaction.getMockImplementation()!;
+    const originalSimUpdate = mocks.prisma.simulationRun.update.getMockImplementation()!;
+    let simUpdateCount = 0;
+    mocks.prisma.simulationRun.update.mockImplementation(async (args: any) => {
+      simUpdateCount += 1;
+      // 1st simulationRun.update is inside applyRunRewardsInLock (commits), 2nd is finalizeRunWithLease (throws)
+      if (simUpdateCount === 2) {
+        throw new Error('simulated finalize disconnect');
+      }
+      return originalSimUpdate(args);
+    });
+    mocks.prisma.$transaction.mockImplementation(async (cb: (tx: typeof mocks.prisma) => unknown) => {
+      const targetRun = store.getRun('student-1', 'fc-takeover-bronze');
+      const snapshot = targetRun ? { ...targetRun } : null;
+      try {
+        return await cb(mocks.prisma);
+      } catch (err) {
+        // Roll back ControlOdysseyRun fields written inside the failed finalize transaction
+        if (targetRun && snapshot) {
+          Object.assign(targetRun, snapshot);
+        }
+        throw err;
+      }
+    });
+
+    const partial = await submitGameScore('level-2', {
+      runId: 'fc-takeover-bronze',
+      tier: 'bronze',
+      inputTrace: makeV2Trace(),
+    });
+    expect(partial).toMatchObject({ status: 'failed', errorCode: 'SCORE_SUBMISSION_FAILED' });
+    const creditsAfterPartial = store.profile.credits;
+    expect(creditsAfterPartial).toBe(447 + 97 + 667 + 117 + 947 + 147 + 447);
+
+    // Confirm failed finalize rolled back completedAt while reward commit stayed durable
+    const midRun = store.getRun('student-1', 'fc-takeover-bronze');
+    expect(midRun?.creditAppliedAt).toBeInstanceOf(Date);
+    expect(midRun?.completedAt).toBeNull();
+
+    mocks.prisma.simulationRun.update.mockImplementation(originalSimUpdate);
+    mocks.prisma.$transaction.mockImplementation(originalTx);
+    store.expireLease('student-1', 'fc-takeover-bronze');
+
+    const updateCallsBeforeRecovery = mocks.prisma.simulationRun.update.mock.calls.length;
+    const recovered = await submitGameScore('level-2', {
+      runId: 'fc-takeover-bronze',
+      tier: 'bronze',
+      inputTrace: makeV2Trace(),
+    });
+    expect(recovered).toMatchObject({
+      status: 'completed',
+      creditsEarned: 0,
+      runReward: { creditsEarned: 447, firstClearBonus: 350 },
+    });
+    // Confirm takeover actually ran finalizeRunWithLease (1 simulationRun.update) and set completedAt without double-crediting
+    expect(mocks.prisma.simulationRun.update.mock.calls.length).toBe(updateCallsBeforeRecovery + 1);
+    expect(store.getRun('student-1', 'fc-takeover-bronze')?.completedAt).toBeInstanceOf(Date);
+    expect(store.profile.credits).toBe(creditsAfterPartial);
   });
 
   it('enforces Arena isolation law: arenaAssigned=true grants zero credits, zero tierProgress, zero ordinary facts', async () => {

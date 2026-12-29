@@ -1,7 +1,7 @@
 import { IDENTITY_SCHEMA, type ControlEngineWasmExport } from './types';
 
 export const CONTROL_ENGINE_IDENTITY_SCHEMA = IDENTITY_SCHEMA;
-export const CONTROL_ENGINE_BUILD_HASH = '3c01e06ad9b6785b45ad20657814f092c3003aa470f03ee8b5fbb732e0bcf178';
+export const CONTROL_ENGINE_BUILD_HASH = '8949dd70897a92ee2df60bbd9587dc7474a2a35c66851652e10f8709ff57849a';
 export const CONTROL_ENGINE_EXPORTS: readonly ControlEngineWasmExport[] = [
   'compute_analysis',
   'compute_nonlinear_analysis',

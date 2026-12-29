@@ -136,6 +136,12 @@ export interface SubmitOdysseyRunResult {
   errorCode?: string;
   message?: string;
   score?: number;
+  creditsEarned?: number;
+  firstClearBonus?: number;
+  runReward?: {
+    creditsEarned: number;
+    firstClearBonus: number;
+  };
   arenaSubmissionId?: string;
   id?: string;
 }

@@ -313,16 +313,41 @@ impl PreparedCompensator {
         match kind {
             "none" => Ok((Self::None, "none")),
             "lead" | "lag" | "lead_lag" => {
-                if kind == "lead" && !(cfg.zero_freq < cfg.pole_freq) {
-                    return Err("lead compensator requires zeroFreq < poleFreq".to_string());
+                const MAX_FREQ_RATIO: f64 = 10.0 + 1e-9;
+                if !cfg.gain.is_finite() || cfg.gain < 0.2 || cfg.gain > 2.5 {
+                    return Err("compensator gain must be finite and within [0.2, 2.5]".to_string());
                 }
-                if kind == "lag" && !(cfg.zero_freq > cfg.pole_freq) {
-                    return Err("lag compensator requires zeroFreq > poleFreq".to_string());
+                if !cfg.zero_freq.is_finite()
+                    || !cfg.pole_freq.is_finite()
+                    || cfg.zero_freq <= 0.0
+                    || cfg.pole_freq <= 0.0
+                {
+                    return Err("compensator frequencies must be positive and finite".to_string());
+                }
+                if kind == "lead"
+                    && (!(cfg.zero_freq < cfg.pole_freq)
+                        || cfg.pole_freq / cfg.zero_freq > MAX_FREQ_RATIO)
+                {
+                    return Err(
+                        "lead compensator requires zeroFreq < poleFreq and poleFreq/zeroFreq <= 10"
+                            .to_string(),
+                    );
+                }
+                if kind == "lag"
+                    && (!(cfg.zero_freq > cfg.pole_freq)
+                        || cfg.zero_freq / cfg.pole_freq > MAX_FREQ_RATIO)
+                {
+                    return Err(
+                        "lag compensator requires zeroFreq > poleFreq and zeroFreq/poleFreq <= 10"
+                            .to_string(),
+                    );
                 }
                 if kind == "lead_lag" {
-                    if !(cfg.zero_freq < cfg.pole_freq) {
+                    if !(cfg.zero_freq < cfg.pole_freq)
+                        || cfg.pole_freq / cfg.zero_freq > MAX_FREQ_RATIO
+                    {
                         return Err(
-                            "lead_lag compensator lead stage requires zeroFreq < poleFreq"
+                            "lead_lag compensator lead stage requires zeroFreq < poleFreq and poleFreq/zeroFreq <= 10"
                                 .to_string(),
                         );
                     }
@@ -332,9 +357,15 @@ impl PreparedCompensator {
                     let p2 = cfg
                         .pole_freq2
                         .ok_or_else(|| "lead_lag compensator requires poleFreq2".to_string())?;
-                    if !(z2 > p2) {
+                    if !z2.is_finite() || !p2.is_finite() || z2 <= 0.0 || p2 <= 0.0 {
                         return Err(
-                            "lead_lag compensator lag stage requires zeroFreq2 > poleFreq2"
+                            "lead_lag compensator stage 2 frequencies must be positive and finite"
+                                .to_string(),
+                        );
+                    }
+                    if !(z2 > p2) || z2 / p2 > MAX_FREQ_RATIO {
+                        return Err(
+                            "lead_lag compensator lag stage requires zeroFreq2 > poleFreq2 and zeroFreq2/poleFreq2 <= 10"
                                 .to_string(),
                         );
                     }
@@ -889,10 +920,16 @@ struct DisturbanceConfig {
     events: Vec<DisturbanceEvent>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct EnvelopeConfig {
     margin: f64,
+    #[serde(default)]
+    step_hold_px: Option<f64>,
+    #[serde(default)]
+    step_ramp_px: Option<f64>,
+    #[serde(default)]
+    undershoot_pocket_px: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -978,6 +1015,81 @@ struct LevelGeneratorState {
     last_gap_center: f64,
 }
 
+fn has_causal_ramp_config(envelope: &EnvelopeConfig) -> bool {
+    envelope.step_hold_px.is_some()
+        || envelope.step_ramp_px.is_some()
+        || envelope.undershoot_pocket_px.is_some()
+}
+
+fn compute_causal_ramp_bounds(
+    x: f64,
+    max_distance: f64,
+    reference_config: &ReferenceSignalConfig,
+    envelope_config: &EnvelopeConfig,
+) -> (f64, f64, f64) {
+    if x >= max_distance {
+        return (0.0, VIEWPORT_HEIGHT, VIEWPORT_HEIGHT / 2.0);
+    }
+
+    let m = envelope_config.margin.max(20.0);
+    let hold_px = envelope_config.step_hold_px.unwrap_or(0.0).max(0.0);
+    let ramp_px = envelope_config.step_ramp_px.unwrap_or(1.0).max(1.0);
+    let pocket_px = envelope_config.undershoot_pocket_px.unwrap_or(0.0).max(0.0);
+    let base = reference_config.base.unwrap_or(VIEWPORT_HEIGHT / 2.0);
+    let safe_distance = reference_config.start_safe_distance.unwrap_or(500.0);
+    let reference_y = compute_reference_y(reference_config, x);
+
+    let mut top_y = clamp(reference_y - m, 0.0, VIEWPORT_HEIGHT);
+    let mut bottom_y = clamp(reference_y + m, 0.0, VIEWPORT_HEIGHT);
+
+    let is_step_signal = matches!(
+        reference_config.signal_type.as_str(),
+        "step" | "sequence" | "custom"
+    );
+
+    if is_step_signal && x >= safe_distance && !reference_config.events.is_empty() {
+        let mut sorted: Vec<(f64, f64)> = reference_config
+            .events
+            .iter()
+            .map(|e| (e.at, e.amplitude))
+            .collect();
+        sorted.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+
+        let mut cumulative = base;
+        let mut index = 0usize;
+        while index < sorted.len() {
+            let at = sorted[index].0;
+            let y_old = cumulative;
+            let mut delta = 0.0;
+            while index < sorted.len() && sorted[index].0 == at {
+                delta += sorted[index].1;
+                index += 1;
+            }
+            let y_new = y_old + delta;
+            cumulative = y_new;
+
+            if x >= at && delta != 0.0 {
+                let dx = x - at;
+                if dx < hold_px + ramp_px {
+                    let alpha = clamp((dx - hold_px) / ramp_px, 0.0, 1.0);
+                    let y_lag = y_old + alpha * delta;
+                    let pocket = pocket_px * (1.0 - alpha);
+                    if delta > 0.0 {
+                        top_y = top_y.min(clamp((y_new - m).min(y_lag - m - pocket), 0.0, VIEWPORT_HEIGHT));
+                        bottom_y = bottom_y.max(clamp(y_new + m, 0.0, VIEWPORT_HEIGHT));
+                    } else {
+                        top_y = top_y.min(clamp(y_new - m, 0.0, VIEWPORT_HEIGHT));
+                        bottom_y = bottom_y.max(clamp((y_new + m).max(y_lag + m + pocket), 0.0, VIEWPORT_HEIGHT));
+                    }
+                }
+            }
+        }
+    }
+
+    let gap_center = (top_y + bottom_y) / 2.0;
+    (top_y, bottom_y, gap_center)
+}
+
 impl LevelGeneratorState {
     fn new() -> Self {
         Self {
@@ -991,12 +1103,35 @@ impl LevelGeneratorState {
         target_x: f64,
         max_distance: f64,
         reference_config: &ReferenceSignalConfig,
-        envelope_margin_in: f64,
+        envelope_config: &EnvelopeConfig,
         disturbance_config: &DisturbanceConfig,
     ) -> Vec<LevelSegment> {
         let mut segments = Vec::new();
         let finish_buffer = 800.0;
-        let envelope_margin = envelope_margin_in.max(20.0);
+
+        if has_causal_ramp_config(envelope_config) {
+            while self.last_x < target_x + WALL_BUFFER {
+                if self.last_x > max_distance + finish_buffer {
+                    break;
+                }
+                let (top_y, bottom_y, gap_center) = compute_causal_ramp_bounds(
+                    self.last_x,
+                    max_distance,
+                    reference_config,
+                    envelope_config,
+                );
+                segments.push(LevelSegment {
+                    x: self.last_x,
+                    top_y,
+                    bottom_y,
+                });
+                self.last_x += SEGMENT_WIDTH;
+                self.last_gap_center = gap_center;
+            }
+            return segments;
+        }
+
+        let envelope_margin = envelope_config.margin.max(20.0);
         let boost_margin = (envelope_margin * 0.6).round().max(20.0);
         let step_buffer = 100.0;
         let is_step_signal = matches!(
@@ -1281,7 +1416,12 @@ fn replay_odyssey_run_inner(request: BatchReplayRequest) -> Result<BatchReplayRe
     let mut executed_steps: usize = 0;
 
     let mut change_index: usize = 0;
-    let envelope_margin = (request.tier_config.envelope.margin * request.difficulty_scale).max(20.0);
+    let scaled_envelope = EnvelopeConfig {
+        margin: (request.tier_config.envelope.margin * request.difficulty_scale).max(20.0),
+        step_hold_px: request.tier_config.envelope.step_hold_px,
+        step_ramp_px: request.tier_config.envelope.step_ramp_px,
+        undershoot_pocket_px: request.tier_config.envelope.undershoot_pocket_px,
+    };
     let disturbance_tau = request.disturbance_tau.max(0.2);
 
     for step_idx in 0..request.trace.total_steps {
@@ -1466,7 +1606,7 @@ fn replay_odyssey_run_inner(request: BatchReplayRequest) -> Result<BatchReplayRe
             scroll_x + VIEWPORT_WIDTH,
             request.tier_config.distance,
             &request.tier_config.reference,
-            envelope_margin,
+            &scaled_envelope,
             &request.tier_config.disturbance,
         ));
         segments.retain(|seg| seg.x + SEGMENT_WIDTH > scroll_x - 100.0);
@@ -2189,7 +2329,12 @@ mod execution_tests {
                 disturbance_type: "none".into(),
                 events: vec![],
             },
-            envelope: EnvelopeConfig { margin: 70.0 },
+            envelope: EnvelopeConfig {
+                margin: 48.0,
+                step_hold_px: Some(70.0),
+                step_ramp_px: Some(210.0),
+                undershoot_pocket_px: Some(0.0),
+            },
             seed_version: Some(2),
         };
         let run_cfg = OdysseyRunConfig {
@@ -2278,5 +2423,80 @@ mod execution_tests {
         }
         assert!((step_state.y - batch.final_state.y).abs() <= 1e-12);
         assert!((step_state.u - batch.final_state.u).abs() <= 1e-12);
+    }
+
+    #[test]
+    fn causal_ramp_corridor_holds_pocket_and_enforces_compensator_guardrails() {
+        let reference = ReferenceSignalConfig {
+            signal_type: "step".into(),
+            base: Some(200.0),
+            events: vec![SignalEvent {
+                at: 700.0,
+                amplitude: 75.0,
+            }],
+            ramp_rate: None,
+            accel_rate: None,
+            start_safe_distance: Some(500.0),
+        };
+        let env = EnvelopeConfig {
+            margin: 35.0,
+            step_hold_px: Some(90.0),
+            step_ramp_px: Some(135.0),
+            undershoot_pocket_px: Some(24.0),
+        };
+        // During hold phase (x=720, dx=20 <= 90): top holds at 200 - 35 - 24 = 141, bottom opens to 275 + 35 = 310
+        let (top_hold, bot_hold, _) = compute_causal_ramp_bounds(720.0, 3000.0, &reference, &env);
+        assert!((top_hold - 141.0).abs() < 1e-9);
+        assert!((bot_hold - 310.0).abs() < 1e-9);
+
+        // After hold + ramp (x=960, dx=260 >= 225): steady [275 - 35, 275 + 35] = [240, 310]
+        let (top_steady, bot_steady, _) = compute_causal_ramp_bounds(960.0, 3000.0, &reference, &env);
+        assert!((top_steady - 240.0).abs() < 1e-9);
+        assert!((bot_steady - 310.0).abs() < 1e-9);
+
+        // Reject out-of-range compensator gain or frequency ratio > 10
+        let mut ctrl_high_gain = base_v2_controller(1.0, 0.0, 0.0);
+        ctrl_high_gain.compensator = Some(CompensatorConfig {
+            kind: "lead".into(),
+            gain: 3.0,
+            zero_freq: 1.0,
+            pole_freq: 5.0,
+            zero_freq2: None,
+            pole_freq2: None,
+        });
+        assert!(compute_simulation_step_inner(SimulationStepRequest {
+            model: level1_model(),
+            controller: ctrl_high_gain,
+            state: SimulationState::initial(200.0),
+            input: SimulationInput {
+                dt: 1.0 / 60.0,
+                input_command: 0.0,
+                disturbance: 0.0,
+                step_index: None,
+            },
+        })
+        .is_err());
+
+        let mut ctrl_high_ratio = base_v2_controller(1.0, 0.0, 0.0);
+        ctrl_high_ratio.compensator = Some(CompensatorConfig {
+            kind: "lead".into(),
+            gain: 1.0,
+            zero_freq: 0.5,
+            pole_freq: 6.0,
+            zero_freq2: None,
+            pole_freq2: None,
+        });
+        assert!(compute_simulation_step_inner(SimulationStepRequest {
+            model: level1_model(),
+            controller: ctrl_high_ratio,
+            state: SimulationState::initial(200.0),
+            input: SimulationInput {
+                dt: 1.0 / 60.0,
+                input_command: 0.0,
+                disturbance: 0.0,
+                step_index: None,
+            },
+        })
+        .is_err());
     }
 }

@@ -203,6 +203,22 @@ export const getTransferFunctionModel = (
   };
 };
 
+export const isOpenLoopUnstableModel = (model: ModelConfigTF | ModelConfigZPK): boolean => {
+  if (model.form === 'zpk') {
+    return model.poles.some((pole) => pole > 0);
+  }
+  const trimmed = [...model.denominator];
+  while (trimmed.length > 0 && Math.abs(trimmed[0]) <= 1e-12) {
+    trimmed.shift();
+  }
+  while (trimmed.length > 0 && Math.abs(trimmed[trimmed.length - 1]) <= 1e-12) {
+    trimmed.pop();
+  }
+  if (trimmed.length < 2) return false;
+  const leadingSign = Math.sign(trimmed[trimmed.length - 1]);
+  return trimmed.some((coeff) => coeff !== 0 && Math.sign(coeff) !== leadingSign);
+};
+
 const pickStepAmplitude = (
   minAmplitude: number,
   maxAmplitude: number,
@@ -376,9 +392,9 @@ const getSectorTierRestrictions = (
         },
         gold: {
           code: 'thruster-eco-limit',
-          label: '推力节能限流',
-          description: '深海节能巡航限制，推进执行器上限锁定 Lv2。',
-          maxHardwareLevels: { actuator: 2 },
+          label: '温跃杂波与节能限流',
+          description: '深海节能巡航叠加声呐杂波：姿态传感器上限 Lv3，推进执行器上限 Lv2。',
+          maxHardwareLevels: { sensor: 3, actuator: 2 },
         },
       };
     case 'abyssal-trench':
@@ -391,8 +407,9 @@ const getSectorTierRestrictions = (
         },
         gold: {
           code: 'silent-navigation',
-          label: '静默导航',
-          description: '深渊声学静默工况禁用前馈通道（FF），请采用反馈、校正或预估回路。',
+          label: '多径静默导航',
+          description: '深渊声学静默工况叠加多径干扰：姿态传感器上限 Lv2 且禁用前馈通道（FF）。',
+          maxHardwareLevels: { sensor: 2 },
           bannedStructures: ['FF'],
         },
       };
@@ -406,8 +423,9 @@ const getSectorTierRestrictions = (
         },
         gold: {
           code: 'single-avionics-slot',
-          label: '单辅助槽限载',
-          description: '高温高压舱体限载，复合辅助模块同时最多启用 1 个槽位。',
+          label: '热液脉动与单槽限载',
+          description: '高温高压舱体叠加羽流脉动：姿态传感器上限 Lv2，复合辅助模块同时最多启用 1 个槽位。',
+          maxHardwareLevels: { sensor: 2 },
           maxAvionicsSlots: 1,
         },
       };
@@ -430,50 +448,65 @@ const getSectorTierRestrictions = (
   }
 };
 
-const buildTierConfigs = (sectorId: SeaSectorId): LevelTierConfig[] => {
+interface LevelCorridorTuning {
+  e1Amplitude: number;
+  margins: readonly [number, number, number];
+  stepHoldPx: number;
+  stepRampPx: number;
+  undershootPocketPx: number;
+  goldDisturbanceAmps: readonly [number, number, number];
+}
+
+const buildTierConfigs = (
+  sectorId: SeaSectorId,
+  tuning: LevelCorridorTuning,
+): LevelTierConfig[] => {
   const restrictions = getSectorTierRestrictions(sectorId);
+  const [bronzeMargin, silverMargin, goldMargin] = tuning.margins;
+  const [d1, d2, d3] = tuning.goldDisturbanceAmps;
+
+  const rampEnvelope = {
+    stepHoldPx: tuning.stepHoldPx,
+    stepRampPx: tuning.stepRampPx,
+    undershootPocketPx: tuning.undershootPocketPx,
+  };
 
   const bronzeReference: ReferenceSignalConfig = {
     type: 'step',
     startSafeDistance: DEFAULT_SAFE_DISTANCE,
-    events: [{ at: 700, amplitude: 60 }],
+    events: [{ at: 700, amplitude: tuning.e1Amplitude }],
+  };
+
+  const sequenceRandom = {
+    count: 4,
+    minAt: 600,
+    maxAt: DEFAULT_DISTANCE - DEFAULT_STEADY_DISTANCE,
+    minGap: 492,
+    minAmplitude: -90,
+    maxAmplitude: 90,
   };
 
   const silverReference: ReferenceSignalConfig = {
     type: 'sequence',
     startSafeDistance: DEFAULT_SAFE_DISTANCE,
-    events: [],
-    random: {
-      count: 4,
-      minAt: 600,
-      maxAt: DEFAULT_DISTANCE - DEFAULT_STEADY_DISTANCE,
-      minGap: 250,
-      minAmplitude: -90,
-      maxAmplitude: 90,
-    },
+    events: [{ at: 700, amplitude: tuning.e1Amplitude }],
+    random: { ...sequenceRandom },
   };
 
   const goldReference: ReferenceSignalConfig = {
     type: 'sequence',
     startSafeDistance: DEFAULT_SAFE_DISTANCE,
-    events: [],
-    random: {
-      count: 4,
-      minAt: 600,
-      maxAt: DEFAULT_DISTANCE - DEFAULT_STEADY_DISTANCE,
-      minGap: 250,
-      minAmplitude: -90,
-      maxAmplitude: 90,
-    },
+    events: [{ at: 700, amplitude: tuning.e1Amplitude }],
+    random: { ...sequenceRandom },
   };
 
   const goldDisturbance: DisturbanceConfig = {
     type: 'output-step',
     visual: { style: 'dark-current', intensity: 'mid' },
     events: [
-      { at: 900, amplitude: 24, duration: 140 },
-      { at: 1700, amplitude: -30, duration: 160 },
-      { at: 2400, amplitude: 20, duration: 120 },
+      { at: 1100, amplitude: d1, duration: 120 },
+      { at: 1640, amplitude: d2, duration: 120 },
+      { at: 2160, amplitude: d3, duration: 120 },
     ],
   };
 
@@ -483,14 +516,14 @@ const buildTierConfigs = (sectorId: SeaSectorId): LevelTierConfig[] => {
       distance: DEFAULT_DISTANCE,
       reference: bronzeReference,
       disturbance: { type: 'none', events: [] },
-      envelope: { ...DEFAULT_ENVELOPE, margin: 70 },
+      envelope: { ...DEFAULT_ENVELOPE, margin: bronzeMargin, ...rampEnvelope },
     },
     {
       tier: 'silver',
       distance: DEFAULT_DISTANCE,
       reference: silverReference,
       disturbance: { type: 'none', events: [] },
-      envelope: { ...DEFAULT_ENVELOPE, margin: 60 },
+      envelope: { ...DEFAULT_ENVELOPE, margin: silverMargin, ...rampEnvelope },
       ...(restrictions.silver ? { restriction: restrictions.silver } : {}),
     },
     {
@@ -498,7 +531,7 @@ const buildTierConfigs = (sectorId: SeaSectorId): LevelTierConfig[] => {
       distance: DEFAULT_DISTANCE,
       reference: goldReference,
       disturbance: goldDisturbance,
-      envelope: { ...DEFAULT_ENVELOPE, margin: 55 },
+      envelope: { ...DEFAULT_ENVELOPE, margin: goldMargin, ...rampEnvelope },
       ...(restrictions.gold ? { restriction: restrictions.gold } : {}),
     },
   ];
@@ -584,89 +617,131 @@ export const CONTROL_ODYSSEY_LEVELS: ControlOdysseyLevel[] = [
     highScore: 0,
     model: integratorModel(120),
     disturbanceTau: 0.6,
-    tiers: buildTierConfigs('shallow-bay'),
+    tiers: buildTierConfigs('shallow-bay', {
+      e1Amplitude: 60,
+      margins: [48, 42, 38],
+      stepHoldPx: 70,
+      stepRampPx: 210,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [14, -16, 12],
+    }),
   },
   {
     id: 'level-2',
     sectorId: 'shallow-bay',
     name: 'Level 02: 一阶惯性',
-    description: '一阶惯性对象，响应滞后。',
+    description: '0 型一阶惯性对象，体会比例静差与积分消除稳态误差。',
     plantLabel: '一阶惯性',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-8d825b96ea1a50aab0eb7e6c',
     ],
     difficulty: 2,
     unlocked: false,
-    model: inertialModel(120, 0.6),
+    model: inertialModel(44, 0.8),
     disturbanceTau: 0.6,
-    tiers: buildTierConfigs('shallow-bay'),
+    tiers: buildTierConfigs('shallow-bay', {
+      e1Amplitude: 70,
+      margins: [44, 35, 33],
+      stepHoldPx: 70,
+      stepRampPx: 210,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [13, -15, 12],
+    }),
   },
   {
     id: 'level-3',
     sectorId: 'shallow-bay',
     name: 'Level 03: 积分 + 小惯性',
-    description: '积分与惯性耦合，容易超调。',
+    description: '积分与惯性耦合，容易产生超调，需引入微分阻尼。',
     plantLabel: '积分 + 小惯性',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-3311578f3f7796d3b9ff0830',
     ],
     difficulty: 3,
     unlocked: false,
-    model: integratorInertiaModel(120, 0.6),
+    model: integratorInertiaModel(120, 1.25),
     disturbanceTau: 0.8,
-    tiers: buildTierConfigs('shallow-bay'),
+    tiers: buildTierConfigs('shallow-bay', {
+      e1Amplitude: 70,
+      margins: [38, 34, 32],
+      stepHoldPx: 55,
+      stepRampPx: 130,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [13, -15, 12],
+    }),
   },
   {
     id: 'level-4',
     sectorId: 'thermocline-shelf',
     name: 'Level 04: 积分 + 大惯性',
-    description: '大惯性对象，需要提前预判。',
+    description: '大惯性对象，需要微分阻尼提前预判并抑制超调。',
     plantLabel: '积分 + 大惯性',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-5feb0e2f507966e1ca9ac627',
     ],
     difficulty: 4,
     unlocked: false,
-    model: integratorInertiaModel(120, 1.8),
+    model: integratorInertiaModel(120, 2.2),
     disturbanceTau: 1.2,
-    tiers: buildTierConfigs('thermocline-shelf'),
+    tiers: buildTierConfigs('thermocline-shelf', {
+      e1Amplitude: 70,
+      margins: [37, 35, 33],
+      stepHoldPx: 60,
+      stepRampPx: 150,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [13, -15, 12],
+    }),
   },
   {
     id: 'level-5',
     sectorId: 'thermocline-shelf',
     name: 'Level 05: 积分 + 纯延时',
-    description: '控制延时带来的相位滞后。',
+    description: '显著控制延时带来剧烈相位滞后，需配合史密斯预估器补偿。',
     plantLabel: '积分 + 延时',
     relatedCanonicalIds: [
       'ctkg:v3e-object-b0cbf122498bca9269e55406',
     ],
     difficulty: 5,
     unlocked: false,
-    model: integratorModel(120, 0.5),
+    model: integratorModel(120, 0.9),
     disturbanceTau: 0.6,
-    tiers: buildTierConfigs('thermocline-shelf'),
+    tiers: buildTierConfigs('thermocline-shelf', {
+      e1Amplitude: 70,
+      margins: [35, 33, 31],
+      stepHoldPx: 140,
+      stepRampPx: 60,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [12, -14, 11],
+    }),
   },
   {
     id: 'level-6',
     sectorId: 'thermocline-shelf',
-    name: 'Level 06: 惯性 + 延时',
-    description: '惯性与延时叠加，响应更慢。',
-    plantLabel: '惯性 + 延时',
+    name: 'Level 06: 积分 + 惯性 + 延时',
+    description: '积分、惯性与纯延时耦合，需结合微分阻尼与史密斯预估协同整定。',
+    plantLabel: '积分 + 惯性 + 延时',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-3311578f3f7796d3b9ff0830',
       'ctkg:v3e-object-b0cbf122498bca9269e55406',
     ],
     difficulty: 6,
     unlocked: false,
-    model: integratorInertiaModel(120, 1.2, 0.6),
+    model: integratorInertiaModel(120, 1.35, 0.75),
     disturbanceTau: 1.0,
-    tiers: buildTierConfigs('thermocline-shelf'),
+    tiers: buildTierConfigs('thermocline-shelf', {
+      e1Amplitude: 70,
+      margins: [40, 37, 35],
+      stepHoldPx: 120,
+      stepRampPx: 135,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [12, -14, 11],
+    }),
   },
   {
     id: 'level-7',
     sectorId: 'abyssal-trench',
     name: 'Level 07: 双重积分',
-    description: '加速度控制，必须引入阻尼。',
+    description: '纯加速度控制对象，无阻尼即持续振荡，必须引入微分或测速阻尼。',
     plantLabel: '双重积分',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-772065f42947b660c72584f3',
@@ -675,28 +750,42 @@ export const CONTROL_ODYSSEY_LEVELS: ControlOdysseyLevel[] = [
     unlocked: false,
     model: doubleIntegratorModel(80),
     disturbanceTau: 0.8,
-    tiers: buildTierConfigs('abyssal-trench'),
+    tiers: buildTierConfigs('abyssal-trench', {
+      e1Amplitude: 70,
+      margins: [40, 36, 34],
+      stepHoldPx: 65,
+      stepRampPx: 175,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [13, -15, 12],
+    }),
   },
   {
     id: 'level-8',
     sectorId: 'abyssal-trench',
     name: 'Level 08: 欠阻尼二阶',
-    description: '低阻尼振荡特性。',
+    description: '强欠阻尼振荡裂谷，需 PID 或超前校正兼顾快速消静差与阻尼抑制。',
     plantLabel: '欠阻尼二阶',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-ad988c74286cfcad2c3fdf98',
     ],
     difficulty: 8,
     unlocked: false,
-    model: secondOrderModel(100, 0.35, 2.2),
+    model: secondOrderModel(44, 0.12, 2.4),
     disturbanceTau: 0.7,
-    tiers: buildTierConfigs('abyssal-trench'),
+    tiers: buildTierConfigs('abyssal-trench', {
+      e1Amplitude: 70,
+      margins: [40, 36, 34],
+      stepHoldPx: 60,
+      stepRampPx: 145,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [12, -14, 11],
+    }),
   },
   {
     id: 'level-9',
     sectorId: 'abyssal-trench',
     name: 'Level 09: 欠阻尼 + 延时',
-    description: '振荡系统叠加延时。',
+    description: '强欠阻尼振荡叠加纯延时，需复合控制结合史密斯预估稳定穿越。',
     plantLabel: '欠阻尼 + 延时',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-ad988c74286cfcad2c3fdf98',
@@ -704,30 +793,44 @@ export const CONTROL_ODYSSEY_LEVELS: ControlOdysseyLevel[] = [
     ],
     difficulty: 9,
     unlocked: false,
-    model: secondOrderModel(100, 0.25, 2.0, 0.4),
-    disturbanceTau: 0.7,
-    tiers: buildTierConfigs('abyssal-trench'),
+    model: secondOrderModel(52, 0.15, 2.2, 0.7),
+    disturbanceTau: 1.0,
+    tiers: buildTierConfigs('abyssal-trench', {
+      e1Amplitude: 70,
+      margins: [42, 39, 37],
+      stepHoldPx: 112,
+      stepRampPx: 135,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [7, -8, 7],
+    }),
   },
   {
     id: 'level-10',
     sectorId: 'hydrothermal-vent',
     name: 'Level 10: 非最小相位零点',
-    description: '反向响应的非最小相位对象。',
+    description: '右半平面零点导致反向初动，推荐结合前馈补偿加快跟进并消除稳态误差。',
     plantLabel: '非最小相位零点',
     relatedCanonicalIds: [
       'ctkg:v3e-object-5a7582dcb72b1d33d09ca641',
     ],
     difficulty: 10,
     unlocked: false,
-    model: nonMinimumPhaseModel(100, 0.8, 1.2),
-    disturbanceTau: 0.6,
-    tiers: buildTierConfigs('hydrothermal-vent'),
+    model: nonMinimumPhaseModel(36, 0.45, 1.15),
+    disturbanceTau: 0.8,
+    tiers: buildTierConfigs('hydrothermal-vent', {
+      e1Amplitude: 75,
+      margins: [39, 37, 35],
+      stepHoldPx: 90,
+      stepRampPx: 135,
+      undershootPocketPx: 24,
+      goldDisturbanceAmps: [8, -9, 7],
+    }),
   },
   {
     id: 'level-11',
     sectorId: 'hydrothermal-vent',
     name: 'Level 11: 非最小相位 + 积分',
-    description: '反向响应伴随累积环节。',
+    description: '反向初动叠加积分大惯性，推荐微分主控结合测速反馈（VFB）稳定阻尼。',
     plantLabel: '非最小相位 + 积分',
     relatedCanonicalIds: [
       'ctkg:v3e-object-5a7582dcb72b1d33d09ca641',
@@ -735,30 +838,44 @@ export const CONTROL_ODYSSEY_LEVELS: ControlOdysseyLevel[] = [
     ],
     difficulty: 11,
     unlocked: false,
-    model: nonMinimumPhaseIntegratorModel(80, 0.9, 1.0),
+    model: nonMinimumPhaseIntegratorModel(80, 0.35, 2.4),
     disturbanceTau: 0.8,
-    tiers: buildTierConfigs('hydrothermal-vent'),
+    tiers: buildTierConfigs('hydrothermal-vent', {
+      e1Amplitude: 70,
+      margins: [40, 38, 36],
+      stepHoldPx: 88,
+      stepRampPx: 148,
+      undershootPocketPx: 26,
+      goldDisturbanceAmps: [8, -9, 7],
+    }),
   },
   {
     id: 'level-12',
     sectorId: 'polar-ice-rift',
     name: 'Level 12: 开环不稳定',
-    description: '右半平面极点导致发散。',
+    description: '右半平面极点导致发散，需超前校正或 2-DOF 前置滤波平衡镇定与超调。',
     plantLabel: '开环不稳定',
     relatedCanonicalIds: [
       'ctkg:v3e-object-d09d1eba56a786a96d39d085',
     ],
     difficulty: 12,
     unlocked: false,
-    model: unstablePoleModel(60, 1.8),
+    model: unstablePoleModel(46, 1.6),
     disturbanceTau: 0.6,
-    tiers: buildTierConfigs('polar-ice-rift'),
+    tiers: buildTierConfigs('polar-ice-rift', {
+      e1Amplitude: 70,
+      margins: [41, 38, 36],
+      stepHoldPx: 85,
+      stepRampPx: 215,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [11, -13, 10],
+    }),
   },
   {
     id: 'level-13',
     sectorId: 'polar-ice-rift',
     name: 'Level 13: 不稳定 + 延时',
-    description: '不稳定对象叠加延时。',
+    description: '开环不稳定叠加传输延时，需超前校正与 2-DOF 协同镇定（不建议启用 Smith）。',
     plantLabel: '不稳定 + 延时',
     relatedCanonicalIds: [
       'ctkg:v3e-object-d09d1eba56a786a96d39d085',
@@ -766,30 +883,44 @@ export const CONTROL_ODYSSEY_LEVELS: ControlOdysseyLevel[] = [
     ],
     difficulty: 13,
     unlocked: false,
-    model: unstablePoleModel(60, 1.8, 0.3),
+    model: unstablePoleModel(50, 1.8, 0.24),
     disturbanceTau: 0.6,
-    tiers: buildTierConfigs('polar-ice-rift'),
+    tiers: buildTierConfigs('polar-ice-rift', {
+      e1Amplitude: 70,
+      margins: [42, 39, 37],
+      stepHoldPx: 105,
+      stepRampPx: 225,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [11, -13, 10],
+    }),
   },
   {
     id: 'level-14',
     sectorId: 'polar-ice-rift',
     name: 'Level 14: 三阶惯性链',
-    description: '多极点慢动态。',
+    description: '三重惯性极点产生显著相位滞后，需 PID 或超前校正提供相位补偿。',
     plantLabel: '三阶惯性链',
     relatedCanonicalIds: [
       'ctkg:m3-v2h:source-object:552dae0908d9e549e2e5603d',
     ],
     difficulty: 14,
     unlocked: false,
-    model: highOrderInertiaModel(100, 0.4, 0.9, 1.6),
+    model: highOrderInertiaModel(52, 0.85, 0.95, 1.05),
     disturbanceTau: 1.0,
-    tiers: buildTierConfigs('polar-ice-rift'),
+    tiers: buildTierConfigs('polar-ice-rift', {
+      e1Amplitude: 80,
+      margins: [34, 32, 30],
+      stepHoldPx: 115,
+      stepRampPx: 190,
+      undershootPocketPx: 0,
+      goldDisturbanceAmps: [8, -9, 7],
+    }),
   },
   {
     id: 'level-15',
     sectorId: 'polar-ice-rift',
     name: 'Level 15: 终极混合',
-    description: '非最小相位 + 不稳定 + 延时。',
+    description: '非最小相位 + 开环不稳定 + 延时终极深渊，需主控、超前校正与 2-DOF 联合驾驭。',
     plantLabel: '终极混合',
     relatedCanonicalIds: [
       'ctkg:v3e-canonical-772065f42947b660c72584f3',
@@ -797,9 +928,16 @@ export const CONTROL_ODYSSEY_LEVELS: ControlOdysseyLevel[] = [
     ],
     difficulty: 15,
     unlocked: false,
-    model: nonMinimumPhaseUnstableModel(60, 0.6, 1.5, 0.8, 0.3),
+    model: nonMinimumPhaseUnstableModel(58, 0.22, 2.4, 0.34, 0.15),
     disturbanceTau: 0.9,
-    tiers: buildTierConfigs('polar-ice-rift'),
+    tiers: buildTierConfigs('polar-ice-rift', {
+      e1Amplitude: 80,
+      margins: [42, 39, 37],
+      stepHoldPx: 120,
+      stepRampPx: 240,
+      undershootPocketPx: 24,
+      goldDisturbanceAmps: [10, -12, 9],
+    }),
   },
 ];
 
@@ -818,51 +956,190 @@ export const getTierConfig = (levelId: string, tier: LevelTier) => {
   return level.tiers.find((item) => item.tier === tier) ?? level.tiers[0];
 };
 
+const LEGACY_V1_MARGINS: Record<LevelTier, number> = {
+  bronze: 70,
+  silver: 60,
+  gold: 55,
+};
+
+const LEGACY_V1_GOLD_DISTURBANCE: DisturbanceConfig = {
+  type: 'output-step',
+  visual: { style: 'dark-current', intensity: 'mid' },
+  events: [
+    { at: 900, amplitude: 24, duration: 140 },
+    { at: 1700, amplitude: -30, duration: 160 },
+    { at: 2400, amplitude: 20, duration: 120 },
+  ],
+};
+
+const LEGACY_V1_PLANTS: Readonly<
+  Record<string, { model: ModelConfigTF | ModelConfigZPK; disturbanceTau: number }>
+> = {
+  'level-1': { model: integratorModel(120), disturbanceTau: 0.6 },
+  'level-2': { model: inertialModel(120, 0.6), disturbanceTau: 0.6 },
+  'level-3': { model: integratorInertiaModel(120, 0.6), disturbanceTau: 0.8 },
+  'level-4': { model: integratorInertiaModel(120, 1.8), disturbanceTau: 1.2 },
+  'level-5': { model: integratorModel(120, 0.5), disturbanceTau: 0.6 },
+  'level-6': { model: integratorInertiaModel(120, 1.2, 0.6), disturbanceTau: 1.0 },
+  'level-7': { model: doubleIntegratorModel(80), disturbanceTau: 0.8 },
+  'level-8': { model: secondOrderModel(100, 0.35, 2.2), disturbanceTau: 0.7 },
+  'level-9': { model: secondOrderModel(100, 0.25, 2.0, 0.4), disturbanceTau: 0.7 },
+  'level-10': { model: nonMinimumPhaseModel(100, 0.8, 1.2), disturbanceTau: 0.6 },
+  'level-11': { model: nonMinimumPhaseIntegratorModel(80, 0.9, 1.0), disturbanceTau: 0.8 },
+  'level-12': { model: unstablePoleModel(60, 1.8), disturbanceTau: 0.6 },
+  'level-13': { model: unstablePoleModel(60, 1.8, 0.3), disturbanceTau: 0.6 },
+  'level-14': { model: highOrderInertiaModel(100, 0.4, 0.9, 1.6), disturbanceTau: 1.0 },
+  'level-15': { model: nonMinimumPhaseUnstableModel(60, 0.6, 1.5, 0.8, 0.3), disturbanceTau: 0.9 },
+};
+
+export const getLevelModelForSeedVersion = (
+  levelId: string,
+  seedVersion: 1 | 2 = 2,
+): { model: ModelConfigTF | ModelConfigZPK; disturbanceTau: number } => {
+  if (seedVersion === 1) {
+    const legacy = LEGACY_V1_PLANTS[levelId];
+    if (legacy) return legacy;
+  }
+  const level = getLevelConfigById(levelId);
+  return {
+    model: level.model,
+    disturbanceTau: level.disturbanceTau ?? 0.6,
+  };
+};
+
+const createNestedV2Sequence = (
+  levelId: string,
+  e1Amplitude: number,
+  base: number,
+): SignalEvent[] => {
+  const random = createSeededRandom(hashSeed(`${levelId}:v2-nested:seq`));
+  const e1: SignalEvent = { at: 700, amplitude: e1Amplitude };
+
+  const at2 = Math.round(1320 + random() * 60);
+  const at3 = Math.max(at2 + 492, Math.round(1840 + random() * 60));
+  const at4 = Math.max(at3 + 492, Math.round(2340 + random() * 60));
+  const timestamps = [at2, at3, at4];
+
+  const safeMinY = 105;
+  const safeMaxY = 295;
+  const minAbs = 45;
+  const maxAbs = 90;
+
+  let cumulativeY = base + e1Amplitude;
+  const rest = timestamps.map((at) => {
+    const amplitude = pickBoundedStepAmplitude(
+      -maxAbs,
+      maxAbs,
+      minAbs,
+      cumulativeY,
+      safeMinY,
+      safeMaxY,
+      random,
+    );
+    cumulativeY += amplitude;
+    return { at, amplitude };
+  });
+
+  return [e1, ...rest];
+};
+
 export const buildRuntimeTierConfig = (
   tierConfig: LevelTierConfig,
   levelId: string = 'level-1',
   seedVersion: 1 | 2 = 2,
 ): RuntimeLevelTierConfig => {
   const reference = tierConfig.reference;
-  if (reference.type !== 'sequence' || !reference.random) {
-    return { ...tierConfig, seedVersion };
+  const base = reference.base ?? 200;
+
+  if (seedVersion === 1) {
+    // seedVersion=1 is frozen for historical v1 replay compatibility:
+    // legacy corridor, legacy margins (70/60/55), legacy bronze +60 step, legacy gold disturbance, and legacy v1 random sequence.
+    const legacyEnvelope: EnvelopeConfig = { margin: LEGACY_V1_MARGINS[tierConfig.tier] };
+    const legacyDisturbance: DisturbanceConfig =
+      tierConfig.tier === 'gold'
+        ? {
+            ...LEGACY_V1_GOLD_DISTURBANCE,
+            events: LEGACY_V1_GOLD_DISTURBANCE.events.map((event) => ({ ...event })),
+          }
+        : { type: 'none', events: [] };
+
+    if (reference.type !== 'sequence' || !reference.random) {
+      const legacyReference: ReferenceSignalConfig =
+        tierConfig.tier === 'bronze' && reference.type === 'step'
+          ? {
+              ...reference,
+              startSafeDistance: reference.startSafeDistance ?? DEFAULT_SAFE_DISTANCE,
+              events: [{ at: 700, amplitude: 60 }],
+            }
+          : reference;
+      return {
+        ...tierConfig,
+        reference: legacyReference,
+        disturbance: legacyDisturbance,
+        envelope: legacyEnvelope,
+        restriction: undefined,
+        seedVersion: 1,
+      };
+    }
+
+    const legacyCount = 4;
+    const legacyMinAt = 600;
+    const legacyMaxAt = DEFAULT_DISTANCE - DEFAULT_STEADY_DISTANCE;
+    const legacyMinGap = 250;
+    const legacyMinAmp = -90;
+    const legacyMaxAmp = 90;
+    const seed = reference.seed ?? hashSeed(
+      `${tierConfig.tier}:${legacyCount}:${legacyMinAt}:${legacyMaxAt}:${legacyMinAmp}:${legacyMaxAmp}:${legacyMinGap}`,
+    );
+    return {
+      ...tierConfig,
+      disturbance: legacyDisturbance,
+      envelope: legacyEnvelope,
+      restriction: undefined,
+      seedVersion: 1,
+      reference: {
+        ...reference,
+        seed,
+        random: {
+          count: legacyCount,
+          minAt: legacyMinAt,
+          maxAt: legacyMaxAt,
+          minGap: legacyMinGap,
+          minAmplitude: legacyMinAmp,
+          maxAmplitude: legacyMaxAmp,
+        },
+        events: createStepSequence(
+          legacyCount,
+          legacyMinAt,
+          legacyMaxAt,
+          legacyMinAmp,
+          legacyMaxAmp,
+          legacyMinGap,
+          createSeededRandom(seed),
+          0,
+          undefined,
+        ),
+      },
+    };
   }
 
-  const { count, minAt, maxAt, minAmplitude, maxAmplitude, minGap = 200 } = reference.random;
-  const seed = reference.seed ?? (
-    seedVersion === 1
-      ? hashSeed(`${tierConfig.tier}:${count}:${minAt}:${maxAt}:${minAmplitude}:${maxAmplitude}:${minGap}`)
-      : hashSeed(`${levelId}:${tierConfig.tier}:v2:${count}:${minAt}:${maxAt}:${minAmplitude}:${maxAmplitude}:${minGap}`)
-  );
+  if (reference.type !== 'sequence' || !reference.random) {
+    return { ...tierConfig, seedVersion: 2 };
+  }
 
-  // seedVersion=1 is frozen for historical v1 replay compatibility.
-  // seedVersion=2 is introduced and frozen in v1.2.5 (first production release of Control Odyssey v2,
-  // with zero pre-existing v2 production runs) using bounded safe step amplitudes inside [95, 305].
-  const safeBounds = seedVersion === 2
-    ? {
-        base: reference.base ?? 200,
-        minY: Math.max(95, Math.ceil(tierConfig.envelope.margin + 35)),
-        maxY: Math.min(305, Math.floor(400 - tierConfig.envelope.margin - 35)),
-      }
-    : undefined;
+  // In-place v2 nested monotonic sequence:
+  // Silver & Gold share the exact 4-step trajectory starting with Bronze's e1 (so Bronze ⊆ Silver ⊆ Gold),
+  // while keeping independent per-(levelId, tier) sensor noise seeds (30 unique seeds across all levels).
+  const e1Amplitude = reference.events[0]?.amplitude ?? 70;
+  const sensorSeed = reference.seed ?? hashSeed(`${levelId}:${tierConfig.tier}:v2:sensor`);
 
   return {
     ...tierConfig,
-    seedVersion,
+    seedVersion: 2,
     reference: {
       ...reference,
-      seed,
-      events: createStepSequence(
-        count,
-        minAt,
-        maxAt,
-        minAmplitude,
-        maxAmplitude,
-        minGap,
-        createSeededRandom(seed),
-        seedVersion === 2 ? MIN_V2_STEP_AMPLITUDE : 0,
-        safeBounds,
-      ),
+      seed: sensorSeed,
+      events: createNestedV2Sequence(levelId, e1Amplitude, base),
     },
   };
 };

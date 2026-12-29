@@ -69,7 +69,7 @@ describe('control odyssey Rust runtime adapter', () => {
     expect(request.controller.speedFeedback?.enabled).toBe(true);
     expect(request.controller.feedforward?.enabled).toBe(true);
     expect(request.controller.smithPredictor?.enabled).toBe(true);
-    expect(request.model.delay).toBe(0.3);
+    expect(request.model.delay).toBe(0.15);
   });
 
   it('initializes derivative-on-measurement state for the Rust stepper', () => {

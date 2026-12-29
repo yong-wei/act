@@ -19,6 +19,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
   ARENA_STANDARD_HARDWARE_LEVELS,
+  getFirstClearBonus,
   getHardwareSpecs,
   getSectorForLevel,
   getTierConfig,
@@ -40,6 +41,7 @@ import type { AiRecommendedParams } from './types';
 interface MissionBriefingViewProps {
   level: ControlOdysseyLevel;
   tierProgress: Record<string, LevelTier>;
+  clearedTiers?: Partial<Record<LevelTier, number>>;
   isArenaAssigned: boolean;
   onBackToSeaChart: () => void;
   onStartMission: () => void;
@@ -83,6 +85,7 @@ const markdownComponents: Components = {
 export const MissionBriefingView: React.FC<MissionBriefingViewProps> = ({
   level,
   tierProgress,
+  clearedTiers,
   isArenaAssigned,
   onBackToSeaChart,
   onStartMission,
@@ -342,6 +345,13 @@ export const MissionBriefingView: React.FC<MissionBriefingViewProps> = ({
                 const unlocked = isArenaAssigned || TIER_ORDER.indexOf(option.id) <= TIER_ORDER.indexOf(highestTier);
                 const selected = effectiveTier === option.id;
                 const cfg = getTierConfig(level.id, option.id);
+                const alreadyCleared =
+                  option.id === 'bronze'
+                    ? highestTier === 'silver' || highestTier === 'gold' || (clearedTiers?.bronze ?? 0) > 0
+                    : option.id === 'silver'
+                      ? highestTier === 'gold' || (clearedTiers?.silver ?? 0) > 0
+                      : (clearedTiers?.gold ?? 0) > 0;
+                const firstClearBonus = getFirstClearBonus(option.id);
                 return (
                   <button
                     key={option.id}
@@ -363,6 +373,19 @@ export const MissionBriefingView: React.FC<MissionBriefingViewProps> = ({
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">{option.subtitle}</p>
                     </div>
+                    {!isArenaAssigned && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                        {alreadyCleared ? (
+                          <span className="inline-flex items-center rounded bg-emerald-500/12 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+                            已领首通
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                            首通 +{firstClearBonus} 积分
+                          </span>
+                        )}
+                      </div>
+                    )}
                     {cfg.restriction && (
                       <div className="mt-2 inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
                         <AlertTriangle className="h-3 w-3 shrink-0" />

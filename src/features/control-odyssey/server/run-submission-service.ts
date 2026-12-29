@@ -232,6 +232,33 @@ function readArenaBridgeReason(summary: Record<string, unknown>): string | undef
     : undefined;
 }
 
+function readPersistedRewardBreakdown(
+  summary: Record<string, unknown>,
+): { creditsEarned: number; firstClearBonus: number } | undefined {
+  const breakdown = isRecord(summary.rewardBreakdown) ? summary.rewardBreakdown : null;
+  if (breakdown) {
+    const earned = typeof breakdown.creditsEarned === 'number' && Number.isFinite(breakdown.creditsEarned)
+      ? Math.max(0, Math.floor(breakdown.creditsEarned))
+      : null;
+    const bonus = typeof breakdown.firstClearBonus === 'number' && Number.isFinite(breakdown.firstClearBonus)
+      ? Math.max(0, Math.floor(breakdown.firstClearBonus))
+      : 0;
+    if (earned !== null) {
+      return { creditsEarned: earned, firstClearBonus: bonus };
+    }
+  }
+  const legacyEarned = typeof summary.creditsEarned === 'number' && Number.isFinite(summary.creditsEarned)
+    ? Math.max(0, Math.floor(summary.creditsEarned))
+    : null;
+  if (legacyEarned !== null) {
+    const legacyBonus = typeof summary.firstClearBonus === 'number' && Number.isFinite(summary.firstClearBonus)
+      ? Math.max(0, Math.floor(summary.firstClearBonus))
+      : 0;
+    return { creditsEarned: legacyEarned, firstClearBonus: legacyBonus };
+  }
+  return undefined;
+}
+
 function buildCompletedResult(input: {
   run: PersistedOdysseyRunRecord;
   metrics: OdysseyMetrics & Record<string, unknown>;
@@ -239,6 +266,8 @@ function buildCompletedResult(input: {
   arenaBridgeReason?: string;
   arenaSubmissionId?: string;
   creditsEarned: number;
+  firstClearBonus?: number;
+  runReward?: { creditsEarned: number; firstClearBonus: number };
   credits?: number;
   tierProgress?: Record<string, LevelTier>;
   completedAt: Date;
@@ -255,6 +284,8 @@ function buildCompletedResult(input: {
     ...(input.arenaBridgeReason ? { arenaBridgeReason: input.arenaBridgeReason } : {}),
     ...(input.arenaSubmissionId ? { arenaSubmissionId: input.arenaSubmissionId } : {}),
     creditsEarned: input.creditsEarned,
+    ...(input.firstClearBonus !== undefined ? { firstClearBonus: input.firstClearBonus } : {}),
+    ...(input.runReward ? { runReward: input.runReward } : {}),
     ...(input.credits !== undefined ? { credits: input.credits } : {}),
     ...(input.tierProgress ? { tierProgress: input.tierProgress } : {}),
     completedAt: input.completedAt.toISOString(),
@@ -348,6 +379,9 @@ export async function submitOdysseyRun(input: {
               ? activeRun.simulationRunSummary.metrics
               : {}
         ) as OdysseyMetrics & Record<string, unknown>;
+        const persistedReward = !completedArenaAssigned
+          ? readPersistedRewardBreakdown(activeRun.simulationRunSummary)
+          : undefined;
         return buildCompletedResult({
           run: activeRun,
           metrics: storedMetrics,
@@ -355,6 +389,7 @@ export async function submitOdysseyRun(input: {
           arenaBridgeReason: readArenaBridgeReason(activeRun.simulationRunSummary),
           arenaSubmissionId: activeRun.arenaSubmissionId ?? undefined,
           creditsEarned: 0,
+          ...(persistedReward ? { runReward: persistedReward } : {}),
           completedAt: activeRun.completedAt ?? new Date(),
         });
       }
@@ -485,6 +520,10 @@ export async function submitOdysseyRun(input: {
               ? raced.traceSummaryMetrics.metrics
               : {}
           ) as OdysseyMetrics & Record<string, unknown>;
+          const racedArenaAssigned = raced.arenaAssigned || Boolean(raced.arenaTaskId);
+          const racedReward = !racedArenaAssigned
+            ? readPersistedRewardBreakdown(raced.simulationRunSummary)
+            : undefined;
           return buildCompletedResult({
             run: raced,
             metrics: storedMetrics,
@@ -492,6 +531,7 @@ export async function submitOdysseyRun(input: {
             arenaBridgeReason: readArenaBridgeReason(raced.simulationRunSummary),
             arenaSubmissionId: raced.arenaSubmissionId ?? undefined,
             creditsEarned: 0,
+            ...(racedReward ? { runReward: racedReward } : {}),
             completedAt: raced.completedAt ?? new Date(),
           });
         }
@@ -796,20 +836,30 @@ export async function submitOdysseyRun(input: {
 
     // 1. Ordinary rewards & tier progression (strictly skipped when arenaAssigned === true)
     let creditsEarned = 0;
+    let firstClearBonus = 0;
+    let runReward: { creditsEarned: number; firstClearBonus: number } | undefined =
+      !effectiveArenaAssigned
+        ? readPersistedRewardBreakdown(activeRun.simulationRunSummary)
+        : undefined;
     let updatedCredits: number | undefined;
     let updatedTierProgress: Record<string, LevelTier> | undefined;
 
     if (!effectiveArenaAssigned && !activeRun.creditAppliedAt) {
-      creditsEarned = Math.floor(activeRun.score / 100);
+      const baseCreditsEarned = Math.floor(activeRun.score / 100);
       const rewardResult = await applyRunRewardsInLock({
         userId: user.id,
         runDbId: activeRun.id,
+        simulationRunId: activeRun.simulationRunId,
+        simulationRunSummary: activeRun.simulationRunSummary,
         leaseToken,
         leaseExpiresAt: nextLeaseExpiresAt(),
         levelId: persistedLevelId,
         tier: persistedTier,
-        creditsEarned,
+        creditsEarned: baseCreditsEarned,
       });
+      creditsEarned = rewardResult.creditsEarned ?? baseCreditsEarned;
+      firstClearBonus = rewardResult.firstClearBonus ?? 0;
+      runReward = { creditsEarned, firstClearBonus };
       updatedCredits = rewardResult.credits;
       updatedTierProgress = rewardResult.tierProgress;
     }
@@ -827,6 +877,17 @@ export async function submitOdysseyRun(input: {
       controllerSummary: activeRun.controllerSummary,
       arenaAssigned: activeRun.arenaAssigned,
       arenaTaskId: activeRun.arenaTaskId,
+      ...(runReward
+        ? {
+            creditsEarned: runReward.creditsEarned,
+            firstClearBonus: runReward.firstClearBonus,
+            rewardBreakdown: {
+              baseCredits: Math.max(0, runReward.creditsEarned - runReward.firstClearBonus),
+              firstClearBonus: runReward.firstClearBonus,
+              creditsEarned: runReward.creditsEarned,
+            },
+          }
+        : {}),
     };
 
     if (
@@ -916,6 +977,8 @@ export async function submitOdysseyRun(input: {
       arenaBridgeReason,
       arenaSubmissionId,
       creditsEarned,
+      firstClearBonus,
+      ...(runReward ? { runReward } : {}),
       credits: updatedCredits,
       tierProgress: updatedTierProgress,
       completedAt,

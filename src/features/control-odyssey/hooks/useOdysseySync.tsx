@@ -29,6 +29,11 @@ interface UseOdysseySyncOptions {
   refreshGhostTrace?: (levelId: string, tier: LevelTier) => Promise<void>;
 }
 
+export interface OdysseySyncReward {
+  creditsEarned: number;
+  firstClearBonus: number;
+}
+
 export function useOdysseySync(options: UseOdysseySyncOptions) {
   const gameState = useGameStore((state) => state.gameState);
   const runId = useGameStore((state) => state.runId);
@@ -36,6 +41,7 @@ export function useOdysseySync(options: UseOdysseySyncOptions) {
   const [syncState, setSyncState] = useState<OdysseySyncState>(ODYSSEY_SYNC_STATE.idle);
   const [syncRetryToken, setSyncRetryToken] = useState(0);
   const [previousTierBest, setPreviousTierBest] = useState<number>(0);
+  const [lastReward, setLastReward] = useState<OdysseySyncReward | null>(null);
 
   const mountedRef = useRef(true);
   const activeRunIdRef = useRef(runId);
@@ -57,6 +63,7 @@ export function useOdysseySync(options: UseOdysseySyncOptions) {
       if (submittedRunIdRef.current !== runId) {
         submittedRunIdRef.current = null;
       }
+      setLastReward(null);
       setSyncState(ODYSSEY_SYNC_STATE.idle);
       return;
     }
@@ -72,6 +79,7 @@ export function useOdysseySync(options: UseOdysseySyncOptions) {
     const targetTier = opts.currentTier;
     const priorBest = opts.personalBestScores[targetLevelId]?.tiers?.[targetTier] ?? 0;
     setPreviousTierBest(priorBest);
+    setLastReward(null);
     setSyncState(ODYSSEY_SYNC_STATE.pending);
 
     const runSync = async () => {
@@ -131,6 +139,18 @@ export function useOdysseySync(options: UseOdysseySyncOptions) {
         if (!mountedRef.current || activeRunIdRef.current !== targetRunId) {
           return;
         }
+        const resolvedReward = synchronization.result?.runReward;
+        const earned = typeof resolvedReward?.creditsEarned === 'number'
+          ? resolvedReward.creditsEarned
+          : typeof synchronization.result?.creditsEarned === 'number'
+            ? synchronization.result.creditsEarned
+            : 0;
+        const bonus = typeof resolvedReward?.firstClearBonus === 'number'
+          ? resolvedReward.firstClearBonus
+          : typeof synchronization.result?.firstClearBonus === 'number'
+            ? synchronization.result.firstClearBonus
+            : 0;
+        setLastReward(earned > 0 || bonus > 0 ? { creditsEarned: earned, firstClearBonus: bonus } : null);
         setSyncState(ODYSSEY_SYNC_STATE.succeeded);
       } catch (error) {
         if (submittedRunIdRef.current === targetRunId) {
@@ -159,6 +179,7 @@ export function useOdysseySync(options: UseOdysseySyncOptions) {
   return {
     syncState,
     previousTierBest,
+    lastReward,
     retrySync,
   };
 }

@@ -201,6 +201,11 @@ export type SubmitOdysseyRunResult =
       arenaBridgeReason?: string;
       arenaSubmissionId?: string;
       creditsEarned: number;
+      firstClearBonus?: number;
+      runReward?: {
+        creditsEarned: number;
+        firstClearBonus: number;
+      };
       credits?: number;
       tierProgress?: Record<string, LevelTier>;
       completedAt: string;

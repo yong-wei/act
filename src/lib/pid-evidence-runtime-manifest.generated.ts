@@ -11,6 +11,6 @@ export const PID_EVIDENCE_BUILD_SOURCE_HASHES = {
   'rust/control-engine/src/virtual_simulation_runtime.rs': '028ddbf6c6a509b04ed5c8009a1e89dec0bd322bfa8cfc16cc4111849e855abd',
   'src/resources/control-system/wasm/control_engine/index.d.ts': 'ddc06b7aebf86917c0f2d273ac7d6bb141c499e514a9a5b0f3603b1a5279dd5e',
   'src/resources/control-system/wasm/control_engine/index.js': '45174a68843df343164fe453140717fae51d318e073572e925b900b8da4a1507',
-  'src/resources/control-system/wasm/control_engine/index_bg.wasm': '935fb10193f437319ed412bae7cd1e35678d0aa96adcd6da1280573f125b6750',
+  'src/resources/control-system/wasm/control_engine/index_bg.wasm': '8840a946ffbaa231ee25a902f976bd95cc83a1ee110d3c1f787afd2e42054cdd',
   'src/resources/control-system/wasm/control_engine/index_bg.wasm.d.ts': '4c22500041289229daac6515fe36fe9eafc55644941b5845a6a19432dae90640',
 } as const;

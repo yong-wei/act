@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto';
 import {
+  COMPENSATOR_MAX_FREQ_RATIO,
   CONTROL_ODYSSEY_LEVELS,
   getEffectiveTuningBounds,
   getHardwareSpecs,
   getLevelConfigById,
   getTierConfig,
   getTransferFunctionModel,
+  isOpenLoopUnstableModel,
   normalizeCompensatorFrequencies,
   type TuningBounds,
 } from '../domain/public-api';
@@ -320,15 +322,20 @@ function buildAdvisorPrompt(input: {
     ? `撞壁归因代码：${String(input.collisionSummary.causeCode ?? 'unknown').slice(0, 48)}，位置=${typeof input.collisionSummary.worldX === 'number' && Number.isFinite(input.collisionSummary.worldX) ? `${Math.round(input.collisionSummary.worldX)}m` : '未知'}，摘要：${String(input.collisionSummary.title ?? '').slice(0, 80)}`.trim()
     : '';
 
+  const openLoopUnstableWarning = isOpenLoopUnstableModel(level.model)
+    ? '稳定性提示：当前关卡属于开环不稳定对象，标准史密斯预估器会引入内部不稳定模态而长时发散，不建议启用 SMITH；请优先采用主控 + 超前校正（LEAD）/ 2-DOF 给定前置滤波组合。'
+    : '';
+
   return [
     `关卡名称：${level.name}（对象类型：${level.plantLabel}）`,
     `传递函数（升幂系数）：numerator=${JSON.stringify(tf.numerator)}, denominator=${JSON.stringify(tf.denominator)}, delay=${tf.delay ?? 0}s`,
     `任务难度：${tierLabel}，航程=${tierConfig.distance}m，安全包络=±${tierConfig.envelope.margin}px`,
     `工况限制：${restrictionSummary}`,
+    openLoopUnstableWarning,
     `硬件有效规格：Actuator(u_max=${specs.actuator.maxOutput}, du_max=${specs.actuator.maxRate}), Sensor(noise=${specs.sensor.noiseSigma}, q=${specs.sensor.quantizationStep}), Avionics槽位上限=${input.bounds.avionicsSlots}`,
     `已解锁结构：${input.unlockedStructures.join(', ')}`,
     `允许主控：${input.bounds.allowedBaseControllers.join(', ')}；允许串联校正：${input.bounds.allowedCompensators.join(', ')}；允许辅助模块：${input.bounds.allowedModules.join(', ') || '无'}`,
-    `参数允许区间：Kp=${JSON.stringify(input.bounds.kp)}, Ki=${JSON.stringify(input.bounds.ki)}, Kd=${JSON.stringify(input.bounds.kd)}, Tf=${JSON.stringify(input.bounds.derivativeTau)}, VFB_tau=${JSON.stringify(input.bounds.speedFeedbackTau)}, VFB_gain=${JSON.stringify(input.bounds.speedFeedbackGain)}, FF=${JSON.stringify(input.bounds.feedforwardGain)}, SMITH=${JSON.stringify(input.bounds.smithDelay)}, 2DOF_tauR=${JSON.stringify(input.bounds.twoDofTauR)}, CompGain=${JSON.stringify(input.bounds.compensatorGain)}, CompFreq=${JSON.stringify(input.bounds.compensatorFreq)}`,
+    `参数允许区间：Kp=${JSON.stringify(input.bounds.kp)}, Ki=${JSON.stringify(input.bounds.ki)}, Kd=${JSON.stringify(input.bounds.kd)}, Tf=${JSON.stringify(input.bounds.derivativeTau)}, VFB_tau=${JSON.stringify(input.bounds.speedFeedbackTau)}, VFB_gain=${JSON.stringify(input.bounds.speedFeedbackGain)}, FF=${JSON.stringify(input.bounds.feedforwardGain)}, SMITH=${JSON.stringify(input.bounds.smithDelay)}, 2DOF_tauR=${JSON.stringify(input.bounds.twoDofTauR)}, CompGain=${JSON.stringify(input.bounds.compensatorGain)}, CompFreq=${JSON.stringify(input.bounds.compensatorFreq)}, CompMaxFreqRatio=${COMPENSATOR_MAX_FREQ_RATIO}`,
     `历史 Top 配置：\n${topSummary}`,
     safeCurrentConfig,
     resultSummary,

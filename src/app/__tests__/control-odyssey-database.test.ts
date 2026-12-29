@@ -93,8 +93,12 @@ function recordValidTrace(levelId: string) {
     hardwareLevels: { actuator: 1, sensor: 1, avionics: 1 },
     seedVersion: 2,
   });
+  const runConfig: OdysseyRunConfig =
+    levelId === 'level-2'
+      ? { ...config, pidParams: { ...config.pidParams, kp: 9.0 } }
+      : config;
   while (!runtime.terminal) {
-    runtime.advance(config, 0, computeControlOdysseyServerStep);
+    runtime.advance(runConfig, 0, computeControlOdysseyServerStep);
   }
   expect(runtime.terminal, levelId).toBe('VICTORY');
   const points = runtime.telemetry.getPoints().map((pt) => ({
@@ -278,7 +282,8 @@ describe.skipIf(!databaseUrl)('Odyssey isolated PostgreSQL v2 concurrency, 3-tab
 
     const score1 = (first as { score: number }).score;
     const score2 = (second as { score: number }).score;
-    const expectedCredits = 5000 - 400 + Math.floor(score1 / 100) + Math.floor(score2 / 100);
+    // level-1 already has tierProgress='silver' (bronze cleared -> bonus 0); level-2 bronze is first clear (+350)
+    const expectedCredits = 5000 - 400 + Math.floor(score1 / 100) + Math.floor(score2 / 100) + 350;
     const profile = await getControlProfile();
     expect(profile).toMatchObject({
       credits: expectedCredits,

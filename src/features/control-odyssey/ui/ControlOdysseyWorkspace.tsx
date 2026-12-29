@@ -877,6 +877,7 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
         <MissionBriefingView
           level={selectedLevel}
           tierProgress={profile.tierProgress}
+          clearedTiers={profile.personalBestScores[selectedLevel.id]?.tiers}
           isArenaAssigned={isArenaAssignedSession}
           onBackToSeaChart={() => setCurrentView('LEVEL_SELECT')}
           onStartMission={() => startMission()}
@@ -956,6 +957,7 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
               finalScore={finalScoreValue}
               tierBestScore={tierBestScore}
               previousTierBest={sync.previousTierBest}
+              syncReward={sync.lastReward}
               syncState={sync.syncState}
               onRetrySync={sync.retrySync}
               showDetails={showDetails}

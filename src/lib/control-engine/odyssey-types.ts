@@ -61,6 +61,9 @@ export interface DisturbanceConfig {
 
 export interface EnvelopeConfig {
   margin: number;
+  stepHoldPx?: number;
+  stepRampPx?: number;
+  undershootPocketPx?: number;
 }
 
 export interface ShipState {

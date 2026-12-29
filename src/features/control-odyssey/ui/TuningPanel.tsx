@@ -11,6 +11,7 @@ import {
   getHardwareSpecs,
   getLevelConfigById,
   getTierConfig,
+  isOpenLoopUnstableModel,
 } from '@/features/control-odyssey/domain/public-api';
 import type {
   BaseControllerId,
@@ -355,6 +356,14 @@ export const TuningPanel: React.FC<TuningPanelProps> = ({
             );
           })}
         </div>
+        {isAuto && enableSmithPredictor && isOpenLoopUnstableModel(levelConfig.model) && (
+          <div className="flex items-start gap-2 rounded-lg border border-amber-500/45 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
+            <span>
+              当前关卡属于开环不稳定对象，标准史密斯预估器存在内部发散风险，建议优先采用「超前校正 (Lead) + 2-DOF 前置滤波」稳定穿越。
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Block Diagram */}
