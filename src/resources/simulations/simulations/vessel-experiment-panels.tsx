@@ -980,6 +980,8 @@ export function VesselStepForm({
   courseKey,
   reportRunIds,
   validateReportEvidence,
+  shuffleSeed,
+  roundKey,
   showRestart = false,
   showRetryUpload = false,
   showPartialUpload = false,
@@ -1021,6 +1023,8 @@ export function VesselStepForm({
   courseKey?: VesselCourseKey;
   reportRunIds?: string[];
   validateReportEvidence?: (evidence: import('../experiments/course-adapter').VesselCourseEvidence) => string | null;
+  shuffleSeed?: string;
+  roundKey?: string | null;
   showRestart?: boolean;
   showRetryUpload?: boolean;
   showPartialUpload?: boolean;
@@ -1141,6 +1145,7 @@ export function VesselStepForm({
           samples={samples ?? []}
           runs={structuredRuns}
           locked={predictionLocked}
+          shuffleSeed={shuffleSeed}
           studentModel={studentModel}
           onChange={onChange}
         />
@@ -1160,6 +1165,7 @@ export function VesselStepForm({
               samples={samples ?? []}
               runs={structuredRuns}
               locked={predictionLocked}
+              shuffleSeed={shuffleSeed}
               studentModel={studentModel}
               onChange={onChange}
             />
@@ -1178,6 +1184,8 @@ export function VesselStepForm({
               stepSeq={step.seq}
               referenceModel={studentModel}
               plannedRunId={plannedRunId}
+              shuffleSeed={shuffleSeed}
+              roundKey={roundKey}
               onChange={onChange}
               onChangeBatch={onChangeBatch}
               resolveRunSamples={resolveRunSamples}
@@ -1242,6 +1250,8 @@ export function VesselStepForm({
           stepSeq={step.seq}
           referenceModel={studentModel}
           plannedRunId={plannedRunId}
+          shuffleSeed={shuffleSeed}
+          roundKey={roundKey}
           onChange={onChange}
           onChangeBatch={onChangeBatch}
           resolveRunSamples={resolveRunSamples}
@@ -1846,6 +1856,7 @@ export function VesselExperimentDocks<Settings extends object>({
                     runs={effectiveCourseRuns}
                     locked={predictionLocked}
                     originId={session.originId}
+                    shuffleSeed={session.course?.scopeKey || session.originId || experiment.key}
                     studentModel={latestModel}
                     onChange={session.setReading}
                     onChangeBatch={session.setReadingBatch}
@@ -1865,6 +1876,8 @@ export function VesselExperimentDocks<Settings extends object>({
                       courseKey={resolvedCourseKey}
                       reportRunIds={session.course?.reportRunIds}
                       validateReportEvidence={session.course?.validateReportEvidence}
+                      shuffleSeed={session.course?.scopeKey || session.originId || experiment.key}
+                      roundKey={session.course?.roundKey ?? null}
                       showRestart={session.sessionCompleted || Boolean(session.course && session.reportEnabled)}
                       showRetryUpload={session.uploadFailed}
                       showPartialUpload={Boolean(session.canPartialIlabUpload)}

@@ -1,5 +1,6 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { StepObservationMetricDef } from '../simulations/vessel-experiment';
+import { matchesValidationSeedSlot } from './personalized-scenarios';
 import {
   choiceOpt,
   extractContainerLoadingRatio,
@@ -390,8 +391,8 @@ export const CONTAINER_STEP_SPECS_LATE: Record<number, ContainerStepWorkbenchSpe
       kind: 'multi_run_slots',
       prompt: '保持选中的冻结方案不变，分别完成 0.35 轻载与 0.80 重载两次盲测航次并提取实测指标：',
       slots: [
-        { id: 'blind_035', label: '未见装载 0.35 盲测', conditionHint: '0.35 轻载 · 独立随机风浪场', matcher: (r) => r.configuration.seed === 17, metrics: voyageComparisonMetrics('loading', '盲测装载', extractContainerLoadingRatio) },
-        { id: 'blind_080', label: '未见装载 0.80 盲测', conditionHint: '0.80 重载 · 另一独立随机风浪场', matcher: (r) => r.configuration.seed === 29, metrics: voyageComparisonMetrics('loading', '盲测装载', extractContainerLoadingRatio) },
+        { id: 'blind_035', label: '未见装载 0.35 盲测', conditionHint: '0.35 轻载 · 独立随机风浪场', matcher: (r, _m, roundKey) => matchesValidationSeedSlot(r, 17, { courseKey: 'container', roundKey, allowLegacyStatic: true }), metrics: voyageComparisonMetrics('loading', '盲测装载', extractContainerLoadingRatio) },
+        { id: 'blind_080', label: '未见装载 0.80 盲测', conditionHint: '0.80 重载 · 另一独立随机风浪场', matcher: (r, _m, roundKey) => matchesValidationSeedSlot(r, 29, { courseKey: 'container', roundKey, allowLegacyStatic: true }), metrics: voyageComparisonMetrics('loading', '盲测装载', extractContainerLoadingRatio) },
       ],
     },
     interpretationSpec: {

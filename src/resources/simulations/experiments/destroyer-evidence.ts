@@ -2,6 +2,7 @@ import type { VesselRunSummary } from '@/features/simulations/local-evidence-sto
 import { DESTROYER_COURSE_STEPS, type DestroyerCourseStep } from './destroyer-course';
 import type { FrozenVesselStudentModel, VesselModelComparison } from './student-analysis';
 import type { VesselSessionInput } from '@/lib/control-engine/vessel-session';
+import { hasSubstantiveDestroyerPidDelta } from './personalized-scenarios';
 
 export type DestroyerModelEvidence = Pick<FrozenVesselStudentModel,'id'|'channel'|'createdAtMs'|'payload'>;
 export type DestroyerComparisonEvidence = Pick<VesselModelComparison,'id'|'modelId'|'actuatorModelId'|'runId'|'mode'|'purpose'|'createdAtMs'|'controllerInput'> & {actualSampleCount:number};
@@ -115,6 +116,10 @@ export function validateDestroyerCourseEvidence(step: DestroyerCourseStep, evide
     if (!ownRuns.some((run) => baselines.some((baseline)=>comparisonConditions(run) === comparisonConditions(baseline)
       && headingControllerSignature(run.finalInput ?? run.initialInput)
       !== headingControllerSignature(baseline.finalInput ?? baseline.initialInput)))) return '第二方案需要保持同条件并记录实际控制参数修订。';
+    if (!ownRuns.some((run) => baselines.some((baseline) => comparisonConditions(run) === comparisonConditions(baseline)
+      && hasSubstantiveDestroyerPidDelta(baseline, run)))) {
+      return '第二方案相对第一方案的控制参数调整幅度过小，请对比例/积分/微分增益、滤波或抗饱和策略进行实质修订后再对比。';
+    }
   }
   const sourcedRuns = [18,19].includes(step.sequence) ? ownRuns.filter((run) => runs.some((source) => source.id === run.controllerSourceRunId
     && [16,17].includes(source.stepSequence) && source.lastTimeS >= 600 && source.createdAtMs < run.createdAtMs

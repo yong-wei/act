@@ -2,6 +2,7 @@ import type {VesselRunSummary} from '@/features/simulations/local-evidence-store
 import {stableStringify} from '@/lib/control-engine/envelope';
 import type {VesselCourseEvidence} from './course-adapter';
 import {ICEBREAKER_COURSE_STEPS,type IcebreakerCourseStep} from './icebreaker-course';
+import {coversBothValidationSlots,hasSubstantiveIcebreakerDelta} from './personalized-scenarios';
 
 function controller(run:VesselRunSummary,variable?:'filter'|'schedule'|'ramp'|'gains') {
   const input=run.initialInput;
@@ -86,17 +87,23 @@ export function validateIcebreakerEvidence(step:IcebreakerCourseStep,evidence:Ve
   if (step.sequence===16 && ![.5,1,1.5].every((speed)=>own.some((run)=>run.configuration.initialWaterSpeedMps===speed))) {
     return '请比较0.5、1和1.5m/s三种推进初态。';
   }
-  if (step.sequence===18 && !own.some((run)=>runs.some((source)=>source.stepSequence===17 && complete(source)
-    && condition(source)===condition(run) && controller(source)!==controller(run)))) {
-    return '请保留同一工况的第17步方案，再运行一项有依据的策略修正。';
+  if (step.sequence===18) {
+    if (!own.some((run)=>runs.some((source)=>source.stepSequence===17 && complete(source)
+      && condition(source)===condition(run) && controller(source)!==controller(run)))) {
+      return '请保留同一工况的第17步方案，再运行一项有依据的策略修正。';
+    }
+    if (!own.some((run)=>runs.some((source)=>source.stepSequence===17 && complete(source)
+      && condition(source)===condition(run) && hasSubstantiveIcebreakerDelta(source, run)))) {
+      return '第18步策略修正相对第17步调整幅度过小，请对控制结构、调度、斜坡或增益进行实质修正后再对比。';
+    }
   }
-  if (step.sequence===19 && (![17,29].every((seed)=>own.some((run)=>run.configuration.seed===seed
-    && !run.configuration.azimuthJamFault)) || !own.some((run)=>run.configuration.azimuthJamFault))) {
+  if (step.sequence===19 && (!coversBothValidationSlots(own,(run)=>!run.configuration.azimuthJamFault,{courseKey:'icebreaker',roundKey:evidence.roundKey,allowLegacyStatic:evidence.allowLegacyStaticSeeds})
+    || !own.some((run)=>run.configuration.azimuthJamFault))) {
     return '请分别保留两种未见冰况的原方案验证，以及180秒吊舱卡滞运行。';
   }
   if (step.sequence===19 && !runs.some((source)=>[17,18].includes(source.stepSequence) && complete(source)
-    && [17,29].every((seed)=>own.some((run)=>run.configuration.seed===seed && !run.configuration.azimuthJamFault
-      && run.createdAtMs>=source.createdAtMs && controller(run)===controller(source))))) {
+    && coversBothValidationSlots(own,(run)=>!run.configuration.azimuthJamFault
+      && (run as VesselRunSummary).createdAtMs>=source.createdAtMs && controller(run as VesselRunSummary)===controller(source),{courseKey:'icebreaker',roundKey:evidence.roundKey,allowLegacyStatic:evidence.allowLegacyStaticSeeds}))) {
     return '请保持第17或18步本人已保存的完整控制方案，完成两种未见冰况的验证。';
   }
   if (step.sequence===20) {

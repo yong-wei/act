@@ -2,100 +2,100 @@
   "schema": "act.virtual-simulation-guides.v1",
   "courseVersion": "seven-vessel-2026.11.14",
   "edition": "2026.11.25",
-  "inputHash": "75cf6698877af5a6c8600de1add3e555f160b66ca3aa03b7ef91399d9b8c1a80",
+  "inputHash": "c807cd97230e7f808c94f1e39750c0c2c18cacdd8235ae9fac5266fdbdcfc4d6",
   "inputFiles": {
-    "scripts/simulations/generate-teaching-guides.mts": "9834b41bf4e7b1d49e66797f82f02cd1110c8715b9458cb38818a9035b08c79a",
+    "scripts/simulations/generate-teaching-guides.mts": "924309418e2bc270af66dff8ed63a3911c115c421a759ae3191114e4c8be8188",
     "src/resources/simulations/experiments/catalog/teaching-cards.json": "fdaf39d9cb34e2015da6a436dba73b79607112572350745f7ce7fe91f0f3647b",
     "src/resources/simulations/experiments/course-catalog.ts": "4e9a28b9c163804107acdd96b51f0b81aa6869f613cf809daa4e9e4f74135de7",
-    "src/resources/simulations/experiments/vessel-workbench-policy.ts": "004cf090d0ed41633526df6a184a14b29edc1edf041b4ed4d8f4838047dcf1ae",
-    "src/features/ilab/course-report-review-contract.ts": "09d4fb6232a356f1950f8383221dfe242c93006915f84c3db3c9ea68f6334cfd",
-    "src/resources/simulations/experiments/destroyer-course.ts": "bad6068b4150c77d27c3c47352d4e5c2bbe42f7c360e9eb7a622a11794a90b1a",
+    "src/resources/simulations/experiments/vessel-workbench-policy.ts": "bd931b41ec5306e6121dfb43904747eabb8137689dcc2750c38b380da161c205",
+    "src/features/ilab/course-report-review-contract.ts": "bb680e8ae272b115c218c732ca4d3072a6747a475c0e489c20afb4942909302b",
+    "src/resources/simulations/experiments/destroyer-course.ts": "76e8c94e3f08dd82a1b07f89cd721d523ba1af896a90d9b7abb61b8fe29222d4",
     "src/resources/simulations/experiments/destroyer-step-specs.ts": "baf899d97cbd84d9624beac0f99bf4f0d11b25bd8e55538c5b2eef73969bbaed",
-    "src/resources/simulations/experiments/destroyer-step-specs-early.ts": "868849d7cd79594363e02f1482dadc5127db166161ec66e414817030f26a55a2",
-    "src/resources/simulations/experiments/destroyer-step-specs-late.ts": "eb4dcdfccb1187d2cf57341d5af717ed6e5eff631fc241d8fd1df6fc0209b1ef",
-    "src/resources/simulations/experiments/lng-course.ts": "8915d80472a4f1b54e9617bc08a244721047503eb1c9eefffc574718eccee5f2",
-    "src/resources/simulations/experiments/lng-step-specs.ts": "ff88202dcf5c95b0fb5e418b5e63923a6fa1e108bf34ec96c0e6c960e898a3b5",
-    "src/resources/simulations/experiments/lng-step-specs-early.ts": "f591a67a2c0f90b2d315c28ea83fdc08bb7decb0c2ff4b53393262bba01479b2",
-    "src/resources/simulations/experiments/lng-step-specs-late.ts": "9e73b51ed7ea391a7e99d48aa349cbf02823cde897f93d4712d30e6cd6f7d965",
-    "src/resources/simulations/experiments/container-course.ts": "f000e8496969192872be5f5e6d209b28a769553a19c23bfe583dad8ea65aa8bb",
-    "src/resources/simulations/experiments/container-step-specs.ts": "4fec5d7ba3f9975ec5e4286886f028cafc74b4b26149b8a928825a3cbebf2be7",
-    "src/resources/simulations/experiments/container-step-specs-early.ts": "006d81fbf1dd2b2788292bc3decf4c8e02f0a63ec55670e8d6703554467a2ff0",
-    "src/resources/simulations/experiments/container-step-specs-late.ts": "982e90fff7e2be849913516a2e827de57899fa49e2091908009072709f56646c",
-    "src/resources/simulations/experiments/cruise-course.ts": "ed572731fb7b2aa63fb294367482249c3b68a829fbf158156aaec64dfa42ef73",
+    "src/resources/simulations/experiments/destroyer-step-specs-early.ts": "430d3a2e4c6c7ea2cd945881b21afd798427de999f968b64ab018c6fb0b3f6bb",
+    "src/resources/simulations/experiments/destroyer-step-specs-late.ts": "39f53c52eabfdbddfe4d538dfd708244db2f4c9d0011d6183b1a91fa2a6a11ca",
+    "src/resources/simulations/experiments/lng-course.ts": "cd0a183f2ea610c16c9f9a3858c67687fdf72414460ca8c57f1e30536d526f5d",
+    "src/resources/simulations/experiments/lng-step-specs.ts": "2810283855eacad19c5bbbf52c29eb299f52243539122298cfbda74ce8a24dc6",
+    "src/resources/simulations/experiments/lng-step-specs-early.ts": "0be15ed04422926736f77b19f0f316bc25f886116d638c0ab3be0ffa5a693bd8",
+    "src/resources/simulations/experiments/lng-step-specs-late.ts": "cce0c3c44d1aadbabd5730a3a356a4bfcb39e649728fa2ccfff0895625450eb0",
+    "src/resources/simulations/experiments/container-course.ts": "f301edc085c48cc2148f4ea2adfdde33b0728274005065f1b11d9779b7a9a768",
+    "src/resources/simulations/experiments/container-step-specs.ts": "b76f6761cf4c69489ac08a4e03a834388057b7a1bf9aefa3449e05e232bd455d",
+    "src/resources/simulations/experiments/container-step-specs-early.ts": "17278ea93daa81226cfd6193c20380443a6c86b75bdaa39271211052b2aa615c",
+    "src/resources/simulations/experiments/container-step-specs-late.ts": "10f96ad214bd29ff8e06854fb0adcc2e5a6c3d38ba7ce9de8a81d7199cd1c9f4",
+    "src/resources/simulations/experiments/cruise-course.ts": "4dfa6cc0f932366b8da30fc378817439a8d3b154c70a962051db66e5678c019b",
     "src/resources/simulations/experiments/cruise-step-specs.ts": "fc2d638764dad4a2234e56e27307dda3e76402302a74c68d5ff85366ab3fea89",
-    "src/resources/simulations/experiments/cruise-step-specs-early.ts": "961b64764ce38ed4d0ebb2574c52974a5dd64a4e2040228ce1a9ca80b94026de",
-    "src/resources/simulations/experiments/cruise-step-specs-late.ts": "6d0d93354e449c33753dbda64ad89b6befb39c47d42d23e1223503c78ce71a13",
-    "src/resources/simulations/experiments/drilling-course.ts": "3afff1512d3c07a969af415bdfe5a8e2ec987830b12d190c52283d4a16caff92",
+    "src/resources/simulations/experiments/cruise-step-specs-early.ts": "93bc122979f0e2575f4012ed37227dd6a13560c6fc3a65e23ea8a5caff93f5ba",
+    "src/resources/simulations/experiments/cruise-step-specs-late.ts": "3992758165c47dc0bd83d9158350f9df24a74dfffd78ffc6db2be325b4ceef28",
+    "src/resources/simulations/experiments/drilling-course.ts": "c6283c8bdb305bcc17555cccc7690f8868eaa93618a2700400a240036e12d579",
     "src/resources/simulations/experiments/drilling-step-specs.ts": "ab176dc067638d8a19637f6a9ea54fa5b1d96992794373f3db5172ae5bbc2bc4",
-    "src/resources/simulations/experiments/drilling-step-specs-early.ts": "fbfe7cc7c00c07d71fe276f8ed41b08536b2f37f73c149188c24da551c8f2bc6",
-    "src/resources/simulations/experiments/drilling-step-specs-late.ts": "debcf4df723b3d50c95316936e44d00fb95b5575e95aeb94eb80096a9891147f",
-    "src/resources/simulations/experiments/icebreaker-course.ts": "d8b350ef3706baa29fcdc45efda0e50b198de2031504dd34402c0c2350ba2ade",
+    "src/resources/simulations/experiments/drilling-step-specs-early.ts": "dfac578b39ea46d32d7c8eb554857825db426e2893fe8ecd9c127c3c3df2b092",
+    "src/resources/simulations/experiments/drilling-step-specs-late.ts": "e0a8e9273fe370bb9b00b3fde84c9d70bff9576c472b174af09f1a5438e79b53",
+    "src/resources/simulations/experiments/icebreaker-course.ts": "232aae7df31c38432279f9f2e7499e029a9669fd15334c3df011b29341c0b16d",
     "src/resources/simulations/experiments/icebreaker-step-specs.ts": "1eed921111e9cf3213508ce86d8e0218a53b8d69af9e064e62aa08bd9f15c178",
-    "src/resources/simulations/experiments/icebreaker-step-specs-early.ts": "9c16cda262ccf6000a88fdf6d25e7e2a4e8ded359657970aac9b13b5608ec240",
-    "src/resources/simulations/experiments/icebreaker-step-specs-late.ts": "430bc172bec467fec34164473c950c3291c799e76f9aace9e4d53d01ca8d42fb",
-    "src/resources/simulations/experiments/dredger-course.ts": "219dd605b81d38d3f0f52cf6e6ad66289fb81a3893359f7e904d19d433a48b2f",
+    "src/resources/simulations/experiments/icebreaker-step-specs-early.ts": "d4f402ec773b0bd58b0018451fc8adb912bf58925b4b3297b6748251a9e32202",
+    "src/resources/simulations/experiments/icebreaker-step-specs-late.ts": "164998b176e2da92d7b79c8a85410cdce85bdfe0138c02e4abbdf8ffe9eafe40",
+    "src/resources/simulations/experiments/dredger-course.ts": "862ed5fe0e2cfb502590542d9df08f5b578ccdaae2311f1652e34875ddfdb376",
     "src/resources/simulations/experiments/dredger-step-specs.ts": "e690ee47c0f25e513f681944b1a7f85f50dcee49ad1d98cdddb07381292ad594",
-    "src/resources/simulations/experiments/dredger-step-specs-early.ts": "02368e34f8ae2df67e37914057a655a5e5e098efcdf134effbd5f1347591ceb2",
-    "src/resources/simulations/experiments/dredger-step-specs-late.ts": "9f8c03a4d8735d0de2a8586d0142d93e4a4e2a10fe85017cebc613cfaac6f3e8",
+    "src/resources/simulations/experiments/dredger-step-specs-early.ts": "d5874eb616703238e1f82507bf150965a1e7fea75d82c120cc5f078ef5b6305c",
+    "src/resources/simulations/experiments/dredger-step-specs-late.ts": "c3f042ae708ba07ab519bbce13df83d8523b80f7ecfb2afece315667836a33df",
     "docs/teaching/virtual-simulations/examples.json": "480b817aa20ee74edc499dc92694b5b57b121a7ec4dcfd250a3dc40f1c8d00f3",
-    "src/resources/simulations/simulations/destroyer-experiment.ts": "5518ed196cc30f3ed4d3f801e3659a31f81db64053ec4c8268a5241b0aeab451",
+    "src/resources/simulations/simulations/destroyer-experiment.ts": "16906b53a5b81243adb737bb40fc7a6add2f5e230e0c975a7db9bdae7adb2e2e",
     "src/resources/simulations/simulations/vessel-experiments.ts": "924901c25752adce16db314cce0b7bae002b8b62cf4a15a3aaa3fa1b74cd3b7d",
     "docs/teaching/virtual-simulations/platform-operation-manual.source.md": "0c4e9a3e2e5a1dde157c15bdd6252da9312502a11789fb2499de5d16ffa92884"
   },
   "files": [
     {
       "name": "guide-01-destroyer.pdf",
-      "pages": 25,
-      "bytes": 1557091,
-      "sha256": "c9683c3c145fafdfed038af3bedfea57a7719cada3936801aa8a74f737924687"
+      "pages": 26,
+      "bytes": 1590164,
+      "sha256": "6f9612f6f13d2819e742df362f30ae7362d3b31254120b1e5cf88ac36479856a"
     },
     {
       "name": "guide-02-lng-carrier.pdf",
       "pages": 26,
-      "bytes": 1611425,
-      "sha256": "1f16c72ca951ff66e19113eb712fb5e33f7b101b9e2d74f3b96eab3a50303973"
+      "bytes": 1640156,
+      "sha256": "6625b0c20f04680a1deb420b8f4a9fb27c6288d1e723a46cf906147f9de00758"
     },
     {
       "name": "guide-03-container.pdf",
       "pages": 25,
-      "bytes": 1559762,
-      "sha256": "e5ce0f87dedf92cfee48843782b22d9a0541e132bae78cbf7a557cec570e085e"
+      "bytes": 1589812,
+      "sha256": "cab282f9a7faba3359e1d60a904f8d670d292148863ebccc60bc22ac78148f40"
     },
     {
       "name": "guide-04-cruise.pdf",
       "pages": 25,
-      "bytes": 1556086,
-      "sha256": "1c4c145b2b39d83a57426d0859a2743d7ac57fe9fbb9ed5e2374b274773e642d"
+      "bytes": 1584674,
+      "sha256": "12d70710993aaad9d36eedbf9404f06e174d14eb23f38c2f34343b70453c2750"
     },
     {
       "name": "guide-05-drilling-platform.pdf",
       "pages": 25,
-      "bytes": 1571294,
-      "sha256": "dfd8c7abe5071867a275d575bfcc8964164d1af0fd002517f960939783c2e99a"
+      "bytes": 1597690,
+      "sha256": "3122d5b55fd5dd990f7d4bc4c0b80c4232c70d1d5c0a54e374682b4e83b117a9"
     },
     {
       "name": "guide-06-icebreaker.pdf",
-      "pages": 26,
-      "bytes": 1602446,
-      "sha256": "c01e1c6d37c0a68586bbbee6f1893e52ebcad0402cd74ebfcdfab12c7791e8c8"
+      "pages": 27,
+      "bytes": 1629627,
+      "sha256": "3aa79dd51e68ca050c723964f36e6320067cf0acb3a961a0af39ef9aeba5619e"
     },
     {
       "name": "guide-07-dredger.pdf",
       "pages": 26,
-      "bytes": 1622846,
-      "sha256": "88b1d101c719bd3f839274a56f028864ac34d66f768d8386f124ac908ab606d1"
+      "bytes": 1649576,
+      "sha256": "58f954b89cc09a08f17e5f2749c5d51a097cc68e462613592c525513ab7210dc"
     },
     {
       "name": "experiment-guide-compilation.pdf",
-      "pages": 179,
-      "bytes": 5612154,
-      "sha256": "366f83eea7a82f36750801a96c54eedb977ecc6ee45413133f64467afb03ec31"
+      "pages": 181,
+      "bytes": 5654008,
+      "sha256": "ff8103ce2e5608ae75ccc11ec3fdb282f42749650898ec64bb1220c1f87e7a00"
     },
     {
       "name": "platform-operation-manual.pdf",
       "pages": 3,
       "bytes": 515121,
-      "sha256": "1592919d0eb7cf78e8b6f0770c3b8d67c9128318f6ae5da3d3c8a5dd46485268"
+      "sha256": "83a6aef126c98fd3a348b95bd74134cbacc5f2c89bf9dcc0acc59dd7ba4ef6da"
     }
   ]
 }

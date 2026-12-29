@@ -7,6 +7,7 @@ import { readSimulationTraceChunk, writeSimulationTraceChunk } from '@/lib/data-
 import { activeVesselFactors } from '@/resources/simulations/experiments/comparison-factors';
 import { vesselDredgerMetricPoint, vesselDredgerFineMetrics, vesselDredgerModeEvents,
   type VesselTracePoint } from '@/features/simulations/public-api';
+import { cruiseMsiPercent } from '@/resources/simulations/experiments/cruise-evidence';
 import { vesselTraceChunkSchema, type VesselEvidenceOpening, type VesselEvidenceClose,
   type VesselTraceChunk, type VesselEvidenceRunMetadata, type VesselTraceChunkMetadata } from './course-evidence-contract';
 import type { VesselRunStorageSummary } from './course-evidence-contract';
@@ -166,6 +167,11 @@ export async function prepareVesselEvidenceClose(task: PrepareVesselCloseInput):
     throw new IlabServiceError('结束状态无法恢复，请检查本机保存的运行。',400);
   } finally { native.free(); }
   let metrics: ReturnType<typeof calculateVesselRunMetrics> | null = null;
+  let cruiseDerivedMetrics: {
+    msiPercent: number | null;
+    momentSaturationPercent: number | null;
+    postFaultRollPeakDeg: number | null;
+  } | null = null;
   if (verifyEvidence) {
     const points = newPoints;
     if (points.length !== input.controlCount) throw new IlabServiceError('原始控制采样数量不一致。',409);
@@ -177,6 +183,29 @@ export async function prepareVesselEvidenceClose(task: PrepareVesselCloseInput):
         frame.truth.actuator_states.positive_motor_work_j.reduce((sum, value) => sum + value, 0)) : undefined);
     metrics.positiveMotorWorkJ = frame.truth.actuator_states.positive_motor_work_j.reduce((sum, value) => sum + value, 0);
     if (frame.dredgerFineMetrics) Object.assign(metrics, vesselDredgerFineMetrics(frame.dredgerFineMetrics));
+    if (frame.cruiseComfort) {
+      const msiPercent = cruiseMsiPercent(frame.cruiseComfort);
+      const satStart = summary.stepSequence === 19 ? 180 : 120;
+      const cruisePts = points.filter((point) => point.timeS >= satStart && point.cruise);
+      const momentSaturationPercent = cruisePts.length > 0
+        ? (cruisePts.filter((point) => Math.abs(point.cruise!.requestedMomentNm) > point.cruise!.availableMomentNm + 1e-6).length / cruisePts.length) * 100
+        : null;
+      const faultRollAngles = summary.stepSequence === 19
+        ? points.filter((point) => point.timeS >= 180 && point.timeS <= 600)
+          .map((point) => Math.abs(point.truth.rollDeg))
+          .filter(Number.isFinite)
+        : [];
+      const postFaultRollPeakDeg = faultRollAngles.length > 0
+        ? faultRollAngles.reduce((peak, angle) => Math.max(peak, angle), 0)
+        : null;
+      cruiseDerivedMetrics = { msiPercent, momentSaturationPercent, postFaultRollPeakDeg };
+    }
+  } else if (frame.cruiseComfort) {
+    cruiseDerivedMetrics = {
+      msiPercent: cruiseMsiPercent(frame.cruiseComfort),
+      momentSaturationPercent: null,
+      postFaultRollPeakDeg: null,
+    };
   }
   const checkpoint = task.checkpoint
     ?? await writeSimulationTraceChunk({ schema: 'act.vessel-run-close.v1', ...input, appliedFinalInput: frame.input });
@@ -195,7 +224,9 @@ export async function prepareVesselEvidenceClose(task: PrepareVesselCloseInput):
         fineCount: input.fineCount, appliedFinalInput: frame.input },
       ...(isCheckpoint ? { checkpointHash: closeHash, ...(verifyEvidence ? { metrics } : {}) } : { closeHash, metrics }), fineStepMetrics: frame.fineStepMetrics ?? null,
       parameters: frame.parameters, voyage: frame.containerVoyage?.progress ?? null,
+      berthTermination: frame.berth?.termination ?? null,
       fuelKg: frame.teachingFuel?.state.fuel_kg ?? null, cruiseComfort: frame.cruiseComfort ?? null,
+      ...(cruiseDerivedMetrics ? { cruiseDerivedMetrics } : {}),
       ...(frame.dredger ? { dredgerModeEvents: vesselDredgerModeEvents(frame) } : {}),
       metricsRuntimeVersion: CONTROL_ENGINE_BUILD_HASH, stopReason: isCheckpoint ? null : input.reason,
       ...(verifyEvidence ? { evidenceVerification: { status: 'verified', checkpointHash: closeHash,

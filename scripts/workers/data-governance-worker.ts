@@ -75,6 +75,7 @@ import type {
 import { createMathDocumentGradingWorker } from './math-document-grading-worker';
 import { createTeacherAssignmentReviewOutboxWorker } from './teacher-assignment-review-outbox-worker';
 import { drainVesselProcessAnalysis } from '@/features/ilab/adapters/course-process-analysis';
+import { drainReportAiAnalysisBackfill } from '@/features/ilab/course-report-ai-analysis';
 import { courseVerificationConcurrency, drainCourseVerification } from '@/features/ilab/adapters/course-verification-queue';
 import { createDefaultReviewedDerivativeRenderer } from '@/lib/data-governance/teacher-assignment-review-derivative-storage';
 import { defaultReviewedDerivativeOptions } from '@/lib/data-governance/teacher-assignment-review-derivative';
@@ -1119,7 +1120,8 @@ async function startWorkers() {
   processAnalysisTimer = setInterval(() => {
     if (isShuttingDown || processAnalysisTick || os.loadavg()[0] >= os.availableParallelism() * 0.65) return;
     processAnalysisTick = drainVesselProcessAnalysis(db)
-      .catch((error: unknown) => logWithThrottle('simulation-process-analysis', 'warn', '实验过程分析暂未完成', error))
+      .then((processed) => (processed ? true : drainReportAiAnalysisBackfill(db)))
+      .catch((error: unknown) => logWithThrottle('simulation-process-analysis', 'warn', '实验过程分析或学情补算暂未完成', error))
       .finally(() => { processAnalysisTick = undefined; });
   }, 5_000);
   processAnalysisTimer.unref();

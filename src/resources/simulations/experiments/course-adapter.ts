@@ -23,6 +23,8 @@ export interface VesselCourseEvidence {
   models: DestroyerModelEvidence[];
   comparisons: DestroyerComparisonEvidence[];
   answers: Record<string, string>;
+  roundKey?: string | null;
+  allowLegacyStaticSeeds?: boolean;
 }
 
 /** 船型教学命令与验收差异，运行、恢复和工件持久化继续由原业务流程负责。 */

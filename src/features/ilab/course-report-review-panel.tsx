@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { VESSEL_COURSES } from '@/resources/simulations/experiments/course-catalog';
 import { VESSEL_REPORT_SECTION_LABELS } from './course-artifact-contract';
+import { extractStepV2Score } from './course-provisional-score';
 import { VESSEL_REPORT_STATUSES, summarizeVesselReview, vesselCourseStepReviewLimits, type VesselStepReview } from './course-report-review-contract';
 import { ModelComparisonCurve } from '@/resources/simulations/experiments/model-comparison-curve';
 import type { VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
@@ -38,6 +39,7 @@ export function VesselCourseReportReviewPanel() {
   const [comparison,setComparison] = useState<VesselModelComparison|null>(null);
   const [message,setMessage] = useState('');
   const [busy,setBusy] = useState(false);
+  const [reportPreviewOpen,setReportPreviewOpen] = useState(false);
 
   const reload = useCallback(async (cursor?:string) => {
     const query = new URLSearchParams({classId,courseKey,status,...(cursor ? {cursor} : {})});
@@ -48,16 +50,22 @@ export function VesselCourseReportReviewPanel() {
   useEffect(()=>{void reload().catch((error:unknown)=>setMessage(error instanceof Error ? error.message : '报告列表读取失败。'));},[reload]);
 
   async function openReport(id:string) {
-    setBusy(true); setMessage(''); setWork(null); setComparison(null);
+    setBusy(true); setMessage(''); setWork(null); setComparison(null); setReportPreviewOpen(false);
     try {
       const result = await readJson<Evidence>(`/api/ilab/experiment-reports/${id}`);
       setEvidence(result); setFeedback(result.report.teacherFeedback ?? '');
       const saved = (result.report.rubric as {steps?:VesselStepReview[]}|null)?.steps;
-      setSteps(Array.from({length:20},(_,index)=>saved?.find((step)=>step.stepSequence === index+1) ?? {
-        stepSequence:index+1,attemptId:result.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${index+1}`)).at(-1)?.id ?? '',
-        prediction:null,operation:null,
-        performance:vesselCourseStepReviewLimits(result.report.courseKey,index+1).performance === 0 ? 0 : null,
-        interpretation:null,feedback:'',
+      setSteps(Array.from({length:20},(_,index)=> {
+        const seqAttempts = result.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${index+1}`));
+        const existing = saved?.find((step)=>step.stepSequence === index+1);
+        const existingValid = existing && seqAttempts.some((attempt)=>attempt.id === existing.attemptId);
+        if (existingValid) return existing;
+        return {
+          stepSequence:index+1,attemptId:seqAttempts.at(-1)?.id ?? '',
+          prediction:null,operation:null,
+          performance:vesselCourseStepReviewLimits(result.report.courseKey,index+1).performance === 0 ? 0 : null,
+          interpretation:null,feedback:'',
+        };
       }));
     } catch (error) {setMessage(error instanceof Error ? error.message : '报告读取失败。');}
     finally {setBusy(false);}
@@ -92,13 +100,27 @@ export function VesselCourseReportReviewPanel() {
       invalid_run:0,
     };
     const round2 = (value:number) => Math.round(value * 100) / 100;
+    let usedV2Count = 0;
     setSteps((previous)=>previous.map((step)=>{
       const stepAttempts = evidence.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${step.stepSequence}`));
       const selected = stepAttempts.find((attempt)=>attempt.id === step.attemptId) ?? stepAttempts.at(-1);
       if (!selected) return step;
-      const ratio = ratioByStatus[selected.status] ?? 0.5;
+      const v2 = extractStepV2Score(selected.scoreResult);
       const limits = vesselCourseStepReviewLimits(evidence.report.courseKey, step.stepSequence);
       const isInvalidRun = selected.status === 'invalid_run';
+      if (v2) {
+        usedV2Count += 1;
+        return {
+          ...step,
+          attemptId: step.attemptId || selected.id,
+          prediction: step.prediction ?? Math.min(limits.prediction, round2(v2.dimensions.prediction)),
+          operation: step.operation ?? (isInvalidRun ? 0 : Math.min(limits.operation, round2(v2.dimensions.operation))),
+          performance: step.performance ?? (isInvalidRun ? 0 : Math.min(limits.performance, round2(v2.dimensions.performance))),
+          interpretation: step.interpretation ?? Math.min(limits.interpretation, round2(v2.dimensions.interpretation)),
+          feedback: step.feedback || (v2.aiRubricFeedback ?? (v2.safetyReasons.length ? `安全提示：${v2.safetyReasons.join('；')}` : '')),
+        };
+      }
+      const ratio = ratioByStatus[selected.status] ?? 0.5;
       return {
         ...step,
         attemptId: step.attemptId || selected.id,
@@ -108,7 +130,17 @@ export function VesselCourseReportReviewPanel() {
         interpretation: step.interpretation ?? round2(limits.interpretation * ratio),
       };
     }));
-    setMessage('已按客观初评比例预填空白评分项，请逐项核对后保存并确认。');
+    setMessage(usedV2Count > 0
+      ? `已按 v2 四维客观初评精确预填空白评分项（覆盖 ${usedV2Count} 步），请重点核查高亮越限或低分步骤后确认。`
+      : '已按客观初评比例预填空白评分项，请逐项核对后保存并确认。');
+  }
+
+  function openFullReportHtmlPreview() {
+    if (!evidence?.reportHtml) {
+      setMessage('当前报告尚未生成完整 HTML 预览。');
+      return;
+    }
+    setReportPreviewOpen(true);
   }
 
   async function syncFinalizedToIlab() {
@@ -161,7 +193,64 @@ export function VesselCourseReportReviewPanel() {
         {nextCursor ? <Button variant="outline" onClick={()=>{void reload(nextCursor).catch((error:unknown)=>setMessage(String(error)));}}>加载更多</Button> : null}
       </section>
       {evidence ? <article className="min-w-0 space-y-5 rounded-xl border border-platform-border p-5">
-        <h2 className="text-lg font-semibold">{evidence.report.title} · {statusLabel(evidence.report.status)}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">{evidence.report.title} · {statusLabel(evidence.report.status)}</h2>
+            <p className="text-xs text-platform-fg-secondary">
+              当前得分：{evidence.report.score !== null ? `${evidence.report.score} / ${evidence.report.maxScore} 分` : '待核算'} · 提交尝试 {evidence.attempts.length} 次
+            </p>
+          </div>
+          {evidence.reportHtml ? (
+            <Button type="button" size="sm" variant="outline" onClick={openFullReportHtmlPreview}>
+              {reportPreviewOpen ? '隐藏完整学生报告预览' : '查看完整学生报告（含置顶三图与学情评语）'}
+            </Button>
+          ) : null}
+        </div>
+        {reportPreviewOpen && evidence.reportHtml ? (
+          <section className="space-y-2 rounded-lg border border-platform-border bg-platform-surface p-3" aria-label="完整学生报告隔离预览">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-platform-fg-primary">完整学生实验报告（沙箱只读预览，脚本执行已完全禁用）</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => setReportPreviewOpen(false)}>关闭预览</Button>
+            </div>
+            <iframe
+              title="完整学生实验报告只读预览"
+              sandbox=""
+              srcDoc={evidence.reportHtml}
+              className="h-[680px] w-full rounded-md border border-platform-border bg-white"
+            />
+          </section>
+        ) : null}
+        {evidence.aiAnalysis ? (
+          <section className="space-y-2 rounded-lg border border-sky-500/30 bg-sky-500/5 p-4 text-sm" aria-label="AI 全过程学情分析摘要">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold text-platform-fg-primary">AI 全过程学情分析摘要</span>
+              <span className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-0.5 text-xs font-medium text-sky-700 dark:text-sky-300">
+                {evidence.aiAnalysis.personaTag}
+              </span>
+            </div>
+            <p className="leading-6 text-platform-fg-secondary">{evidence.aiAnalysis.overallComment}</p>
+            <div className="grid gap-3 md:grid-cols-3 text-xs">
+              <div>
+                <p className="mb-1 font-medium text-emerald-700 dark:text-emerald-300">亮点</p>
+                <ul className="list-disc space-y-1 pl-4 text-platform-fg-secondary">
+                  {evidence.aiAnalysis.strengths.map((item, idx) => <li key={idx}>{item}</li>)}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-1 font-medium text-amber-700 dark:text-amber-300">薄弱环节</p>
+                <ul className="list-disc space-y-1 pl-4 text-platform-fg-secondary">
+                  {evidence.aiAnalysis.weaknesses.map((item, idx) => <li key={idx}>{item}</li>)}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-1 font-medium text-sky-700 dark:text-sky-300">优化建议</p>
+                <ul className="list-disc space-y-1 pl-4 text-platform-fg-secondary">
+                  {evidence.aiAnalysis.suggestions.map((item, idx) => <li key={idx}>{item}</li>)}
+                </ul>
+              </div>
+            </div>
+          </section>
+        ) : null}
         {Object.entries(VESSEL_REPORT_SECTION_LABELS).map(([key,label])=><section key={key}>
           <h3 className="font-medium">{label}</h3><p className="whitespace-pre-wrap text-sm text-platform-fg-secondary">{(evidence.report.sections as Record<string,string>)?.[key] || '尚未填写'}</p>
         </section>)}
@@ -225,9 +314,26 @@ export function VesselCourseReportReviewPanel() {
           <div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr><th>步骤与选定尝试</th><th>预测／模型</th><th>证据／验证</th><th>性能／比较</th><th>解释／边界</th><th>评语</th></tr></thead><tbody>
             {steps.map((step,index)=>{
               const limits = vesselCourseStepReviewLimits(evidence.report.courseKey, step.stepSequence);
-              return <tr key={step.stepSequence}><td className="py-2"><select aria-label={`第${step.stepSequence}步选定尝试`} className={inputClass} value={step.attemptId} onChange={(event)=>setSteps((previous)=>previous.map((item,i)=>i === index ? {...item,attemptId:event.target.value} : item))}>
-                <option value="">选择第{step.stepSequence}步尝试</option>{evidence.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${step.stepSequence}`)).map((attempt)=><option key={attempt.id} value={attempt.id}>第{step.stepSequence}步 · 第{attempt.attemptSeq}次</option>)}
-              </select></td>{(['prediction','operation','performance','interpretation'] as const).map((key)=><td key={key}><input type="number" aria-label={`第${step.stepSequence}步${key}评分`} min={0} max={limits[key]} step={.01} className={`${inputClass} w-24`} value={step[key] ?? ''} placeholder={`待评/${limits[key]}`} disabled={busy || evidence.report.status === 'finalized'}
+              const stepAttempts = evidence.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${step.stepSequence}`));
+              const selectedAttempt = stepAttempts.find((attempt)=>attempt.id === step.attemptId) ?? stepAttempts.at(-1);
+              const v2 = selectedAttempt ? extractStepV2Score(selectedAttempt.scoreResult) : null;
+              const lowRatio = Boolean(v2 && v2.maxPoints > 0 && v2.earnedPoints / v2.maxPoints < 0.7);
+              const rowHighlight = v2?.safetyViolation
+                ? 'bg-red-500/8'
+                : v2?.copySuspect || lowRatio
+                  ? 'bg-amber-500/8'
+                  : '';
+              return <tr key={step.stepSequence} className={rowHighlight}><td className="py-2"><select aria-label={`第${step.stepSequence}步选定尝试`} className={inputClass} value={step.attemptId} onChange={(event)=>setSteps((previous)=>previous.map((item,i)=>i === index ? {...item,attemptId:event.target.value} : item))}>
+                <option value="">选择第{step.stepSequence}步尝试</option>{stepAttempts.map((attempt)=><option key={attempt.id} value={attempt.id}>第{step.stepSequence}步 · 第{attempt.attemptSeq}次</option>)}
+              </select>
+              {v2 ? (
+                <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
+                  <span className="rounded bg-platform-surface px-1.5 py-0.5 font-mono text-platform-fg-secondary">初评 {v2.earnedPoints}/{v2.maxPoints}</span>
+                  {v2.safetyViolation ? <span className="rounded bg-red-500/15 px-1.5 py-0.5 font-medium text-red-700 dark:text-red-300">越限封顶</span> : null}
+                  {v2.copySuspect ? <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-medium text-amber-800 dark:text-amber-200">疑似照抄</span> : null}
+                  {v2.aiRubricMode === 'hybrid-60-40' && v2.aiRubricTier !== undefined ? <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-sky-700 dark:text-sky-300">AI量规 {v2.aiRubricTier}</span> : null}
+                </div>
+              ) : null}</td>{(['prediction','operation','performance','interpretation'] as const).map((key)=><td key={key}><input type="number" aria-label={`第${step.stepSequence}步${key}评分`} min={0} max={limits[key]} step={.01} className={`${inputClass} w-24`} value={step[key] ?? ''} placeholder={`待评/${limits[key]}`} disabled={busy || evidence.report.status === 'finalized'}
                 onChange={(event)=>{const value = event.target.value === '' ? null : Number(event.target.value);setSteps((previous)=>previous.map((item,i)=>i === index ? {...item,[key]:value} : item));}} /></td>)}<td><input aria-label={`第${step.stepSequence}步评语`} className={inputClass} value={step.feedback} onChange={(event)=>setSteps((previous)=>previous.map((item,i)=>i === index ? {...item,feedback:event.target.value} : item))} /></td></tr>;
             })}
           </tbody></table></div>

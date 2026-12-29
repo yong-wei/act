@@ -11,6 +11,7 @@ import { VESSEL_EVIDENCE_DOMAIN, vesselRunStorageSummary } from './course-eviden
 import { summarizeVesselReview, vesselCourseStepReviewLimits, type VesselReportReviewInput, type VesselStepReview } from './course-report-review-contract';
 import { IlabServiceError } from './run-lock';
 import { finalizeVesselReportHtml } from '@/features/simulations/course-report';
+import { hydrateReportHtmlWithAiAnalysis } from '@/features/simulations/report-overview-builder';
 import { uploadCourseReportToIlab } from './adapters/ilab-course-upload';
 
 export interface VesselReportActor {id:string;role:UserRole}
@@ -243,8 +244,8 @@ export async function readVesselReportEvidence(actor:VesselReportActor,reportId:
   const experimentKey = vesselExperimentKey(report);
   const createdAtFilter = createdAtWindowFilter(accessWindow);
   const denyArtifacts = Boolean(accessWindow?.denyArtifacts);
-  const [runs,models,comparisons,attempts] = denyArtifacts
-    ? [[], [], [], []]
+  const [runs,models,comparisons,attempts,aiAnalysisRow] = denyArtifacts
+    ? [[], [], [], [], null]
     : await Promise.all([
         prisma.simulationRun.findMany({
           where: {
@@ -265,10 +266,14 @@ export async function readVesselReportEvidence(actor:VesselReportActor,reportId:
         prisma.studentModelArtifact.findMany({where:{userId:report.userId,experimentKey,...(createdAtFilter ? {createdAt:createdAtFilter} : {})},orderBy:{createdAt:'asc'}}),
         prisma.comparisonArtifact.findMany({where:{userId:report.userId,experimentKey,...(createdAtFilter ? {createdAt:createdAtFilter} : {})},orderBy:{createdAt:'asc'}}),
         prisma.stepSubmissionAttempt.findMany({where:{userId:report.userId,experimentKey,...(createdAtFilter ? {createdAt:createdAtFilter} : {})},orderBy:{attemptSeq:'asc'}}),
+        typeof prisma.virtualSimulationReportAiAnalysis?.findUnique === 'function'
+          ? prisma.virtualSimulationReportAiAnalysis.findUnique({ where: { reportId: report.id } })
+          : Promise.resolve(null),
       ]);
 
   let reportView = vesselReportView(report);
   let reportHtml = report.reportHtml;
+  let redactAiAnalysis = denyArtifacts;
   if (denyArtifacts) {
     const redacted = toRedactedHistoricalReportView(report, accessWindow?.end ?? report.createdAt);
     reportView = redacted.report;
@@ -289,11 +294,31 @@ export async function readVesselReportEvidence(actor:VesselReportActor,reportId:
       : toRedactedHistoricalReportView(report, accessWindow.end);
     reportView = resolvedHistorical.report;
     reportHtml = resolvedHistorical.reportHtml;
+    redactAiAnalysis = true;
+  }
+
+  const aiAnalysis = !redactAiAnalysis && aiAnalysisRow && (!accessWindow?.end || aiAnalysisRow.generatedAt <= accessWindow.end)
+    ? {
+        status: aiAnalysisRow.status,
+        personaTag: aiAnalysisRow.personaTag,
+        overallComment: aiAnalysisRow.overallComment,
+        strengths: Array.isArray(aiAnalysisRow.strengths) ? aiAnalysisRow.strengths.map(String) : [],
+        weaknesses: Array.isArray(aiAnalysisRow.weaknesses) ? aiAnalysisRow.weaknesses.map(String) : [],
+        suggestions: Array.isArray(aiAnalysisRow.suggestions) ? aiAnalysisRow.suggestions.map(String) : [],
+        generatedAt: aiAnalysisRow.generatedAt.toISOString(),
+      }
+    : null;
+
+  // 若后台异步或交卷后完成了独立 AI 学情子表，按需在读视图层将 Section 00 评语无损升级，
+  // 全程不回写 VirtualSimulationReport.updatedAt，保障历史带班时间窗不变。
+  if (aiAnalysis && reportHtml) {
+    reportHtml = hydrateReportHtmlWithAiAnalysis(reportHtml, aiAnalysis);
   }
 
   return {
     report: reportView,
     reportHtml,
+    aiAnalysis,
     runs: runs
       .filter((run) => vesselRunStorageSummary(run).reportId === report.id && isTimestampInAccessWindow(run.createdAt, accessWindow))
       .map((run) => {
@@ -401,6 +426,14 @@ export async function reviewVesselCourseReport(actor:VesselReportActor,reportId:
     if (input.action === 'return') {
       if (!input.feedback.trim()) throw new IlabServiceError('请说明需要修改的证据或推理。',400);
       status = 'revision-requested';
+      // 退回修改时清理旧的教师终选标记并归档旧量规，避免学生补交新尝试后旧尝试/旧量规仍锁定复核台
+      await tx.stepSubmissionAttempt.updateMany({
+        where:{userId:report.userId,experimentKey,...(createdAtFilter ? {createdAt:createdAtFilter} : {})},
+        data:{selectedFinalAt:null},
+      });
+      rubric = report.rubric
+        ? ({ archivedBeforeReturn: report.rubric, returnedAt: new Date().toISOString() } as unknown as Prisma.JsonObject)
+        : null;
     } else if (input.action === 'start') status = 'pending-review';
     else if (input.action === 'review') {
       if (new Set(input.steps.map((step)=>step.stepSequence)).size !== input.steps.length) throw new IlabServiceError('评分步骤重复。',400);
@@ -429,7 +462,13 @@ export async function reviewVesselCourseReport(actor:VesselReportActor,reportId:
     const confirmedAt = input.action === 'finalize' ? new Date() : null;
     let reportHtml = report.reportHtml;
     if (confirmedAt) {
-      const reviewer = await tx.user.findUniqueOrThrow({where:{id:actor.id},select:{name:true}});
+      const [reviewer, aiAnalysisRow] = await Promise.all([
+        tx.user.findUniqueOrThrow({where:{id:actor.id},select:{name:true}}),
+        typeof tx.virtualSimulationReportAiAnalysis?.findUnique === 'function'
+          ? tx.virtualSimulationReportAiAnalysis.findUnique({ where: { reportId: report.id } })
+          : Promise.resolve(null),
+      ]);
+      reportHtml = hydrateReportHtmlWithAiAnalysis(reportHtml, aiAnalysisRow);
       reportHtml = finalizeVesselReportHtml(reportHtml,{score,reviewerName:reviewer.name ?? '授课教师',confirmedAt,
         feedback:input.feedback,steps:(rubric as {steps:VesselStepReview[]}).steps});
     }

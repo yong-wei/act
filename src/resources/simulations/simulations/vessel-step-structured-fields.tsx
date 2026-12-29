@@ -13,6 +13,7 @@ import {
   normalizeUnitKey,
 } from './curve-series-grouping';
 import { SketchPad } from './sketch-pad';
+import { deterministicShuffle } from './deterministic-shuffle';
 import {
   vesselValue, type StepInterpretationSpec, type StepObservationMetricDef, type StepObservationSpec,
   type StepPredictionSpec, type VesselReadings, type VesselSample,
@@ -207,14 +208,15 @@ function PickSlotButton({ active, activeLabel, idleLabel, onClick }: { active: b
 }
 
 export function StepPredictionStage({
-  spec, stepSeq, stepTitle, vesselTitle, readings, samples, runs, locked, originId, studentModel = null, onChange, onChangeBatch,
+  spec, stepSeq, stepTitle, vesselTitle, readings, samples, runs, locked, originId, shuffleSeed, studentModel = null, onChange, onChangeBatch,
 }: {
   spec: StepPredictionSpec; stepSeq: number; stepTitle: string; vesselTitle?: string;
   readings: VesselReadings; samples: VesselSample[]; runs: VesselRunSummary[];
-  locked: boolean; originId?: string; studentModel?: FrozenVesselStudentModel | null;
+  locked: boolean; originId?: string; shuffleSeed?: string; studentModel?: FrozenVesselStudentModel | null;
   onChange: (key: string, value: string) => void;
   onChangeBatch?: (patch: Record<string, string>) => void;
 }) {
+  const effectiveShuffleSeed = shuffleSeed?.trim() || originId?.trim() || '';
   const instanceKey = `${originId ?? ''}:${stepSeq}:${spec.sketch?.plotId ?? ''}`;
   const activeInstanceKeyRef = useRef(instanceKey);
   activeInstanceKeyRef.current = instanceKey;
@@ -247,7 +249,16 @@ export function StepPredictionStage({
     }
     for (const [k, v] of Object.entries(cleanPatch)) onChange(k, v);
   };
-  const rankItems = useMemo(() => spec.rankItems ?? [], [spec.rankItems]);
+  const displayOptions = useMemo(() => {
+    const raw = spec.options ?? [];
+    if (!effectiveShuffleSeed || raw.length <= 1) return raw;
+    return deterministicShuffle(raw, `pred-choice:${effectiveShuffleSeed}:${stepSeq}`);
+  }, [spec.options, effectiveShuffleSeed, stepSeq]);
+  const rankItems = useMemo(() => {
+    const raw = spec.rankItems ?? [];
+    if (!effectiveShuffleSeed || raw.length <= 1) return raw;
+    return deterministicShuffle(raw, `pred-rank:${effectiveShuffleSeed}:${stepSeq}`);
+  }, [spec.rankItems, effectiveShuffleSeed, stepSeq]);
   const currentRank = useMemo(() => {
     const saved = (readings.predictionRank ?? '').split(/\s*>\s*/).map((s) => s.trim()).filter(Boolean);
     return saved.length === rankItems.length && rankItems.every((item) => saved.includes(item)) ? saved : rankItems;
@@ -271,9 +282,9 @@ export function StepPredictionStage({
         ) : null}
       </div>
       <p className="leading-5 text-platform-fg-primary">{spec.prompt}</p>
-      {spec.kind === 'choice' && spec.options ? (
+      {spec.kind === 'choice' && displayOptions.length > 0 ? (
         <div className="grid gap-1.5">
-          {spec.options.map((opt) => {
+          {displayOptions.map((opt) => {
             const active = readings.predictionChoice === opt.value;
             return (
               <button key={opt.value} type="button" disabled={locked} aria-pressed={active} onClick={() => updateField({ predictionChoice: opt.value })}
@@ -376,12 +387,14 @@ export function StepPredictionStage({
 }
 
 export function StepObservationStage({
-  spec, readings, samples, runs, models, comparisons, stepSeq, referenceModel, plannedRunId, onChange, onChangeBatch, resolveRunSamples, activePickSlot, onChangeActivePickSlot,
+  spec, readings, samples, runs, models, comparisons, stepSeq, referenceModel, plannedRunId, shuffleSeed, roundKey, onChange, onChangeBatch, resolveRunSamples, activePickSlot, onChangeActivePickSlot,
 }: {
   spec: StepObservationSpec; readings: VesselReadings; samples: VesselSample[]; runs: VesselRunSummary[];
   models: FrozenVesselStudentModel[]; comparisons: VesselModelComparison[]; stepSeq: number;
   referenceModel?: FrozenVesselStudentModel | null;
   plannedRunId?: string;
+  shuffleSeed?: string;
+  roundKey?: string | null;
   onChange: (key: string, value: string) => void;
   onChangeBatch?: (patch: Record<string, string>) => void;
   resolveRunSamples?: (runId: string) => Promise<VesselSample[]>;
@@ -456,6 +469,9 @@ export function StepObservationStage({
       </p> : null}
       {spec.kind === 'channel_match' ? pairs.map((pair) => {
         const val = readings[`obs_match_${pair.id}`] ?? '';
+        const pairChoices = shuffleSeed?.trim()
+          ? deterministicShuffle(pair.choices, `obs-match:${shuffleSeed.trim()}:${stepSeq}:${pair.id}`)
+          : pair.choices;
         return (
           <div key={pair.id} className="sim-hud-tile space-y-1.5 p-2">
             <div className="flex items-baseline justify-between gap-2">
@@ -463,7 +479,7 @@ export function StepObservationStage({
               {pair.hint ? <span className="text-[10px] text-platform-fg-muted">{pair.hint}</span> : null}
             </div>
             <div className="flex flex-wrap gap-1">
-              {pair.choices.map((choice) => (
+              {pairChoices.map((choice) => (
                 <Button key={choice} type="button" size="sm" aria-pressed={val === choice} variant={val === choice ? 'default' : 'outline'}
                   className={val === choice ? cn(simulationUi.buttonPrimary, 'ring-2 ring-platform-action-primary/45') : simulationUi.buttonOutline}
                   onClick={() => commitBatch({ [`obs_match_${pair.id}`]: choice })}>
@@ -543,7 +559,7 @@ export function StepObservationStage({
           const eligible = slot.referenceMatcher
             ? latestCompletedRun ? runs.filter((candidate) => slot.referenceMatcher!(candidate, latestCompletedRun))
               .sort((a, b) => a.createdAtMs - b.createdAtMs) : []
-            : slot.matcher ? sortedRuns.filter((run) => slot.matcher!(run, models)) : sortedRuns;
+            : slot.matcher ? sortedRuns.filter((run) => slot.matcher!(run, models, roundKey)) : sortedRuns;
           const completed = eligible.filter((run) => run.stoppedAtMs !== null);
           const group = slot.distinctBy;
           let matchedRun: VesselRunSummary | undefined;

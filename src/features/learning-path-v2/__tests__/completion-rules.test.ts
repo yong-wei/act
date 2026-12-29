@@ -198,10 +198,28 @@ describe('Learning Path v2 per-node completion rules & signal verification', () 
     expect(verifyNodeCompletionEvidence(node, interactedSignals).satisfied).toBe(true);
   });
 
-  it('requires valid StepSubmissionAttempt (scored/submitted) for simulation_step and rejects failed statuses', () => {
+  it('requires valid StepSubmissionAttempt (scored/submitted/below_target) for simulation_step and rejects hard failed statuses', () => {
     const simNode = makeSimNode();
 
     const failedSignals = computeSignalSnapshotFromEvidence(
+      'stu-1',
+      {
+        handoutProgress: [],
+        stepAttempts: [{ experimentKey: 'destroyer', stepKey: 'step-01', status: 'invalid_run' }],
+        modelArtifactCount: 0,
+        comparisonArtifactCount: 0,
+        simReportCount: 0,
+        assessmentAnswers: [],
+        wrongAttributions: [],
+      },
+      pbg,
+      index,
+    );
+    const failedVerdict = verifyNodeCompletionEvidence(simNode, failedSignals);
+    expect(failedVerdict.satisfied).toBe(false);
+    expect(failedVerdict.missingReason).toContain('尚未达标');
+
+    const belowTargetSignals = computeSignalSnapshotFromEvidence(
       'stu-1',
       {
         handoutProgress: [],
@@ -215,9 +233,8 @@ describe('Learning Path v2 per-node completion rules & signal verification', () 
       pbg,
       index,
     );
-    const failedVerdict = verifyNodeCompletionEvidence(simNode, failedSignals);
-    expect(failedVerdict.satisfied).toBe(false);
-    expect(failedVerdict.missingReason).toContain('尚未达标');
+    expect(verifyNodeCompletionEvidence(simNode, belowTargetSignals).satisfied).toBe(true);
+    expect(belowTargetSignals.failedVesselStepIds).not.toContain('sim:destroyer:step-01');
 
     const passedSignals = computeSignalSnapshotFromEvidence(
       'stu-1',
@@ -334,6 +351,11 @@ describe('Learning Path v2 per-node completion rules & signal verification', () 
           {
             experimentKey: 'lng:320302dc-1111-2222-3333-444455556666',
             stepKey: 'lng-step-02',
+            status: 'model_mismatch',
+          },
+          {
+            experimentKey: 'dredger:c10c9e4c-1111-2222-3333-444455556666',
+            stepKey: 'dredger-step-16',
             status: 'below_target',
           },
         ],
@@ -348,6 +370,7 @@ describe('Learning Path v2 per-node completion rules & signal verification', () 
     );
 
     expect(realDbSignals.completedAssetIds).toContain('sim:destroyer:step-01');
+    expect(realDbSignals.completedAssetIds).toContain('sim:dredger:step-16');
     expect(realDbSignals.failedVesselStepIds).toContain('sim:lng:step-02');
     expect(verifyNodeCompletionEvidence(simNode, realDbSignals).satisfied).toBe(true);
   });

@@ -20,6 +20,7 @@ import {
   selectRepresentativeStepAttempt,
 } from '../course-provisional-score';
 import { summarizeVesselReview, type VesselStepReview } from '../course-report-review-contract';
+import { hydrateReportHtmlWithAiAnalysis } from '@/features/simulations/report-overview-builder';
 import type { IlabGrantPayload } from '../grant-cookie';
 import {
   ILAB_VESSEL_SHORT_LABEL,
@@ -418,6 +419,10 @@ export async function uploadCourseReportToIlab(input: {
   if (!report.reportHtml.trim()) {
     throw new IlabServiceError('请先保存或提交实验报告后再同步到实验空间。', 400);
   }
+  const aiAnalysisRow = typeof prisma.virtualSimulationReportAiAnalysis?.findUnique === 'function'
+    ? await prisma.virtualSimulationReportAiAnalysis.findUnique({ where: { reportId: report.id } })
+    : null;
+  const effectiveReportHtml = hydrateReportHtmlWithAiAnalysis(report.reportHtml, aiAnalysisRow);
 
   const course = findVesselCourse(report.experimentKey);
   const courseKey: VesselCourseKey = course?.key ?? 'destroyer';
@@ -556,7 +561,7 @@ export async function uploadCourseReportToIlab(input: {
         score: effectiveScore,
         endTimeMs: BigInt(nowMs),
         timeUsedSeconds: Math.max(1, Math.floor((nowMs - Number(run.startTimeMs)) / 1000)),
-        reportHtml: report.reportHtml,
+        reportHtml: effectiveReportHtml,
         uploadStatus: 'local-only',
         reportId: report.id,
       },
@@ -579,7 +584,7 @@ export async function uploadCourseReportToIlab(input: {
     : null;
   const alreadySyncedCurrentFinalize = isFinalized && (
     (uploadMeta?.stage === 'finalized' && uploadMeta.finalizedReportRevision === report.revision && uploadMeta.finalizedSyncPending !== true)
-    || (uploadMeta?.stage === undefined && uploadMeta?.finalizedSyncPending !== true && run.score === report.score && run.reportHtml === report.reportHtml)
+    || (uploadMeta?.stage === undefined && uploadMeta?.finalizedSyncPending !== true && run.score === report.score && run.reportHtml === effectiveReportHtml)
   );
   const needsFinalizedOverwrite = isFinalized && run.uploadStatus === 'uploaded' && !alreadySyncedCurrentFinalize;
 
@@ -668,7 +673,7 @@ export async function uploadCourseReportToIlab(input: {
         score: upload.score,
         endTimeMs: BigInt(upload.endTime),
         timeUsedSeconds: upload.timeUsed,
-        reportHtml: report.reportHtml,
+        reportHtml: effectiveReportHtml,
         uploadStatus: 'skipped',
         uploadResult: { skipped: true, reason: 'dev-bypass' } as Prisma.InputJsonValue,
         reportId: report.id,
@@ -702,7 +707,7 @@ export async function uploadCourseReportToIlab(input: {
     upload,
     reportFilename: `${courseKey}-course-report.html`,
     reportTitle: `${courseTitle}实验报告`,
-    reportHtml: report.reportHtml,
+    reportHtml: effectiveReportHtml,
     forceReupload: needsFinalizedOverwrite || run.status === 2 || run.uploadStatus === 'partial-uploaded',
     allowOverwriteUploaded: needsFinalizedOverwrite,
     uploadResultMeta: isFinalized

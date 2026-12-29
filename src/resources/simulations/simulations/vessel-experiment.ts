@@ -36,6 +36,8 @@ export interface StepPredictionSpec {
   allowRationale?: boolean;
   rationalePlaceholder?: string;
   sketch?: StepSketchSpec;
+  /** 仅标记该选择为多策略权衡题（如邮轮第 19 步），按策略与实测/解释一致性评分而非单一标准答案。 */
+  strategyChoice?: boolean;
 }
 
 export interface StepObservationMetricDef {
@@ -54,7 +56,7 @@ export interface StepObservationSlotDef {
   id: string;
   label: string;
   conditionHint?: string;
-  matcher?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[]) => boolean;
+  matcher?: (run: VesselRunSummary, models?: FrozenVesselStudentModel[], roundKey?: string | null) => boolean;
   referenceMatcher?: (candidate: VesselRunSummary, current: VesselRunSummary) => boolean;
   distinctBy?: (run: VesselRunSummary) => string | null;
   metrics: StepObservationMetricDef[];

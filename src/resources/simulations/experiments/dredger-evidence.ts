@@ -2,6 +2,7 @@ import type {VesselRunSummary} from '@/features/simulations/local-evidence-store
 import type {VesselDredgerInput} from '@/lib/control-engine/vessel-session';
 import type {VesselCourseEvidence} from './course-adapter';
 import {DREDGER_COURSE_STEPS, type DredgerCourseStep} from './dredger-course';
+import {coversBothValidationSlots} from './personalized-scenarios';
 import {stableStringify} from '@/lib/control-engine/envelope';
 
 function complete(run: VesselRunSummary) {
@@ -102,20 +103,24 @@ export function validateDredgerEvidence(step: DredgerCourseStep, evidence: Vesse
   })) {
     return '请选择能够在180秒前进入横移切削的本人方案，保留实际作业中单侧断缆、停止切削与抬刀证据。';
   }
-  if (step.sequence === 19 && (![17, 29].every((seed) => own.some((run) => run.configuration.seed === seed))
+  if (step.sequence === 19 && (!coversBothValidationSlots(own, undefined, { courseKey: 'dredger', roundKey: evidence.roundKey, allowLegacyStatic: evidence.allowLegacyStaticSeeds })
     || !runs.some((source) => [17, 18].includes(source.stepSequence) && complete(source)
-      && [17, 29].every((seed) => own.some((run) => run.configuration.seed === seed && run.createdAtMs >= source.createdAtMs
-        && controller(run) === controller(source)))))) {
+      && coversBothValidationSlots(own, (run) => (run as VesselRunSummary).createdAtMs >= source.createdAtMs
+        && controller(run as VesselRunSummary) === controller(source), { courseKey: 'dredger', roundKey: evidence.roundKey, allowLegacyStatic: evidence.allowLegacyStaticSeeds })))) {
     return '请保持第17或18步已保存的完整模式及控制方案，完成两种未见土层的验证。';
   }
   if (step.sequence === 20) {
-    if (new Set(runs.filter(complete).map((run) => run.id)).size < 6) return '报告需要引用至少六组本人完整运行。';
+    const completedIds = new Set(runs.filter(complete).map((run) => run.id));
+    if (completedIds.size < 6) return '报告需要引用至少六组本人完整运行。';
     if (['problem', 'identification', 'validation', 'comparison', 'revision', 'conclusion'].some((key) => !answers[key]?.trim())) {
       return '请完成报告六部分的证据、推理、修改与适用范围。';
     }
-    if (!joint.length || !actualModels.length || !['hull_model', 'command_to_output', 'independent_closed_loop'].every((mode) =>
-      comparisons.some((comparison) => comparison.mode === mode && comparison.purpose !== 'forecast' && comparison.actualSampleCount > 0))) {
-      return '请引用本人局部模型，以及A量测、B指令和C独立闭环的实际对照。';
+    const citedComparisons = comparisons.filter((comparison) => completedIds.has(comparison.runId) && comparison.purpose !== 'forecast' && comparison.actualSampleCount > 0);
+    const hasCitedJoint = joint.some((m) => m.payload.trainingRuns.some((w) => completedIds.has(w.runRef)) || citedComparisons.some((c) => c.modelId === m.id));
+    const hasCitedActual = actualModels.some((m) => m.payload.trainingRuns.some((w) => completedIds.has(w.runRef)) || citedComparisons.some((c) => c.modelId === m.id));
+    if (!hasCitedJoint || !hasCitedActual || !['hull_model', 'command_to_output', 'independent_closed_loop'].every((mode) =>
+      citedComparisons.some((comparison) => comparison.mode === mode))) {
+      return '请引用所选运行对应的本人局部模型，以及A量测、B指令和C独立闭环的实际对照。';
     }
   }
   return null;

@@ -65,7 +65,7 @@ export const dredgerSlot = (
   id: string,
   label: string,
   conditionHint: string,
-  matcher: ((run: VesselRunSummary) => boolean) | undefined,
+  matcher: StepObservationSlotDef['matcher'],
   metrics: StepObservationMetricDef[],
 ): StepObservationSlotDef => ({ id, label, conditionHint, ...(matcher ? { matcher } : {}), metrics });
 

@@ -6,6 +6,16 @@ import { VESSEL_REPORT_SECTION_LABELS } from '@/features/ilab/course-artifact-co
 import type { VesselStepReview } from '@/features/ilab/course-report-review-contract';
 import { VESSEL_COURSES, VESSEL_GUIDE_EDITION } from '@/resources/simulations/experiments/course-catalog';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
+import { STEP_SCORE_DISTRIBUTION } from '@/resources/simulations/contracts/experiment-step';
+import { vesselCourseStepReviewLimits } from '@/features/ilab/course-report-review-contract';
+import { resolveScoreTierLabel, type VesselReportOverviewData } from './report-learning-charts';
+import {
+  buildFiveAxisRadarFromTotals,
+  buildPreviewOverviewFromEvidence,
+  decodeOverviewMetaFromHtml,
+  renderReportOverviewSectionHtml,
+} from './report-overview-builder';
+export type { VesselReportOverviewData } from './report-learning-charts';
 
 export interface VesselReportEvidence {
   runs:Array<{id:string;stepSequence:number;timeS:number;status:string;configuration:VesselSessionConfiguration;
@@ -14,7 +24,7 @@ export interface VesselReportEvidence {
     cruiseComfort?:VesselSessionFrame['cruiseComfort'];
     voyage?:NonNullable<VesselSessionFrame['containerVoyage']>['progress']}>;
   models:Array<{id?:string;label:string;payload:Pick<StudentModelSaveInput,'structure'|'ioContract'|'operatingPoint'|'trainingRuns'>;frozenAtMs:number}>;
-  comparisons:Array<Pick<VesselModelComparison,'runId'|'modelId'|'actuatorModelId'|'mode'|'purpose'|'timeS'|'actual'|'predicted'|'metrics'|'outputUnit'|'actualHeadingDeg'|'predictedHeadingDeg'|'actualEastM'|'predictedEastM'|'actualBowClearanceM'|'predictedBowClearanceM'>>;
+  comparisons:Array<Pick<VesselModelComparison,'runId'|'modelId'|'actuatorModelId'|'mode'|'purpose'|'timeS'|'actual'|'predicted'|'metrics'|'outputUnit'|'actualHeadingDeg'|'predictedHeadingDeg'|'actualEastM'|'predictedEastM'|'actualBowClearanceM'|'predictedBowClearanceM'> & {metricsVerified?:boolean}>;
 }
 
 const escapeHtml = (value:unknown) => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -59,12 +69,42 @@ svg{width:100%;height:auto;display:block}
 .final-summary{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:linear-gradient(135deg,#0f2942,#164e63);color:#fff;border-radius:10px;padding:18px 22px;margin:14px 0 18px;break-inside:avoid}
 .final-score{font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .final-meta{flex:1;min-width:240px;font-size:14px;line-height:1.6}
+.overview-section{margin:0 0 26px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.kpi-card{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface);break-inside:avoid}
+.kpi-card-primary{background:linear-gradient(135deg,#0f2942,#0b7285);color:#fff;border-color:#0f2942}
+.kpi-label{font-size:11.5px;opacity:.85;margin-bottom:4px}
+.kpi-value{font-size:21px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi-sub{font-size:11.5px;margin-top:4px;opacity:.82}
+.ai-comment-card{border:1px solid #bae6fd;border-radius:10px;background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 38%);padding:16px 18px;margin:14px 0 16px;break-inside:avoid}
+.ai-comment-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ai-badge{display:inline-flex;align-items:center;background:#0f2942;color:#fff;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px}
+.persona-pill{display:inline-flex;align-items:center;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}
+.ai-overall{margin:0 0 12px;font-size:14px;line-height:1.75;color:#102a43}
+.ai-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ai-col{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:#fff;font-size:12.5px;line-height:1.6}
+.ai-col h4{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--navy)}
+.ai-col-strength{border-top:3px solid #0b7285}
+.ai-col-weakness{border-top:3px solid #d97706}
+.ai-col-suggestion{border-top:3px solid #2563eb}
+.ai-col ul{margin:0;padding-left:16px}
+.ai-col li{margin:4px 0;color:#243b53}
+.muted-note{margin:0;color:var(--muted);font-size:12px}
+.charts-top-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:14px;margin:14px 0}
+.chart-card{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface);break-inside:avoid}
+.chart-card-full{margin-top:14px}
+.chart-card h3{font-size:13.5px;margin:0 0 8px}
+.chart-tag{font-size:11px;font-weight:500;color:var(--muted)}
+@media (max-width:780px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ai-columns,.charts-top-grid{grid-template-columns:1fr}
+}
 @media print{
   body{background:#fff;margin:0;padding:0}
-  .report-shell{border:none;box-shadow:none;max-width:none;padding:12mm}
-  article,.final-summary,.prose-card,tr{break-inside:avoid}
+  .report-shell{border:none;box-shadow:none;max-width:none;padding:10mm}
+  article,.final-summary,.prose-card,.kpi-card,.ai-comment-card,.chart-card,tr{break-inside:avoid}
   th{background:#0f2942 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .final-summary{background:#0f2942 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .final-summary,.kpi-card-primary,.ai-badge{background:#0f2942 !important;color:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }`;
 
 function runStatusLabel(status: string): string {
@@ -94,12 +134,13 @@ function summarizeRunKeyMetric(run: VesselReportEvidence['runs'][number]): strin
   return '已保存完整仿真样本';
 }
 
-/** 仅将已保存的本人证据排版，正文推理始终来自学生填写的六部分。 */
+/** 仅将已保存的本人证据排版，正文推理始终来自学生填写的六部分；置顶 00 节提供学情分析与三张矢量图。 */
 export function buildVesselCourseReportHtml(
   title: string,
   sections: Record<string, string>,
   evidence?: VesselReportEvidence,
   provisionalScore?: number | null,
+  overview?: VesselReportOverviewData | null,
 ) {
   const orderedRuns = evidence ? [...evidence.runs].sort((a,b) => a.stepSequence - b.stepSequence) : [];
   const course = Object.values(VESSEL_COURSES).find((entry) => entry.vessel === orderedRuns[0]?.configuration.vessel);
@@ -192,9 +233,12 @@ export function buildVesselCourseReportHtml(
     <div class="metric-banner">${comparison.purpose === 'forecast' ? '运行前预测的误差指标待独立验证后生成。'
       : `RMSE ${number(comparison.metrics.rmse)} ${escapeHtml(comparison.outputUnit ?? '')}，FIT ${fit}，最大绝对误差 ${number(comparison.metrics.peak_error)} ${escapeHtml(comparison.outputUnit ?? '')}`}</div></article>`;
   }).join('\n') ?? '';
+  const resolvedOverview = overview
+    ?? (evidence ? buildPreviewOverviewFromEvidence(evidence, provisionalScore) : null);
+  const overviewHtml = resolvedOverview ? renderReportOverviewSectionHtml(resolvedOverview) : '';
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}实验报告</title>
     <style>${REPORT_STYLES}</style></head>
-    <body><main class="report-shell"><header class="report-header"><div class="project-badge">面向深远海作业的船舶智能航行与动力定位控制虚拟仿真实验 · 课程实验报告</div><h1>${escapeHtml(title)}实验报告</h1><p class="lead-status">学生说明与本人已保存证据。系统已按核验证据生成有效成绩，授课教师可按需复核终审。</p>${guide}</header>${body}
+    <body><main class="report-shell"><header class="report-header"><div class="project-badge">面向深远海作业的船舶智能航行与动力定位控制虚拟仿真实验 · 课程实验报告</div><h1>${escapeHtml(title)}实验报告</h1><p class="lead-status">学生说明与本人已保存证据。系统已按核验证据生成有效成绩，授课教师可按需复核终审。</p>${guide}</header>${overviewHtml}${body}
     ${evidence ? `<section><h2><span class="sec-index">07</span>本人运行与确定性指标</h2>${runSummaryTable}${runs}</section><section><h2><span class="sec-index">08</span>冻结模型与参数</h2>${models}</section><section><h2><span class="sec-index">09</span>预测、独立验证与曲线</h2>${comparisons}<p class="lead-status">报告曲线为显示摘要，原始20Hz记录、原生传感器序列及物理细步事件窗口随运行证据保存。</p></section>` : ''}</main></body></html>`;
 }
 
@@ -259,9 +303,70 @@ export function finalizeVesselReportHtml(html:string,review:{score:number;review
   const rawTotal = sumPred + sumOp + sumPerf + sumInterp;
   const result = `<section><h2><span class="sec-index">10</span>教师最终评价</h2><div class="final-summary"><div><div style="font-size:12px;opacity:.85">最终总评成绩</div><div class="final-score">${review.score} <span style="font-size:16px;font-weight:500">/ 100 分</span></div></div><div class="final-meta"><div>最终成绩 ${review.score}/100分，确认教师 ${escapeHtml(review.reviewerName)}，确认于 ${escapeHtml(review.confirmedAt.toLocaleString('zh-CN'))}</div><div style="margin-top:4px;opacity:.92">${escapeHtml(review.feedback).replace(/\n/g,'<br>')}</div></div></div><table><thead><tr><th>步骤</th><th class="num">预测</th><th class="num">操作</th><th class="num">性能</th><th class="num">解释</th><th class="num">小计</th><th>教师评语</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>合计</td><td class="num">${number(sumPred,2)}</td><td class="num">${number(sumOp,2)}</td><td class="num">${number(sumPerf,2)}</td><td class="num">${number(sumInterp,2)}</td><td class="num">${number(rawTotal,2)}</td><td>最终取整得分：${review.score} 分</td></tr></tfoot></table></section>`;
   const closingTag = html.includes('</main>') ? '</main>' : '</body>';
-  return html
+  let updatedHtml = html
     .replace('学生说明与本人已保存证据。系统已按核验证据生成有效成绩，授课教师可按需复核终审。','学生说明、本人已保存证据与教师确认的最终评价。')
     .replace('学生说明与本人已保存证据。待评分项由教师复核确认。','学生说明、本人已保存证据与教师确认的最终评价。')
-    .replace(/<span class="meta-pill">(?:实验总评成绩|系统客观初评) \d+ \/ 100 分<\/span>/,`<span class="meta-pill">最终总评成绩 ${review.score} / 100 分</span>`)
-    .replace(closingTag,`${result}${closingTag}`);
+    .replace(/<span class="meta-pill">(?:实验总评成绩|系统客观初评) \d+ \/ 100 分<\/span>/,`<span class="meta-pill">最终总评成绩 ${review.score} / 100 分</span>`);
+
+  // 同步重绘置顶 Section 00，使顶部总分、雷达图与 20 步柱图与 Section 10 教师终审分数 100% 一致
+  const existingOverview = decodeOverviewMetaFromHtml(updatedHtml);
+  if (existingOverview) {
+    const courseKey = existingOverview.courseKey === 'generic' ? 'destroyer' : existingOverview.courseKey;
+    const reviewBySeq = new Map(ordered.map((s) => [s.stepSequence, s]));
+    let maxPred = 0;
+    let maxOp = 0;
+    let maxPerf = 0;
+    let maxInterp = 0;
+    const updatedTrajectory = Array.from({ length: 20 }, (_, i) => {
+      const seq = i + 1;
+      const prev = existingOverview.stepTrajectory.find((item) => item.seq === seq);
+      const limits = vesselCourseStepReviewLimits(courseKey, seq);
+      const maxPoints = STEP_SCORE_DISTRIBUTION[i] ?? 5;
+      maxPred += limits.prediction;
+      maxOp += limits.operation;
+      maxPerf += limits.performance;
+      maxInterp += limits.interpretation;
+      const reviewed = reviewBySeq.get(seq);
+      const earned = reviewed
+        ? Math.min(maxPoints, Math.round(((reviewed.prediction ?? 0) + (reviewed.operation ?? 0) + (reviewed.performance ?? 0) + (reviewed.interpretation ?? 0)) * 100) / 100)
+        : (prev?.earnedPoints ?? 0);
+      return {
+        seq,
+        earnedPoints: earned,
+        maxPoints,
+        ratioPct: maxPoints > 0 ? Math.round((earned / maxPoints) * 100) : 0,
+        attemptCount: prev?.attemptCount ?? (reviewed ? 1 : 0),
+        durationS: prev?.durationS ?? 0,
+        status: reviewed ? 'scored' : (prev?.status ?? 'pending'),
+        safetyViolation: prev?.safetyViolation,
+        copySuspect: prev?.copySuspect,
+      };
+    });
+    const refreshedOverview: VesselReportOverviewData = {
+      ...existingOverview,
+      score: review.score,
+      scoreLabel: '最终总评成绩（教师确认）',
+      tierLabel: resolveScoreTierLabel(review.score),
+      radarAxes: buildFiveAxisRadarFromTotals({
+        predEarned: sumPred,
+        predMax: maxPred,
+        opEarned: sumOp,
+        opMax: maxOp,
+        perfEarned: sumPerf,
+        perfMax: maxPerf,
+        interpEarned: sumInterp,
+        interpMax: maxInterp,
+        bestFitPercent: existingOverview.bestFitPercent,
+        modelCount: 1,
+      }),
+      stepTrajectory: updatedTrajectory,
+    };
+    const nextOverviewHtml = renderReportOverviewSectionHtml(refreshedOverview);
+    updatedHtml = updatedHtml.replace(
+      /<!-- REPORT_OVERVIEW_START -->[\s\S]*?<!-- REPORT_OVERVIEW_END -->/,
+      nextOverviewHtml,
+    );
+  }
+
+  return updatedHtml.replace(closingTag,`${result}${closingTag}`);
 }

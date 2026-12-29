@@ -5477,11 +5477,37 @@ model VirtualSimulationReport {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @default(now()) @updatedAt
 
-  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ilabRuns IlabExperimentRun[]
+  user       User                               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ilabRuns   IlabExperimentRun[]
+  aiAnalysis VirtualSimulationReportAiAnalysis?
 
   @@index([userId, experimentKey, createdAt])
   @@index([classId, experimentKey, status])
+}
+
+// 虚拟仿真实验报告的独立 AI 学情分析 1:1 子表：
+// 异步低负载补算只更新本表，不触碰 VirtualSimulationReport.updatedAt，确保历史教师带班时间窗快照不变量不受破坏。
+model VirtualSimulationReportAiAnalysis {
+  id                String   @id @default(cuid())
+  reportId          String   @unique
+  digestHash        String
+  status            String   @default("fallback") // ready | fallback | pending
+  personaTag        String
+  overallComment    String   @db.Text
+  strengths         Json
+  weaknesses        Json
+  suggestions       Json
+  aiRubricBreakdown Json?
+  model             String?
+  provider          String?
+  inputTokens       Int      @default(0)
+  outputTokens      Int      @default(0)
+  generatedAt       DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  report VirtualSimulationReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([status, updatedAt])
 }
 
 // 学生辨识模型工件（issue-2152 记录类型 B）：有版本、只增不改。

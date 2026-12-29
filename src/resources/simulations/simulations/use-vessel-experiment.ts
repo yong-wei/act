@@ -22,6 +22,7 @@ import {
 } from '../experiments/highlight-tour';
 import { VesselCourseWorkspace } from '@/features/simulations/course-workspace';
 import { resolveValidatedCourseStepConfig } from './course-step-draft-recovery';
+import { PERSONALIZED_SCENARIO_ROLLOUT_MS } from '../experiments/personalized-scenarios';
 import { useLocalAdminStepBypass } from './local-admin-step-bypass';
 import { listRunEvidence, readRunEvidence, readExperimentDraft, readStepExperimentDraft, saveExperimentDraft,
   listFrozenStudentModels, listModelComparisons, saveModelComparison, listLocalStepAttempts,
@@ -499,6 +500,24 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       const run = candidate?.scopeKey === scope && candidate.stepSequence === nativeSequence
         && candidate.courseKey === courseAdapter.courseKey && candidate.courseVersion === VESSEL_COURSE_VERSION
         ? candidate : undefined;
+      const activeRoundKey = initial
+        ? ((roundDraft?.reportClientRef ?? reportRef.current) || crypto.randomUUID())
+        : (reportRef.current || roundDraft?.reportClientRef || '');
+      if (initial && activeRoundKey) {
+        reportRef.current = activeRoundKey;
+      }
+      // 历史在途轮次兼容：若前置综合基线步（16/17）已完成且使用旧版静态种子，后续综合对比步继承该静态种子，保证 comparisonConditions 匹配
+      let inheritLegacySynthesisSeed: number | null = null;
+      if ([17, 18].includes(nativeSequence)) {
+        const baselineStepSeq = nativeSequence - 1;
+        const roundRuns = await listRunEvidence(scope);
+        const baselineRun = roundRuns
+          .filter((item) => item.stepSequence === baselineStepSeq && item.stoppedAtMs !== null && item.stopReason !== 'failure')
+          .at(-1);
+        if (baselineRun && typeof baselineRun.configuration.seed === 'number') {
+          inheritLegacySynthesisSeed = baselineRun.configuration.seed;
+        }
+      }
       // 在销毁当前 WASM 会话之前先校验参数与配置：live 非法输入直接抛错并保留当前步可用；仅历史损坏草稿安全回退默认设置
       const resolvedConfig = resolveValidatedCourseStepConfig({
         courseAdapter,
@@ -506,6 +525,9 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         replacementSettings,
         draftSettings: run?.courseSettings ?? planDraft?.courseSettings ?? (courseAdapter.courseKey === 'lng' ? planDraft?.lngSettings : undefined),
         legacyWaveProfile: roundWaveProfile.current.scope === scope && roundWaveProfile.current.legacy,
+        roundPersonalizationKey: activeRoundKey || null,
+        existingRunConfiguration: run?.configuration ?? null,
+        inheritLegacySynthesisSeed,
       });
       const { settings: restoredSettings, configuration } = resolvedConfig;
       setCourseRunning(false);
@@ -518,7 +540,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
         configuration, courseSettings: Object.fromEntries(Object.entries(restoredSettings))}, run);
       if (token !== activation.current || scopeRef.current !== scope) { await current.dispose(); return; }
       workspace.current = current;
-      if (initial) reportRef.current = roundDraft?.reportClientRef ?? crypto.randomUUID();
+      if (initial && activeRoundKey) reportRef.current = activeRoundKey;
       plannedRunRef.current = run?.id ?? (!candidate ? planDraft?.plannedRunId : undefined) ?? crypto.randomUUID();
       const restoredModel = replacementSettings ? courseLive.current.designModelId
         : run?.designStudentModelId ?? stepDraft?.designStudentModelId ?? planDraft?.designStudentModelId ?? '';
@@ -1290,8 +1312,12 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       const evidenceComparisons = activeSeq === courseAdapter.forecastOnlySequence ? allComparisons.filter((comparison) => comparison.purpose === 'forecast'
         && comparison.runId === plannedRunRef.current && comparison.modelId === designModelId
         && JSON.stringify(workspace.current?.plan.courseSettings) === JSON.stringify(settings)) : allComparisons;
+      const allowLegacyStaticSeeds = allRuns.some(
+        (item) => (item.configuration.seed === 17 || item.configuration.seed === 29)
+          && item.createdAtMs < PERSONALIZED_SCENARIO_ROLLOUT_MS,
+      );
       let problem = courseAdapter.validateEvidence(definition, {runs: usedRuns, models: allModels,
-        comparisons: evidenceComparisons.map((item) => ({...item, actualSampleCount: item.actual.length})), answers: readings});
+        comparisons: evidenceComparisons.map((item) => ({...item, actualSampleCount: item.actual.length})), answers: readings, roundKey: reportRef.current || undefined, allowLegacyStaticSeeds});
       const runIds = new Set(activeSeq === 20 ? reportRunIds : allRuns.filter((run) => run.stepSequence === activeSeq).map((run) => run.id));
       const sourceRuns = activeSeq === 20 ? usedRuns : allRuns.filter((run) =>
         run.stepSequence === activeSeq || (definition.stepKind === 'analysis' && run.stepSequence === activeSeq - 1));
@@ -2110,6 +2136,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
       ? activeTourNode
         ? {
             scopeKey: `tour-readonly:${activeTourNode.id}`,
+            roundKey: null as string | null,
             plannedRunId: 'tour-planned-run',
             ready: false,
             recovering: false,
@@ -2149,7 +2176,7 @@ export function useVesselExperiment<Settings extends object = LngCourseSettings>
             upload: saveCourseToPlatform, canSaveToPlatform: false,
           }
         : {
-            scopeKey, plannedRunId: plannedRunRef.current, ready: accountReady && readyScope === scopeKey, recovering, recoveryFailed, running: courseRunning,
+            scopeKey, roundKey: reportRef.current || null, plannedRunId: plannedRunRef.current, ready: accountReady && readyScope === scopeKey, recovering, recoveryFailed, running: courseRunning,
             canSelectRound: accountReady && connectionReady && (readyScope === scopeKey || recoveryFailed),
             rounds, selectRound: selectCourseRound,
             settings, setSettings,

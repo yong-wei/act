@@ -1,5 +1,6 @@
 import type { VesselCourseEvidence } from './course-adapter';
 import { CONTAINER_COURSE_STEPS, type ContainerCourseStep } from './container-course';
+import { coversBothValidationSlots, hasSubstantiveContainerDelta } from './personalized-scenarios';
 import { stableStringify } from '@/lib/control-engine/envelope';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 
@@ -88,19 +89,32 @@ export function validateContainerCourseEvidence(step: ContainerCourseStep, evide
     && Boolean(a.configuration.meanWaveResistanceModel) !== Boolean(b.configuration.meanWaveResistanceModel)))) {
     return '请固定同一波场、本人模型和航速计划，分别关闭与开启教学平均附加阻力完成两次航次。';
   }
-  if (step.sequence === 18 && !own.some((run) => runs.some((source) => source.stepSequence === 17 && complete(source)
-    && condition(source) === condition(run) && scheme(source) !== scheme(run)
-    && ['modelIds','segmentSpeedsMps','kpMultiplier','tiMultiplier','antiWindup','bumpless','schedulingEnabled','filterTauS','losLookaheadM']
-      .filter((key) => JSON.stringify(source.courseSettings?.[key]) !== JSON.stringify(run.courseSettings?.[key])).length === 1))) {
-    return '请在第17步相同工况下只调整一个设计维度，并保留第二方案。';
+  if (step.sequence === 18) {
+    const matched = own.some((run) => runs.some((source) => source.stepSequence === 17 && complete(source)
+      && condition(source) === condition(run) && scheme(source) !== scheme(run)
+      && ['modelIds','segmentSpeedsMps','kpMultiplier','tiMultiplier','antiWindup','bumpless','schedulingEnabled','filterTauS','losLookaheadM']
+        .filter((key) => JSON.stringify(source.courseSettings?.[key]) !== JSON.stringify(run.courseSettings?.[key])).length === 1));
+    if (!matched) {
+      return '请在第17步相同工况下只调整一个设计维度，并保留第二方案。';
+    }
+    const substantive = own.some((run) => runs.some((source) => source.stepSequence === 17 && complete(source)
+      && condition(source) === condition(run) && hasSubstantiveContainerDelta(source, run)));
+    if (!substantive) {
+      return '第二方案相对第17步的单一设计维度调整幅度过小，请进行实质幅度调整后再保存对比。';
+    }
   }
   if (step.sequence === 19 && !runs.some((source) => [17, 18].includes(source.stepSequence) && complete(source)
-    && [17, 29].every((seed) => own.some((run) => run.configuration.seed === seed && scheme(source) === scheme(run))))) {
+    && coversBothValidationSlots(own, (run) => scheme(source) === scheme(run as VesselRunSummary), { courseKey: 'container', roundKey: evidence.roundKey, allowLegacyStatic: evidence.allowLegacyStaticSeeds }))) {
     return '请保持已冻结的综合方案，完成seed17/.35与seed29/.8的未见工况验证。';
   }
   if (step.sequence === 20) {
-    if (new Set(runs.filter(complete).map((run) => run.id)).size < 5) return '报告需要引用至少五次本人完整运行。';
-    if (!speedModels.length || !comparisons.some((item) => item.purpose !== 'forecast' && item.actualSampleCount > 0)) return '报告需要引用本人模型及实际独立验证。';
+    const completedIds = new Set(runs.filter(complete).map((run) => run.id));
+    if (completedIds.size < 5) return '报告需要引用至少五次本人完整运行。';
+    const citedComparisons = comparisons.filter((item) => completedIds.has(item.runId) && item.purpose !== 'forecast' && item.actualSampleCount > 0);
+    const hasCitedModel = speedModels.some((model) =>
+      model.payload.trainingRuns.some((w) => completedIds.has(w.runRef))
+      || citedComparisons.some((c) => c.modelId === model.id));
+    if (!hasCitedModel || !citedComparisons.length) return '报告需要引用关联所选运行的本人模型及实际独立验证。';
     if (['problem', 'identification', 'validation', 'comparison', 'revision', 'conclusion'].some((key) => !answers[key]?.trim())) return '请完成报告六部分，并说明教学估计燃油的适用范围。';
   }
   return null;

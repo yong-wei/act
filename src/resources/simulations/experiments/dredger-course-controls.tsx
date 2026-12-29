@@ -10,6 +10,7 @@ import {
 import { simulationUi } from '../components/simulation-ui';
 import type { VesselExperimentController } from '../simulations/use-vessel-experiment';
 import { DREDGER_COURSE_STEPS, validateDredgerSettings, type DredgerCourseSettings } from './dredger-course';
+import { matchesValidationSeedSlot } from './personalized-scenarios';
 import {
   DREDGER_INTEGRAL_POLICY_LABELS, diffDredgerStrategyFields, doesDredgerForecastMatch,
   dredgerSchemeMatchesRun, formatDredgerModelTag, isDredgerCompleteRun,
@@ -342,8 +343,8 @@ export function DredgerCourseControls({ session, timeS }: {
                   </select>
                 </SimField>
                 <StepConditionProgress chips={[
-                  { label: '未见砂层工况甲', done: stepRuns.some((r) => r.configuration.seed === 17) },
-                  { label: '未见黏土工况乙', done: stepRuns.some((r) => r.configuration.seed === 29) },
+                  { label: '未见砂层工况甲', done: stepRuns.some((r) => matchesValidationSeedSlot(r, 17)) },
+                  { label: '未见黏土工况乙', done: stepRuns.some((r) => matchesValidationSeedSlot(r, 29)) },
                 ]} />
                 {blindMatchedRun ? (
                   <DredgerSchemeSummary title={`已锁定第 ${blindMatchedRun.stepSequence} 步综合方案（全部参数只读）`} settings={settings} model={selectedModel} defaultOpen />

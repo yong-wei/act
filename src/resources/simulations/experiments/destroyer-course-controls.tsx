@@ -522,28 +522,34 @@ export function DestroyerCourseControls({
                     当前选中的 8 m/s 船体模型建议 Kp 异常偏小（{activeHeadingDesign.kp.toExponential(2)}），通常是第 4 步模型增益异常偏大所致；请前往第 4 步「评估」页签将窗口覆盖舵阶跃过程（如 15–200 s）重新辨识并冻结 8 m/s 模型后再做本步。
                   </SimNotice>
                 ) : null}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={simulationUi.buttonOutline}
-                  disabled={locked}
-                  onClick={() => {
-                    update({
-                      kpMultiplier: 1,
-                      pid: {
-                        kp: activeHeadingDesign.kp,
-                        ki: settings.controlMode === 'pid' ? activeHeadingDesign.ki : 0,
-                        kd:
-                          settings.controlMode === 'pd' || settings.controlMode === 'pid'
-                            ? activeHeadingDesign.kd
-                            : 0,
-                      },
-                    });
-                  }}
-                >
-                  应用建议初值
-                </Button>
+                {sequence === 16 || sequence === 17 ? (
+                  <p className="rounded border border-platform-border/70 bg-platform-surface/60 px-2.5 py-1.5 text-[11px] leading-4 text-platform-fg-secondary" data-destroyer-autonomous-tuning-band>
+                    综合设计阶段（第 {sequence} 步）关闭一键套用建议初值：请依据本人模型稳定参考区间（Kp ≈ {(activeHeadingDesign.kp * 0.5).toFixed(3)}–{(activeHeadingDesign.kp * 1.8).toFixed(3)}，Kd ≈ {(activeHeadingDesign.kd * 0.5).toFixed(1)}–{(activeHeadingDesign.kd * 1.8).toFixed(1)}），结合风浪流与噪声权衡自主整定。
+                  </p>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className={simulationUi.buttonOutline}
+                    disabled={locked}
+                    onClick={() => {
+                      update({
+                        kpMultiplier: 1,
+                        pid: {
+                          kp: activeHeadingDesign.kp,
+                          ki: settings.controlMode === 'pid' ? activeHeadingDesign.ki : 0,
+                          kd:
+                            settings.controlMode === 'pd' || settings.controlMode === 'pid'
+                              ? activeHeadingDesign.kd
+                              : 0,
+                        },
+                      });
+                    }}
+                  >
+                    应用建议初值
+                  </Button>
+                )}
                 {sequence === 9 ? (
                   <SimSegmented
                     ariaLabel="比例增益相对建议值"

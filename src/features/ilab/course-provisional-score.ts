@@ -1,4 +1,5 @@
 import { STEP_SCORE_DISTRIBUTION } from '@/resources/simulations/contracts/experiment-step';
+import type { StepV2ScoreBreakdown } from './course-v2-scoring';
 
 export interface ObjectiveAttemptLike {
   stepKey?: string;
@@ -6,6 +7,7 @@ export interface ObjectiveAttemptLike {
   status: string;
   selectedFinalAt: Date | null;
   explanation?: string | null;
+  scoreResult?: unknown;
 }
 
 export interface ProvisionalStepScore {
@@ -15,17 +17,19 @@ export interface ProvisionalStepScore {
   status: string;
   attemptCount: number;
   explanation: string | null;
+  v2Score?: StepV2ScoreBreakdown | null;
 }
 
 export interface ObjectiveCourseProvisionalSummary {
   totalScore: number;
   completedStepCount: number;
   bySeq: Map<number, ProvisionalStepScore>;
+  scoringMode: 'v2-tiered-rubric' | 'legacy-status-ratio';
 }
 
 const ATTEMPT_STATUS_WEIGHT: Record<string, { priority: number; ratio: number }> = {
-  submitted: { priority: 4, ratio: 1.0 },
-  scored: { priority: 4, ratio: 1.0 },
+  submitted: { priority: 3, ratio: 1.0 },
+  scored: { priority: 3, ratio: 1.0 },
   below_target: { priority: 3, ratio: 0.75 },
   model_mismatch: { priority: 2, ratio: 0.45 },
   invalid_run: { priority: 1, ratio: 0.2 },
@@ -38,13 +42,33 @@ export function parseCourseStepSeq(stepKey: string): number | null {
   return Number.isInteger(seq) && seq >= 1 && seq <= 20 ? seq : null;
 }
 
+export function extractStepV2Score(scoreResult: unknown): StepV2ScoreBreakdown | null {
+  if (!scoreResult || typeof scoreResult !== 'object' || Array.isArray(scoreResult)) return null;
+  const candidate = (scoreResult as { v2Score?: unknown }).v2Score;
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return null;
+  const record = candidate as Partial<StepV2ScoreBreakdown>;
+  if (record.version !== 'v2-tiered-rubric' || typeof record.earnedPoints !== 'number' || !Number.isFinite(record.earnedPoints)) {
+    return null;
+  }
+  return record as StepV2ScoreBreakdown;
+}
+
 export function selectRepresentativeStepAttempt<T extends ObjectiveAttemptLike>(
   attempts: readonly T[],
 ): T | null {
   if (attempts.length === 0) return null;
-  const selectedFinal = attempts.find((item) => item.selectedFinalAt !== null);
-  if (selectedFinal) return selectedFinal;
+  const selectedFinals = attempts.filter((item) => item.selectedFinalAt !== null);
+  if (selectedFinals.length > 0) {
+    return selectedFinals.reduce((latest, item) =>
+      (item.selectedFinalAt!.getTime() > latest.selectedFinalAt!.getTime()
+        || (item.selectedFinalAt!.getTime() === latest.selectedFinalAt!.getTime() && item.attemptSeq >= latest.attemptSeq))
+        ? item
+        : latest,
+    );
+  }
 
+  // 未经教师终选时：已接受尝试（submitted/scored/below_target）同属最高优先级，
+  // 同优先级内严格按最新 attemptSeq 取最终提交，杜绝用历史旧高分替代最新修订尝试或第 20 步重交结果。
   let best = attempts[0]!;
   let bestPriority = ATTEMPT_STATUS_WEIGHT[best.status]?.priority ?? 0;
   for (let i = 1; i < attempts.length; i += 1) {
@@ -60,6 +84,7 @@ export function selectRepresentativeStepAttempt<T extends ObjectiveAttemptLike>(
 
 /**
  * 基于服务端已核验步骤提交尝试自动计算 0–100 客观初评分，供 20 步交卷立即回传与阶段进展评估。
+ * 优先采用步骤提交时落盘的 `scoreResult.v2Score`（v2-tiered-rubric），对历史无 v2Score 的旧记录向后兼容原有状态比例折算。
  */
 export function computeObjectiveCourseProvisionalScore(
   attemptsBySeq: ReadonlyMap<number, readonly ObjectiveAttemptLike[]>,
@@ -68,6 +93,7 @@ export function computeObjectiveCourseProvisionalScore(
   const bySeq = new Map<number, ProvisionalStepScore>();
   let totalRaw = 0;
   let completedStepCount = 0;
+  let hasAnyV2 = false;
   const onlyAccepted = Boolean(options?.onlyAccepted);
 
   for (let seq = 1; seq <= 20; seq += 1) {
@@ -77,10 +103,19 @@ export function computeObjectiveCourseProvisionalScore(
     const rejectedInProgress = Boolean(
       onlyAccepted && representative && (representative.status === 'model_mismatch' || representative.status === 'invalid_run'),
     );
-    const ratio = representative && !rejectedInProgress
-      ? (ATTEMPT_STATUS_WEIGHT[representative.status]?.ratio ?? 0.5)
-      : 0;
-    const earnedPoints = Math.max(0, Math.min(maxPoints, Math.round(maxPoints * ratio * 100) / 100));
+    const v2Score = representative && !rejectedInProgress
+      ? extractStepV2Score(representative.scoreResult)
+      : null;
+    let earnedPoints = 0;
+    if (v2Score) {
+      hasAnyV2 = true;
+      earnedPoints = Math.max(0, Math.min(maxPoints, Math.round(v2Score.earnedPoints * 100) / 100));
+    } else {
+      const ratio = representative && !rejectedInProgress
+        ? (ATTEMPT_STATUS_WEIGHT[representative.status]?.ratio ?? 0.5)
+        : 0;
+      earnedPoints = Math.max(0, Math.min(maxPoints, Math.round(maxPoints * ratio * 100) / 100));
+    }
     if (representative && !rejectedInProgress) {
       completedStepCount += 1;
     }
@@ -92,6 +127,7 @@ export function computeObjectiveCourseProvisionalScore(
       status: representative?.status ?? 'pending',
       attemptCount: seqAttempts.length,
       explanation: representative?.explanation?.trim() || null,
+      v2Score,
     });
   }
 
@@ -99,6 +135,7 @@ export function computeObjectiveCourseProvisionalScore(
     totalScore: Math.max(0, Math.min(100, Math.round(totalRaw))),
     completedStepCount,
     bySeq,
+    scoringMode: hasAnyV2 ? 'v2-tiered-rubric' : 'legacy-status-ratio',
   };
 }
 

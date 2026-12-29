@@ -1,4 +1,5 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import { matchesValidationSeedSlot } from './personalized-scenarios';
 import {
   choiceOpt, extractFilterTauS, extractGainSummary, extractIcebreakerHeadingActualSeries,
   extractIceStrengthMpa, extractIceThicknessM, extractRunEndTimeS, extractWaterSpeedMps,
@@ -385,14 +386,14 @@ export const ICEBREAKER_STEP_SPECS_LATE: Record<number, IcebreakerStepWorkbenchS
       prompt: '分别完成未见薄冰工况甲、未见厚冰工况乙与 t=180 s 单吊舱卡滞三次运行后，点击各槽「一键提取本工况读数」汇总实证数据：',
       slots: [
         slot('unseen_thin_a', '未见薄冰工况甲（0.45 m / 0.35 MPa）', '原冻结方案 · 无卡滞盲测',
-          (r) => r.configuration.seed === 17 && !r.configuration.azimuthJamFault, [
+          (r, _m, roundKey) => matchesValidationSeedSlot(r, 17, { courseKey: 'icebreaker', roundKey, allowLegacyStatic: true }) && !r.configuration.azimuthJamFault, [
             met('ice_cond', '实测冰况', undefined, undefined, undefined, undefined, extractUnseenIceSummary),
             met('outcome', '运行结果', undefined, undefined, undefined, undefined, extractRunStopSummary),
             met('heading', '末态航向量测', '°', 'heading', 'steady'),
             met('speed', '末态对水航速', 'm/s', 'speed', 'steady'),
           ]),
         slot('unseen_thick_b', '未见厚冰工况乙（0.75 m / 0.65 MPa）', '原冻结方案 · 无卡滞盲测',
-          (r) => r.configuration.seed === 29 && !r.configuration.azimuthJamFault, [
+          (r, _m, roundKey) => matchesValidationSeedSlot(r, 29, { courseKey: 'icebreaker', roundKey, allowLegacyStatic: true }) && !r.configuration.azimuthJamFault, [
             met('ice_cond', '实测冰况', undefined, undefined, undefined, undefined, extractUnseenIceSummary),
             met('outcome', '运行结果', undefined, undefined, undefined, undefined, extractRunStopSummary),
             met('heading', '末态航向量测', '°', 'heading', 'steady'),

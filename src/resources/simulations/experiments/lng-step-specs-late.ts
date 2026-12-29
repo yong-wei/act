@@ -1,5 +1,6 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { StepObservationMetricDef } from '../simulations/vessel-experiment';
+import { matchesValidationSeedSlot } from './personalized-scenarios';
 import { choiceOpt, extractLngSloshActualSeries, formatLngParam, type LngStepWorkbenchSpec } from './lng-step-specs-early';
 
 const isLoad = (run: VesselRunSummary, target: number) => Math.abs((run.configuration.loadingRatio ?? -1) - target) < 1e-6;
@@ -385,12 +386,12 @@ export const LNG_STEP_SPECS_LATE: Record<number, LngStepWorkbenchSpec> = {
       slots: [
         {
           id: 'unseen_70', label: '未见工况甲（70% 填充率 · 原方案）', conditionHint: '第 1 次盲测 · 原参数',
-          matcher: (r) => r.configuration.seed === 17,
+          matcher: (r, _m, roundKey) => matchesValidationSeedSlot(r, 17, { courseKey: 'lng', roundKey, allowLegacyStatic: true }),
           metrics: berthCompareMetrics('fill', '盲测填充率', (r) => (typeof r.configuration.loadingRatio === 'number' ? `${Math.round(r.configuration.loadingRatio * 100)}%` : null)),
         },
         {
           id: 'unseen_95', label: '未见工况乙（95% 填充率 · 原方案）', conditionHint: '第 2 次盲测 · 原参数',
-          matcher: (r) => r.configuration.seed === 29,
+          matcher: (r, _m, roundKey) => matchesValidationSeedSlot(r, 29, { courseKey: 'lng', roundKey, allowLegacyStatic: true }),
           metrics: berthCompareMetrics('fill', '盲测填充率', (r) => (typeof r.configuration.loadingRatio === 'number' ? `${Math.round(r.configuration.loadingRatio * 100)}%` : null)),
         },
         {

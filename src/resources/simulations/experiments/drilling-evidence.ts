@@ -2,6 +2,7 @@ import { stableStringify } from '@/lib/control-engine/envelope';
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
 import type { VesselCourseEvidence, VesselCourseStep } from './course-adapter';
+import { coversBothValidationSlots } from './personalized-scenarios';
 
 export const DRILLING_RUN_DURATIONS_S = [120, 300, 300, 0, 300, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 600, 0] as const;
 
@@ -79,13 +80,18 @@ export function validateDrillingCourseEvidence(step: VesselCourseStep, evidence:
     || a.courseSettings?.windSpeedMps !== b.courseSettings?.windSpeedMps)) || !answers.capacity?.trim())) {
     return '请保存静态能力计算、两个不同风速或预算的完整运行，再比较预测和实际表现。';
   }
-  if (step.sequence === 19 && ![17, 29].every((seed) => own.some((run) => run.configuration.seed === seed
-    && runs.some((source) => [16, 17].includes(source.stepSequence) && complete(source) && scheme(source) === scheme(run))))) {
+  if (step.sequence === 19 && !coversBothValidationSlots(own, (run) => runs.some((source) =>
+    [16, 17].includes(source.stepSequence) && complete(source) && scheme(source) === scheme(run as VesselRunSummary)), { courseKey: 'drilling', roundKey: evidence.roundKey, allowLegacyStatic: evidence.allowLegacyStaticSeeds })) {
     return '请引用本人第16或17步冻结方案，在17和29两个种子的未见海况分别验证。';
   }
   if (step.sequence === 20) {
-    if (runs.filter(complete).length < 6 || !dpModels.length || !comparisons.some((comparison) => comparison.actualSampleCount > 0)) {
-      return '请至少引用六次本人完整运行、低频模型与独立对照。';
+    const completedIds = new Set(runs.filter(complete).map((run) => run.id));
+    const citedComparisons = comparisons.filter((comparison) => completedIds.has(comparison.runId) && comparison.actualSampleCount > 0);
+    const hasCitedModel = dpModels.some((model) =>
+      model.payload.trainingRuns.some((w) => completedIds.has(w.runRef))
+      || citedComparisons.some((c) => c.modelId === model.id));
+    if (completedIds.size < 6 || !hasCitedModel || !citedComparisons.length) {
+      return '请至少引用六次本人完整运行及关联的低频模型与独立对照。';
     }
     if (['problem', 'identification', 'validation', 'comparison', 'revision', 'conclusion'].some((key) => !answers[key]?.trim())) return '请完成报告六部分。';
   }

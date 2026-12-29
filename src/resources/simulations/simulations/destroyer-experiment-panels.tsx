@@ -653,6 +653,7 @@ export function DestroyerStepForm({
   runs = [],
   samples = [],
   originId,
+  shuffleSeed,
   adminStepBypass = false,
   hasNextStep = false,
   onAdminNextStep,
@@ -678,6 +679,7 @@ export function DestroyerStepForm({
   runs?: VesselRunSummary[];
   samples?: VesselSample[];
   originId?: string;
+  shuffleSeed?: string;
   adminStepBypass?: boolean;
   hasNextStep?: boolean;
   onAdminNextStep?: () => void;
@@ -714,7 +716,7 @@ export function DestroyerStepForm({
       </> : null}
       {step.fields.filter((field) => field.stage !== 'prediction').map((field) => {
         if (isCourse && step.seq !== 20 && field.key === 'observation' && step.observationSpec) {
-          return <StepObservationStage key={field.key} spec={step.observationSpec} readings={readings} samples={samples} runs={runs} models={models} referenceModel={studentModel} comparisons={comparisons} stepSeq={step.seq} onChange={onChange} onChangeBatch={onChangeBatch} resolveRunSamples={resolveRunSamples} />;
+          return <StepObservationStage key={field.key} spec={step.observationSpec} readings={readings} samples={samples} runs={runs} models={models} referenceModel={studentModel} comparisons={comparisons} stepSeq={step.seq} shuffleSeed={shuffleSeed || originId || 'destroyer-course'} onChange={onChange} onChangeBatch={onChangeBatch} resolveRunSamples={resolveRunSamples} />;
         }
         if (isCourse && step.seq !== 20 && field.key === 'interpretation' && step.interpretationSpec) {
           return <StepInterpretationStage key={field.key} spec={step.interpretationSpec} value={readings.interpretation ?? ''} checksValue={readings.interpChecks ?? ''} onChange={onChange} />;

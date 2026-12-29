@@ -99,7 +99,8 @@ describe('ACT Path 2.0 Deterministic Planner & Evolution', () => {
         ],
         stepAttempts: [
           { experimentKey: 'destroyer', stepKey: 'step-01', status: 'scored' },
-          { experimentKey: 'destroyer', stepKey: 'step-10', status: 'below_target' },
+          { experimentKey: 'destroyer', stepKey: 'step-10', status: 'invalid_run' },
+          { experimentKey: 'destroyer', stepKey: 'step-16', status: 'below_target' },
         ],
         modelArtifactCount: 2,
         comparisonArtifactCount: 1,

@@ -283,8 +283,9 @@ export function computeSignalSnapshotFromEvidence(
     const stepMeta = stepMap.get(nodeId);
     if (!stepMeta) continue;
     const passed = attempt.status === 'scored' || attempt.status === 'submitted';
-    const failed = ['below_target', 'model_mismatch', 'invalid_run'].includes(attempt.status);
-    if (passed) completedAssetIds.add(nodeId);
+    const belowTarget = attempt.status === 'below_target';
+    const failed = ['model_mismatch', 'invalid_run'].includes(attempt.status);
+    if (passed || belowTarget) completedAssetIds.add(nodeId);
     if (failed) failedVesselStepIds.add(nodeId);
 
     for (const skillId of stepMeta.skillUnitIds) {
@@ -295,6 +296,10 @@ export function computeSignalSnapshotFromEvidence(
       if (passed) {
         b.posWeight += 1.5;
         b.completedStepIds.add(nodeId);
+      } else if (belowTarget) {
+        b.posWeight += 1.5 * 0.75;
+        b.completedStepIds.add(nodeId);
+        b.weakReasons.add(`实船步骤「${stepMeta.title}」性能或约束指标仍有优化空间`);
       } else if (failed) {
         b.failedStepIds.add(nodeId);
         b.weakReasons.add(`实船步骤「${stepMeta.title}」未达标`);

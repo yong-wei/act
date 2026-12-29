@@ -1,6 +1,7 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
 import type { DestroyerComparisonEvidence, DestroyerModelEvidence } from './destroyer-evidence';
 import { LNG_COURSE_STEPS, type LngCourseStep } from './lng-course';
+import { coversBothValidationSlots } from './personalized-scenarios';
 
 function speedScheme(run: VesselRunSummary, variable?: 'tracking' | 'delay' | 'filter' | 'plan') {
   const input = run.initialInput;
@@ -32,7 +33,7 @@ export function sameLngAntiWindupStudy(first: VesselRunSummary, second: VesselRu
 
 export function validateLngCourseEvidence(step: LngCourseStep, evidence: {
   runs: VesselRunSummary[]; models: DestroyerModelEvidence[]; comparisons: DestroyerComparisonEvidence[];
-  answers: Record<string, string>;
+  answers: Record<string, string>; roundKey?: string | null; allowLegacyStaticSeeds?: boolean;
 }): string | null {
   const { runs, models, comparisons, answers } = evidence;
   const complete = (run: VesselRunSummary) => run.stopReason !== 'failure' && run.stoppedAtMs !== null
@@ -141,8 +142,11 @@ export function validateLngCourseEvidence(step: LngCourseStep, evidence: {
   }
   if (step.sequence === 19) {
     const frozen = runs.filter((run) => run.stepSequence === 18 && complete(run));
-    if (!frozen.some((source) => [17, 29].every((seed) => own.some((run) => run.configuration.seed === seed
-      && run.createdAtMs >= source.createdAtMs && speedScheme(run) === speedScheme(source))))) {
+    if (!frozen.some((source) => coversBothValidationSlots(
+      own,
+      (run) => (run as VesselRunSummary).createdAtMs >= source.createdAtMs && speedScheme(run as VesselRunSummary) === speedScheme(source),
+      { courseKey: 'lng', roundKey: evidence.roundKey, allowLegacyStatic: evidence.allowLegacyStaticSeeds },
+    ))) {
       return '请先保持第18步冻结方案，完成70%与95%两种未见装载工况，再保留一次有依据的修正。';
     }
     if (!own.some((run) => frozen.some((source) => speedScheme(run) !== speedScheme(source)))) {

@@ -16,7 +16,7 @@ export const met = (
 
 export const slot = (
   id: string, label: string, conditionHint: string,
-  matcher: ((run: VesselRunSummary) => boolean) | undefined, metrics: StepObservationMetricDef[],
+  matcher: StepObservationSlotDef['matcher'], metrics: StepObservationMetricDef[],
 ): StepObservationSlotDef => ({ id, label, conditionHint, ...(matcher ? { matcher } : {}), metrics });
 
 export const ticksOf = (vals: number[], fixed?: number) =>

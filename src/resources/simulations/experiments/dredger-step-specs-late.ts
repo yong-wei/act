@@ -1,4 +1,5 @@
 import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import { matchesValidationSeedSlot } from './personalized-scenarios';
 import {
   choiceOpt,
   dredgerMetric,
@@ -420,14 +421,14 @@ export const DREDGER_STEP_SPECS_LATE: Record<number, DredgerStepWorkbenchSpec> =
       kind: 'multi_run_slots',
       prompt: '保持同一冻结方案不变，完成「未见砂层工况甲」与「未见黏土工况乙」各 600 秒盲测后，分别一键提取实测表现：',
       slots: [
-        dredgerSlot('blind_sand', '未见砂层工况甲', '陌生随机风浪流 · 砂层盲测', (r) => r.configuration.seed === 17, [
+        dredgerSlot('blind_sand', '未见砂层工况甲', '陌生随机风浪流 · 砂层盲测', (r, _m, roundKey) => matchesValidationSeedSlot(r, 17, { courseKey: 'dredger', roundKey, allowLegacyStatic: true }), [
           { key: 'soil', label: '盲测工况', extract: () => '未见砂层工况甲' },
           dredgerMetric('sway_peak', '横移速度峰值', 'm/s', 'sway', 'peak'),
           dredgerMetric('depth_steady', '末态刀位深度', 'm', 'depth', 'steady'),
           dredgerMetric('port_max', '左缆张力峰值', 'kN', 'portTension', 'max'),
           dredgerMetric('production', '实际移除体积', 'm³', 'production', 'max'),
         ]),
-        dredgerSlot('blind_clay', '未见黏土工况乙', '陌生随机风浪流 · 黏土盲测', (r) => r.configuration.seed === 29, [
+        dredgerSlot('blind_clay', '未见黏土工况乙', '陌生随机风浪流 · 黏土盲测', (r, _m, roundKey) => matchesValidationSeedSlot(r, 29, { courseKey: 'dredger', roundKey, allowLegacyStatic: true }), [
           { key: 'soil', label: '盲测工况', extract: () => '未见黏土工况乙' },
           dredgerMetric('sway_peak', '横移速度峰值', 'm/s', 'sway', 'peak'),
           dredgerMetric('depth_steady', '末态刀位深度', 'm', 'depth', 'steady'),

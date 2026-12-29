@@ -356,6 +356,7 @@ export const CRUISE_STEP_SPECS_LATE: readonly StepWorkbenchSpec[] = [
     suggestion: '左鳍卡死不仅损失一半减摇力矩，还可能留下持续横倾偏置；延长转向或适度降速可缓和转弯冲击，但降速同时会削弱右鳍剩余升力。',
     predictionSpec: {
       kind: 'choice',
+      strategyChoice: true,
       prompt: '运行前预估：当左减摇鳍于 180 s 卡死且船体叠加 20° 转向时，哪种策略逻辑最稳健？',
       options: [
         { value: 'long_turn', label: '延长转向斜坡至 80 s（保留航速以维持右鳍剩余升力，同时缓和转向横倾冲击）' },
