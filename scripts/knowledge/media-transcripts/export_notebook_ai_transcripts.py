@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -48,7 +49,11 @@ VAD_MODEL_DIR = (
 PROCESSOR_IDENTITY = 'seaco-paraformer-large-zh-cn-v2.0.4+fsmn-vad-v2.0.4 (cpu)'
 TRANSCRIPT_CONTRACT = 'act-media-transcript/v1'
 AI_CONTEXT_SCHEMA = 'act-lesson-media-ai-context.v1'
-INTRO_VIDEO_LESSONS = {'1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '2-4', '2-5'}
+INTRO_VIDEO_LESSONS = {
+    '1-1', '1-2', '1-3',
+    '2-1', '2-2', '2-3', '2-4', '2-5',
+    '3-1', '3-2', '3-3', '3-4', '3-5', '3-6', '3-7', '3-8', '3-9', '3-10',
+}
 
 CORE_HOTWORDS = [
     '自动控制', '负反馈', '正反馈', '开环', '闭环', '前馈控制', '复合控制',
@@ -278,6 +283,7 @@ def atomic_write_text(path: Path, content: str) -> None:
     ) as tmp:
         tmp.write(content)
         tmp_path = Path(tmp.name)
+    os.chmod(tmp_path, 0o644)
     tmp_path.replace(path)
 
 
@@ -410,7 +416,7 @@ def main() -> int:
                     'segments': segs,
                 }
 
-            # Include verified intro video transcript for Units 1-2 only
+            # Include verified intro video transcript for remade digital-human units (Units 1-3)
             if lid in INTRO_VIDEO_LESSONS:
                 intro_mp4 = media_dir / f'{lid}-intro-video.mp4'
                 intro_tr = media_dir / f'{lid}-intro-video.transcript.json'

@@ -493,3 +493,11 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **无状态非对称因果斜坡走廊（TS + Rust/WASM 双端零偏差）**：在 `EnvelopeConfig` 引入 `stepHoldPx / stepRampPx / undershootPocketPx` 非对称因果斜坡，彻底替代旧版单切片 `deltaBoost` 塌缩并取消斜坡模式暗流宽罩，反向口袋不随 `difficultyScale` 缩水；经全量验证，全航程满足 `Gold ⊂ Silver`、共享首阶跃前缀满足 `Gold ⊂ Silver ⊂ Bronze`。
 - **全 15 关 V2.3 递进模型与嵌套单调序列**：白银/黄金共享从青铜 `e1` 延展的 4 阶跃确定性序列并保留独立水声噪声种子；精修失衡/断崖对象（含补全 `L06`「积分 + 惯性 + 延时」标注与保留 `L10/L11` 标准道温和容错），形成从 `P → PI/PD → +SMITH → PID/LEAD → +FF/VFB → +LEAD+2DOF` 的递进阶梯；实测全 45 工况在 `scale = 1.0`（10 种子 100%）与 `scale = 0.7` 均稳定通关、全 135 工况（45×3 倍率）100% 封堵 `Kp = 0` 躺赢，`L01` `2.80s` 标定与 Arena 评测零误差保持，且 `seedVersion = 1` 完整冻结旧模型/扰动时间常数/青铜 `+60` 阶跃与旧暗流。
 - **校正器护栏、不稳定关警示与各等级首通积分奖励**：双端统一强制串联校正器 `compensatorGain ∈ [0.2, 2.5]` 且单级频比 `≤ 10`，开环不稳定关（`L12/L13/L15`）启用 Smith 在 `TuningPanel` 与 AI 顾问中主动提示内部发散风险，碰撞诊断检索窗扩至 `380px`；常规通关积分维持 `floor(score / 100)` 不翻倍，新增每关各等级（青铜 `+350` / 白银 `+550` / 黄金 `+800`）原子事务首通奖励，在同一数据库锁与事务内持久化 `rewardBreakdown` 以保证重试与租约接管准确恢复展示且 0 重复入账，并严格隔离 `arenaAssigned` 及存量 `arenaTaskId != null` Arena 记录。
+
+## 2026-12-29 v1.6.3 第三单元重制数字人导入视频全链路挂载与多模态资产治理
+
+`1.6.3` 版本完成第三单元全部 10 讲（`3-1`～`3-10`）重制数字人导学短片在 Classroom 2.0 互动课入口、互动讲义多模态伴学栏、AI 检索上下文及双节点 Runtime Release 中的端到端同步与挂载（零数据库 Schema 变更）：
+
+- **前端多模态目录扩展与 `3-10` 解禁**：更新 `src/features/interactive/shared/lesson-multimodal-catalog.ts`，将 `3-1`～`3-10` 全面纳入 `ENABLED_INTRO_VIDEO_LESSON_IDS`、`REMADE_DIGITAL_HUMAN_LESSON_IDS`，补齐各讲精确时长与基于真实字幕提炼的故事导语，并将 `3-10` 从 `NO_INTRO_VIDEO_CORE_LESSON_IDS` 移除，统一开启数字人导学卡片、实景封面与 WebVTT 字幕轨。
+- **第三单元数据层、封面图与 AI 上下文补齐**：将 `3-2` 2026-12-23 新版导入视频（`10:12`）与 `.srt` 同步至 `runtime` 并重建绑定新 SHA-256 的 `transcript.json`；在 `3-10-media.md` 补登 `3-10-intro-video.mp4`；扩展 `scripts/media/extract-video-posters.mjs` 生成全部 10 张 `3-*-intro-poster.webp` 封面；扩展 `scripts/knowledge/media-transcripts/export_notebook_ai_transcripts.py` 为第三单元重建含 `introVideo` 的 `media-ai-context.json`，并修复原子写文件权限（将全课程 84 处 `0600` runtime JSON 规范为 `0644`）。
+- **双通道发布生效**：同步完成 OSS CAS Runtime 增量发布、阿里云 `runtime:activate` 与校内 `runtime:publish:campus` 严格模式激活，并随 `v1.6.3` 应用镜像部署至阿里云与校内双节点。

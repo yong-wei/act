@@ -20,7 +20,11 @@ const ROOT = process.cwd();
 const AUTHORING_LESSONS = path.join(ROOT, 'course-content', 'authoring', 'lessons');
 const RUNTIME_LESSONS = path.join(ROOT, 'course-content', 'runtime', 'lessons');
 
-const INTRO_POSTER_LESSONS = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '2-4', '2-5'];
+const INTRO_POSTER_LESSONS = [
+  '1-1', '1-2', '1-3',
+  '2-1', '2-2', '2-3', '2-4', '2-5',
+  '3-1', '3-2', '3-3', '3-4', '3-5', '3-6', '3-7', '3-8', '3-9', '3-10',
+];
 
 const ALL_38_LESSONS = [
   '1-1', '1-2', '1-3',
