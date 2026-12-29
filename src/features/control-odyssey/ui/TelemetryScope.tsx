@@ -13,6 +13,7 @@ interface TelemetryScopeProps {
   height?: number;
   showAnalysis?: boolean;
   settlingTime?: number;
+  surface?: 'auto' | 'dark';
 }
 
 interface HoverReadout {
@@ -30,6 +31,7 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
   height = 110,
   showAnalysis = false,
   settlingTime,
+  surface = 'auto',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -75,14 +77,15 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
       ctx.clearRect(0, 0, w, h);
 
       const isDark =
-        typeof document !== 'undefined'
-        && (document.documentElement.classList.contains('dark')
-          || document.documentElement.dataset.theme === 'dark');
+        surface === 'dark'
+        || (typeof document !== 'undefined'
+          && (document.documentElement.classList.contains('dark')
+            || document.documentElement.dataset.theme === 'dark'));
 
       // Theme-aware background & grid
-      ctx.fillStyle = isDark ? '#020617' : '#f8fafc';
+      ctx.fillStyle = surface === 'dark' ? 'rgba(2, 6, 23, 0.35)' : isDark ? '#020617' : '#f8fafc';
       ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
+      ctx.strokeStyle = surface === 'dark' ? 'rgba(148, 163, 184, 0.16)' : isDark ? '#1e293b' : '#e2e8f0';
       ctx.lineWidth = 1;
 
       const leftPad = 38;
@@ -356,7 +359,7 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
       observer.disconnect();
       if (animationId !== null) cancelAnimationFrame(animationId);
     };
-  }, [height, maxDistance, analysisActive, effectiveSettlingTime]);
+  }, [height, maxDistance, analysisActive, effectiveSettlingTime, surface]);
 
   useEffect(() => {
     const handleClear = () => {
@@ -407,8 +410,13 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
     setHoverInfo(null);
   };
 
+  const forceDark = surface === 'dark';
+
   return (
-    <div ref={containerRef} className="relative w-full border-t border-border bg-card">
+    <div
+      ref={containerRef}
+      className={forceDark ? 'relative w-full bg-transparent text-slate-100' : 'relative w-full border-t border-border bg-card'}
+    >
       <canvas
         ref={canvasRef}
         className="block w-full cursor-crosshair"
@@ -416,22 +424,40 @@ export const TelemetryScope: React.FC<TelemetryScopeProps> = ({
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       />
-      <div className="pointer-events-none absolute left-11 top-1 flex flex-wrap items-center gap-3 font-mono text-[10px] text-muted-foreground">
+      <div
+        className={
+          forceDark
+            ? 'pointer-events-none absolute left-11 top-1 flex flex-wrap items-center gap-3 font-mono text-[10px] text-[#cbd5e1]'
+            : 'pointer-events-none absolute left-11 top-1 flex flex-wrap items-center gap-3 font-mono text-[10px] text-muted-foreground'
+        }
+      >
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block w-4 border-t-2 border-dashed border-foreground/80" />
+          <span
+            className={
+              forceDark
+                ? 'inline-block w-4 border-t-2 border-dashed border-[#f1f5f9]'
+                : 'inline-block w-4 border-t-2 border-dashed border-foreground/80'
+            }
+          />
           给定 R(t)
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 bg-blue-500" />
+          <span className="inline-block h-0.5 w-4 bg-blue-400" />
           响应 Y(t)
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 bg-rose-500" />
+          <span className="inline-block h-0.5 w-4 bg-rose-400" />
           控制 U(t)
         </span>
       </div>
       {hoverInfo && (
-        <div className="pointer-events-none absolute right-2 top-1 rounded border border-border bg-background/95 px-2 py-0.5 font-mono text-[10px] text-foreground shadow-sm">
+        <div
+          className={
+            forceDark
+              ? 'pointer-events-none absolute right-2 top-1 rounded border border-[#ffffff26] bg-[#020617e6] px-2 py-0.5 font-mono text-[10px] text-[#f1f5f9] shadow-sm'
+              : 'pointer-events-none absolute right-2 top-1 rounded border border-border bg-background/95 px-2 py-0.5 font-mono text-[10px] text-foreground shadow-sm'
+          }
+        >
           {Math.round(hoverInfo.distance)}m · t={hoverInfo.time.toFixed(2)}s · R={hoverInfo.r.toFixed(1)} · Y={hoverInfo.y.toFixed(1)} · U={hoverInfo.u.toFixed(2)}
         </div>
       )}

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { ArrowLeft, Compass, Gamepad2, Layers, Settings2, Sparkles } from 'lucide-react';
+import { ArrowRight, Compass, Gamepad2, Layers, Play, Settings2, Sparkles } from 'lucide-react';
 import {
   CONTROL_ODYSSEY_LEVELS,
   calculateOdysseyScore,
@@ -24,6 +24,7 @@ import { LiveTuningDrawer } from './LiveTuningDrawer';
 import { MissionBriefingView } from './MissionBriefingView';
 import {
   ODYSSEY_HERO_ART_SRC,
+  ODYSSEY_HERO_LIGHT_ART_SRC,
   resolveSubmersibleEvolution,
 } from './odyssey-art-manifest';
 import { ResultModal } from './ResultModal';
@@ -133,6 +134,9 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
 
   const [currentView, setCurrentView] = useState<OdysseyViewState>(initialView);
   const workspaceRootRef = useRef<HTMLDivElement>(null);
+  const stageFullscreenRef = useRef<HTMLDivElement>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [scopeCycleNonce, setScopeCycleNonce] = useState(0);
   const [selectedLevelId, setSelectedLevelId] = useState<string>(
     assignedArenaLevelId ?? initialLevelId,
   );
@@ -345,10 +349,6 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
       resetGame(tierConfig.distance);
       setGameState('RUNNING');
       setCurrentView('GAME');
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        workspaceRootRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      }
       audio.playLaunch();
       void refreshGhostTrace(targetLevel, targetTier);
     },
@@ -388,6 +388,42 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
     }
   }, [gameState, setGameState, audio]);
 
+  const fullscreenSupported =
+    typeof document !== 'undefined' && Boolean(document.fullscreenEnabled);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+  }, []);
+
+  const exitNativeFullscreen = useCallback(() => {
+    if (typeof document !== 'undefined' && document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+  }, []);
+
+  const toggleNativeFullscreen = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+    const target = stageFullscreenRef.current;
+    if (target && typeof target.requestFullscreen === 'function') {
+      void target.requestFullscreen().catch(() => undefined);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (currentView !== 'GAME') {
+      exitNativeFullscreen();
+    }
+  }, [currentView, exitNativeFullscreen]);
+
   const keyboard = useOdysseyKeyboard({
     enabled: currentView === 'GAME',
     gameState,
@@ -399,6 +435,8 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
       if (isArenaAssignedSession) return;
       setLiveTuningOpen(!liveTuningOpen);
     },
+    onToggleFullscreen: toggleNativeFullscreen,
+    onToggleScope: () => setScopeCycleNonce((n) => n + 1),
   });
 
   // Global AI optional synchronization (desensitized, zero internal IDs)
@@ -626,171 +664,215 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
     [hardwareLevels],
   );
 
+  const resumeLevel = useMemo(() => {
+    const unlocked = levelsWithUnlock.filter((l) => l.unlocked);
+    return unlocked.length > 0 ? unlocked[unlocked.length - 1] : levelsWithUnlock[0];
+  }, [levelsWithUnlock]);
+
+  const hasProgress = useMemo(
+    () => Object.keys(profile.personalBestScores).length > 0 || levelsWithUnlock.filter((l) => l.unlocked).length > 1,
+    [profile.personalBestScores, levelsWithUnlock],
+  );
+
   // Ensure topConfigs reference isn't unused (available to future tooltips or quick presets)
   void topConfigs;
 
   return (
     <div
       ref={workspaceRootRef}
-      className="relative flex w-full flex-col bg-background text-foreground"
-      style={{ minHeight: currentView === 'GAME' ? 'calc(100dvh - 4rem)' : undefined }}
+      className="relative flex min-h-0 w-full flex-1 flex-col bg-background text-foreground"
     >
-      {/* View 0: Deep-Sea Expedition Hero Intro */}
+      {/* View 0: Full-Bleed Dual-Theme Modern Game Title Screen */}
       {currentView === 'INTRO' && (
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:py-10">
-          <div className="relative overflow-hidden rounded-3xl border border-cyan-500/30 bg-slate-950 text-slate-100 shadow-2xl">
-            {/* Hero Fendouzhe Deep-Sea Key Art */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={ODYSSEY_HERO_ART_SRC}
-              alt=""
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/15" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/35" />
+        <div
+          className="relative flex min-h-full w-full flex-1 flex-col justify-between overflow-hidden bg-sky-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+          data-odyssey-view="title-screen"
+        >
+          {/* Daylight Ocean Key Art (Light Mode) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={ODYSSEY_HERO_LIGHT_ART_SRC}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-95 dark:hidden"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/94 via-sky-50/80 to-sky-100/15 dark:hidden" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-white/25 dark:hidden" />
 
-            <div className="relative z-10 grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:p-12">
-              <div className="space-y-5 text-left lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-sm">
-                  <Compass className="h-3.5 w-3.5 text-emerald-300" />
-                  <span>中国载人深潜谱系 · 江科大海工控制实训</span>
-                </div>
+          {/* Abyssal Ocean Key Art (Dark Mode) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={ODYSSEY_HERO_ART_SRC}
+            alt=""
+            className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-center opacity-88 dark:block"
+          />
+          <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-slate-950/92 via-slate-950/60 to-slate-950/15 dark:block" />
+          <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/30 dark:block" />
 
-                <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">
-                  控制奥德赛 · 深海潜航版
-                </h1>
-                <p className="max-w-xl text-sm leading-relaxed text-slate-200/90 sm:text-base">
-                  从裸金属仿生蛋形耐压壳试验艇起步，穿越浅海珊瑚湾、大陆架温跃层、深渊暗流峡谷、热液黑烟囱与极地冰盖裂隙；在真实控制闭环整定与硬件强化中，一路进化为全海深“奋斗者号”荣耀旗舰。
-                </p>
+          {/* Main Full-Width Content Grid */}
+          <div className="relative z-10 grid flex-1 grid-cols-1 items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-12 lg:px-14 xl:px-20">
+            <div className="space-y-6 text-left lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-300/80 bg-white/85 px-4 py-1.5 text-xs font-bold text-sky-900 shadow-sm backdrop-blur-md dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200">
+                <Compass className="h-3.5 w-3.5 text-sky-600 dark:text-emerald-300" />
+                <span>中国载人深潜谱系 · 江科大海工控制实训</span>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Button
-                    type="button"
-                    onClick={() => setCurrentView('LEVEL_SELECT')}
-                    className="h-12 gap-2 rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-400 px-8 text-base font-extrabold text-slate-950 shadow-[0_0_28px_rgba(16,185,129,0.4)] transition hover:brightness-110"
-                  >
-                    进入深海海图选关
-                    <ArrowLeft className="h-5 w-5 rotate-180" />
-                  </Button>
+              <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-6xl dark:text-white">
+                控制奥德赛
+              </h1>
+
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base dark:text-slate-200/90">
+                从裸金属仿生蛋形耐压壳试验艇起步，穿越浅海珊瑚湾、大陆架温跃层、深渊暗流峡谷、热液黑烟囱与极地冰盖裂隙；在真实控制闭环整定与硬件强化中，一路进化为全海深“奋斗者号”荣耀旗舰。
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Button
+                  type="button"
+                  onClick={() => setCurrentView('LEVEL_SELECT')}
+                  className="h-12 gap-2 rounded-full bg-gradient-to-r from-sky-600 via-cyan-600 to-emerald-600 px-8 text-base font-extrabold text-[#ffffff] shadow-xl shadow-sky-600/25 transition hover:brightness-110 dark:from-emerald-400 dark:via-cyan-400 dark:to-sky-400 dark:text-[#020617] dark:shadow-[0_0_28px_rgba(16,185,129,0.4)]"
+                >
+                  进入深海海图选关
+                  <ArrowRight className="h-5 w-5" />
+                </Button>
+
+                {hasProgress && resumeLevel && (
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => {
-                      profile.setShopError(null);
-                      setShopOpen(true);
+                      setSelectedLevelId(resumeLevel.id);
+                      setGameState('IDLE');
+                      setCurrentView('MODE_SELECT');
                     }}
-                    className="h-12 gap-2 rounded-full border-cyan-400/40 bg-slate-900/70 px-6 text-sm font-semibold text-cyan-100 backdrop-blur-sm hover:bg-slate-800/80 hover:text-white"
+                    className="h-12 gap-2 rounded-full border-sky-300 bg-white/85 px-6 text-sm font-bold text-sky-900 shadow-sm backdrop-blur-md hover:bg-white dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-100 dark:hover:bg-emerald-500/25"
                   >
-                    <Sparkles className="h-4 w-4 text-amber-300" />
-                    干船坞装备库
+                    <Play className="h-4 w-4 fill-current" />
+                    继续上次潜航
                   </Button>
-                </div>
-              </div>
+                )}
 
-              {/* Live Current Evolving Submersible Showcase */}
-              <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-cyan-400/25 bg-slate-950/75 p-5 shadow-xl backdrop-blur-md">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-cyan-300">当前在役潜航器形态</span>
-                    <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-200">
-                      {currentEvolution.code}
-                    </span>
-                  </div>
-                  <div className="my-3 flex h-[132px] items-center justify-center rounded-xl border border-slate-800 bg-[radial-gradient(circle_at_50%_45%,rgba(14,116,144,0.32),rgba(2,6,23,0.92))]">
-                    <AuvAvatar
-                      controlMode="AUTO"
-                      controllerId={controllerId}
-                      hardwareLevels={hardwareLevels}
-                      animate={true}
-                      className="!h-[104px] !w-[204px]"
-                    />
-                  </div>
-                  <div className="text-base font-bold text-white">{currentEvolution.name}</div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    {currentEvolution.summary}
-                  </p>
-                  <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-2.5 font-mono text-[11px] text-slate-400">
-                    <span>推力 Lv{hardwareLevels.actuator}</span>
-                    <span>传感 Lv{hardwareLevels.sensor}</span>
-                    <span>航电 Lv{hardwareLevels.avionics}</span>
-                    <span className="text-amber-300">{controlCredits.toLocaleString()} 积分</span>
-                  </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    profile.setShopError(null);
+                    setShopOpen(true);
+                  }}
+                  className="h-12 gap-2 rounded-full border-slate-300/90 bg-white/80 px-6 text-sm font-semibold text-slate-800 shadow-sm backdrop-blur-md hover:bg-white dark:border-cyan-400/40 dark:bg-slate-900/70 dark:text-cyan-100 dark:hover:bg-slate-800/80 dark:hover:text-white"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-300" />
+                  干船坞装备库
+                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-bold text-amber-700 dark:text-amber-300">
+                    {controlCredits.toLocaleString()}
+                  </span>
+                </Button>
+              </div>
+            </div>
+
+            {/* Live Current Evolving Submersible Showcase */}
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl border border-sky-200/90 bg-white/82 p-5 text-slate-900 shadow-2xl backdrop-blur-xl dark:border-cyan-400/25 dark:bg-slate-950/75 dark:text-slate-100">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-sky-800 dark:text-cyan-300">当前在役潜航器形态</span>
+                  <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-200">
+                    {currentEvolution.code}
+                  </span>
+                </div>
+                <div className="my-3.5 flex h-[146px] items-center justify-center rounded-2xl border border-sky-200/80 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.22),rgba(224,242,254,0.85))] dark:border-slate-800 dark:bg-[radial-gradient(circle_at_50%_45%,rgba(14,116,144,0.34),rgba(2,6,23,0.92))]">
+                  <AuvAvatar
+                    controlMode="AUTO"
+                    controllerId={controllerId}
+                    hardwareLevels={hardwareLevels}
+                    animate={true}
+                    className="!h-[112px] !w-[220px]"
+                  />
+                </div>
+                <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                  {currentEvolution.name}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {currentEvolution.summary}
+                </p>
+                <div className="mt-3.5 flex items-center justify-between border-t border-slate-200/90 pt-3 font-mono text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-400">
+                  <span>推力 Lv{hardwareLevels.actuator}</span>
+                  <span>传感 Lv{hardwareLevels.sensor}</span>
+                  <span>航电 Lv{hardwareLevels.avionics}</span>
+                  <span className="text-amber-600 dark:text-amber-300">
+                    {controlCredits.toLocaleString()} 积分
+                  </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 3 Feature Highlight Cards */}
-          <div className="mt-6 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:border-amber-500/40">
-              <Gamepad2 className="mb-2.5 h-7 w-7 text-amber-500" />
-              <h3 className="font-bold text-foreground">手动舵控体验</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                开环手动直控推力，在珊瑚礁石与热液裂谷间直观感受积分惯性、水声纯延时与非最小相位反向初动。
-              </p>
+          {/* Bottom Seamless Feature Strip */}
+          <div className="relative z-10 grid w-full grid-cols-1 gap-3 border-t border-sky-900/10 bg-white/75 px-6 py-4 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/75 sm:grid-cols-3 sm:px-10 lg:px-14 xl:px-20">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-amber-500/15 p-2 text-amber-600 dark:text-amber-400">
+                <Gamepad2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">手动舵控体验</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  直控垂直推力，在珊瑚礁与热液裂谷间直观感受惯性、纯延时与反向初动。
+                </p>
+              </div>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:border-primary/40">
-              <Settings2 className="mb-2.5 h-7 w-7 text-primary" />
-              <h3 className="font-bold text-foreground">全栈闭环整定</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                解锁 P/PI/PD/PID、Lead-Lag 串联校正、测速反馈、前馈与史密斯预估器，每次硬件升级直观呈现外型进化。
-              </p>
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-sky-500/15 p-2 text-sky-600 dark:text-cyan-400">
+                <Settings2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">全栈闭环整定</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  解锁 P/PI/PD/PID、Lead-Lag、测速反馈、前馈与史密斯预估，升级直显外型进化。
+                </p>
+              </div>
             </div>
-            <div className="rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition hover:border-emerald-500/40">
-              <Layers className="mb-2.5 h-7 w-7 text-emerald-500" />
-              <h3 className="font-bold text-foreground">实装残影与物理诊断</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                与个人历史最佳记录的真实涂装全息残影同屏竞速，触壁时即时获得物理归因分析与一键微调重飞。
-              </p>
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-emerald-500/15 p-2 text-emerald-600 dark:text-emerald-400">
+                <Layers className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">全息残影与物理诊断</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  与个人历史最佳真实涂装残影同屏竞速，触壁即时生成物理归因与一键调参重飞。
+                </p>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* View 1: Sea Chart Level Selector */}
+      {/* View 1: Full-Viewport Interactive Sea-Chart Campaign Map */}
       {currentView === 'LEVEL_SELECT' && (
-        <div className="relative w-full">
-          {showEducation && (
-            <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-8">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setCurrentView('INTRO')}
-                className="gap-1.5 text-muted-foreground hover:text-foreground"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                返回简介
-              </Button>
-            </div>
-          )}
-          <SeaChartLevelSelector
-            levels={levelsWithUnlock}
-            selectedLevelId={selectedLevelId}
-            leaderboardData={leaderboardData}
-            tierProgress={profile.tierProgress}
-            personalBestScores={profile.personalBestScores}
-            onSelectLevel={(id) => {
-              setSelectedLevelId(id);
-              setCurrentTier('bronze');
-            }}
-            onConfirmLevel={(levelIdOverride) => {
-              if (levelIdOverride) setSelectedLevelId(levelIdOverride);
-              setGameState('IDLE');
-              setCurrentView('MODE_SELECT');
-            }}
-            isLoadingLeaderboard={isLoadingLeaderboard}
-            controlCredits={controlCredits}
-            legacyMigrationNotice={profile.legacyMigrationNotice}
-            onOpenShop={() => {
-              profile.setShopError(null);
-              setShopOpen(true);
-            }}
-          />
-        </div>
+        <SeaChartLevelSelector
+          levels={levelsWithUnlock}
+          selectedLevelId={selectedLevelId}
+          leaderboardData={leaderboardData}
+          tierProgress={profile.tierProgress}
+          personalBestScores={profile.personalBestScores}
+          onSelectLevel={(id) => {
+            setSelectedLevelId(id);
+            setCurrentTier('bronze');
+          }}
+          onConfirmLevel={(levelIdOverride) => {
+            if (levelIdOverride) setSelectedLevelId(levelIdOverride);
+            setGameState('IDLE');
+            setCurrentView('MODE_SELECT');
+          }}
+          isLoadingLeaderboard={isLoadingLeaderboard}
+          controlCredits={controlCredits}
+          hardwareLevels={hardwareLevels}
+          legacyMigrationNotice={profile.legacyMigrationNotice}
+          onOpenShop={() => {
+            profile.setShopError(null);
+            setShopOpen(true);
+          }}
+          onBackToIntro={showEducation ? () => setCurrentView('INTRO') : undefined}
+        />
       )}
 
-      {/* View 2: Mission Briefing & Pre-flight Tuning */}
+      {/* View 2: Full-Page Tactical Mission Briefing & Loadout Deck */}
       {currentView === 'MODE_SELECT' && (
         <MissionBriefingView
           level={selectedLevel}
@@ -798,6 +880,14 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
           isArenaAssigned={isArenaAssignedSession}
           onBackToSeaChart={() => setCurrentView('LEVEL_SELECT')}
           onStartMission={() => startMission()}
+          onOpenShop={
+            !isArenaAssignedSession
+              ? () => {
+                  profile.setShopError(null);
+                  setShopOpen(true);
+                }
+              : undefined
+          }
           onOpenGlobalAI={ai ? () => ai.openSidebar() : undefined}
           aiLoading={currentAiStatus.loadingContext === 'config'}
           aiError={currentAiStatus.configError}
@@ -810,9 +900,14 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
         />
       )}
 
-      {/* View 3: Active Deep-Sea Stage */}
+      {/* View 3: Full-Viewport Immersive Stage (+ Native Browser Fullscreen) */}
       {currentView === 'GAME' && (
-        <div className="relative flex flex-1 flex-col">
+        <div
+          ref={stageFullscreenRef}
+          className="fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-slate-950 text-foreground"
+          data-odyssey-view="fullscreen-stage"
+          data-odyssey-native-fullscreen={isFullscreen ? 'true' : 'false'}
+        >
           <StageViewportView
             level={selectedLevel}
             isArenaAssigned={isArenaAssignedSession}
@@ -826,6 +921,10 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
             }}
             isMuted={audio.isMuted}
             onToggleMute={audio.toggleMute}
+            isFullscreen={isFullscreen}
+            fullscreenSupported={fullscreenSupported}
+            onToggleFullscreen={toggleNativeFullscreen}
+            scopeCycleNonce={scopeCycleNonce}
             onStartOrResume={startOrResume}
             onTogglePause={togglePause}
             onInstantRestart={instantRestart}
@@ -834,6 +933,7 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
               setLiveTuningOpen(!liveTuningOpen);
             }}
             onBack={() => {
+              exitNativeFullscreen();
               setLiveTuningOpen(false);
               setGameState('IDLE');
               setCurrentView(isArenaAssignedSession ? 'MODE_SELECT' : 'LEVEL_SELECT');
@@ -867,16 +967,19 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
               onApplyDiagnosisAndRestart={handleApplyDiagnosisAndRestart}
               onAdvanceNextLevel={() => {
                 if (!nextLevel) return;
+                exitNativeFullscreen();
                 setSelectedLevelId(nextLevel.id);
                 setCurrentTier('bronze');
                 setGameState('IDLE');
                 setCurrentView('MODE_SELECT');
               }}
               onBackToMenu={() => {
+                exitNativeFullscreen();
                 setGameState('IDLE');
                 setCurrentView(isArenaAssignedSession ? 'MODE_SELECT' : 'LEVEL_SELECT');
               }}
               onBackToConfig={() => {
+                exitNativeFullscreen();
                 setGameState('IDLE');
                 setCurrentView('MODE_SELECT');
               }}
@@ -903,10 +1006,10 @@ export const ControlOdysseyWorkspace: React.FC<ControlOdysseyWorkspaceProps> = (
           role="dialog"
           aria-modal="true"
           aria-label="装备升级重置与积分全额返还公告"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
         >
           <div className="w-full max-w-lg rounded-2xl border border-emerald-500/40 bg-card p-6 text-foreground shadow-2xl">
-            <h2 className="text-xl font-bold text-foreground">深海潜航版装备升级重置与积分全额返还</h2>
+            <h2 className="text-xl font-bold text-foreground">控制奥德赛装备升级重置与积分全额返还</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               您原有的关卡进度与已解锁控制器已 100% 保留。历史投入旧版控制器升级的全部积分已按原价全额退还至您的账户余额：
             </p>

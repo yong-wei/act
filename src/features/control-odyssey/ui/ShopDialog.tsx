@@ -144,14 +144,14 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-4xl overflow-hidden border border-border bg-card text-foreground">
+      <DialogContent className="max-h-[90vh] max-w-5xl overflow-hidden border border-border bg-card text-foreground shadow-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2">
+          <DialogTitle className="flex items-center justify-between gap-3 text-foreground">
+            <span className="flex items-center gap-2 text-foreground">
               <ShoppingBag className="h-5 w-5 text-amber-500" />
               深海潜航装备库 · 干船坞
             </span>
-            <span className="rounded-full bg-amber-500/15 px-3 py-1 font-mono text-sm font-bold text-amber-600 dark:text-amber-300">
+            <span className="rounded-full bg-amber-500/15 px-3 py-1 font-mono text-sm font-bold text-amber-700 dark:text-amber-300">
               可用积分 {controlCredits.toLocaleString()}
             </span>
           </DialogTitle>
@@ -160,18 +160,18 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        {/* Deep-Sea Dry-Dock Hangar Live Preview Banner */}
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950 p-3.5 text-slate-100 shadow-inner">
+        {/* Dual-Theme Deep-Sea Dry-Dock Hangar Live Preview Banner */}
+        <div className="relative overflow-hidden rounded-2xl border border-sky-200/90 bg-sky-50 p-3.5 text-slate-900 shadow-inner dark:border-cyan-500/30 dark:bg-slate-950 dark:text-slate-100">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={ODYSSEY_DRYDOCK_TEXTURE_SRC}
             alt=""
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-10 dark:opacity-20"
           />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_24%_50%,rgba(14,165,233,0.28),rgba(2,6,23,0.92)_70%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_24%_50%,rgba(56,189,248,0.18),rgba(240,249,255,0.92)_70%)] dark:bg-[radial-gradient(circle_at_24%_50%,rgba(14,165,233,0.28),rgba(2,6,23,0.92)_70%)]" />
 
           <div className="relative z-10 flex flex-col items-center gap-4 sm:flex-row">
-            <div className="flex h-[106px] w-[212px] shrink-0 items-center justify-center rounded-xl border border-cyan-400/20 bg-slate-950/70">
+            <div className="flex h-[106px] w-[212px] shrink-0 items-center justify-center rounded-xl border border-sky-200/90 bg-white/80 dark:border-cyan-400/20 dark:bg-slate-950/70">
               <AuvAvatar
                 controlMode="AUTO"
                 controllerId={activePreview.controllerId}
@@ -188,20 +188,20 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
 
             <div className="min-w-0 flex-1 space-y-2 text-left">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={cn('rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold', previewEvo.badgeClass)}>
+                <span className="rounded-full border border-sky-300/80 bg-white/85 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-900 dark:border-cyan-400/40 dark:bg-cyan-500/15 dark:text-cyan-200">
                   {previewEvo.code}
                 </span>
-                <span className="text-sm font-bold text-white">{previewEvo.name}</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{previewEvo.name}</span>
                 {previewEvo.stage > currentEvo.stage && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                     <Sparkles className="h-3 w-3" />
                     进化预览！
                   </span>
                 )}
               </div>
 
-              <p className="text-xs text-slate-300">
-                <span className="font-semibold text-cyan-300">{activePreview.label}</span>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                <span className="font-semibold text-sky-700 dark:text-cyan-300">{activePreview.label}</span>
                 {' · '}
                 {previewEvo.heritage}
               </p>
@@ -217,10 +217,10 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                       className={cn(
                         'rounded-md border px-2 py-0.5 font-mono text-[10px] transition',
                         previewing
-                          ? 'border-cyan-400 bg-cyan-500/25 font-bold text-cyan-100'
+                          ? 'border-sky-500 bg-sky-500/15 font-bold text-sky-900 dark:border-cyan-400 dark:bg-cyan-500/25 dark:text-cyan-100'
                           : reached
-                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                            : 'border-slate-700 bg-slate-900/70 text-slate-500',
+                            ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                            : 'border-slate-300/80 bg-white/70 text-slate-500 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-500',
                       )}
                     >
                       {evo.code} {evo.shortName}
@@ -229,7 +229,7 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                 })}
               </div>
 
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-600 dark:text-slate-400">
                 {nextEvo
                   ? `硬件总等级 ${hwSum}/15 · 再强化 ${upgradesToNextEvo} 级硬件即可进化为「${nextEvo.name}」`
                   : '硬件总等级 15/15 · 已达成最高全海深旗舰进化形态！'}
@@ -362,7 +362,7 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                                 </p>
                               )}
                             </div>
-                            <div className="shrink-0 rounded-lg bg-slate-950/90 p-1">
+                            <div className="shrink-0 rounded-lg border border-sky-200/80 bg-sky-50/90 p-1 dark:border-cyan-500/20 dark:bg-slate-950/90">
                               <AuvAvatar
                                 controlMode="AUTO"
                                 controllerId={preview.controllerId}
@@ -442,7 +442,7 @@ export const ShopDialog: React.FC<ShopDialogProps> = ({
                     className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background/60 p-4 transition hover:border-primary/40 sm:flex-row sm:items-center"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="shrink-0 rounded-xl bg-slate-950/90 p-1.5">
+                      <div className="shrink-0 rounded-xl border border-sky-200/80 bg-sky-50/90 p-1.5 dark:border-cyan-500/20 dark:bg-slate-950/90">
                         <AuvAvatar
                           controlMode="AUTO"
                           controllerId="PID"

@@ -9,6 +9,7 @@ import {
   OdysseyExecution,
   SHIP_X_OFFSET,
   VIEWPORT_HEIGHT,
+  VIEWPORT_WIDTH,
 } from '@/features/control-odyssey/domain/public-api';
 import type { OdysseyStructureId } from '@/lib/control-engine/odyssey-types';
 
@@ -184,7 +185,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       seedVersion: 2,
       arenaAssigned: arenaActive,
     });
-    runtime.prepareTerrain(arenaActive ? 1 : store.difficultyScale);
+    const extraLookahead = Math.max(0, rendererRef.current.getVisibleWorldWidth() - VIEWPORT_WIDTH);
+    runtime.prepareTerrain(arenaActive ? 1 : store.difficultyScale, extraLookahead);
 
     executionRef.current = runtime;
     lastTimeRef.current = 0;
@@ -232,13 +234,20 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       observer.observe(container);
     }
 
-    const updateShipOverlay = (shipY: number, pitchDeg: number, scaleX: number, scaleY: number) => {
+    const updateShipOverlay = (
+      shipY: number,
+      pitchDeg: number,
+      scaleX: number,
+      scaleY: number,
+      poseOffsetX: number,
+      poseOffsetY: number,
+    ) => {
       const shipEl = shipLayerRef.current;
       if (!shipEl) return;
       const uniformScale = Math.min(scaleX, scaleY);
       const safeScale = Number.isFinite(uniformScale) && uniformScale > 0 ? uniformScale : 1;
-      const offsetX = (canvas.offsetLeft || 0) + SHIP_X_OFFSET * scaleX;
-      const offsetY = (canvas.offsetTop || 0) + shipY * scaleY;
+      const offsetX = (canvas.offsetLeft || 0) + poseOffsetX + SHIP_X_OFFSET * scaleX;
+      const offsetY = (canvas.offsetTop || 0) + poseOffsetY + shipY * scaleY;
       shipEl.style.left = `${offsetX}px`;
       shipEl.style.top = `${offsetY}px`;
       shipEl.style.transform = `translate(-50%, -50%) rotate(${pitchDeg.toFixed(2)}deg) scale(${safeScale})`;
@@ -342,6 +351,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
       const runtime = executionRef.current;
       const latestStore = useGameStore.getState();
+      if (runtime) {
+        const extraLookahead = Math.max(0, renderer.getVisibleWorldWidth() - VIEWPORT_WIDTH);
+        if (extraLookahead > 0) {
+          const arenaActive = isArenaAssigned || latestStore.arenaAssigned;
+          runtime.prepareTerrain(arenaActive ? 1 : latestStore.difficultyScale, extraLookahead);
+        }
+      }
       const pose = renderer.render(
         ctx,
         canvas,
@@ -371,7 +387,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       if (pose.nearWall) {
         audioRef.current?.onWallWarning?.();
       }
-      updateShipOverlay(pose.shipY, pose.pitchDeg, pose.scaleX, pose.scaleY);
+      updateShipOverlay(pose.shipY, pose.pitchDeg, pose.scaleX, pose.scaleY, pose.offsetX, pose.offsetY);
 
       if (renderer.needsAnimation(latestStore.gameState)) {
         scheduleFrame();
@@ -454,20 +470,20 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
       {/* Idle / Paused Clean Chinese Overlay (DOM only, never duplicated on Canvas) */}
       {(gameState === 'IDLE' || gameState === 'PAUSED') && (
-        <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center bg-slate-950/45 backdrop-blur-[1px]">
-          <div className="rounded-2xl border border-cyan-500/30 bg-slate-900/90 px-6 py-5 text-center text-slate-100 shadow-2xl">
-            <div className="text-lg font-bold tracking-wide">
+        <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center bg-[#02061773] backdrop-blur-[1px]">
+          <div className="rounded-2xl border border-[#22d3ee4d] bg-[#0f172ae6] px-6 py-5 text-center text-[#f1f5f9] shadow-2xl">
+            <div className="text-lg font-bold tracking-wide text-[#ffffff]">
               {gameState === 'IDLE' ? '深海潜航已就绪' : '潜航已暂停'}
             </div>
-            <p className="mt-1.5 text-xs text-slate-300">
+            <p className="mt-1.5 text-xs text-[#cbd5e1]">
               {controlMode === 'AUTO'
-                ? '按 空格键 启航 · 按 T 实时调参 · 按 P 暂停 · 按 R 原地重开'
-                : '按 空格键 启航 · 使用 W/S 或 ↑/↓ 控制垂直舵量'}
+                ? '按 空格键 启航 · T 实时调参 · O 示波器 · F 全屏 · P 暂停 · R 重开'
+                : '按 空格键 启航 · W/S 或 ↑/↓ 控舵 · F 全屏 · O 示波器 · P 暂停'}
             </p>
             <button
               type="button"
               onClick={() => (onStartFromIdle ? onStartFromIdle() : setGameState('RUNNING'))}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-400"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-2 text-sm font-bold text-[#020617] transition hover:bg-cyan-400"
             >
               {gameState === 'IDLE' ? '启动潜航 (Space)' : '继续潜航 (Space)'}
             </button>

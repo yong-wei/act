@@ -477,3 +477,11 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **三档分层客观评分与服务端防刷分（`v2-tiered-rubric`）**：保留 20 步固定权重与四维量规上限，补齐 `icebreaker`/`dredger` 步级上限与服务端 140 步独立答案键（`course-step-answer-keys.ts`），对选择题/排序/通道配对实施按学生与轮次区分的确定性洗牌；第 16–19 步引入轮次绑定个性化未见工况与物理扰动核验（严格区分升级前历史静态 `17/29` 与新轮次），驱逐舰/集装箱船/破冰船综合对比增加实质调节幅度校验；服务端对照核验直接从已核验 CAS `SimulationTrace` 与冻结模型经 Rust WASM 重算 `FIT%`，并统一验收与评分的完整运行集合，实现「按手册跟做 `72–82` / 主动调优 `83–91` / 帕累托优异 `92–100`」三档区分与安全硬越限 ≤50% 封顶。
 - **混合 AI 量规初评与全过程脱敏学情评语**：关键分析步与第 20 步六部分报告正文启用「60% 确定性实测核验 + 40% 结构化 AI 量规初评」（6s 超时与 CPU ≥ 90% 自动回退）；新增独立 1:1 子表 `VirtualSimulationReportAiAnalysis`（增量迁移 `20261229140000_add_vsim_report_ai_analysis`）与 `EvidenceOutbox` 低负载异步补算，全程不触碰主表 `VirtualSimulationReport.updatedAt` 与历史教师时间窗；发往 LLM 的输入与幂等键均做全链路脱敏与哈希保护。
 - **实验报告置顶 Section `00` 三图与教师复核升级**：报告正文最前端注入 KPI 卡片、AI 学情评语卡与三张 A4 打印友好的纯内联 `<svg>`（五维工程能力雷达图、20 步得分/重试/活跃耗时轨迹图、七船专属多目标权衡对比图），Base64 元注释免疫 HTML 逃逸；读视图、教师终审与 iLab 回传动态组合最新 AI 评语，教师复核台支持沙箱 `iframe` 预览完整报告、v2 四维预填及退回归档旧量规；7 册实验指导手册、9 份 PDF 与 `teaching-guides.json` 同步刷新。
+
+## 2026-12-29 v1.6.1 跨域探索自适应布局与「控制奥德赛」现代游戏化全屏界面重构
+
+`1.6.1` 版本针对跨域探索页宽屏偏左问题与「控制奥德赛」浅色适配、命名统一及全流程嵌入空间浪费，实施了全界面现代游戏化重构（零数据库 Schema 变更、物理数值与碰撞包线 100% 不变）：
+
+- **跨域探索自适应排布与直连全屏入口**：`/interactive-learning/cross-domain-exploration` 顶部将「控制奥德赛」重塑为明暗双主题全宽特色横幅并直达 `/interactive-learning/control-odyssey?source=cross-domain-exploration`（绕过通用资源页限高套框）；下方工具与趣味探索资源合并为自适应满宽网格，宽屏对称铺满。
+- **双主题适配与全面去“版”字**：新增浅色晴海主视觉及浅/深双套全海域海图 WebP 美术资产（`hero-fendouzhe-light.webp`、`seachart-campaign-light.webp`、`seachart-campaign-dark.webp`），统一清理主标题、公告、AI 顾问与资源目录中的“深海潜航版”及旧中英混杂名；修复平台浅色模式下全局 `.light .text-white` 对按钮及暗色 HUD 文字对比度的覆盖。
+- **去嵌入全幅选关海图、整页整备室与零黑边全屏游戏**：`SeaChartLevelSelector` 重构为全幅 15 航点五海域交互路线图（SVG 发光航迹、悬浮进化潜航器、底栏简报舱与按需滑出匿名榜单抽屉）；`MissionBriefingView` 重构为无外层套娃白卡的整页双栏潜航指挥室（顶栏常驻启航 CTA、左侧实时潜航器与同步方框图、右侧调参工作台）；`StageViewportView` 与 `GameRenderer` 支持进入游戏即占满 `100vw × 100dvh` 沉浸视口与浏览器原生全屏（快捷键 `F`）、取消 `2:1` 固定黑边并延展海底岩壁/超宽前瞻地形，配备悬浮半透明 HUD 与 3 态可折叠示波器（快捷键 `O`）。

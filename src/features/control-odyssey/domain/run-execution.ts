@@ -432,7 +432,7 @@ export class OdysseyExecution {
     return this.difficultyScale;
   }
 
-  prepareTerrain(difficultyScale: number) {
+  prepareTerrain(difficultyScale: number, extraRenderLookahead = 0) {
     if (this.difficultyScale !== null && Math.abs(this.difficultyScale - difficultyScale) > 1e-9) {
       throw new Error('difficultyScale 不可在运行途中变更。');
     }
@@ -441,9 +441,10 @@ export class OdysseyExecution {
       this.segments = [];
       this.difficultyScale = difficultyScale;
     }
+    const lookaheadWidth = Math.max(VIEWPORT_WIDTH, VIEWPORT_WIDTH + Math.max(0, extraRenderLookahead));
     this.segments.push(
       ...this.levelGenerator.generateSegments(
-        this.scrollX + VIEWPORT_WIDTH,
+        this.scrollX + lookaheadWidth,
         this.tierConfig.distance,
         this.tierConfig.reference,
         {

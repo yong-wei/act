@@ -21,6 +21,8 @@ interface UseOdysseyKeyboardOptions {
   onTogglePause: () => void;
   onRestart: () => void;
   onToggleLiveTuning: () => void;
+  onToggleFullscreen?: () => void;
+  onToggleScope?: () => void;
 }
 
 export function useOdysseyKeyboard({
@@ -31,6 +33,8 @@ export function useOdysseyKeyboard({
   onTogglePause,
   onRestart,
   onToggleLiveTuning,
+  onToggleFullscreen,
+  onToggleScope,
 }: UseOdysseyKeyboardOptions) {
   const keyInputRef = useRef({ up: false, down: false });
   const touchCommandRef = useRef<-1 | 0 | 1>(0);
@@ -42,6 +46,8 @@ export function useOdysseyKeyboard({
     onTogglePause,
     onRestart,
     onToggleLiveTuning,
+    onToggleFullscreen,
+    onToggleScope,
   });
   latestRef.current = {
     enabled,
@@ -51,6 +57,8 @@ export function useOdysseyKeyboard({
     onTogglePause,
     onRestart,
     onToggleLiveTuning,
+    onToggleFullscreen,
+    onToggleScope,
   };
 
   useEffect(() => {
@@ -90,7 +98,7 @@ export function useOdysseyKeyboard({
         return;
       }
 
-      if (lower === 'p' || key === 'Escape') {
+      if (lower === 'p' || (key === 'Escape' && (typeof document === 'undefined' || !document.fullscreenElement))) {
         if (!ctx.modalOpen && (ctx.gameState === 'RUNNING' || ctx.gameState === 'PAUSED')) {
           e.preventDefault();
           ctx.onTogglePause();
@@ -110,6 +118,20 @@ export function useOdysseyKeyboard({
         if (ctx.gameState === 'IDLE' || ctx.gameState === 'RUNNING' || ctx.gameState === 'PAUSED') {
           e.preventDefault();
           ctx.onToggleLiveTuning();
+        }
+        return;
+      }
+
+      if (lower === 'f' && ctx.onToggleFullscreen) {
+        e.preventDefault();
+        ctx.onToggleFullscreen();
+        return;
+      }
+
+      if (lower === 'o' && ctx.onToggleScope) {
+        if (ctx.gameState === 'IDLE' || ctx.gameState === 'RUNNING' || ctx.gameState === 'PAUSED') {
+          e.preventDefault();
+          ctx.onToggleScope();
         }
       }
     };

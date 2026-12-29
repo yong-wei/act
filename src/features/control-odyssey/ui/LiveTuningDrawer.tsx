@@ -21,7 +21,7 @@ export const LiveTuningDrawer: React.FC<LiveTuningDrawerProps> = ({
   return (
     <aside
       aria-label="实时调参抽屉"
-      className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-border bg-card/95 shadow-2xl backdrop-blur-md animate-in slide-in-from-right duration-200"
+      className="absolute inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-border bg-card/95 shadow-2xl backdrop-blur-xl animate-in slide-in-from-right duration-200"
     >
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">

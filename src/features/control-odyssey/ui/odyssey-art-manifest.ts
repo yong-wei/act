@@ -90,6 +90,9 @@ export const SUBMERSIBLE_EVOLUTIONS: readonly SubmersibleEvolutionMeta[] = [
 ] as const;
 
 export const ODYSSEY_HERO_ART_SRC = '/assets/control-odyssey/sectors/hero-fendouzhe-abyss.webp';
+export const ODYSSEY_HERO_LIGHT_ART_SRC = '/assets/control-odyssey/sectors/hero-fendouzhe-light.webp';
+export const ODYSSEY_SEACHART_DARK_ART_SRC = '/assets/control-odyssey/sectors/seachart-campaign-dark.webp';
+export const ODYSSEY_SEACHART_LIGHT_ART_SRC = '/assets/control-odyssey/sectors/seachart-campaign-light.webp';
 export const ODYSSEY_DRYDOCK_TEXTURE_SRC = '/assets/control-odyssey/sectors/rock-drydock.webp';
 
 export const SUBMERSIBLE_MODULE_SPRITES = {

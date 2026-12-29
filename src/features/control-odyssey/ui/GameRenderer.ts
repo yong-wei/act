@@ -66,6 +66,8 @@ export interface RenderedShipPose {
   pitchDeg: number;
   scaleX: number;
   scaleY: number;
+  offsetX: number;
+  offsetY: number;
   nearWall: boolean;
 }
 
@@ -372,14 +374,8 @@ export class GameRenderer {
     const rawW = containerWidth && containerWidth > 0 ? containerWidth : canvas.clientWidth || VIEWPORT_WIDTH;
     const rawH = containerHeight && containerHeight > 0 ? containerHeight : canvas.clientHeight || VIEWPORT_HEIGHT;
 
-    let logicalW = rawW;
-    let logicalH = rawW / 2;
-    if (rawH > 0 && logicalH > rawH) {
-      logicalH = rawH;
-      logicalW = rawH * 2;
-    }
-    logicalW = Math.max(240, Math.round(logicalW));
-    logicalH = Math.max(120, Math.round(logicalH));
+    const logicalW = Math.max(240, Math.round(rawW));
+    const logicalH = Math.max(120, Math.round(rawH));
 
     this.canvasLogicalWidth = logicalW;
     this.canvasLogicalHeight = logicalH;
@@ -392,6 +388,15 @@ export class GameRenderer {
     }
     canvas.style.width = `${logicalW}px`;
     canvas.style.height = `${logicalH}px`;
+  }
+
+  getVisibleWorldWidth(): number {
+    const scale = Math.min(
+      this.canvasLogicalWidth / VIEWPORT_WIDTH,
+      this.canvasLogicalHeight / VIEWPORT_HEIGHT,
+    );
+    if (!Number.isFinite(scale) || scale <= 0) return VIEWPORT_WIDTH;
+    return Math.max(VIEWPORT_WIDTH, this.canvasLogicalWidth / scale);
   }
 
   triggerCollisionEffects(shipY: number, accentColor: string) {
@@ -649,11 +654,21 @@ export class GameRenderer {
     const targetPitchDeg = clamp((Math.atan2(scene.shipV, 220) * 180) / Math.PI, -18, 18);
     this.smoothedPitchDeg += (targetPitchDeg - this.smoothedPitchDeg) * (scene.gameState === 'RUNNING' ? 0.22 : 1);
 
-    const scaleX = canvas.width / VIEWPORT_WIDTH;
-    const scaleY = canvas.height / VIEWPORT_HEIGHT;
+    const dprX = this.canvasLogicalWidth > 0 ? canvas.width / this.canvasLogicalWidth : 1;
+    const dprY = this.canvasLogicalHeight > 0 ? canvas.height / this.canvasLogicalHeight : 1;
+    const uniformScale = Math.min(
+      this.canvasLogicalWidth / VIEWPORT_WIDTH,
+      this.canvasLogicalHeight / VIEWPORT_HEIGHT,
+    );
+    const safeScale = Number.isFinite(uniformScale) && uniformScale > 0 ? uniformScale : 1;
+    const visibleWorldWidth = Math.max(VIEWPORT_WIDTH, this.canvasLogicalWidth / safeScale);
+    const visibleWorldHeight = Math.max(VIEWPORT_HEIGHT, this.canvasLogicalHeight / safeScale);
+    const worldTop = -(visibleWorldHeight - VIEWPORT_HEIGHT) / 2;
+    const worldBottom = VIEWPORT_HEIGHT + (visibleWorldHeight - VIEWPORT_HEIGHT) / 2;
+    const offsetYLogical = -worldTop * safeScale;
 
     ctx.save();
-    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+    ctx.setTransform(safeScale * dprX, 0, 0, safeScale * dprY, 0, offsetYLogical * dprY);
 
     // Impact Screen Shake
     if (this.shakeRemainingMs > 0) {
@@ -670,21 +685,21 @@ export class GameRenderer {
     // =========================================================================
     const bgImg = getLoadedOdysseyImage(artBundle.background);
     if (bgImg && bgImg.naturalWidth > 0 && bgImg.naturalHeight > 0) {
-      const tileW = Math.round((bgImg.naturalWidth / bgImg.naturalHeight) * VIEWPORT_HEIGHT);
+      const tileW = Math.round((bgImg.naturalWidth / bgImg.naturalHeight) * visibleWorldHeight);
       const offset = -(((scene.scrollX * 0.16) % tileW + tileW) % tileW);
-      for (let drawX = offset; drawX < VIEWPORT_WIDTH; drawX += tileW) {
-        ctx.drawImage(bgImg, drawX, 0, tileW + 1, VIEWPORT_HEIGHT);
+      for (let drawX = offset; drawX < visibleWorldWidth; drawX += tileW) {
+        ctx.drawImage(bgImg, drawX, worldTop, tileW + 1, visibleWorldHeight);
       }
       // Subtle readability tint so trajectories & submarine stay ultra crisp
       ctx.fillStyle = `rgba(3, 12, 24, ${wallStyle.veilAlpha.toFixed(2)})`;
-      ctx.fillRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+      ctx.fillRect(0, worldTop, visibleWorldWidth, visibleWorldHeight);
     } else {
       ctx.fillStyle = safeLinearGradient(
         ctx,
         0,
+        worldTop,
         0,
-        0,
-        VIEWPORT_HEIGHT,
+        worldBottom,
         [
           [0, palette.shallow],
           [0.45, palette.mid],
@@ -692,7 +707,7 @@ export class GameRenderer {
         ],
         palette.deep,
       );
-      ctx.fillRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+      ctx.fillRect(0, worldTop, visibleWorldWidth, visibleWorldHeight);
     }
 
     // Animated volumetric caustic light shafts / hydrothermal bottom glow
@@ -703,22 +718,23 @@ export class GameRenderer {
         0,
         VIEWPORT_HEIGHT * 0.55,
         0,
-        VIEWPORT_HEIGHT,
+        worldBottom,
         [
           [0, 'rgba(249, 115, 22, 0)'],
           [1, 'rgba(234, 88, 12, 0.22)'],
         ],
         'rgba(0,0,0,0)',
       );
-      ctx.fillRect(0, VIEWPORT_HEIGHT * 0.55, VIEWPORT_WIDTH, VIEWPORT_HEIGHT * 0.45);
+      ctx.fillRect(0, VIEWPORT_HEIGHT * 0.55, visibleWorldWidth, worldBottom - VIEWPORT_HEIGHT * 0.55);
     } else {
+      const shaftSpan = visibleWorldWidth + 240;
       for (let i = 0; i < 4; i += 1) {
         const sway = Math.sin(this.ambientTime * 0.7 + i * 1.4) * 18;
-        const shaftX = ((i * 255 - scene.scrollX * 0.22) % (VIEWPORT_WIDTH + 240) + (VIEWPORT_WIDTH + 240)) % (VIEWPORT_WIDTH + 240) - 120 + sway;
+        const shaftX = ((i * (shaftSpan / 4) - scene.scrollX * 0.22) % shaftSpan + shaftSpan) % shaftSpan - 120 + sway;
         ctx.fillStyle = safeLinearGradient(
           ctx,
           shaftX,
-          0,
+          worldTop,
           shaftX + 90,
           VIEWPORT_HEIGHT * 0.85,
           [
@@ -728,10 +744,10 @@ export class GameRenderer {
           'rgba(0,0,0,0)',
         );
         ctx.beginPath();
-        ctx.moveTo(shaftX, 0);
-        ctx.lineTo(shaftX + 68, 0);
-        ctx.lineTo(shaftX + 160, VIEWPORT_HEIGHT);
-        ctx.lineTo(shaftX + 36, VIEWPORT_HEIGHT);
+        ctx.moveTo(shaftX, worldTop);
+        ctx.lineTo(shaftX + 68, worldTop);
+        ctx.lineTo(shaftX + 160, worldBottom);
+        ctx.lineTo(shaftX + 36, worldBottom);
         ctx.closePath();
         ctx.fill();
       }
@@ -744,26 +760,26 @@ export class GameRenderer {
     ctx.lineWidth = 1;
     const gridSpacing = 100;
     const gridOffset = -(scene.scrollX * 0.45) % gridSpacing;
-    for (let gx = gridOffset; gx <= VIEWPORT_WIDTH; gx += gridSpacing) {
+    for (let gx = gridOffset; gx <= visibleWorldWidth; gx += gridSpacing) {
       ctx.beginPath();
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, VIEWPORT_HEIGHT);
+      ctx.moveTo(gx, worldTop);
+      ctx.lineTo(gx, worldBottom);
       ctx.stroke();
     }
     for (let gy = 80; gy < VIEWPORT_HEIGHT; gy += 80) {
       ctx.beginPath();
       ctx.moveTo(0, gy);
-      ctx.lineTo(VIEWPORT_WIDTH, gy);
+      ctx.lineTo(visibleWorldWidth, gy);
       ctx.stroke();
     }
     ctx.fillStyle = 'rgba(226, 232, 240, 0.34)';
     ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
     ctx.textAlign = 'left';
     const firstMark = Math.floor(scene.scrollX / 500) * 500;
-    for (let m = firstMark; m <= scene.scrollX + VIEWPORT_WIDTH + 500; m += 500) {
+    for (let m = firstMark; m <= scene.scrollX + visibleWorldWidth + 500; m += 500) {
       if (m <= 0) continue;
       const mx = m - scene.scrollX;
-      if (mx < -40 || mx > VIEWPORT_WIDTH + 20) continue;
+      if (mx < -40 || mx > visibleWorldWidth + 20) continue;
       ctx.strokeStyle = `${palette.accent}2e`;
       ctx.beginPath();
       ctx.moveTo(mx, 14);
@@ -897,9 +913,11 @@ export class GameRenderer {
       const rockPattern = this.getRockPattern(ctx, artBundle.rockTexture);
 
       // Build organic craggy rock silhouette matching the exact collision corridor (topY / bottomY)
+      // Top & bottom rock masses extend seamlessly to worldTop / worldBottom so fullscreen viewports have ZERO black bars.
+      const wallCoverRight = Math.max(lastX, visibleWorldWidth + SEGMENT_WIDTH);
       const traceTopWallPath = () => {
         ctx.beginPath();
-        ctx.moveTo(firstX, 0);
+        ctx.moveTo(firstX, worldTop);
         for (let i = 0; i < segs.length; i += 1) {
           const seg = segs[i];
           const leftEdge = seg.x - scene.scrollX;
@@ -913,13 +931,14 @@ export class GameRenderer {
           ctx.lineTo(q2, seg.topY + 1.2);
           ctx.lineTo(rightEdge, Math.max(0, seg.topY - bump2));
         }
-        ctx.lineTo(lastX, 0);
+        ctx.lineTo(wallCoverRight, segs[segs.length - 1].topY);
+        ctx.lineTo(wallCoverRight, worldTop);
         ctx.closePath();
       };
 
       const traceBottomWallPath = () => {
         ctx.beginPath();
-        ctx.moveTo(firstX, VIEWPORT_HEIGHT);
+        ctx.moveTo(firstX, worldBottom);
         for (let i = 0; i < segs.length; i += 1) {
           const seg = segs[i];
           const leftEdge = seg.x - scene.scrollX;
@@ -933,7 +952,8 @@ export class GameRenderer {
           ctx.lineTo(q2, seg.bottomY - 1.2);
           ctx.lineTo(rightEdge, Math.min(VIEWPORT_HEIGHT, seg.bottomY + bump2));
         }
-        ctx.lineTo(lastX, VIEWPORT_HEIGHT);
+        ctx.lineTo(wallCoverRight, segs[segs.length - 1].bottomY);
+        ctx.lineTo(wallCoverRight, worldBottom);
         ctx.closePath();
       };
 
@@ -945,17 +965,17 @@ export class GameRenderer {
         ctx.save();
         ctx.translate(-(scene.scrollX % 256), 0);
         ctx.fillStyle = rockPattern;
-        ctx.fillRect(-256, 0, VIEWPORT_WIDTH + 512, VIEWPORT_HEIGHT);
+        ctx.fillRect(-256, worldTop - 256, visibleWorldWidth + 512, visibleWorldHeight + 512);
         ctx.restore();
       } else {
         ctx.fillStyle = wallStyle.coreMid;
-        ctx.fillRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+        ctx.fillRect(0, worldTop, visibleWorldWidth, visibleWorldHeight);
       }
       // Deep shadow strata gradient from top border into rock face
       ctx.fillStyle = safeLinearGradient(
         ctx,
         0,
-        0,
+        worldTop,
         0,
         190,
         [
@@ -965,7 +985,7 @@ export class GameRenderer {
         ],
         wallStyle.coreDark,
       );
-      ctx.fillRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+      ctx.fillRect(0, worldTop, visibleWorldWidth, visibleWorldHeight);
       ctx.restore();
 
       // Bottom rock mass with world-locked seamless rock/ice texture
@@ -976,18 +996,18 @@ export class GameRenderer {
         ctx.save();
         ctx.translate(-(scene.scrollX % 256), 0);
         ctx.fillStyle = rockPattern;
-        ctx.fillRect(-256, 0, VIEWPORT_WIDTH + 512, VIEWPORT_HEIGHT);
+        ctx.fillRect(-256, worldTop - 256, visibleWorldWidth + 512, visibleWorldHeight + 512);
         ctx.restore();
       } else {
         ctx.fillStyle = wallStyle.coreMid;
-        ctx.fillRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+        ctx.fillRect(0, worldTop, visibleWorldWidth, visibleWorldHeight);
       }
       ctx.fillStyle = safeLinearGradient(
         ctx,
         0,
         VIEWPORT_HEIGHT - 190,
         0,
-        VIEWPORT_HEIGHT,
+        worldBottom,
         [
           [0, 'rgba(0,0,0,0.08)'],
           [0.45, `${wallStyle.coreDark}78`],
@@ -995,7 +1015,7 @@ export class GameRenderer {
         ],
         wallStyle.coreDark,
       );
-      ctx.fillRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+      ctx.fillRect(0, worldTop, visibleWorldWidth, visibleWorldHeight);
       ctx.restore();
 
       // Dark rocky bevel contour framing the carved underwater trench
@@ -1015,7 +1035,7 @@ export class GameRenderer {
       for (let i = 0; i < segs.length; i += 1) {
         const seg = segs[i];
         const drawX = seg.x - scene.scrollX + SEGMENT_WIDTH * 0.5;
-        if (drawX < -70 || drawX > VIEWPORT_WIDTH + 70) continue;
+        if (drawX < -70 || drawX > visibleWorldWidth + 70) continue;
 
         const hBottom = hashInt(seg.x * 41 + 17);
         const prevSeg = segs[i - 1];
@@ -1527,7 +1547,7 @@ export class GameRenderer {
     // =========================================================================
     const finishDistance = activeTier?.distance ?? scene.maxDistance;
     const finishX = finishDistance - scene.scrollX;
-    if (finishX > -100 && finishX < VIEWPORT_WIDTH + 140) {
+    if (finishX > -100 && finishX < visibleWorldWidth + 140) {
       ctx.save();
       const gateGrad = safeLinearGradient(
         ctx,
@@ -1604,19 +1624,19 @@ export class GameRenderer {
     ctx.save();
     ctx.fillStyle = safeRadialGradient(
       ctx,
-      VIEWPORT_WIDTH * 0.5,
+      visibleWorldWidth * 0.5,
       VIEWPORT_HEIGHT * 0.5,
-      VIEWPORT_HEIGHT * 0.42,
-      VIEWPORT_WIDTH * 0.5,
+      visibleWorldHeight * 0.42,
+      visibleWorldWidth * 0.5,
       VIEWPORT_HEIGHT * 0.5,
-      VIEWPORT_WIDTH * 0.64,
+      visibleWorldWidth * 0.64,
       [
         [0, 'rgba(2, 6, 23, 0)'],
         [1, 'rgba(2, 6, 23, 0.36)'],
       ],
       'rgba(0,0,0,0)',
     );
-    ctx.fillRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+    ctx.fillRect(0, worldTop, visibleWorldWidth, visibleWorldHeight);
     ctx.restore();
 
     ctx.restore();
@@ -1624,8 +1644,10 @@ export class GameRenderer {
     return {
       shipY: scene.shipY,
       pitchDeg: this.smoothedPitchDeg,
-      scaleX: this.canvasLogicalWidth / VIEWPORT_WIDTH,
-      scaleY: this.canvasLogicalHeight / VIEWPORT_HEIGHT,
+      scaleX: safeScale,
+      scaleY: safeScale,
+      offsetX: 0,
+      offsetY: offsetYLogical,
       nearWall,
     };
   }
