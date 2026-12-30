@@ -379,11 +379,13 @@ const ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS = new Set([
   'recoveryState',
   'rawDiagnostics',
   'recovered',
+  'recoveredAt',
   'suppressed',
   'recoveredIncidentCount',
   'recoveredFailureCount',
   'errorCode',
   'retryCount',
+  'userId',
 ]);
 
 const TEACHER_SUBMISSION_PAYLOAD_FIELDS = [
@@ -431,9 +433,38 @@ function hasTeacherSubmissionPayload(
   });
 }
 
+function isScalarTelemetryValue(value: unknown): boolean {
+  return (
+    value === null
+    || value === undefined
+    || typeof value === 'string'
+    || typeof value === 'boolean'
+    || (typeof value === 'number' && Number.isFinite(value))
+  );
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function isStringArrayOrNullish(value: unknown): boolean {
+  return (
+    value === null
+    || value === undefined
+    || (Array.isArray(value) && value.every((item) => typeof item === 'string'))
+  );
+}
+
 function isAllowedTeacherClassroomTelemetryEvent(
   event: ClassroomInteractionEventInput,
 ): boolean {
+  if (event.data !== undefined && event.data !== null && !isPlainObject(event.data)) {
+    return false;
+  }
   const payload = readRecord(event.data);
   const canonicalEventType = resolveCanonicalEventType(event.type, payload);
   if (!ALLOWED_TEACHER_CLASSROOM_TELEMETRY_EVENT_TYPES.has(canonicalEventType)) {
@@ -447,15 +478,44 @@ function isAllowedTeacherClassroomTelemetryEvent(
   ) {
     return false;
   }
-  if (!Object.keys(payload).every((key) => ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(key))) {
-    return false;
-  }
-  if ('rawDiagnostics' in payload && payload.rawDiagnostics !== undefined && payload.rawDiagnostics !== null) {
-    if (canonicalEventType !== 'sync_error' && canonicalEventType !== 'sync_recovered') {
+  for (const key of Object.keys(payload)) {
+    if (!ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(key)) {
       return false;
     }
-    const rawDiagnostics = readRecord(payload.rawDiagnostics);
-    if (!Object.keys(rawDiagnostics).every((key) => ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(key))) {
+    const value = payload[key];
+    if (key === 'rawDiagnostics') {
+      if (value !== undefined && value !== null) {
+        if (canonicalEventType !== 'sync_error' && canonicalEventType !== 'sync_recovered') {
+          return false;
+        }
+        if (!isPlainObject(value)) {
+          return false;
+        }
+        for (const nestedKey of Object.keys(value)) {
+          if (nestedKey === 'rawDiagnostics' || !ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(nestedKey)) {
+            return false;
+          }
+          const nestedValue = value[nestedKey];
+          if (
+            (nestedKey === 'attemptKey' || nestedKey === 'cardId' || nestedKey === 'sourceLogId')
+            && hasNonEmptyFieldValue(nestedValue)
+          ) {
+            return false;
+          }
+          if (nestedKey === 'incidentKeyFields') {
+            if (!isStringArrayOrNullish(nestedValue)) {
+              return false;
+            }
+          } else if (!isScalarTelemetryValue(nestedValue)) {
+            return false;
+          }
+        }
+      }
+    } else if (key === 'incidentKeyFields') {
+      if (!isStringArrayOrNullish(value)) {
+        return false;
+      }
+    } else if (!isScalarTelemetryValue(value)) {
       return false;
     }
   }

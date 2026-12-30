@@ -2384,6 +2384,68 @@ describe('POST /api/interactive/events teacher classroom write isolation (R4)', 
         },
       },
     },
+    {
+      label: 'TEACHER sync_error carrying nested rawDiagnostics.rawDiagnostics',
+      role: 'TEACHER',
+      event: {
+        id: 't-sync-error-nested-raw-diagnostics',
+        type: 'error',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'sync_error',
+          rawDiagnostics: {
+            rawDiagnostics: { answer: 'A', questionId: 'q1' },
+          },
+        },
+      },
+    },
+    {
+      label: 'TEACHER sync_error carrying array rawDiagnostics',
+      role: 'TEACHER',
+      event: {
+        id: 't-sync-error-array-raw-diagnostics',
+        type: 'error',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'sync_error',
+          rawDiagnostics: [{ answer: 'A' }],
+        },
+      },
+    },
+    {
+      label: 'TEACHER sync_error carrying string rawDiagnostics',
+      role: 'TEACHER',
+      event: {
+        id: 't-sync-error-string-raw-diagnostics',
+        type: 'error',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'sync_error',
+          rawDiagnostics: 'string',
+        },
+      },
+    },
+    {
+      label: 'TEACHER sync_error carrying object inside allowlisted scalar field message',
+      role: 'TEACHER',
+      event: {
+        id: 't-sync-error-object-message',
+        type: 'error',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'sync_error',
+          message: { answer: 'A' },
+        },
+      },
+    },
   ])('rejects non-preview $label with 403 and zero persistence writes', async ({ role, event }) => {
     mocks.getServerSession.mockResolvedValue({
       user: { id: 'teacher-1', role },
@@ -2402,6 +2464,102 @@ describe('POST /api/interactive/events teacher classroom write isolation (R4)', 
     expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
     expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
     expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects a mixed batch of lesson_step_view and sync_error with object message or array rawDiagnostics with 403 and zero writes', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-view-ok-3',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-01',
+          attemptKey: null,
+          data: { eventType: 'lesson_step_view', stepIndex: 0 },
+        },
+        {
+          id: 't-sync-error-bad-mixed',
+          type: 'error',
+          timestamp: Date.parse('2026-09-12T01:00:01.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          data: {
+            eventType: 'sync_error',
+            message: { answer: 'A' },
+            rawDiagnostics: [{ answer: 'A' }],
+          },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body).toEqual({
+      error: '教师或管理员账号在非预览模式下禁止触发学生作答与学习事实写入。',
+      code: 'TEACHER_CLASSROOM_WRITE_FORBIDDEN',
+    });
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+  });
+
+  it('allows legitimate teacher sync_recovered with recoveredAt and flat rawDiagnostics without writing student evidence or LearningFact', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-sync-recovered',
+          type: 'interact',
+          timestamp: Date.parse('2026-09-12T01:02:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-02',
+          attemptKey: null,
+          data: {
+            eventType: 'sync_recovered',
+            attemptKey: null,
+            cardId: null,
+            sourceLogId: null,
+            scope: 'teacher-page',
+            incidentKey: 'k1',
+            incidentSeverity: 'low',
+            incidentKeyFields: ['userId', 'scope', 'stepId'],
+            recoveredAt: 1789174920000,
+            recoveredIncidentCount: 1,
+            recoveredFailureCount: 3,
+            recoveryState: 'recovered',
+            rawDiagnostics: {
+              source: 'session_progress_get',
+              url: '/api/session/cmoxloe52000uq5bcojma7r78',
+              method: 'GET',
+              failureKind: 'network',
+              status: null,
+              elapsedMs: 420,
+              timedOut: false,
+            },
+          },
+        },
+      ],
+    }));
+
+    expect(response.status).toBe(200);
+    expect(mocks.prisma.interactionLog.createManyAndReturn).toHaveBeenCalledTimes(1);
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+    expect(mocks.routeEvent).not.toHaveBeenCalled();
   });
 
   it('rejects the entire batch with 403 when a teacher mixes telemetry with a forbidden submission', async () => {
@@ -2483,6 +2641,102 @@ describe('POST /api/interactive/events teacher classroom write isolation (R4)', 
     expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
     expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
     expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects a mixed batch of lesson_step_view and sync_error with object message or array rawDiagnostics with 403 and zero writes', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-view-ok-3',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-01',
+          attemptKey: null,
+          data: { eventType: 'lesson_step_view', stepIndex: 0 },
+        },
+        {
+          id: 't-sync-error-bad-mixed',
+          type: 'error',
+          timestamp: Date.parse('2026-09-12T01:00:01.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          data: {
+            eventType: 'sync_error',
+            message: { answer: 'A' },
+            rawDiagnostics: [{ answer: 'A' }],
+          },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body).toEqual({
+      error: '教师或管理员账号在非预览模式下禁止触发学生作答与学习事实写入。',
+      code: 'TEACHER_CLASSROOM_WRITE_FORBIDDEN',
+    });
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+  });
+
+  it('allows legitimate teacher sync_recovered with recoveredAt and flat rawDiagnostics without writing student evidence or LearningFact', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-sync-recovered',
+          type: 'interact',
+          timestamp: Date.parse('2026-09-12T01:02:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-02',
+          attemptKey: null,
+          data: {
+            eventType: 'sync_recovered',
+            attemptKey: null,
+            cardId: null,
+            sourceLogId: null,
+            scope: 'teacher-page',
+            incidentKey: 'k1',
+            incidentSeverity: 'low',
+            incidentKeyFields: ['userId', 'scope', 'stepId'],
+            recoveredAt: 1789174920000,
+            recoveredIncidentCount: 1,
+            recoveredFailureCount: 3,
+            recoveryState: 'recovered',
+            rawDiagnostics: {
+              source: 'session_progress_get',
+              url: '/api/session/cmoxloe52000uq5bcojma7r78',
+              method: 'GET',
+              failureKind: 'network',
+              status: null,
+              elapsedMs: 420,
+              timedOut: false,
+            },
+          },
+        },
+      ],
+    }));
+
+    expect(response.status).toBe(200);
+    expect(mocks.prisma.interactionLog.createManyAndReturn).toHaveBeenCalledTimes(1);
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+    expect(mocks.routeEvent).not.toHaveBeenCalled();
   });
 
   it('allows legitimate teacher lesson_step_view and session_finalize telemetry without writing student evidence or LearningFact', async () => {
