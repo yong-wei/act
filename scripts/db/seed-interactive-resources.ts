@@ -473,9 +473,9 @@ const INTERACTIVE_RESOURCES = [
   // ===== 趣味探索 =====
   {
     registryId: 'control-odyssey-v1',
-    title: 'Control Odyssey: 穿越误差带',
-    displayName: 'Control Odyssey: 穿越误差带',
-    description: '通过游戏化方式体验比例控制、系统惯性与误差带限制，穿越控制系统的"奥德赛"之旅。',
+    title: '控制奥德赛',
+    displayName: '控制奥德赛',
+    description: '深海载人潜航控制闯关实验：跨越五大海域十五航段，整定闭环控制器并推动潜航器进化。',
     type: ResourceType.INTERACTIVE_COMP,
     category: InteractiveCategory.FUN_EXPLORATION,
     displayOrder: 1,

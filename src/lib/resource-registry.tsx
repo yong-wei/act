@@ -1543,7 +1543,7 @@ const registry: Record<string, ResourceComponentConfig> = {
     },
     'control-odyssey-v1': {
         id: 'control-odyssey-v1',
-        label: 'Control Odyssey: 穿越误差带',
+        label: '控制奥德赛',
         type: 'INTERACTIVE_COMP',
         defaultConfig: {
             initialLevelId: 'level-1',

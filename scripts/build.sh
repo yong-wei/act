@@ -172,6 +172,7 @@ PREVIOUS_GENERATION_DIR=""
 CURRENT_LINK_TMP=""
 MONOLITH_TAR=""
 GENERATION_PUBLISHED=0
+BUILDER_READY=0
 
 cleanup() {
   local status=$?
@@ -183,6 +184,12 @@ cleanup() {
   fi
   if [[ "${GENERATION_PUBLISHED}" != 1 && -n "${GENERATION_DIR}" && -d "${GENERATION_DIR}" ]]; then
     rm -rf "${GENERATION_DIR}" || true
+  fi
+  # Limit only this project's BuildKit worker, including after failed builds.
+  if [[ "${BUILDER_READY}" == 1 ]]; then
+    if ! docker buildx prune --builder "${BUILDER_NAME}" --all --max-used-space 30GB --force; then
+      echo "[cache] 专用构建器缓存未能回收到 30 GB 目标，请检查 Buildx。" >&2
+    fi
   fi
   if [[ "${LOCK_HELD}" == 1 ]]; then
     rm -f "${CACHE_LOCK_DIR}/pid" "${CACHE_LOCK_DIR}/host" || true
@@ -281,6 +288,7 @@ prune_old_cache_generations() {
 
 acquire_platform_lock
 ensure_buildx_builder
+BUILDER_READY=1
 capture_previous_generation
 
 BUILD_ARGS=(

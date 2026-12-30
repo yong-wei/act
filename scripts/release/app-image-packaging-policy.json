@@ -25,6 +25,8 @@
     "!course-content/authoring/knowledge/authority/**"
   ],
   "traceExcludeGlobs": [
+    "./data/simulation-evidence/**/*",
+    "./deploy/images/**/*",
     "./course-content/authoring/resources/**/*",
     "./image/**/*",
     "./var/**/*",
@@ -33,6 +35,8 @@
     "./public/assets/model-releases/**/*"
   ],
   "pruneStandalonePaths": [
+    "data/simulation-evidence",
+    "deploy/images",
     "course-content/authoring/resources",
     "image",
     "var",
@@ -41,6 +45,8 @@
     "public/assets/model-releases"
   ],
   "imagePathPrefixes": [
+    "app/data/simulation-evidence",
+    "app/deploy/images",
     "app/course-content/runtime/knowledge",
     "app/course-content/authoring/knowledge/authority",
     "app/course-content/authoring/knowledge/cutover/candidates",

@@ -30,7 +30,10 @@ const sealedEnvelopeRegistryTraceIncludes = [
   './course-content/authoring/knowledge/cutover/envelopes/actkg-composite-envelope-registry.json',
 ];
 
+// Runtime evidence is mounted separately. Deployment archives are host-only.
+const hostOnlyTraceExcludes = ['./data/simulation-evidence/**/*', './deploy/images/**/*'];
 const contentTraceExcludes = [
+  ...hostOnlyTraceExcludes,
   './course-content/authoring/lessons/**/*',
   './course-content/authoring/knowledge/**/*',
   ...sealedEnvelopeRegistryTraceIncludes.map((entry) => `!${entry}`),
@@ -127,6 +130,7 @@ const nextConfig = {
     ],
   },
   outputFileTracingExcludes: {
+    'next-server': hostOnlyTraceExcludes,
     '/*': contentTraceExcludes,
     '/api/*': contentTraceExcludes,
     '/api/content/*': contentTraceExcludes,

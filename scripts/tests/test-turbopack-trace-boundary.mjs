@@ -8,6 +8,8 @@ const maxTraceFiles = Number(process.env.TRACE_BOUNDARY_MAX_NFT_FILES ?? 5000);
 
 const unexpectedStandaloneEntries = [
   'artifacts',
+  'data/simulation-evidence',
+  'deploy/images',
   'docs',
   'generated-images',
   'openspec',
@@ -41,6 +43,8 @@ const externalRuntimeMountPoint = path.join('course-content', 'runtime');
 
 const unexpectedTraceFragments = [
   'artifacts/',
+  'data/simulation-evidence/',
+  'deploy/images/',
   'course-content/.codex/',
   'course-content/authoring/knowledge/',
   'course-content/authoring/lessons/',

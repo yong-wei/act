@@ -324,6 +324,11 @@ try {
   assert.ok(order.indexOf('prewarm') >= 0);
   assert.ok(order.indexOf('final') > order.indexOf('prewarm'));
   const dockerLog = fs.readFileSync(defaultFixture.dockerLog, 'utf8');
+  const trims = dockerLog.split('\n').filter((line) => line.startsWith('buildx prune '));
+  assert.equal(trims.length, order.filter((line) => line === 'final').length);
+  for (const trim of trims) {
+    assert.equal(trim, 'buildx prune --builder act-local-build-cache --all --max-used-space 30GB --force');
+  }
   assert.match(dockerLog, /target runner-os[\s\S]*output=type=cacheonly/u);
   assert.match(dockerLog, /cache-to=type=local[\s\S]*mode=max/u);
 } finally {

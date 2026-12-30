@@ -9,6 +9,8 @@ const traceRoots = [
 
 const blockedTraceFragments = [
   'artifacts/',
+  'data/simulation-evidence/',
+  'deploy/images/',
   'course-content/authoring/knowledge/',
   'course-content/authoring/lessons/',
   'course-content/authoring/shared/',
@@ -51,6 +53,8 @@ const blockedTraceEntries = new Set([
 
 const blockedStandalonePaths = [
   'artifacts',
+  'data/simulation-evidence',
+  'deploy/images',
   path.join('course-content', '.codex'),
   path.join('course-content', 'authoring', 'knowledge'),
   path.join('course-content', 'authoring', 'lessons'),
@@ -163,6 +167,10 @@ if (fs.existsSync(requiredSharedMap)) {
 for (const relativePath of blockedStandalonePaths) {
   const absolutePath = path.join(standaloneRoot, relativePath);
   if (fs.existsSync(absolutePath)) {
+    // A linked parent could redirect cleanup into the host's evidence store.
+    if (fs.realpathSync(path.dirname(absolutePath)) !== path.dirname(absolutePath)) {
+      throw new Error(`Refusing to prune through a linked directory: ${relativePath}`);
+    }
     fs.rmSync(absolutePath, { recursive: true, force: true });
     removedStandaloneEntries += 1;
   }

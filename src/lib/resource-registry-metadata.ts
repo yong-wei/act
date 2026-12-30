@@ -935,7 +935,7 @@ const registeredResourceMetadata: Record<string, RegisteredResourceMetadata> = {
     },
     'control-odyssey-v1': {
         id: 'control-odyssey-v1',
-        label: 'Control Odyssey: 穿越误差带',
+        label: '控制奥德赛',
         type: 'INTERACTIVE_COMP',
         defaultConfig: {
             initialLevelId: 'level-1',
@@ -2503,7 +2503,20 @@ const registeredResourceSemanticMetadata: Record<string, Partial<RegisteredResou
         planningOverride: {
             estimatedTimeMinutes: 16,
             teacherPolicy: 'teacher-assigned',
+            privacyLevel: 'student-visible',
             evidenceInstrumentation: ['game_level_complete', 'control_odyssey_attempt'],
+            pathDisposition: {
+                kind: 'path-plannable',
+                reviewStatus: 'human-confirmed',
+                rationale: '已于 core-resource-path-readiness-2026-07-03 批次复核确认控制奥德赛资源的路径规划处置与证据契约。',
+                sourceFamily: 'registered-resource',
+                stableSourceRef: 'registry:control-odyssey-v1',
+                sourceVersionRef: 'resource-node-registry.v1',
+                reviewBatchId: 'core-resource-path-readiness-2026-07-03',
+                parentResourceNodeId: null,
+                reviewedAt: '2026-07-03T00:00:00.000Z',
+                reviewerId: 'core-resource-path-readiness-review'
+            },
             abilityImpact: { controlModeling: 0.16, inquiryReflection: 0.12, selfDirectedLearning: 0.1 }
         }
     }
