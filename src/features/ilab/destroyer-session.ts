@@ -37,9 +37,9 @@ import {
   openIlabRun,
   mergeStepDrafts,
   parseStepDrafts,
-  resolveIlabUploadMode,
   resolveUnifiedSessionActor,
 } from './adapters/ilab-session-lifecycle';
+import { resolveAuthoritativeIlabSyncState, type IlabSyncReportInput } from './sync-state-projection';
 
 export { toIlabHttpError };
 
@@ -91,6 +91,8 @@ interface RunRecord {
   aiLedger: Prisma.JsonValue;
   reportHtml: string | null;
   uploadStatus: string;
+  uploadResult?: Prisma.JsonValue | null;
+  attachmentResult?: Prisma.JsonValue | null;
 }
 
 interface StoredDestroyerStep extends StoredIlabStep {
@@ -134,10 +136,10 @@ function currentSeq(steps: StoredDestroyerStep[]): number {
   return DESTROYER_STEP_BY_SEQ.size;
 }
 
-function viewOf(run: RunRecord): DestroyerSessionView {
+function viewOf(run: RunRecord, report?: IlabSyncReportInput | null): DestroyerSessionView {
   const steps = readSteps(run.steps);
   const drafts = parseStepDrafts(run.stepDrafts);
-  const uploadMode = resolveIlabUploadMode(run);
+  const syncState = resolveAuthoritativeIlabSyncState(run, report);
   return {
     experimentVersion: run.experimentVersion,
     userId: run.userId,
@@ -146,8 +148,8 @@ function viewOf(run: RunRecord): DestroyerSessionView {
     status: run.status,
     score: run.score,
     uploadStatus: run.uploadStatus,
-    uploadMode,
-    retryableUpload: uploadMode === 'ilab-remote' && (run.uploadStatus === 'failed' || run.uploadStatus === 'score-uploaded'),
+    uploadMode: syncState.uploadMode,
+    retryableUpload: syncState.retryableUpload,
     currentSeq: currentSeq(steps),
     ...(drafts.activeSeq !== undefined ? { draftActiveSeq: drafts.activeSeq } : {}),
     reportReady: Boolean(run.reportHtml),
@@ -187,6 +189,31 @@ export type OpenDestroyerSessionResult =
       user: IlabAuthUserSummary | null;
     };
 
+async function loadLinkedCourseReport(
+  run: Pick<RunRecord, 'experimentVersion' | 'userId' | 'reportId' | 'stepDrafts'>,
+): Promise<IlabSyncReportInput | null> {
+  if (run.experimentVersion !== VESSEL_COURSE_VERSION || !run.userId) return null;
+  const drafts = parseStepDrafts(run.stepDrafts);
+  const clientRef = drafts.courseState?.reportClientRef;
+  if (!run.reportId && typeof clientRef !== 'string') return null;
+  const select = { status: true, revision: true, score: true, finalizedAt: true } as const;
+  if (run.reportId && typeof prisma.virtualSimulationReport?.findUnique === 'function') {
+    return prisma.virtualSimulationReport.findUnique({ where: { id: run.reportId }, select }).catch(() => null);
+  }
+  if (typeof prisma.virtualSimulationReport?.findFirst === 'function') {
+    return prisma.virtualSimulationReport.findFirst({
+      where: {
+        userId: run.userId,
+        experimentKey: 'destroyer',
+        experimentVersion: VESSEL_COURSE_VERSION,
+        ...(run.reportId ? { id: run.reportId } : { clientRef: String(clientRef) }),
+      },
+      select,
+    }).catch(() => null);
+  }
+  return null;
+}
+
 export async function openDestroyerSession(input: {
   ticket?: string;
   grant?: IlabGrantPayload | null;
@@ -214,10 +241,11 @@ export async function openDestroyerSession(input: {
     experimentVersion,
     forceNew: input.forceNew,
   });
+  const linkedReport = await loadLinkedCourseReport(run);
   return {
     connected: true,
     resumed,
-    session: viewOf(run),
+    session: viewOf(run, linkedReport),
     grantToSet: actor.grantToSet,
     user: actor.user,
   };
@@ -231,7 +259,8 @@ export async function readDestroyerSession(
   if (actor) {
     await assertIlabRunAccess(run, actor);
   }
-  return viewOf(run);
+  const linkedReport = await loadLinkedCourseReport(run);
+  return viewOf(run, linkedReport);
 }
 
 export async function submitDestroyerStep(originId: string, input: {
@@ -323,7 +352,7 @@ export async function completeDestroyerSession(originId: string): Promise<{
   if (run.experimentVersion !== 'legacy-v1') {
     throw new IlabServiceError('新版实验需通过课程报告提交流程同步至实验空间。', 409);
   }
-  const uploadMode = resolveIlabUploadMode(run);
+  const uploadMode = resolveAuthoritativeIlabSyncState(run).uploadMode;
   if (
     run.status === 1
     && run.reportHtml
@@ -450,6 +479,7 @@ export async function completeDestroyerSession(originId: string): Promise<{
     reportFilename: 'destroyer-experiment-report.html',
     reportTitle: `${DESTROYER_EXPERIMENT_TITLE}实验报告`,
     reportHtml,
+    uploadResultMeta: { stage: 'finalized' },
   });
 
   if (!uploadOutcome.ok) {

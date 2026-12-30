@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { IlabExperimentRun, Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 
@@ -14,6 +14,7 @@ import {
 } from './ilab-client';
 import type { IlabUploadBody } from './payload';
 import { IlabServiceError, withIlabRunLock } from './run-lock';
+import { getIlabSyncStageRank } from './sync-state-projection';
 
 export function ilabConfig() {
   return {
@@ -133,6 +134,118 @@ function canRenewIlabUpload(result: IlabRemoteResult, attachment = false): boole
 const ILAB_REOPEN_MESSAGE = '实验空间授权已失效。实验记录已保留，请从原项目的「我要做实验」重新进入同一船型，再重试回传。';
 
 const renewingIlabTokens = new Map<string, Promise<IlabTokenResult>>();
+const originUploadQueues = new Map<string, Promise<void>>();
+
+export async function withOriginUploadQueue<T>(originId: string, fn: () => Promise<T>): Promise<T> {
+  const previous = originUploadQueues.get(originId) ?? Promise.resolve();
+  let release!: () => void;
+  const current = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chained = previous.then(() => current, () => current);
+  originUploadQueues.set(originId, chained);
+  await previous.catch(() => undefined);
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (originUploadQueues.get(originId) === chained) {
+      originUploadQueues.delete(originId);
+    }
+  }
+}
+
+export interface IlabSyncVersionDescriptor {
+  stageRank: 0 | 1 | 2 | 3;
+  finalizedReportRevision: number | null;
+}
+
+function asJsonRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+export function resolveIncomingSyncVersion(input: {
+  uploadStatus?: number;
+  targetUploadStatus?: 'uploaded' | 'partial-uploaded';
+  uploadResultMeta?: Record<string, unknown>;
+}): IlabSyncVersionDescriptor {
+  let stageRank = getIlabSyncStageRank(input.uploadResultMeta?.stage);
+  if (stageRank === 0) {
+    if (input.targetUploadStatus === 'partial-uploaded' || input.uploadStatus === 2) {
+      stageRank = 1;
+    } else if (input.uploadStatus === 1) {
+      stageRank = 2;
+    }
+  }
+  const rev = input.uploadResultMeta?.finalizedReportRevision;
+  const finalizedReportRevision = typeof rev === 'number' && Number.isFinite(rev) ? rev : null;
+  return { stageRank, finalizedReportRevision };
+}
+
+export function resolvePersistedSyncVersion(run: {
+  status?: number | null;
+  uploadStatus?: string | null;
+  uploadResult?: unknown;
+}): IlabSyncVersionDescriptor {
+  if (run.uploadStatus === 'pending') {
+    return { stageRank: 0, finalizedReportRevision: null };
+  }
+  const meta = asJsonRecord(run.uploadResult);
+  const metaRank = getIlabSyncStageRank(meta?.stage);
+  let inferredRank: 0 | 1 | 2 | 3 = 0;
+  if (run.uploadStatus === 'uploaded' || run.uploadStatus === 'score-uploaded') {
+    inferredRank = run.status === 2 ? 1 : 2;
+  } else if (run.uploadStatus === 'partial-uploaded') {
+    inferredRank = 1;
+  }
+  const stageRank = Math.max(metaRank, inferredRank) as 0 | 1 | 2 | 3;
+  const revA = typeof meta?.finalizedReportRevision === 'number' && Number.isFinite(meta.finalizedReportRevision)
+    ? meta.finalizedReportRevision
+    : null;
+  const revB = typeof meta?.finalizedScoreSyncedRevision === 'number' && Number.isFinite(meta.finalizedScoreSyncedRevision)
+    ? meta.finalizedScoreSyncedRevision
+    : null;
+  const finalizedReportRevision = revA !== null && revB !== null
+    ? Math.max(revA, revB)
+    : (revA ?? revB);
+  return { stageRank, finalizedReportRevision };
+}
+
+export function isMonotonicSyncRegressive(
+  persisted: IlabSyncVersionDescriptor,
+  incoming: IlabSyncVersionDescriptor,
+): boolean {
+  if (incoming.stageRank < persisted.stageRank) return true;
+  if (
+    incoming.stageRank === 3
+    && persisted.stageRank === 3
+    && incoming.finalizedReportRevision !== null
+    && persisted.finalizedReportRevision !== null
+    && incoming.finalizedReportRevision < persisted.finalizedReportRevision
+  ) {
+    return true;
+  }
+  return false;
+}
+
+async function guardedUpdateIlabRun(
+  originId: string,
+  incoming: IlabSyncVersionDescriptor,
+  updater: (
+    latest: IlabExperimentRun,
+    tx: Prisma.TransactionClient,
+  ) => Promise<IlabExperimentRun | null>,
+): Promise<IlabExperimentRun> {
+  return withIlabRunLock(originId, async (latest, tx) => {
+    const persisted = resolvePersistedSyncVersion(latest);
+    if (isMonotonicSyncRegressive(persisted, incoming)) {
+      return latest;
+    }
+    const updated = await updater(latest, tx);
+    return updated ?? latest;
+  });
+}
 
 class IlabUploadRejected extends IlabServiceError {
   constructor(message: string, readonly refreshedGrant: IlabGrantPayload | null) {
@@ -140,7 +253,7 @@ class IlabUploadRejected extends IlabServiceError {
   }
 }
 
-export async function uploadWithAutoRefresh<TRun>(input: {
+export interface UploadWithAutoRefreshInput {
   run: UploadRunTarget;
   config: ReturnType<typeof ilabConfig>;
   upload: IlabUploadBody;
@@ -156,10 +269,33 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   scoreFetcher?: typeof fetch;
   reportFetcher?: typeof fetch;
   refreshFetcher?: typeof fetch;
-}): Promise<{ saved: TRun; refreshedGrant: IlabGrantPayload | null }> {
+}
+
+export async function uploadWithAutoRefresh<TRun>(
+  input: UploadWithAutoRefreshInput,
+): Promise<{ saved: TRun; refreshedGrant: IlabGrantPayload | null }> {
+  return withOriginUploadQueue(input.run.originId, () => uploadWithAutoRefreshInternal<TRun>(input));
+}
+
+async function uploadWithAutoRefreshInternal<TRun>(
+  input: UploadWithAutoRefreshInput,
+): Promise<{ saved: TRun; refreshedGrant: IlabGrantPayload | null }> {
   const { run, config, reportFilename, reportTitle, reportHtml } = input;
   let upload = input.upload;
   const targetUploadStatus = input.targetUploadStatus ?? 'uploaded';
+  const incomingVersion = resolveIncomingSyncVersion({
+    uploadStatus: upload.status,
+    targetUploadStatus,
+    uploadResultMeta: input.uploadResultMeta,
+  });
+
+  if (typeof prisma.ilabExperimentRun?.findUnique === 'function') {
+    const freshRun = await prisma.ilabExperimentRun.findUnique({ where: { originId: run.originId } }).catch(() => null);
+    if (freshRun && isMonotonicSyncRegressive(resolvePersistedSyncVersion(freshRun), incomingVersion)) {
+      return { saved: freshRun as unknown as TRun, refreshedGrant: null };
+    }
+  }
+
   let currentAccessToken = run.accessToken;
   let currentExpiresAt = run.tokenExpiresAt;
   let currentStepDrafts: unknown = run.stepDrafts;
@@ -426,13 +562,16 @@ export async function uploadWithAutoRefresh<TRun>(input: {
   }
 
   const scoreAlreadySent = !input.forceReupload && (run.uploadStatus === 'score-uploaded' || run.uploadStatus === 'uploaded');
-  const preservingUploadedOnOverwrite = Boolean(input.allowOverwriteUploaded && run.uploadStatus === 'uploaded');
   let scoreCode = 0;
-  const buildUploadResult = (extra?: Record<string, unknown>) => ({
+  const finalizedSyncRevMeta = incomingVersion.stageRank === 3 && incomingVersion.finalizedReportRevision !== null
+    ? { finalizedScoreSyncedRevision: incomingVersion.finalizedReportRevision }
+    : {};
+  const buildUploadResultObj = (extra?: Record<string, unknown>): Record<string, unknown> => ({
     code: scoreCode,
     ...(input.uploadResultMeta ?? {}),
     ...(extra ?? {}),
-  }) as Prisma.InputJsonValue;
+  });
+
   if (!scoreAlreadySent) {
     upload = input.prepareScoreUpload?.(currentExpiresAt, refreshedGrant) ?? upload;
     let scoreResult: IlabRemoteResult = await uploadIlabScore({
@@ -468,55 +607,79 @@ export async function uploadWithAutoRefresh<TRun>(input: {
       }
     }
     if (scoreResult.code !== 0) {
-      if (!(input.allowOverwriteUploaded && run.uploadStatus === 'uploaded')) {
-        await prisma.ilabExperimentRun.updateMany({
-          where: { originId: run.originId, uploadStatus: { notIn: ['score-uploaded', 'uploaded'] } },
+      // Write site 1: score fail
+      await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
+        if (latest.uploadStatus === 'uploaded' || latest.uploadStatus === 'score-uploaded') {
+          return null;
+        }
+        return tx.ilabExperimentRun.update({
+          where: { id: latest.id },
           data: { reportHtml, uploadStatus: 'failed', uploadResult: scoreResult.body as Prisma.InputJsonValue },
         });
-      }
+      });
       throw new IlabUploadRejected(canRenewIlabUpload(scoreResult)
         ? ILAB_REOPEN_MESSAGE : scoreResult.message || `成绩回传失败（code ${scoreResult.code}）。`, refreshedGrant);
     }
     scoreCode = scoreResult.code;
-    await prisma.ilabExperimentRun.updateMany({
-      where: {
-        originId: run.originId,
-        ...(input.allowOverwriteUploaded
-          ? {}
-          : input.forceReupload
-            ? { uploadStatus: { not: 'uploaded' } }
-            : { uploadStatus: { notIn: ['score-uploaded', 'uploaded'] } }),
-      },
-      data: {
-        status: upload.status,
-        score: upload.score,
-        endTimeMs: BigInt(upload.endTime),
-        timeUsedSeconds: upload.timeUsed,
-        reportHtml,
-        uploadStatus: preservingUploadedOnOverwrite ? 'uploaded' : 'score-uploaded',
-        uploadResult: buildUploadResult(
-          preservingUploadedOnOverwrite && !input.skipReportAttachment
-            ? { finalizedSyncPending: true, finalizedTargetScore: upload.score }
-            : undefined,
-        ),
-      },
+    // Write site 2: mid-upload score ok
+    await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
+      const latestIsUploaded = latest.uploadStatus === 'uploaded';
+      if (latestIsUploaded && !input.allowOverwriteUploaded) return null;
+      if (!input.allowOverwriteUploaded && !input.forceReupload && latest.uploadStatus === 'score-uploaded') {
+        return null;
+      }
+      const existingMeta = asJsonRecord(latest.uploadResult);
+      const preservedScoreSyncRev = existingMeta && typeof existingMeta.finalizedScoreSyncedRevision === 'number'
+        ? { finalizedScoreSyncedRevision: existingMeta.finalizedScoreSyncedRevision }
+        : {};
+      const preserveOverwrite = Boolean(input.allowOverwriteUploaded && latestIsUploaded);
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: {
+          status: upload.status,
+          score: upload.score,
+          endTimeMs: BigInt(upload.endTime),
+          timeUsedSeconds: upload.timeUsed,
+          reportHtml,
+          uploadStatus: preserveOverwrite ? 'uploaded' : 'score-uploaded',
+          uploadResult: {
+            ...preservedScoreSyncRev,
+            ...buildUploadResultObj(
+              preserveOverwrite && !input.skipReportAttachment
+                ? { finalizedSyncPending: true, finalizedTargetScore: upload.score, ...finalizedSyncRevMeta }
+                : finalizedSyncRevMeta,
+            ),
+          } as Prisma.InputJsonValue,
+        },
+      });
     });
   }
 
   if (input.skipReportAttachment) {
-    const saved = await prisma.ilabExperimentRun.update({
-      where: { originId: run.originId },
-      data: {
-        status: upload.status,
-        ...(!scoreAlreadySent ? {
-          score: upload.score,
-          endTimeMs: BigInt(upload.endTime),
-          timeUsedSeconds: upload.timeUsed,
-        } : {}),
-        reportHtml,
-        uploadStatus: targetUploadStatus,
-        uploadResult: buildUploadResult(),
-      },
+    // Write site 3: skipReportAttachment (partial-uploaded)
+    const saved = await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
+      if (latest.uploadStatus === 'uploaded' && !input.allowOverwriteUploaded) return null;
+      const existingMeta = asJsonRecord(latest.uploadResult);
+      const preservedScoreSyncRev = existingMeta && typeof existingMeta.finalizedScoreSyncedRevision === 'number'
+        ? { finalizedScoreSyncedRevision: existingMeta.finalizedScoreSyncedRevision }
+        : {};
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: {
+          status: upload.status,
+          ...(!scoreAlreadySent ? {
+            score: upload.score,
+            endTimeMs: BigInt(upload.endTime),
+            timeUsedSeconds: upload.timeUsed,
+          } : {}),
+          reportHtml,
+          uploadStatus: targetUploadStatus,
+          uploadResult: {
+            ...preservedScoreSyncRev,
+            ...buildUploadResultObj(finalizedSyncRevMeta),
+          } as Prisma.InputJsonValue,
+        },
+      });
     });
     return { saved: saved as unknown as TRun, refreshedGrant };
   }
@@ -557,59 +720,90 @@ export async function uploadWithAutoRefresh<TRun>(input: {
       const capBody = baseBody && typeof baseBody === 'object' && !Array.isArray(baseBody)
         ? { ...(baseBody as Record<string, unknown>), capReached: true }
         : { code: reportResult.code, msg: reportResult.message, capReached: true };
-      const saved = await prisma.ilabExperimentRun.update({
-        where: { originId: run.originId },
-        data: {
-          status: upload.status,
-          ...(!scoreAlreadySent ? {
-            score: upload.score,
-            endTimeMs: BigInt(upload.endTime),
-            timeUsedSeconds: upload.timeUsed,
-          } : {}),
-          reportHtml,
-          uploadStatus: targetUploadStatus,
-          uploadResult: buildUploadResult(),
-          attachmentResult: capBody as Prisma.InputJsonValue,
-        },
+      // Write site 4: capReached convergence
+      const saved = await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
+        const existingMeta = asJsonRecord(latest.uploadResult);
+        const preservedScoreSyncRev = existingMeta && typeof existingMeta.finalizedScoreSyncedRevision === 'number'
+          ? { finalizedScoreSyncedRevision: existingMeta.finalizedScoreSyncedRevision }
+          : {};
+        return tx.ilabExperimentRun.update({
+          where: { id: latest.id },
+          data: {
+            status: upload.status,
+            ...(!scoreAlreadySent ? {
+              score: upload.score,
+              endTimeMs: BigInt(upload.endTime),
+              timeUsedSeconds: upload.timeUsed,
+            } : {}),
+            reportHtml,
+            uploadStatus: targetUploadStatus,
+            uploadResult: {
+              ...preservedScoreSyncRev,
+              ...buildUploadResultObj(finalizedSyncRevMeta),
+            } as Prisma.InputJsonValue,
+            attachmentResult: capBody as Prisma.InputJsonValue,
+          },
+        });
       });
       return { saved: saved as unknown as TRun, refreshedGrant };
     }
-    if (preservingUploadedOnOverwrite) {
-      await prisma.ilabExperimentRun.updateMany({
-        where: { originId: run.originId },
-        data: {
-          reportHtml,
-          attachmentResult: reportResult.body as Prisma.InputJsonValue,
-        },
-      });
-    } else {
-      await prisma.ilabExperimentRun.updateMany({
-        where: { originId: run.originId, uploadStatus: { not: 'uploaded' } },
+    // Write site 5: attachment failure
+    await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
+      const latestIsUploaded = latest.uploadStatus === 'uploaded';
+      if (latestIsUploaded && !input.allowOverwriteUploaded) return null;
+      if (input.allowOverwriteUploaded && latestIsUploaded) {
+        const existingMeta = asJsonRecord(latest.uploadResult);
+        return tx.ilabExperimentRun.update({
+          where: { id: latest.id },
+          data: {
+            reportHtml,
+            uploadResult: {
+              ...(existingMeta ?? {}),
+              finalizedSyncPending: true,
+              finalizedTargetScore: upload.score,
+              ...finalizedSyncRevMeta,
+            } as Prisma.InputJsonValue,
+            attachmentResult: reportResult.body as Prisma.InputJsonValue,
+          },
+        });
+      }
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
         data: {
           reportHtml,
           uploadStatus: 'score-uploaded',
           attachmentResult: reportResult.body as Prisma.InputJsonValue,
         },
       });
-    }
+    });
     throw new IlabUploadRejected(canRenewIlabUpload(reportResult, true)
       ? `成绩已回传，附件尚未回传。${ILAB_REOPEN_MESSAGE}`
       : reportResult.message || `实验报告回传失败（code ${reportResult.code}）。成绩已回传，可再次提交以重试报告。`, refreshedGrant);
   }
-  const saved = await prisma.ilabExperimentRun.update({
-    where: { originId: run.originId },
-    data: {
-      status: upload.status,
-      ...(!scoreAlreadySent ? {
-        score: upload.score,
-        endTimeMs: BigInt(upload.endTime),
-        timeUsedSeconds: upload.timeUsed,
-      } : {}),
-      reportHtml,
-      uploadStatus: targetUploadStatus,
-      uploadResult: buildUploadResult(),
-      attachmentResult: reportResult.body as Prisma.InputJsonValue,
-    },
+  // Write site 6: final success
+  const saved = await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
+    const existingMeta = asJsonRecord(latest.uploadResult);
+    const preservedScoreSyncRev = existingMeta && typeof existingMeta.finalizedScoreSyncedRevision === 'number'
+      ? { finalizedScoreSyncedRevision: existingMeta.finalizedScoreSyncedRevision }
+      : {};
+    return tx.ilabExperimentRun.update({
+      where: { id: latest.id },
+      data: {
+        status: upload.status,
+        ...(!scoreAlreadySent ? {
+          score: upload.score,
+          endTimeMs: BigInt(upload.endTime),
+          timeUsedSeconds: upload.timeUsed,
+        } : {}),
+        reportHtml,
+        uploadStatus: targetUploadStatus,
+        uploadResult: {
+          ...preservedScoreSyncRev,
+          ...buildUploadResultObj(finalizedSyncRevMeta),
+        } as Prisma.InputJsonValue,
+        attachmentResult: reportResult.body as Prisma.InputJsonValue,
+      },
+    });
   });
   return { saved: saved as unknown as TRun, refreshedGrant };
 }
@@ -625,83 +819,79 @@ function preserveRemoteBody(existing: unknown, fallbackError: string): Prisma.In
   return { error: fallbackError } as Prisma.InputJsonValue;
 }
 
-export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: string }>(input: {
-  run: UploadRunTarget;
-  config: ReturnType<typeof ilabConfig>;
-  upload: IlabUploadBody;
-  reportFilename: string;
-  reportTitle: string;
-  reportHtml: string;
-  prepareScoreUpload?: (tokenExpiresAt: Date | null, refreshedGrant: IlabGrantPayload | null) => IlabUploadBody;
-  forceReupload?: boolean;
-  allowOverwriteUploaded?: boolean;
-  uploadResultMeta?: Record<string, unknown>;
-  skipReportAttachment?: boolean;
-  targetUploadStatus?: 'uploaded' | 'partial-uploaded';
-  scoreFetcher?: typeof fetch;
-  reportFetcher?: typeof fetch;
-  refreshFetcher?: typeof fetch;
-}): Promise<
+export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: string }>(
+  input: UploadWithAutoRefreshInput,
+): Promise<
   | { ok: true; saved: TRun; refreshedGrant: IlabGrantPayload | null }
   | { ok: false; saved: TRun; refreshedGrant: IlabGrantPayload | null; errorMessage: string; retryAfterMs?: number }
 > {
-  try {
-    const result = await uploadWithAutoRefresh<TRun>(input);
-    return { ok: true, ...result };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : '实验空间网络回传失败。';
-    const retryAtMs = error && typeof error === 'object' && 'retryAtMs' in error
-      && typeof (error as { retryAtMs?: unknown }).retryAtMs === 'number'
-      && Number.isFinite((error as { retryAtMs: number }).retryAtMs)
-      ? (error as { retryAtMs: number }).retryAtMs
-      : undefined;
-    const retryAfterMs = retryAtMs !== undefined ? Math.max(1000, Math.ceil(retryAtMs - Date.now())) : undefined;
-    const saved = await withIlabRunLock(input.run.originId, async (latest, tx) => {
-      if (latest.uploadStatus === 'uploaded') {
-        if (!input.allowOverwriteUploaded) return latest;
-        const existingRecord = latest.uploadResult && typeof latest.uploadResult === 'object' && !Array.isArray(latest.uploadResult)
-          ? latest.uploadResult as Record<string, unknown>
-          : {};
+  return withOriginUploadQueue(input.run.originId, async () => {
+    try {
+      const result = await uploadWithAutoRefreshInternal<TRun>(input);
+      return { ok: true, ...result };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '实验空间网络回传失败。';
+      const retryAtMs = error && typeof error === 'object' && 'retryAtMs' in error
+        && typeof (error as { retryAtMs?: unknown }).retryAtMs === 'number'
+        && Number.isFinite((error as { retryAtMs: number }).retryAtMs)
+        ? (error as { retryAtMs: number }).retryAtMs
+        : undefined;
+      const retryAfterMs = retryAtMs !== undefined ? Math.max(1000, Math.ceil(retryAtMs - Date.now())) : undefined;
+      const incomingVersion = resolveIncomingSyncVersion({
+        uploadStatus: input.upload.status,
+        targetUploadStatus: input.targetUploadStatus,
+        uploadResultMeta: input.uploadResultMeta,
+      });
+      // Write site 7: catch fallback with monotonic guard
+      const saved = await withIlabRunLock(input.run.originId, async (latest, tx) => {
+        const persisted = resolvePersistedSyncVersion(latest);
+        if (isMonotonicSyncRegressive(persisted, incomingVersion)) {
+          return latest;
+        }
+        if (latest.uploadStatus === 'uploaded') {
+          if (!input.allowOverwriteUploaded) return latest;
+          const existingRecord = asJsonRecord(latest.uploadResult) ?? {};
+          return tx.ilabExperimentRun.update({
+            where: { id: latest.id },
+            data: {
+              uploadResult: {
+                ...existingRecord,
+                finalizedSyncPending: true,
+                finalizedTargetScore: input.upload.score,
+                error: message,
+              } as Prisma.InputJsonValue,
+            },
+          });
+        }
+        const keepScoreUploaded = latest.uploadStatus === 'score-uploaded'
+          && (!input.forceReupload || latest.status === input.upload.status || persisted.stageRank >= incomingVersion.stageRank);
+        const nextUploadStatus = keepScoreUploaded ? 'score-uploaded' : 'failed';
         return tx.ilabExperimentRun.update({
           where: { id: latest.id },
           data: {
-            uploadResult: {
-              ...existingRecord,
-              finalizedSyncPending: true,
-              finalizedTargetScore: input.upload.score,
-              error: message,
-            } as Prisma.InputJsonValue,
+            ...(nextUploadStatus === 'failed' ? {
+              score: input.upload.score,
+              endTimeMs: BigInt(input.upload.endTime),
+              timeUsedSeconds: input.upload.timeUsed,
+            } : {}),
+            reportHtml: input.reportHtml,
+            uploadStatus: nextUploadStatus,
+            ...(nextUploadStatus === 'score-uploaded'
+              ? { attachmentResult: preserveRemoteBody(latest.attachmentResult, message) }
+              : { uploadResult: preserveRemoteBody(latest.uploadResult, message) }),
           },
         });
-      }
-      const keepScoreUploaded = latest.uploadStatus === 'score-uploaded'
-        && (!input.forceReupload || latest.status === input.upload.status);
-      const nextUploadStatus = keepScoreUploaded ? 'score-uploaded' : 'failed';
-      return tx.ilabExperimentRun.update({
-        where: { id: latest.id },
-        data: {
-          ...(nextUploadStatus === 'failed' ? {
-            score: input.upload.score,
-            endTimeMs: BigInt(input.upload.endTime),
-            timeUsedSeconds: input.upload.timeUsed,
-          } : {}),
-          reportHtml: input.reportHtml,
-          uploadStatus: nextUploadStatus,
-          ...(nextUploadStatus === 'score-uploaded'
-            ? { attachmentResult: preserveRemoteBody(latest.attachmentResult, message) }
-            : { uploadResult: preserveRemoteBody(latest.uploadResult, message) }),
-        },
       });
-    });
-    if (!input.allowOverwriteUploaded && saved.uploadStatus === 'uploaded') {
-      return { ok: true, saved: saved as unknown as TRun, refreshedGrant: null };
+      if (!input.allowOverwriteUploaded && saved.uploadStatus === 'uploaded') {
+        return { ok: true, saved: saved as unknown as TRun, refreshedGrant: null };
+      }
+      return {
+        ok: false,
+        saved: saved as unknown as TRun,
+        refreshedGrant: error instanceof IlabUploadRejected ? error.refreshedGrant : null,
+        errorMessage: message,
+        ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+      };
     }
-    return {
-      ok: false,
-      saved: saved as unknown as TRun,
-      refreshedGrant: error instanceof IlabUploadRejected ? error.refreshedGrant : null,
-      errorMessage: message,
-      ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
-    };
-  }
+  });
 }

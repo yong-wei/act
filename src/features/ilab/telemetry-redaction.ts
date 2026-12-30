@@ -1,9 +1,12 @@
 import { buildAiData, emptyAiLedger, isAiUsageLedger, type AiUsageLedger, type IlabAiData } from './ai-data';
+import { resolveAuthoritativeIlabSyncState, type AuthoritativeIlabSyncState } from './sync-state-projection';
 
 export interface VesselAuditTelemetry {
   maskedOriginId: string;
   uploadMode: 'local-only' | 'dev-bypass' | 'ilab-remote';
   uploadStatus: string;
+  syncStatusLabel?: string;
+  finalizedSyncPending?: boolean;
   completedStepCount: number;
   totalSamplePoints: number;
   controlSampleCadenceS?: number;
@@ -39,6 +42,7 @@ export function buildAuditTelemetry(input: {
   completedStepCount: number;
   totalSamplePoints: number;
   ledgerValue: unknown;
+  syncState?: Pick<AuthoritativeIlabSyncState, 'learnerStatusLabel' | 'finalizedSyncPending'> | null;
 }): VesselAuditTelemetry {
   const ledger: AiUsageLedger = isAiUsageLedger(input.ledgerValue)
     ? input.ledgerValue
@@ -50,10 +54,18 @@ export function buildAuditTelemetry(input: {
     aiData = buildAiData(emptyAiLedger());
   }
 
+  const authoritativeSync = input.syncState ?? resolveAuthoritativeIlabSyncState({
+    appId: input.uploadMode === 'local-only' ? 'platform' : input.uploadMode === 'dev-bypass' ? 'dev' : 'remote',
+    accessToken: input.uploadMode === 'local-only' ? '' : input.uploadMode === 'dev-bypass' ? 'dev-bypass-token' : 'tok',
+    uploadStatus: input.uploadStatus,
+  });
+
   return {
     maskedOriginId: maskOriginId(input.originId),
     uploadMode: input.uploadMode,
     uploadStatus: input.uploadStatus,
+    syncStatusLabel: authoritativeSync.learnerStatusLabel,
+    finalizedSyncPending: authoritativeSync.finalizedSyncPending,
     completedStepCount: input.completedStepCount,
     totalSamplePoints: input.totalSamplePoints,
     aiData,

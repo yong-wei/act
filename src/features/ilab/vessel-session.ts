@@ -38,9 +38,9 @@ import {
   openIlabRun,
   mergeStepDrafts,
   parseStepDrafts,
-  resolveIlabUploadMode,
   resolveUnifiedSessionActor,
 } from './adapters/ilab-session-lifecycle';
+import { resolveAuthoritativeIlabSyncState, type IlabSyncReportInput } from './sync-state-projection';
 
 export { toIlabHttpError, maskOriginId, type VesselAuditTelemetry };
 
@@ -93,6 +93,8 @@ interface RunRecord {
   aiLedger: Prisma.JsonValue;
   reportHtml: string | null;
   uploadStatus: string;
+  uploadResult?: Prisma.JsonValue | null;
+  attachmentResult?: Prisma.JsonValue | null;
   experimentVersion?: string;
 }
 
@@ -143,10 +145,14 @@ function currentSeq(experiment: VesselExperiment, steps: StoredVesselStep[]): nu
   return experiment.steps.length;
 }
 
-function viewOf(experiment: VesselExperiment, run: RunRecord): VesselSessionView {
+function viewOf(
+  experiment: VesselExperiment,
+  run: RunRecord,
+  report?: IlabSyncReportInput | null,
+): VesselSessionView {
   const steps = readSteps(run.steps);
   const drafts = parseStepDrafts(run.stepDrafts);
-  const uploadMode = resolveIlabUploadMode(run);
+  const syncState = resolveAuthoritativeIlabSyncState(run, report);
   return {
     userId: run.userId,
     experimentVersion: run.experimentVersion ?? 'legacy-v1',
@@ -155,8 +161,8 @@ function viewOf(experiment: VesselExperiment, run: RunRecord): VesselSessionView
     status: run.status,
     score: run.score,
     uploadStatus: run.uploadStatus,
-    uploadMode,
-    retryableUpload: uploadMode === 'ilab-remote' && (run.uploadStatus === 'failed' || run.uploadStatus === 'score-uploaded'),
+    uploadMode: syncState.uploadMode,
+    retryableUpload: syncState.retryableUpload,
     currentSeq: currentSeq(experiment, steps),
     ...(drafts.activeSeq !== undefined ? { draftActiveSeq: drafts.activeSeq } : {}),
     reportReady: Boolean(run.reportHtml),
@@ -164,11 +170,12 @@ function viewOf(experiment: VesselExperiment, run: RunRecord): VesselSessionView
     reportHtml: run.reportHtml,
     auditTelemetry: buildAuditTelemetry({
       originId: run.originId,
-      uploadMode,
+      uploadMode: syncState.uploadMode,
       uploadStatus: run.uploadStatus,
       completedStepCount: steps.length,
       totalSamplePoints: steps.reduce((sum, step) => sum + step.samples.length, 0),
       ledgerValue: run.aiLedger,
+      syncState,
     }),
     stepDrafts: drafts.bySeq,
     ...(typeof drafts.courseState?.reportClientRef === 'string' ? { reportClientRef: drafts.courseState.reportClientRef } : {}),
@@ -206,6 +213,53 @@ export type OpenVesselSessionResult =
       user: IlabAuthUserSummary | null;
     };
 
+async function loadLinkedCourseReport(
+  run: Pick<RunRecord, 'experimentVersion' | 'userId' | 'reportId' | 'stepDrafts'>,
+  experimentKey: string | undefined,
+): Promise<{
+  id: string;
+  clientRef: string | null;
+  experimentKey: string;
+  status: string;
+  revision: number;
+  score: number;
+  finalizedAt: Date | null;
+} | null> {
+  if (run.experimentVersion !== VESSEL_COURSE_VERSION || !run.userId) return null;
+  const drafts = parseStepDrafts(run.stepDrafts);
+  const clientRef = drafts.courseState?.reportClientRef;
+  if (!run.reportId && typeof clientRef !== 'string') return null;
+
+  const select = {
+    id: true,
+    clientRef: true,
+    experimentKey: true,
+    status: true,
+    revision: true,
+    score: true,
+    finalizedAt: true,
+  } as const;
+
+  if (typeof prisma.virtualSimulationReport?.findFirst === 'function') {
+    return prisma.virtualSimulationReport.findFirst({
+      where: {
+        userId: run.userId,
+        ...(experimentKey ? { experimentKey } : {}),
+        experimentVersion: VESSEL_COURSE_VERSION,
+        ...(run.reportId ? { id: run.reportId } : { clientRef: String(clientRef) }),
+      },
+      select,
+    }).catch(() => null);
+  }
+  if (run.reportId && typeof prisma.virtualSimulationReport?.findUnique === 'function') {
+    return prisma.virtualSimulationReport.findUnique({
+      where: { id: run.reportId },
+      select,
+    }).catch(() => null);
+  }
+  return null;
+}
+
 export async function openVesselSession(input: {
   ticket?: string;
   grant?: IlabGrantPayload | null;
@@ -235,10 +289,11 @@ export async function openVesselSession(input: {
     experimentVersion: input.experimentVersion ?? 'legacy-v1',
     forceNew: input.forceNew,
   });
+  const linkedReport = await loadLinkedCourseReport(run, experiment.route.split('/').at(-1));
   return {
     connected: true,
     resumed,
-    session: viewOf(experiment, run),
+    session: viewOf(experiment, run, linkedReport),
     grantToSet: actor.grantToSet,
     user: actor.user,
   };
@@ -252,17 +307,9 @@ export async function readVesselSession(
   if (actor) {
     await assertIlabRunAccess(run, actor);
   }
-  const view = viewOf(experiment, run);
+  const report = await loadLinkedCourseReport(run, experiment.route.split('/').at(-1));
+  const view = viewOf(experiment, run, report);
   if (run.experimentVersion === VESSEL_COURSE_VERSION && run.userId) {
-    const drafts = parseStepDrafts(run.stepDrafts);
-    const clientRef = drafts.courseState?.reportClientRef;
-    const report = run.reportId || typeof clientRef === 'string'
-      ? await prisma.virtualSimulationReport.findFirst({
-        where: {userId: run.userId, experimentKey: experiment.route.split('/').at(-1),
-          experimentVersion: VESSEL_COURSE_VERSION,
-          ...(run.reportId ? {id: run.reportId} : {clientRef: String(clientRef)})},
-        select: {id: true, clientRef: true, experimentKey: true},
-      }) : null;
     const [recordedRuns, attempts] = report ? await Promise.all([
       prisma.simulationRun.findMany({where: {ownerUserId: run.userId, sourceDomain: 'ilab-course',
         summary: {path: ['reportId'], equals: report.id}}, select: {summary: true}}),
@@ -368,7 +415,7 @@ export async function completeVesselSession(originId: string): Promise<{
   retryableUpload: boolean;
 }> {
   const { experiment, run } = await findRun(originId);
-  const uploadMode = resolveIlabUploadMode(run);
+  const uploadMode = resolveAuthoritativeIlabSyncState(run).uploadMode;
   if (
     run.status === 1
     && run.reportHtml
@@ -496,6 +543,7 @@ export async function completeVesselSession(originId: string): Promise<{
     reportFilename: `${experiment.key}-report.html`,
     reportTitle: `${experiment.title}实验报告`,
     reportHtml,
+    uploadResultMeta: { stage: 'finalized' },
   });
 
   if (!uploadOutcome.ok) {

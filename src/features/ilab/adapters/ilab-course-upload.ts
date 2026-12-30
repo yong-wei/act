@@ -32,7 +32,8 @@ import {
 } from '../payload';
 import { IlabServiceError } from '../run-lock';
 import { ilabConfig, safeUploadWithAutoRefresh } from '../session-shared';
-import { mergeStepDrafts, parseStepDrafts, resolveIlabTokenFloorMs, resolveIlabUploadMode } from './ilab-session-lifecycle';
+import { resolveAuthoritativeIlabSyncState } from '../sync-state-projection';
+import { mergeStepDrafts, parseStepDrafts, resolveIlabTokenFloorMs } from './ilab-session-lifecycle';
 
 const VESSEL_ID_BY_COURSE_KEY: Record<VesselCourseKey, string> = {
   destroyer: 'destroyer-055',
@@ -508,7 +509,8 @@ export async function uploadCourseReportToIlab(input: {
     });
   }
 
-  const uploadMode = resolveIlabUploadMode(run);
+  const syncState = resolveAuthoritativeIlabSyncState(run, report);
+  const uploadMode = syncState.uploadMode;
   if (report.status === 'draft' || report.status === 'revision-requested') {
     return {
       uploaded: false,
@@ -580,13 +582,15 @@ export async function uploadCourseReportToIlab(input: {
   }
 
   const uploadMeta = run.uploadResult && typeof run.uploadResult === 'object' && !Array.isArray(run.uploadResult)
-    ? run.uploadResult as { stage?: unknown; finalizedReportRevision?: unknown; finalizedSyncPending?: unknown }
+    ? run.uploadResult as { finalizedScoreSyncedRevision?: unknown }
     : null;
-  const alreadySyncedCurrentFinalize = isFinalized && (
-    (uploadMeta?.stage === 'finalized' && uploadMeta.finalizedReportRevision === report.revision && uploadMeta.finalizedSyncPending !== true)
-    || (uploadMeta?.stage === undefined && uploadMeta?.finalizedSyncPending !== true && run.score === report.score && run.reportHtml === effectiveReportHtml)
-  );
+  const alreadySyncedCurrentFinalize = isFinalized && syncState.syncStage === 'finalized';
   const needsFinalizedOverwrite = isFinalized && run.uploadStatus === 'uploaded' && !alreadySyncedCurrentFinalize;
+  const finalizedScoreSyncedRevision = typeof uploadMeta?.finalizedScoreSyncedRevision === 'number'
+    ? uploadMeta.finalizedScoreSyncedRevision
+    : null;
+  const needsFinalizedScoreReupload = isFinalized && !alreadySyncedCurrentFinalize
+    && finalizedScoreSyncedRevision !== report.revision;
 
   if (run.uploadStatus === 'uploaded' && !needsFinalizedOverwrite) {
     return {
@@ -708,7 +712,7 @@ export async function uploadCourseReportToIlab(input: {
     reportFilename: `${courseKey}-course-report.html`,
     reportTitle: `${courseTitle}实验报告`,
     reportHtml: effectiveReportHtml,
-    forceReupload: needsFinalizedOverwrite || run.status === 2 || run.uploadStatus === 'partial-uploaded',
+    forceReupload: needsFinalizedScoreReupload || run.status === 2 || run.uploadStatus === 'partial-uploaded',
     allowOverwriteUploaded: needsFinalizedOverwrite,
     uploadResultMeta: isFinalized
       ? { stage: 'finalized', finalizedReportRevision: report.revision }
@@ -812,7 +816,7 @@ export async function uploadPartialCourseProgressToIlab(input: {
     };
   }
 
-  const uploadMode = resolveIlabUploadMode(run);
+  const uploadMode = resolveAuthoritativeIlabSyncState(run).uploadMode;
   const nowMs = Date.now();
   const trueOriginStartMs = Math.min(Number(run.startTimeMs), run.createdAt.getTime());
 
@@ -1142,13 +1146,10 @@ export async function rescueFailedCourseIlabUploads(options?: {
       });
     }
     if (!run) continue;
-    if (resolveIlabUploadMode(run) !== 'ilab-remote') continue;
-    const rescueMeta = run.uploadResult && typeof run.uploadResult === 'object' && !Array.isArray(run.uploadResult)
-      ? run.uploadResult as { stage?: unknown; finalizedSyncPending?: unknown }
-      : null;
-    const pendingFinalizedSync = report.status === 'finalized'
-      && (rescueMeta?.finalizedSyncPending === true || (run.score !== report.score && rescueMeta?.stage === 'provisional'));
-    if (run.status === 1 && run.uploadStatus === 'uploaded' && !pendingFinalizedSync) continue;
+    const syncState = resolveAuthoritativeIlabSyncState(run, report);
+    if (syncState.uploadMode !== 'ilab-remote') continue;
+    if (syncState.isFullySynced) continue;
+    if (run.status === 1 && run.uploadStatus === 'uploaded' && !syncState.finalizedSyncPending) continue;
 
     const hadPartialUpload = Boolean(parseStepDrafts(run.stepDrafts).courseState?.lastPartialUpload);
     const completedOrigins = completedOriginIdsByKey.get(`${run.appId}:${run.ilabUsername}:${run.vesselId}`);

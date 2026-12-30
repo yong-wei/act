@@ -22,8 +22,9 @@ import type {
 import { vesselExperimentKey, vesselReportView } from '../course-artifact-service';
 import type { VesselEvidenceOpening, VesselTraceChunk } from '../course-evidence-contract';
 import { VESSEL_EVIDENCE_DOMAIN, findOwnedVesselRun, vesselRunStorageSummary, vesselRunProgress } from '../course-evidence-service';
-import { parseStepDrafts, resolveIlabUploadMode } from './ilab-session-lifecycle';
+import { parseStepDrafts } from './ilab-session-lifecycle';
 import { IlabServiceError } from '../run-lock';
+import { resolveAuthoritativeIlabSyncState } from '../sync-state-projection';
 
 const VESSEL_ID_BY_COURSE_KEY: Record<VesselCourseKey, string> = {
   destroyer: 'destroyer-055',
@@ -113,7 +114,7 @@ export async function loadCourseSessionRecovery(input: CourseSessionRecoveryInpu
   const requestedReport = input.reportClientRef ? await prisma.virtualSimulationReport.findFirst({
     where: { ...reportWhere, clientRef: input.reportClientRef },
   }) : null;
-  const ilabRunForRecovery = await prisma.ilabExperimentRun.findFirst({
+  let ilabRunForRecovery = await prisma.ilabExperimentRun.findFirst({
     where: {
       userId: input.userId, vesselId, experimentVersion: courseVersion,
       ...(input.originId ? { originId: input.originId } : input.reportClientRef ? {
@@ -126,6 +127,34 @@ export async function loadCourseSessionRecovery(input: CourseSessionRecoveryInpu
     orderBy: [{ startTimeMs: input.reportClientRef && !input.originId ? 'asc' : 'desc' }, { id: 'desc' }],
   });
   if (input.originId && !ilabRunForRecovery) throw new IlabServiceError('实验记录不存在。', 404);
+
+  if (!ilabRunForRecovery && !input.originId && !input.reportClientRef) {
+    const uploadedCandidates = typeof prisma.ilabExperimentRun.findMany === 'function'
+      ? await prisma.ilabExperimentRun.findMany({
+          where: { userId: input.userId, vesselId, experimentVersion: courseVersion, uploadStatus: 'uploaded' },
+          orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
+          take: 10,
+        })
+      : await prisma.ilabExperimentRun.findFirst({
+          where: { userId: input.userId, vesselId, experimentVersion: courseVersion, uploadStatus: 'uploaded' },
+          orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
+        }).then((row) => (row ? [row] : []));
+
+    for (const candidate of uploadedCandidates) {
+      if (candidate.experimentVersion !== courseVersion) continue;
+      const candidateRef = parseStepDrafts(candidate.stepDrafts).courseState?.reportClientRef;
+      const candidateReport = candidate.reportId
+        ? await prisma.virtualSimulationReport.findFirst({ where: { ...reportWhere, id: candidate.reportId } })
+        : typeof candidateRef === 'string'
+          ? await prisma.virtualSimulationReport.findFirst({ where: { ...reportWhere, clientRef: candidateRef } })
+          : null;
+      const candidateSync = resolveAuthoritativeIlabSyncState(candidate, candidateReport);
+      if (candidateSync.recoverableOnTicketReentry || candidateSync.finalizedSyncPending) {
+        ilabRunForRecovery = candidate;
+        break;
+      }
+    }
+  }
 
   const activeCourseState = ilabRunForRecovery ? parseStepDrafts(ilabRunForRecovery.stepDrafts).courseState : undefined;
   const linkedReport = ilabRunForRecovery?.reportId ? await prisma.virtualSimulationReport.findFirst({
@@ -148,12 +177,12 @@ export async function loadCourseSessionRecovery(input: CourseSessionRecoveryInpu
     const drafts = linkedReport?.clientRef && storedDrafts.courseState?.reportClientRef
       && storedDrafts.courseState.reportClientRef !== linkedReport.clientRef
       ? { bySeq: {}, courseState: { reportClientRef: linkedReport.clientRef } } : storedDrafts;
-    const mode = resolveIlabUploadMode(ilabRunForRecovery);
+    const syncState = resolveAuthoritativeIlabSyncState(ilabRunForRecovery, targetReport);
     ilabRunView = {
       originId: ilabRunForRecovery.originId,
       status: ilabRunForRecovery.status,
       uploadStatus: ilabRunForRecovery.uploadStatus,
-      retryableUpload: mode === 'ilab-remote' && (ilabRunForRecovery.uploadStatus === 'failed' || ilabRunForRecovery.uploadStatus === 'score-uploaded'),
+      retryableUpload: syncState.retryableUpload,
       stepDrafts: drafts.bySeq,
       ...(drafts.activeSeq !== undefined ? { draftActiveSeq: drafts.activeSeq } : {}),
       courseState: { ...drafts.courseState, ...(boundReportRef ? { reportClientRef: boundReportRef } : {}) },

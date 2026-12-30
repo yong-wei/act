@@ -15,9 +15,11 @@ const UPLOAD_MODE_LABELS: Record<VesselAuditTelemetry['uploadMode'], string> = {
 
 const UPLOAD_STATUS_LABELS: Record<string, string> = {
   pending: '待回传',
+  'partial-uploaded': '阶段进度已回传（实验进行中）',
   uploaded: '已同步回传',
   'score-uploaded': '成绩已传（待补证据）',
   failed: '回传待重试',
+  'local-only': '仅保存在本平台',
   skipped: '本机跳过远端回传',
 };
 
@@ -139,7 +141,9 @@ export function IlabTelemetryDrawer({
         <div className="rounded border border-platform-border-subtle/80 bg-platform-canvas/45 p-2">
           <div className="text-[10px] text-platform-fg-secondary">同步回传状态</div>
           <div className="mt-0.5 font-medium text-platform-fg-primary">
-            {UPLOAD_STATUS_LABELS[auditTelemetry?.uploadStatus ?? 'pending'] ?? auditTelemetry?.uploadStatus ?? '待同步'}
+            {auditTelemetry?.syncStatusLabel
+              ?? UPLOAD_STATUS_LABELS[auditTelemetry?.uploadStatus ?? 'pending']
+              ?? '回传状态待确认'}
           </div>
         </div>
       </div>

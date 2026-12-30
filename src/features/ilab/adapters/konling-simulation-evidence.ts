@@ -3,18 +3,10 @@ import type { ModelMessage } from 'ai';
 import { readSimulationTraceChunk } from '@/lib/data-governance/simulation-trace-cas';
 import { SIMULATION_COURSE_AI_CONTEXTS, resolveSimulationCourseKeyForAI, resolveSimulationVesselIdForCourse } from '@/resources/simulations/experiments/simulation-ai-contexts';
 import { parseStepDrafts } from './ilab-session-lifecycle';
+import { resolveAuthoritativeIlabSyncState } from '../sync-state-projection';
 import { VESSEL_EVIDENCE_DOMAIN } from '../course-evidence-service';
 import type { VesselTraceChunk } from '../course-evidence-contract';
 import {DREDGER_MODE_LABELS} from '@/resources/simulations/experiments/dredger-experiment';
-
-const uploadStatusDescriptions: Record<string, string> = {
-  pending: '成绩回传尚未确认完成，报告附件回传尚未确认完成。',
-  failed: '成绩回传尚未确认成功，报告附件回传尚未确认完成，可重试。',
-  'score-uploaded': '成绩回传已确认，报告附件回传尚未确认完成，可继续补传。',
-  uploaded: '成绩回传已确认，报告附件回传已确认。',
-  'local-only': '本轮结果保存在平台内。',
-  skipped: '本轮采用演示回传。',
-};
 
 const measurements = [
   ['Heading', '航向', '°'], ['YawRate', '转艏角速度', '°/s'],
@@ -127,7 +119,7 @@ export async function loadSimulationKonlingEvidence(userId: string, courseId: st
   if (!courseKey || !vesselId || !Number.isInteger(sequence) || sequence < 1 || sequence > 20) return '';
   const session = await prisma.ilabExperimentRun.findFirst({ where: { userId, vesselId, ...(originId ? { originId } : {}) },
     orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
-    select: { stepDrafts: true, reportId: true, uploadStatus: true } });
+    select: { stepDrafts: true, reportId: true, uploadStatus: true, appId: true, status: true, score: true, uploadResult: true, attachmentResult: true } });
   const draft = parseStepDrafts(session?.stepDrafts);
   const reportClientRef = typeof draft.courseState?.reportClientRef === 'string' ? draft.courseState.reportClientRef : undefined;
   const report = session?.reportId ? await prisma.virtualSimulationReport.findFirst({
@@ -157,9 +149,10 @@ export async function loadSimulationKonlingEvidence(userId: string, courseId: st
         traces: { where: { sampleCount: { gt: 0 } }, orderBy: { chunkIndex: 'desc' }, take: 1,
           select: { sampleStorageUri: true } } } }),
   ]);
+  const syncState = resolveAuthoritativeIlabSyncState(session, report);
   const progress = [heading, `本轮服务端已保存${runCount}次运行记录。`, `本轮已保存${attempts.length}步有效提交。`,
     report.status === 'finalized' && report.finalizedAt ? '本轮教师终审已完成。' : '本轮教师终审尚未完成。',
-    uploadStatusDescriptions[session?.uploadStatus ?? ''] ?? '本轮回传状态尚未确认。',
+    syncState.konlingStatusDescription,
     formatEvidenceVerification(run?.summary),
     formatSavedParameters(run?.summary)].filter(Boolean).join('\n');
   const reference = run?.traces[0]?.sampleStorageUri;

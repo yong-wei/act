@@ -9,6 +9,7 @@ import { emptyAiLedger } from '../ai-data';
 import { readStoredIlabIssuance, type IlabGrantPayload } from '../grant-cookie';
 import { IlabServiceError, withIlabRunLock } from '../run-lock';
 import { resolveSessionAuth } from '../session-shared';
+import { resolveAuthoritativeIlabSyncState } from '../sync-state-projection';
 import {
   ensureIlabPlatformUser,
   ensureIlabUserFromGrant,
@@ -130,10 +131,12 @@ export function mergeStepDrafts(
   };
 }
 
-export function resolveIlabUploadMode(run: { appId: string; accessToken: string }): 'local-only' | 'dev-bypass' | 'ilab-remote' {
-  if (run.appId === 'platform' && !run.accessToken) return 'local-only';
-  if (run.accessToken === 'dev-bypass-token') return 'dev-bypass';
-  return 'ilab-remote';
+export function resolveIlabUploadMode(run: {
+  appId?: string | null;
+  accessToken?: string | null;
+  uploadStatus?: string | null;
+}): 'local-only' | 'dev-bypass' | 'ilab-remote' {
+  return resolveAuthoritativeIlabSyncState(run).uploadMode;
 }
 
 export function resolveUploadStateLabel(run: { status: number; uploadStatus: string; appId: string; accessToken: string }):
@@ -270,6 +273,83 @@ export async function findRecoverableIlabRun(input: {
       },
       orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
     });
+  }
+
+  if (!existing) {
+    const candidateWhereBase: Prisma.IlabExperimentRunWhereInput = {
+      vesselId: input.vesselId,
+      ...(input.experimentVersion ? { experimentVersion: input.experimentVersion } : {}),
+      uploadStatus: 'uploaded',
+    };
+    const candidates: IlabExperimentRun[] = [];
+    if (typeof db.ilabExperimentRun?.findMany === 'function') {
+      const byUser = await db.ilabExperimentRun.findMany({
+        where: { userId: input.actor.userId, ...candidateWhereBase },
+        orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
+        take: 10,
+      });
+      candidates.push(...byUser);
+      if (candidates.length === 0 && input.actor.kind === 'ilab') {
+        const byIlab = await db.ilabExperimentRun.findMany({
+          where: {
+            appId: input.actor.grantToSet.appId,
+            ilabUsername: input.actor.grantToSet.username,
+            ...candidateWhereBase,
+          },
+          orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
+          take: 10,
+        });
+        candidates.push(...byIlab);
+      }
+    } else if (typeof db.ilabExperimentRun?.findFirst === 'function') {
+      const singleByUser = await db.ilabExperimentRun.findFirst({
+        where: { userId: input.actor.userId, ...candidateWhereBase },
+        orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
+      });
+      if (singleByUser) candidates.push(singleByUser);
+      else if (input.actor.kind === 'ilab') {
+        const singleByIlab = await db.ilabExperimentRun.findFirst({
+          where: {
+            appId: input.actor.grantToSet.appId,
+            ilabUsername: input.actor.grantToSet.username,
+            ...candidateWhereBase,
+          },
+          orderBy: [{ startTimeMs: 'desc' }, { id: 'desc' }],
+        });
+        if (singleByIlab) candidates.push(singleByIlab);
+      }
+    }
+
+    for (const candidate of candidates) {
+      if (input.experimentVersion && candidate.experimentVersion !== input.experimentVersion) {
+        continue;
+      }
+      const candidateDrafts = parseStepDrafts(candidate.stepDrafts);
+      const candidateRef = typeof candidateDrafts.courseState?.reportClientRef === 'string'
+        ? candidateDrafts.courseState.reportClientRef
+        : null;
+      let linkedReport: {
+        status?: string | null;
+        revision?: number | null;
+        score?: number | null;
+        finalizedAt?: Date | string | null;
+      } | null = null;
+      if (candidate.reportId && typeof db.virtualSimulationReport?.findUnique === 'function') {
+        linkedReport = await db.virtualSimulationReport.findUnique({
+          where: { id: candidate.reportId },
+          select: { status: true, revision: true, score: true, finalizedAt: true },
+        }).catch(() => null);
+      } else if (candidateRef && candidate.userId && typeof db.virtualSimulationReport?.findFirst === 'function') {
+        linkedReport = await db.virtualSimulationReport.findFirst({
+          where: { userId: candidate.userId, clientRef: candidateRef },
+          select: { status: true, revision: true, score: true, finalizedAt: true },
+        }).catch(() => null);
+      }
+      if (resolveAuthoritativeIlabSyncState(candidate, linkedReport).recoverableOnTicketReentry) {
+        existing = candidate;
+        break;
+      }
+    }
   }
 
   if (!existing) return null;
