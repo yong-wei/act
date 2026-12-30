@@ -95,12 +95,20 @@ function runCompiler(repoRoot: string, configPath: string, cacheMode: CacheMode,
         ...compilerArgs,
       ]
     : [compilerPath, ...compilerArgs];
+  const existingNodeOptions = process.env.NODE_OPTIONS?.trim() ?? '';
+  const maxOldSpaceSize = process.env.NODE_MAX_OLD_SPACE_SIZE?.trim() || '8192';
+  const nodeOptions = /(?:^|\s)--max-old-space-size(?:=|\s)/u.test(existingNodeOptions)
+    ? existingNodeOptions
+    : [existingNodeOptions, `--max-old-space-size=${maxOldSpaceSize}`].filter(Boolean).join(' ');
   const startedAt = Date.now();
   const result = spawnSync(command, args, {
     cwd: repoRoot,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
-    env: process.env,
+    env: {
+      ...process.env,
+      NODE_OPTIONS: nodeOptions,
+    },
   });
   const durationMs = Date.now() - startedAt;
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}${result.error ? `\n${result.error.message}` : ''}`;

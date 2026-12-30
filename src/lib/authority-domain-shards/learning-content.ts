@@ -552,10 +552,10 @@ export function createPublishedInfographReferenceIndex(options: {
     if (entry) {
       if (!sealed || entry.infograph.state !== 'available' || !entry.infograph.sha256
         || (bindingHash && bindingHash !== entry.infograph.sha256)) continue;
-      if (existsSync(join(paths.infographRoot, `${token}.png`))) available.add(token);
+      if (existsSync(/*turbopackIgnore: true*/ join(/*turbopackIgnore: true*/ paths.infographRoot, `${token}.png`))) available.add(token);
     } else if (firstExistingFile([
-      join(repoRoot, INFOGRAPH_NODES_RELATIVE, `${token}.png`),
-      join(repoRoot, INFOGRAPH_AUTHORITY_NODES_RELATIVE, `${token}.png`),
+      join(/*turbopackIgnore: true*/ repoRoot, INFOGRAPH_NODES_RELATIVE, `${token}.png`),
+      join(/*turbopackIgnore: true*/ repoRoot, INFOGRAPH_AUTHORITY_NODES_RELATIVE, `${token}.png`),
     ])) {
       available.add(token);
     }

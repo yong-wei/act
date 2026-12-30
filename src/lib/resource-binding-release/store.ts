@@ -26,11 +26,11 @@ export interface LoadedResourceBindingRelease {
 }
 
 export function resourceBindingRuntimeDir(repoRoot: string): string {
-  return path.join(repoRoot, DEFAULT_RESOURCE_BINDING_RUNTIME_RELATIVE);
+  return path.join(/*turbopackIgnore: true*/ repoRoot, DEFAULT_RESOURCE_BINDING_RUNTIME_RELATIVE);
 }
 
 export function resourceBindingReleaseDir(repoRoot: string, bindingReleaseId: string): string {
-  return path.join(resourceBindingRuntimeDir(repoRoot), 'releases', bindingReleaseId);
+  return path.join(/*turbopackIgnore: true*/ resourceBindingRuntimeDir(repoRoot), 'releases', bindingReleaseId);
 }
 
 function toJsonl(rows: readonly unknown[]): string {
@@ -50,7 +50,7 @@ export function writeResourceBindingRelease(repoRoot: string, built: BuiltResour
   const releaseDir = resourceBindingReleaseDir(repoRoot, built.manifest.bindingReleaseId);
   if (existsSync(releaseDir)) {
     const existing = JSON.parse(
-      readFileSync(path.join(releaseDir, RESOURCE_BINDING_RELEASE_FILES.manifest), 'utf8'),
+      readFileSync(path.join(/*turbopackIgnore: true*/ releaseDir, RESOURCE_BINDING_RELEASE_FILES.manifest), 'utf8'),
     ) as ResourceBindingReleaseManifest;
     if (existing.bindingHash !== built.manifest.bindingHash) {
       throw new ResourceBindingReleaseError(
@@ -110,7 +110,7 @@ export function readResourceBindingCurrentPointer(repoRoot: string): ResourceBin
 /** Load and verify one release: file digests must match the manifest and the manifest its hash. */
 export function loadResourceBindingRelease(repoRoot: string, bindingReleaseId: string): LoadedResourceBindingRelease {
   const releaseDir = resourceBindingReleaseDir(repoRoot, bindingReleaseId);
-  const manifestPath = path.join(releaseDir, RESOURCE_BINDING_RELEASE_FILES.manifest);
+  const manifestPath = path.join(/*turbopackIgnore: true*/ releaseDir, RESOURCE_BINDING_RELEASE_FILES.manifest);
   if (!existsSync(manifestPath)) {
     throw new ResourceBindingReleaseError('release-missing', `binding release ${bindingReleaseId} is not staged`);
   }
@@ -122,9 +122,9 @@ export function loadResourceBindingRelease(repoRoot: string, bindingReleaseId: s
   if (projectionDigest(body) !== bindingHash) {
     throw new ResourceBindingReleaseError('release-hash-mismatch', `${bindingReleaseId} manifest body does not match bindingHash`);
   }
-  const resourcesText = readFileSync(path.join(releaseDir, RESOURCE_BINDING_RELEASE_FILES.resources), 'utf8');
-  const bindingsText = readFileSync(path.join(releaseDir, RESOURCE_BINDING_RELEASE_FILES.bindings), 'utf8');
-  const gate = JSON.parse(readFileSync(path.join(releaseDir, RESOURCE_BINDING_RELEASE_FILES.gate), 'utf8')) as ResourceBindingGateResult;
+  const resourcesText = readFileSync(path.join(/*turbopackIgnore: true*/ releaseDir, RESOURCE_BINDING_RELEASE_FILES.resources), 'utf8');
+  const bindingsText = readFileSync(path.join(/*turbopackIgnore: true*/ releaseDir, RESOURCE_BINDING_RELEASE_FILES.bindings), 'utf8');
+  const gate = JSON.parse(readFileSync(path.join(/*turbopackIgnore: true*/ releaseDir, RESOURCE_BINDING_RELEASE_FILES.gate), 'utf8')) as ResourceBindingGateResult;
   if (projectionSha256(resourcesText.replace(/\n$/u, '')) !== manifest.sourceHashes.resources) {
     throw new ResourceBindingReleaseError('resources-hash-mismatch', `${bindingReleaseId} resources.jsonl drifted`);
   }
@@ -145,7 +145,7 @@ export function loadResourceBindingRelease(repoRoot: string, bindingReleaseId: s
 
 export function readResourceBindingAudit(repoRoot: string, bindingReleaseId: string): ResourceBindingAuditReport {
   return JSON.parse(
-    readFileSync(path.join(resourceBindingReleaseDir(repoRoot, bindingReleaseId), RESOURCE_BINDING_RELEASE_FILES.audit), 'utf8'),
+    readFileSync(path.join(/*turbopackIgnore: true*/ resourceBindingReleaseDir(repoRoot, bindingReleaseId), RESOURCE_BINDING_RELEASE_FILES.audit), 'utf8'),
   ) as ResourceBindingAuditReport;
 }
 

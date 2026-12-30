@@ -129,7 +129,7 @@ function runtimeMetadataStamp(): string {
     join(/*turbopackIgnore: true*/ runtimeRoot, root),
     ...infographFiles.filter((file) => file.startsWith(join(/*turbopackIgnore: true*/ runtimeRoot, root))),
   ]);
-  const textbookAssets = listMetadataFiles(join(runtimeRoot, 'resources/textbooks'), () => true);
+  const textbookAssets = listMetadataFiles(join(/*turbopackIgnore: true*/ runtimeRoot, 'resources/textbooks'), () => true);
   const textbookFiles = listMetadataFiles(join(runtimeRoot, TEXTBOOK_RUNTIME_RELATIVE), (file) => /(?:manifest\.json|\.jsonl)$/iu.test(file));
   const cardFiles = CARD_SOURCE_ROOTS.flatMap((root) => listMetadataFiles(join(/*turbopackIgnore: true*/ process.cwd(), root), (file) => file.endsWith('.md')));
   return digest({
@@ -137,7 +137,7 @@ function runtimeMetadataStamp(): string {
     lessonContent: sourceStamp([join(runtimeRoot, 'lessons'), ...lessonContentFiles]),
     infographs: sourceStamp(infographPaths),
     textbooks: sourceStamp([join(runtimeRoot, TEXTBOOK_RUNTIME_RELATIVE), ...textbookFiles,
-      join(runtimeRoot, 'resources/textbooks'), ...textbookAssets]),
+      join(/*turbopackIgnore: true*/ runtimeRoot, 'resources/textbooks'), ...textbookAssets]),
     backendConfiguration: digest([getAllRegisteredResourceMetadata(), ARENA_CHALLENGE_TASKS, ARENA_CHALLENGE_OBJECTS]),
     cards: sourceStamp([
       join(process.cwd(), 'course-content/runtime/knowledge/authority-learning-content-manifest.json'),
@@ -436,7 +436,7 @@ function infographicContentVersion(
     return null;
   }
   for (const root of INFOGRAPH_SOURCE_ROOTS) {
-    const file = join(runtimeRoot, root, `${token}.png`);
+    const file = join(/*turbopackIgnore: true*/ runtimeRoot, root, `${token}.png`);
     const hash = stableFileDigest(file);
     if (hash) {
       cache.set(key, hash);
@@ -460,7 +460,7 @@ function textbookAssetDigests(
   return refs.map((ref) => {
     const assetPath = ref.startsWith('assets/') ? ref.slice('assets/'.length) : ref;
     if (!isSafeResourceContentPath(assetPath)) return `${ref}:invalid`;
-    const file = join(runtimeRoot, 'resources/textbooks', bookId, 'assets', chapterId, ...assetPath.split('/'));
+    const file = join(/*turbopackIgnore: true*/ runtimeRoot, 'resources/textbooks', bookId, 'assets', chapterId, ...assetPath.split('/'));
     const hash = runtimeFiles ? runtimeFileHash(file, runtimeRoot, runtimeFiles) : stableFileDigest(file);
     return `${ref}:${hash ?? 'missing'}`;
   });
@@ -817,9 +817,9 @@ export async function loadPublishedResourceFeatureIndexCapture(): Promise<Publis
   const live = readAgreedLiveCourseProjection();
   if (!live) throw new Error('The published teaching resource selection is unavailable');
   const root = resolveConfiguredTeachingProjectionRoot();
-  const release = join(root, 'releases', live.projectionId);
+  const release = join(/*turbopackIgnore: true*/ root, 'releases', live.projectionId);
   const stamp = sourceStamp(['projection-manifest.json', 'resources.jsonl', 'bindings.jsonl', 'gate.json']
-    .map((name) => join(release, name)));
+    .map((name) => join(/*turbopackIgnore: true*/ release, name)));
   const runtime = runtimeStamp();
   const capturedEnvelope = resolveActiveShardIdentity().envelope;
   const authorityIdentity = capturedEnvelope.authority;
@@ -830,7 +830,7 @@ export async function loadPublishedResourceFeatureIndexCapture(): Promise<Publis
     if (after?.projectionId !== live.projectionId || after.projectionHash !== live.projectionHash || runtimeStamp() !== runtime
       || bindingAfter?.bindingReleaseId !== liveBinding?.bindingReleaseId || bindingAfter?.bindingHash !== liveBinding?.bindingHash
       || sourceStamp(['projection-manifest.json', 'resources.jsonl', 'bindings.jsonl', 'gate.json']
-        .map((name) => join(release, name))) !== stamp
+        .map((name) => join(/*turbopackIgnore: true*/ release, name))) !== stamp
       || digest(resolveActiveShardIdentity().envelope) !== envelopeFingerprint) {
       throw new PublishedResourceSelectionChangedError('Resource publication changed while indexing');
     }

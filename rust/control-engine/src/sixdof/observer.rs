@@ -7,7 +7,7 @@
 //!
 //! T 级标称极点：位置 0.1 rad/s、速度 0.05 rad/s、航向 0.15 rad/s。
 
-use super::sensor::{Measurement, NoiseLevel, Quality, SensorChannel, channel_seed, SEED_TRAINING};
+use super::sensor::{Measurement, NoiseLevel, Quality, SensorChannel, channel_seed};
 
 /// 低频观测器状态（3-DOF 水平面：位置 N/E + 航向 + 速度 u/v + 转艏率 r）。
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

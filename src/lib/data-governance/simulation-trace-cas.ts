@@ -20,8 +20,8 @@ function privateS3() {
 }
 
 function filePath(hash: string) {
-  const root = process.env.SIMULATION_EVIDENCE_ROOT ?? path.join(process.cwd(),'data/simulation-evidence');
-  return path.join(root,'sha256',hash.slice(0,2),`${hash}.json.gz`);
+  const root = process.env.SIMULATION_EVIDENCE_ROOT ?? path.join(/*turbopackIgnore: true*/ process.cwd(),'data/simulation-evidence');
+  return path.join(/*turbopackIgnore: true*/ root,'sha256',hash.slice(0,2),`${hash}.json.gz`);
 }
 
 function objectKey(hash: string) { return `simulation-traces/sha256/${hash.slice(0,2)}/${hash}.json.gz`; }
@@ -75,7 +75,7 @@ export async function readSimulationTraceChunk<T>(reference: string): Promise<T>
       if (!result.Body) throw new Error('原始采样分块为空。');
       compressed = await result.Body.transformToByteArray();
     } finally { storage.client.destroy(); }
-  } else { compressed = await readFile(filePath(hash)); }
+  } else { compressed = await readFile(/*turbopackIgnore: true*/ filePath(hash)); }
   const value = evidenceCpuWorkersEnabled()
     ? await runEvidenceCpuTask('decode', { compressed, checksum: hash })
     : await decodeSimulationTrace(compressed, hash);

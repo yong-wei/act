@@ -4,6 +4,8 @@
 //! `controllers`, `simulation`, `metrics`, ...); this root module only
 //! decodes facade requests and forwards them to the owning module.
 
+#![cfg_attr(all(target_arch = "wasm32", not(feature = "full-wasm")), allow(dead_code))]
+
 use wasm_bindgen::prelude::*;
 
 pub mod analysis;

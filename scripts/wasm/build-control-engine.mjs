@@ -13,6 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { homedir } from 'node:os';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { prepareVesselWaveAssets } from './prepare-vessel-wave-assets.mjs';
@@ -586,10 +587,52 @@ const resolveRustToolchainBin = () => {
   return null;
 };
 
+const resolveWasmOptBin = () => {
+  const exeName = process.platform === 'win32' ? 'wasm-opt.exe' : 'wasm-opt';
+  const cacheDirs = [
+    process.env.XDG_CACHE_HOME ? path.join(process.env.XDG_CACHE_HOME, '.wasm-pack') : null,
+    path.join(homedir(), 'Library/Caches/.wasm-pack'),
+    path.join(homedir(), '.cache/.wasm-pack'),
+  ].filter(Boolean);
+
+  for (const cacheDir of cacheDirs) {
+    if (!existsSync(cacheDir)) continue;
+    let entries = [];
+    try {
+      entries = readdirSync(cacheDir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!entry.isDirectory() || !entry.name.startsWith('wasm-opt-')) continue;
+      const binDir = path.join(cacheDir, entry.name, 'bin');
+      if (existsSync(path.join(binDir, exeName))) {
+        return binDir;
+      }
+    }
+  }
+  return null;
+};
+
 const rustToolchainBin = resolveRustToolchainBin();
+const preWasmOptPath = [rustToolchainBin, rustupBin, process.env.PATH].filter(Boolean).join(path.delimiter);
+const hasWasmOptOnPath = (() => {
+  try {
+    execFileSync('wasm-opt --version', {
+      cwd: repoRoot,
+      env: { ...process.env, PATH: preWasmOptPath },
+      shell: true,
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+const wasmOptBin = hasWasmOptOnPath ? null : resolveWasmOptBin();
 const env = {
   ...process.env,
-  PATH: [rustToolchainBin, rustupBin, process.env.PATH].filter(Boolean).join(path.delimiter),
+  PATH: [rustToolchainBin, rustupBin, wasmOptBin, process.env.PATH].filter(Boolean).join(path.delimiter),
 };
 
 if (!existsSync(path.join(controlEngineRoot, 'Cargo.toml'))) {
@@ -694,10 +737,11 @@ if (buildMode === 'analysis') {
   wasmPackArgs.push('--', '--no-default-features', '--features', 'browser-simulation');
 }
 
-if (readCommandVersion('wasm-opt --version') === 'unknown') {
+const hasWasmOpt = readCommandVersion('wasm-opt --version') !== 'unknown';
+if (!hasWasmOpt) {
   console.warn('[wasm] wasm-opt 不可用，跳过额外二进制优化。');
-  wasmPackArgs.splice(1, 0, '--no-opt');
 }
+wasmPackArgs.splice(1, 0, '--no-opt');
 
 execFileSync(
   'wasm-pack',
@@ -708,6 +752,32 @@ execFileSync(
     stdio: 'inherit',
   },
 );
+
+if (hasWasmOpt) {
+  const builtWasmFile = path.join(wasmBuildOutDir, 'index_bg.wasm');
+  const optWasmFile = `${builtWasmFile}.opt`;
+  execFileSync(
+    'wasm-opt',
+    [
+      builtWasmFile,
+      '-o',
+      optWasmFile,
+      '-O',
+      '--enable-bulk-memory',
+      '--enable-nontrapping-float-to-int',
+      '--enable-sign-ext',
+      '--enable-mutable-globals',
+    ],
+    {
+      cwd: repoRoot,
+      env,
+      stdio: 'inherit',
+    },
+  );
+  rmSync(builtWasmFile, { force: true });
+  cpSync(optWasmFile, builtWasmFile);
+  rmSync(optWasmFile, { force: true });
+}
 
 if (existsSync(wasmOutDir)) {
   if (lstatSync(wasmOutDir).isSymbolicLink()) {

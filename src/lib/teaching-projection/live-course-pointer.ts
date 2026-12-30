@@ -53,9 +53,9 @@ export function readAgreedLiveCourseProjection(
     projectionId?: string;
     projectionHash?: string;
     authorityReleaseId?: string;
-  }>(join(resolveCourseProjectionRoot(repoRoot, options.projectionRoot), 'current.json'));
+  }>(join(/*turbopackIgnore: true*/ resolveCourseProjectionRoot(repoRoot, options.projectionRoot), 'current.json'));
   const overlay = readJson<{ projectionId?: string; projectionHash?: string }>(
-    join(repoRoot, DEFAULT_DOMAIN_TEACHING_RUNTIME_RELATIVE, 'current.json'),
+    join(/*turbopackIgnore: true*/ repoRoot, DEFAULT_DOMAIN_TEACHING_RUNTIME_RELATIVE, 'current.json'),
   );
   if (
     !current?.projectionId
@@ -72,7 +72,7 @@ export function readAgreedLiveCourseProjection(
     courseProjectionHash?: string;
     authorityReleaseId?: string;
   }>(join(
-    repoRoot,
+    /*turbopackIgnore: true*/ repoRoot,
     DEFAULT_DOMAIN_TEACHING_RUNTIME_RELATIVE,
     'releases',
     overlay.projectionId,
@@ -136,7 +136,7 @@ export function readAgreedLiveResourceBindingRelease(
     bindingReleaseId?: string;
     bindingHash?: string;
     authorityReleaseId?: string;
-  }>(join(repoRoot, DEFAULT_RESOURCE_BINDING_RUNTIME_RELATIVE, 'current.json'));
+  }>(join(/*turbopackIgnore: true*/ repoRoot, DEFAULT_RESOURCE_BINDING_RUNTIME_RELATIVE, 'current.json'));
   if (
     pointer?.contract !== RESOURCE_BINDING_RELEASE_CURRENT_CONTRACT
     || !pointer.bindingReleaseId
@@ -151,7 +151,7 @@ export function readAgreedLiveResourceBindingRelease(
     authorityReleaseId?: string;
     gatePassed?: boolean;
   }>(join(
-    repoRoot,
+    /*turbopackIgnore: true*/ repoRoot,
     DEFAULT_RESOURCE_BINDING_RUNTIME_RELATIVE,
     'releases',
     pointer.bindingReleaseId,

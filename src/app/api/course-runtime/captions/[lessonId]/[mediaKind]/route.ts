@@ -50,12 +50,12 @@ export async function GET(
   }
 
   const mediaDir = path.join(/*turbopackIgnore: true*/ RUNTIME_LESSONS_ROOT, lessonId, 'media');
-  const resolvedMediaDir = path.resolve(mediaDir);
-  if (!resolvedMediaDir.startsWith(`${path.resolve(RUNTIME_LESSONS_ROOT)}${path.sep}`)) {
+  const resolvedMediaDir = path.resolve(/*turbopackIgnore: true*/ mediaDir);
+  if (!resolvedMediaDir.startsWith(`${path.resolve(/*turbopackIgnore: true*/ RUNTIME_LESSONS_ROOT)}${path.sep}`)) {
     return NextResponse.json({ error: 'Invalid lesson path' }, { status: 400 });
   }
 
-  const srtPath = path.join(resolvedMediaDir, `${lessonId}-${mediaKind}.srt`);
+  const srtPath = path.join(/*turbopackIgnore: true*/ resolvedMediaDir, `${lessonId}-${mediaKind}.srt`);
   if (await fileExists(srtPath)) {
     const rawSrt = await readFile(srtPath, 'utf8');
     const vtt = srtToWebVtt(rawSrt);
@@ -69,8 +69,8 @@ export async function GET(
   }
 
   const mediaExt = mediaKind === 'audio' ? '.m4a' : '.mp4';
-  const mediaPath = path.join(resolvedMediaDir, `${lessonId}-${mediaKind}${mediaExt}`);
-  const transcriptPath = path.join(resolvedMediaDir, `${lessonId}-${mediaKind}.transcript.json`);
+  const mediaPath = path.join(/*turbopackIgnore: true*/ resolvedMediaDir, `${lessonId}-${mediaKind}${mediaExt}`);
+  const transcriptPath = path.join(/*turbopackIgnore: true*/ resolvedMediaDir, `${lessonId}-${mediaKind}.transcript.json`);
   if (await fileExists(transcriptPath)) {
     try {
       const rawJson = await readFile(transcriptPath, 'utf8');

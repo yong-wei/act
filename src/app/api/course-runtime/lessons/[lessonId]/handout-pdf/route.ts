@@ -92,7 +92,7 @@ export async function GET(request: Request, props: { params: Promise<{ lessonId:
     const utf8Filename = encodeURIComponent(`${params.lessonId}-${lessonTitle}-讲义.pdf`);
     if (!pdfBuffer) {
       const prebuiltPath = join(
-        process.cwd(),
+        /*turbopackIgnore: true*/ process.cwd(),
         'course-content',
         'runtime',
         'lessons',
@@ -101,7 +101,7 @@ export async function GET(request: Request, props: { params: Promise<{ lessonId:
       );
 
       try {
-        pdfBuffer = await readFile(prebuiltPath);
+        pdfBuffer = await readFile(/*turbopackIgnore: true*/ prebuiltPath);
       } catch {
         pdfBuffer = null;
       }

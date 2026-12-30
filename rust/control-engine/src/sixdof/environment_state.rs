@@ -83,7 +83,6 @@ impl EnvironmentState {
         current_speed_mps: f64,
         current_to_deg: f64,
     ) -> Self {
-        let wind_from = wind_from_deg.to_radians();
         // TO 语义：流矢量 = (cos, sin)·speed（流向哪里）。
         let current_to = current_to_deg.to_radians();
         Self {
