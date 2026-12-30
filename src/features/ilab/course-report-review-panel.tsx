@@ -5,7 +5,12 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { VESSEL_COURSES } from '@/resources/simulations/experiments/course-catalog';
 import { VESSEL_REPORT_SECTION_LABELS } from './course-artifact-contract';
-import { extractStepV2Score } from './course-provisional-score';
+import {
+  computeProvisionalStepDimensionPrefill,
+  extractStepV2Score,
+  selectRepresentativeStepAttempt,
+  type ObjectiveAttemptLike,
+} from './course-provisional-score';
 import { VESSEL_REPORT_STATUSES, summarizeVesselReview, vesselCourseStepReviewLimits, type VesselStepReview } from './course-report-review-contract';
 import { ModelComparisonCurve } from '@/resources/simulations/experiments/model-comparison-curve';
 import type { VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
@@ -23,6 +28,67 @@ async function readJson<T>(url:string, init?:RequestInit):Promise<T> {
   const result = await response.json() as T & {error?:string};
   if (!response.ok) throw new Error(result.error ?? '暂时无法读取实验记录。');
   return result;
+}
+
+export type ReviewPanelAttemptLike = ObjectiveAttemptLike & { id: string; stepKey: string };
+
+export function resolveStepSelectedAttempt<TAttempt extends ReviewPanelAttemptLike>(
+  stepAttempts: readonly TAttempt[],
+  selectedAttemptId: string,
+): TAttempt | null {
+  return stepAttempts.find((attempt) => attempt.id === selectedAttemptId) ?? selectRepresentativeStepAttempt(stepAttempts);
+}
+
+export function buildInitialReviewSteps(input: {
+  courseKey: string;
+  attempts: readonly ReviewPanelAttemptLike[];
+  savedSteps?: readonly VesselStepReview[] | null;
+}): VesselStepReview[] {
+  return Array.from({ length: 20 }, (_, index) => {
+    const seq = index + 1;
+    const seqAttempts = input.attempts.filter((attempt) => attempt.stepKey.endsWith(`-step-${seq}`));
+    const existing = input.savedSteps?.find((step) => step.stepSequence === seq);
+    const existingValid = existing && seqAttempts.some((attempt) => attempt.id === existing.attemptId);
+    if (existingValid) return existing;
+    const representative = selectRepresentativeStepAttempt(seqAttempts);
+    return {
+      stepSequence: seq,
+      attemptId: representative?.id ?? '',
+      prediction: null,
+      operation: null,
+      performance: vesselCourseStepReviewLimits(input.courseKey, seq).performance === 0 ? 0 : null,
+      interpretation: null,
+      feedback: '',
+    };
+  });
+}
+
+export function applyProvisionalPrefillToSteps(input: {
+  courseKey: string;
+  attempts: readonly ReviewPanelAttemptLike[];
+  steps: readonly VesselStepReview[];
+}): { nextSteps: VesselStepReview[]; usedV2Count: number } {
+  let usedV2Count = 0;
+  const nextSteps = input.steps.map((step) => {
+    const stepAttempts = input.attempts.filter((attempt) => attempt.stepKey.endsWith(`-step-${step.stepSequence}`));
+    const selected = resolveStepSelectedAttempt(stepAttempts, step.attemptId);
+    if (!selected) return step;
+    const limits = vesselCourseStepReviewLimits(input.courseKey, step.stepSequence);
+    const prefill = computeProvisionalStepDimensionPrefill(selected, limits);
+    if (prefill.usedV2) {
+      usedV2Count += 1;
+    }
+    return {
+      ...step,
+      attemptId: step.attemptId || selected.id,
+      prediction: step.prediction ?? prefill.prediction,
+      operation: step.operation ?? prefill.operation,
+      performance: step.performance ?? prefill.performance,
+      interpretation: step.interpretation ?? prefill.interpretation,
+      feedback: step.feedback || prefill.feedback,
+    };
+  });
+  return { nextSteps, usedV2Count };
 }
 
 export function VesselCourseReportReviewPanel() {
@@ -55,17 +121,10 @@ export function VesselCourseReportReviewPanel() {
       const result = await readJson<Evidence>(`/api/ilab/experiment-reports/${id}`);
       setEvidence(result); setFeedback(result.report.teacherFeedback ?? '');
       const saved = (result.report.rubric as {steps?:VesselStepReview[]}|null)?.steps;
-      setSteps(Array.from({length:20},(_,index)=> {
-        const seqAttempts = result.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${index+1}`));
-        const existing = saved?.find((step)=>step.stepSequence === index+1);
-        const existingValid = existing && seqAttempts.some((attempt)=>attempt.id === existing.attemptId);
-        if (existingValid) return existing;
-        return {
-          stepSequence:index+1,attemptId:seqAttempts.at(-1)?.id ?? '',
-          prediction:null,operation:null,
-          performance:vesselCourseStepReviewLimits(result.report.courseKey,index+1).performance === 0 ? 0 : null,
-          interpretation:null,feedback:'',
-        };
+      setSteps(buildInitialReviewSteps({
+        courseKey: result.report.courseKey,
+        attempts: result.attempts,
+        savedSteps: saved,
       }));
     } catch (error) {setMessage(error instanceof Error ? error.message : '报告读取失败。');}
     finally {setBusy(false);}
@@ -92,44 +151,12 @@ export function VesselCourseReportReviewPanel() {
 
   function prefillFromProvisional() {
     if (!evidence) return;
-    const ratioByStatus:Record<string,number> = {
-      submitted:1,
-      scored:1,
-      below_target:0.75,
-      model_mismatch:0.45,
-      invalid_run:0,
-    };
-    const round2 = (value:number) => Math.round(value * 100) / 100;
-    let usedV2Count = 0;
-    setSteps((previous)=>previous.map((step)=>{
-      const stepAttempts = evidence.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${step.stepSequence}`));
-      const selected = stepAttempts.find((attempt)=>attempt.id === step.attemptId) ?? stepAttempts.at(-1);
-      if (!selected) return step;
-      const v2 = extractStepV2Score(selected.scoreResult);
-      const limits = vesselCourseStepReviewLimits(evidence.report.courseKey, step.stepSequence);
-      const isInvalidRun = selected.status === 'invalid_run';
-      if (v2) {
-        usedV2Count += 1;
-        return {
-          ...step,
-          attemptId: step.attemptId || selected.id,
-          prediction: step.prediction ?? Math.min(limits.prediction, round2(v2.dimensions.prediction)),
-          operation: step.operation ?? (isInvalidRun ? 0 : Math.min(limits.operation, round2(v2.dimensions.operation))),
-          performance: step.performance ?? (isInvalidRun ? 0 : Math.min(limits.performance, round2(v2.dimensions.performance))),
-          interpretation: step.interpretation ?? Math.min(limits.interpretation, round2(v2.dimensions.interpretation)),
-          feedback: step.feedback || (v2.aiRubricFeedback ?? (v2.safetyReasons.length ? `安全提示：${v2.safetyReasons.join('；')}` : '')),
-        };
-      }
-      const ratio = ratioByStatus[selected.status] ?? 0.5;
-      return {
-        ...step,
-        attemptId: step.attemptId || selected.id,
-        prediction: step.prediction ?? round2(limits.prediction * ratio),
-        operation: step.operation ?? (isInvalidRun ? 0 : round2(limits.operation * ratio)),
-        performance: step.performance ?? (isInvalidRun ? 0 : round2(limits.performance * ratio)),
-        interpretation: step.interpretation ?? round2(limits.interpretation * ratio),
-      };
-    }));
+    const { nextSteps, usedV2Count } = applyProvisionalPrefillToSteps({
+      courseKey: evidence.report.courseKey,
+      attempts: evidence.attempts,
+      steps,
+    });
+    setSteps(nextSteps);
     setMessage(usedV2Count > 0
       ? `已按 v2 四维客观初评精确预填空白评分项（覆盖 ${usedV2Count} 步），请重点核查高亮越限或低分步骤后确认。`
       : '已按客观初评比例预填空白评分项，请逐项核对后保存并确认。');
@@ -315,7 +342,7 @@ export function VesselCourseReportReviewPanel() {
             {steps.map((step,index)=>{
               const limits = vesselCourseStepReviewLimits(evidence.report.courseKey, step.stepSequence);
               const stepAttempts = evidence.attempts.filter((attempt)=>attempt.stepKey.endsWith(`-step-${step.stepSequence}`));
-              const selectedAttempt = stepAttempts.find((attempt)=>attempt.id === step.attemptId) ?? stepAttempts.at(-1);
+              const selectedAttempt = resolveStepSelectedAttempt(stepAttempts, step.attemptId);
               const v2 = selectedAttempt ? extractStepV2Score(selectedAttempt.scoreResult) : null;
               const lowRatio = Boolean(v2 && v2.maxPoints > 0 && v2.earnedPoints / v2.maxPoints < 0.7);
               const rowHighlight = v2?.safetyViolation

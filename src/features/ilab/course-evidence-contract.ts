@@ -1,8 +1,7 @@
 import { z } from 'zod/v4';
-import { simulationTraceReferencePattern } from '@/features/simulations/public-api';
+import { simulationTraceReferencePattern, type VesselTracePoint } from '@/features/simulations/evidence';
 import type { VesselSessionConfiguration, VesselSessionInput, VesselSessionFrame } from '@/lib/control-engine/vessel-session';
 import type { VesselObservedSample } from '@/lib/control-engine/vessel-session';
-import type { VesselTracePoint } from '@/features/simulations/run-evidence';
 
 const finite = z.number().finite();
 const uuid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
@@ -112,7 +111,7 @@ export type VesselTraceChunk = Omit<z.infer<typeof vesselTraceChunkSchema>,'poin
   changes:Array<{ timeS:number;input:VesselSessionInput }>;
 };
 
-export type { VesselTraceChunkMetadata } from '@/features/simulations/public-api';
+export type { VesselTraceChunkMetadata } from '@/features/simulations/evidence';
 
 export const vesselEvidenceCloseSchema = z.object({
   checkpoint:z.string().min(1).max(3_000_000),

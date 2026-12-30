@@ -10,8 +10,7 @@ import { vesselExperimentKey, vesselReportView } from './course-artifact-service
 import { VESSEL_EVIDENCE_DOMAIN, vesselRunStorageSummary } from './course-evidence-service';
 import { summarizeVesselReview, vesselCourseStepReviewLimits, type VesselReportReviewInput, type VesselStepReview } from './course-report-review-contract';
 import { IlabServiceError } from './run-lock';
-import { finalizeVesselReportHtml } from '@/features/simulations/course-report';
-import { hydrateReportHtmlWithAiAnalysis } from '@/features/simulations/report-overview-builder';
+import { finalizeVesselReportHtml, hydrateReportHtmlWithAiAnalysis } from '@/features/simulations/report';
 import { uploadCourseReportToIlab } from './adapters/ilab-course-upload';
 
 export interface VesselReportActor {id:string;role:UserRole}

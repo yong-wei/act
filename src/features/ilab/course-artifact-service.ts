@@ -5,7 +5,7 @@ import { canonicalJson, studentModelContentHash } from '@/lib/student-model-arti
 import { readSimulationTraceChunk,writeSimulationTraceChunk } from '@/lib/data-governance/simulation-trace-cas';
 import { computeVirtualSimulationServerStep } from '@/lib/control-engine/server';
 import { measuredWindow, type IdentificationChannel } from '@/resources/simulations/experiments/student-analysis';
-import type { VesselRunEvidence } from '@/features/simulations/run-evidence';
+import type { VesselRunEvidence } from '@/features/simulations/evidence';
 import type { VesselTraceChunk } from './course-evidence-contract';
 import { findVesselCourse } from '@/resources/simulations/experiments/course-catalog';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
@@ -16,7 +16,11 @@ import { validateSavedVesselAttempt } from './course-attempt-validation';
 import { summarizeVesselReview, type VesselStepReview } from './course-report-review-contract';
 import { vesselComparisonFactors } from '@/resources/simulations/experiments/comparison-factors';
 import type { VesselEvidenceOpening } from './course-evidence-contract';
-import { buildVesselCourseReportHtml, type VesselReportEvidence } from '@/features/simulations/course-report';
+import {
+  buildVesselCourseReportHtml,
+  type VesselReportEvidence,
+  type VesselReportOverviewData,
+} from '@/features/simulations/report';
 import { studentModelSaveSchema } from '@/lib/student-model-artifact-contract';
 import { hasVerifiedVesselEvidence, verifyVesselEvidenceRun } from './course-evidence-chunks';
 import { computeObjectiveCourseProvisionalScore, groupAttemptsBySeq } from './course-provisional-score';
@@ -34,8 +38,7 @@ import {
   buildReportDigestAndOverview,
   buildRunScoringSnapshot,
 } from './course-report-digest-builder';
-import type { VesselReportOverviewData } from '@/features/simulations/report-learning-charts';
-export { buildVesselCourseReportHtml } from '@/features/simulations/course-report';
+export { buildVesselCourseReportHtml } from '@/features/simulations/report';
 
 const VESSEL_ID_BY_COURSE_KEY: Record<string, string> = {
   destroyer: 'destroyer-055',

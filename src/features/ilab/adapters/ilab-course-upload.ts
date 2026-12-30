@@ -20,7 +20,7 @@ import {
   selectRepresentativeStepAttempt,
 } from '../course-provisional-score';
 import { summarizeVesselReview, type VesselStepReview } from '../course-report-review-contract';
-import { hydrateReportHtmlWithAiAnalysis } from '@/features/simulations/report-overview-builder';
+import { hydrateReportHtmlWithAiAnalysis } from '@/features/simulations/report';
 import type { IlabGrantPayload } from '../grant-cookie';
 import {
   ILAB_VESSEL_SHORT_LABEL,
@@ -500,12 +500,20 @@ export async function uploadCourseReportToIlab(input: {
   }
 
   if (run.reportId !== report.id || !run.userId) {
-    run = await prisma.ilabExperimentRun.update({
-      where: { id: run.id },
-      data: {
-        reportId: report.id,
-        ...(run.userId ? {} : { userId: report.userId }),
-      },
+    run = await withIlabRunLock(run.originId, async (latest, tx) => {
+      if (latest.reportId && latest.reportId !== report.id) {
+        throw new IlabServiceError('该实验空间会话已关联其他实验报告，无法重复绑定。', 409);
+      }
+      if (latest.reportId === report.id && latest.userId) {
+        return latest;
+      }
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: {
+          ...(latest.reportId ? {} : { reportId: report.id }),
+          ...(latest.userId ? {} : { userId: report.userId }),
+        },
+      });
     });
   }
 
@@ -555,24 +563,45 @@ export async function uploadCourseReportToIlab(input: {
   }
 
   if (uploadMode === 'local-only') {
-    const nowMs = Date.now();
-    await prisma.ilabExperimentRun.update({
-      where: { id: run.id },
-      data: {
-        status: 1,
-        score: effectiveScore,
-        endTimeMs: BigInt(nowMs),
-        timeUsedSeconds: Math.max(1, Math.floor((nowMs - Number(run.startTimeMs)) / 1000)),
-        reportHtml: effectiveReportHtml,
-        uploadStatus: 'local-only',
-        reportId: report.id,
-      },
+    const lockedSaved = await withIlabRunLock(run.originId, async (latest, tx) => {
+      if (latest.reportId && latest.reportId !== report.id) {
+        throw new IlabServiceError('该实验空间会话已关联其他实验报告，无法重复绑定。', 409);
+      }
+      if (latest.uploadStatus === 'uploaded') {
+        return latest;
+      }
+      const nowMs = Date.now();
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: {
+          status: 1,
+          score: effectiveScore,
+          endTimeMs: BigInt(nowMs),
+          timeUsedSeconds: Math.max(1, Math.floor((nowMs - Number(latest.startTimeMs)) / 1000)),
+          reportHtml: effectiveReportHtml,
+          uploadStatus: 'local-only',
+          reportId: report.id,
+        },
+      });
     });
+    if (lockedSaved.uploadStatus === 'uploaded') {
+      return {
+        uploaded: true,
+        retryableUpload: false,
+        uploadMode,
+        originId: lockedSaved.originId,
+        score: lockedSaved.score ?? effectiveScore,
+        timeUsedSeconds: lockedSaved.timeUsedSeconds,
+        uploadedStepCount: 20,
+        message: '成绩与实验报告已完成实验空间回传。',
+        refreshedGrant: null,
+      };
+    }
     return {
       uploaded: false,
       retryableUpload: false,
       uploadMode: 'local-only',
-      originId: run.originId,
+      originId: lockedSaved.originId,
       score: effectiveScore,
       message: isFinalized
         ? `实验最终成绩（${effectiveScore} 分）与报告已按本平台规范保存。`
@@ -670,24 +699,45 @@ export async function uploadCourseReportToIlab(input: {
   });
 
   if (bypass) {
-    await prisma.ilabExperimentRun.update({
-      where: { id: run.id },
-      data: {
-        status: 1,
-        score: upload.score,
-        endTimeMs: BigInt(upload.endTime),
-        timeUsedSeconds: upload.timeUsed,
-        reportHtml: effectiveReportHtml,
-        uploadStatus: 'skipped',
-        uploadResult: { skipped: true, reason: 'dev-bypass' } as Prisma.InputJsonValue,
-        reportId: report.id,
-      },
+    const lockedSaved = await withIlabRunLock(run.originId, async (latest, tx) => {
+      if (latest.reportId && latest.reportId !== report.id) {
+        throw new IlabServiceError('该实验空间会话已关联其他实验报告，无法重复绑定。', 409);
+      }
+      if (latest.uploadStatus === 'uploaded') {
+        return latest;
+      }
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: {
+          status: 1,
+          score: upload.score,
+          endTimeMs: BigInt(upload.endTime),
+          timeUsedSeconds: upload.timeUsed,
+          reportHtml: effectiveReportHtml,
+          uploadStatus: 'skipped',
+          uploadResult: { skipped: true, reason: 'dev-bypass' } as Prisma.InputJsonValue,
+          reportId: report.id,
+        },
+      });
     });
+    if (lockedSaved.uploadStatus === 'uploaded') {
+      return {
+        uploaded: true,
+        retryableUpload: false,
+        uploadMode: 'dev-bypass',
+        originId: lockedSaved.originId,
+        score: lockedSaved.score ?? upload.score,
+        timeUsedSeconds: lockedSaved.timeUsedSeconds,
+        uploadedStepCount: 20,
+        message: '成绩与实验报告已完成实验空间回传。',
+        refreshedGrant: null,
+      };
+    }
     return {
       uploaded: false,
       retryableUpload: false,
       uploadMode: 'dev-bypass',
-      originId: run.originId,
+      originId: lockedSaved.originId,
       score: upload.score,
       timeUsedSeconds: upload.timeUsed,
       uploadedStepCount: 20,

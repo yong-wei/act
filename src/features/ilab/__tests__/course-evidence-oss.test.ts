@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '@/lib/prisma';
 import { authorizeSimulationOssUpload, authorizeSimulationOssDownload, confirmSimulationOssUpload } from '@/features/ilab/adapters/oss-object-store';
-import { simulationOssReference } from '@/features/simulations/public-api';
+import { simulationOssReference } from '@/features/simulations/evidence';
 import { authorizeOwnedVesselUploads, commitOwnedVesselUpload, authorizeOwnedVesselDownloads } from '../adapters/course-evidence-oss';
 import { closeDirectVesselEvidenceRun } from '../course-evidence-chunks';
 import { findOwnedVesselRun } from '../course-evidence-service';

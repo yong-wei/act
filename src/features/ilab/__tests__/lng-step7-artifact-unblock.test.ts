@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { gunzipSync } from 'node:zlib';
 
-import { uploadVesselCourseArtifacts } from '@/features/simulations/course-artifact-upload';
 import {
   listLocalStepAttempts,
   saveFrozenStudentModel,
   saveLocalStepAttempt,
   saveModelComparison,
-} from '@/features/simulations/local-evidence-store';
+  uploadVesselCourseArtifacts,
+} from '@/features/simulations/client';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
 
 describe('LNG 第 7 步遗留幽灵 plannedRunId 清理与无物理运行上传解阻', () => {

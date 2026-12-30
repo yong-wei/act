@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import { afterEach, expect, it, vi } from 'vitest';
-import { simulationOssReference } from '@/features/simulations/evidence-reference';
+import { simulationOssReference } from '@/features/simulations/evidence';
 import { authorizeSimulationOssDownload, authorizeSimulationOssUpload } from '@/features/ilab/adapters/oss-object-store';
 
 const require = createRequire(import.meta.url);

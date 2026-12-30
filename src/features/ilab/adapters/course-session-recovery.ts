@@ -2,15 +2,17 @@ import { prisma } from '@/lib/prisma';
 import { listQueuedCourseAttempts } from './course-verification-queue';
 import { readSimulationTraceChunk } from '@/lib/data-governance/simulation-trace-cas';
 import type { VesselObservedSample, VesselSessionInput } from '@/lib/control-engine/vessel-session';
-import type {
-  CourseRecoveredRun,
-  CourseSessionRecoveryPayload,
-  VesselReportProgress,
-  VesselRunArchive,
-} from '@/features/simulations/course-artifact-upload';
-import { recoveryTraceReference, type CourseRunRecovery } from '@/features/simulations/public-api';
-import type { VesselReportSections } from '@/features/ilab/course-artifact-contract';
-import type { VesselLocalStepAttempt, VesselRunEvidence, VesselTracePoint } from '@/features/simulations/run-evidence';
+import {
+  recoveryTraceReference,
+  type CourseRecoveredRun,
+  type CourseRunRecovery,
+  type CourseSessionRecoveryPayload,
+  type VesselLocalStepAttempt,
+  type VesselReportProgress,
+  type VesselRunArchive,
+  type VesselRunEvidence,
+  type VesselTracePoint,
+} from '@/features/simulations/evidence';
 import { findVesselCourse, type VesselCourseKey } from '@/resources/simulations/experiments/course-catalog';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
 import type {
@@ -19,6 +21,7 @@ import type {
   VesselModelComparison,
 } from '@/resources/simulations/experiments/student-analysis';
 
+import type { VesselReportSections } from '../course-artifact-contract';
 import { vesselExperimentKey, vesselReportView } from '../course-artifact-service';
 import type { VesselEvidenceOpening, VesselTraceChunk } from '../course-evidence-contract';
 import { VESSEL_EVIDENCE_DOMAIN, findOwnedVesselRun, vesselRunStorageSummary, vesselRunProgress } from '../course-evidence-service';

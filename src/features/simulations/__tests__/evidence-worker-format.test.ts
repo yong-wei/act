@@ -3,8 +3,11 @@ import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { prepareVesselOssSave, decodeVesselOssObject } from '../evidence-worker-format';
 import { decodeSimulationTrace } from '@/lib/data-governance/simulation-trace-codec';
-import { describeVesselTraceChunk } from '@/features/ilab/course-evidence-prefix';
-import { vesselEvidenceOpeningSchema, vesselEvidenceOssObjectSchema } from '@/features/ilab/course-evidence-contract';
+import {
+  describeVesselTraceChunk,
+  vesselEvidenceOpeningSchema,
+  vesselEvidenceOssObjectSchema,
+} from '@/features/ilab/evidence';
 import { vesselEvidenceOpeningInput } from '../evidence-opening';
 import { canonicalJson } from '@/lib/student-model-artifact-contract';
 import { simulationOssReference, simulationOssLocation, simulationTraceReferencePattern, VESSEL_TRACE_COLUMNS } from '../evidence-reference';

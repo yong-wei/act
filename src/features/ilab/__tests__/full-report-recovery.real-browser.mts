@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { chromium, expect } from '@playwright/test';
 import { prisma } from '@/lib/prisma';
-import type { CourseSessionRecoveryPayload } from '@/features/simulations/course-artifact-upload';
+import type { CourseSessionRecoveryPayload } from '@/features/simulations/evidence';
 
 config({ path: '.env.local', quiet: true });
 const origin = process.env.VESSEL_BROWSER_ORIGIN ?? 'http://127.0.0.1:3001';

@@ -21,17 +21,15 @@ import type {
   V2ModelScoringSnapshot,
   V2RunScoringSnapshot,
 } from './course-v2-scoring';
-import type { VesselReportEvidence } from '@/features/simulations/course-report';
 import {
   buildFiveAxisRadarFromTotals,
   buildVesselTradeoffComparison,
-} from '@/features/simulations/report-overview-builder';
-import type {
-  OverviewAiCommentary,
-  OverviewStepTrajectoryPoint,
-  VesselReportOverviewData,
-} from '@/features/simulations/report-learning-charts';
-import { resolveScoreTierLabel } from '@/features/simulations/report-learning-charts';
+  resolveScoreTierLabel,
+  type OverviewAiCommentary,
+  type OverviewStepTrajectoryPoint,
+  type VesselReportEvidence,
+  type VesselReportOverviewData,
+} from '@/features/simulations/report';
 
 export function buildRunScoringSnapshot(run: {
   sourceRefId: string;

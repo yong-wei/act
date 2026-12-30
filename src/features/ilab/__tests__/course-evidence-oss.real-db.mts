@@ -9,16 +9,21 @@ import { prisma } from '@/lib/prisma';
 import { CONTROL_ENGINE_BUILD_HASH } from '@/lib/control-engine/identity.generated';
 import { createServerVesselSession } from '@/lib/control-engine/wasm-server';
 import type { VesselSessionFrame } from '@/lib/control-engine/vessel-session';
-import { collectVesselTracePoint, type VesselRunEvidence } from '@/features/simulations/run-evidence';
-import { vesselEvidenceOpeningInput } from '@/features/simulations/evidence-opening';
-import { prepareVesselOssSave, decodeVesselOssObject } from '@/features/simulations/evidence-worker-format';
+import {
+  collectVesselTracePoint,
+  simulationOssLocation,
+  simulationOssReference,
+  VESSEL_TRACE_COLUMNS,
+  vesselEvidenceOpeningInput,
+  type VesselRunEvidence,
+} from '@/features/simulations/evidence';
+import { prepareVesselOssSave, decodeVesselOssObject } from '@/features/simulations/client';
 import { vesselEvidenceOpeningSchema, vesselEvidenceOssGrantSchema, vesselEvidenceOssObjectSchema, vesselEvidenceDirectCloseSchema,
   vesselEvidenceCloseSchema, vesselTraceChunkSchema, type VesselTraceChunk, type VesselEvidenceOpening } from '../course-evidence-contract';
 import { openVesselEvidenceRun, findOwnedVesselRun, vesselRunProgress } from '../course-evidence-service';
 import { authorizeOwnedVesselUploads, commitOwnedVesselUpload, authorizeOwnedVesselDownloads } from '../adapters/course-evidence-oss';
 import { loadCourseSessionRecovery } from '../adapters/course-session-recovery';
 import { hasVerifiedVesselEvidence, stageVesselEvidenceChunk, closeVesselEvidenceRun, readVesselEvidenceChunk, verifyVesselEvidenceRun } from '../course-evidence-chunks';
-import { simulationOssLocation, simulationOssReference, VESSEL_TRACE_COLUMNS } from '@/features/simulations/public-api';
 import { drainVesselProcessAnalysis } from '../adapters/course-process-analysis';
 import { canonicalJson } from '@/lib/student-model-artifact-contract';
 import { DESTROYER_COURSE_STEPS, VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';

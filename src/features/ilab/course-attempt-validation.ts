@@ -3,7 +3,7 @@ import { readSimulationTraceChunk } from '@/lib/data-governance/simulation-trace
 import { studentModelSaveSchema } from '@/lib/student-model-artifact-contract';
 import { DESTROYER_COURSE_STEPS } from '@/resources/simulations/experiments/destroyer-course';
 import { validateDestroyerCourseEvidence, type DestroyerComparisonEvidence, type DestroyerModelEvidence } from '@/resources/simulations/experiments/destroyer-evidence';
-import type { VesselRunSummary } from '@/features/simulations/local-evidence-store';
+import type { VesselRunSummary } from '@/features/simulations/evidence';
 import { VESSEL_EVIDENCE_DOMAIN, vesselRunStorageSummary } from './course-evidence-service';
 import type { VesselEvidenceOpening } from './course-evidence-contract';
 import type { VesselSessionInput } from '@/lib/control-engine/vessel-session';

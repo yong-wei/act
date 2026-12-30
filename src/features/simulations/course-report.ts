@@ -1,31 +1,24 @@
-import type { StudentModelSaveInput } from '@/lib/student-model-artifact-contract';
-import type { VesselSessionConfiguration, VesselSessionFrame, VesselSessionInput } from '@/lib/control-engine/vessel-session';
-import type { VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
 import { studentModelFormula } from '@/resources/simulations/experiments/student-model-presentation';
-import { VESSEL_REPORT_SECTION_LABELS } from '@/features/ilab/course-artifact-contract';
-import type { VesselStepReview } from '@/features/ilab/course-report-review-contract';
+import {
+  VESSEL_REPORT_SECTION_LABELS,
+  vesselCourseStepReviewLimits,
+  type VesselStepReview,
+} from '@/features/ilab/contracts';
 import { VESSEL_COURSES, VESSEL_GUIDE_EDITION } from '@/resources/simulations/experiments/course-catalog';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
 import { STEP_SCORE_DISTRIBUTION } from '@/resources/simulations/contracts/experiment-step';
-import { vesselCourseStepReviewLimits } from '@/features/ilab/course-report-review-contract';
-import { resolveScoreTierLabel, type VesselReportOverviewData } from './report-learning-charts';
+import {
+  resolveScoreTierLabel,
+  type VesselReportEvidence,
+  type VesselReportOverviewData,
+} from './report-learning-charts';
 import {
   buildFiveAxisRadarFromTotals,
   buildPreviewOverviewFromEvidence,
   decodeOverviewMetaFromHtml,
   renderReportOverviewSectionHtml,
 } from './report-overview-builder';
-export type { VesselReportOverviewData } from './report-learning-charts';
-
-export interface VesselReportEvidence {
-  runs:Array<{id:string;stepSequence:number;timeS:number;status:string;configuration:VesselSessionConfiguration;
-    input:VesselSessionInput;metrics?:Record<string,number|null>;fineStepMetrics?:VesselSessionFrame['fineStepMetrics'];
-    parameters?:VesselSessionFrame['parameters'];fuelKg?:number;
-    cruiseComfort?:VesselSessionFrame['cruiseComfort'];
-    voyage?:NonNullable<VesselSessionFrame['containerVoyage']>['progress']}>;
-  models:Array<{id?:string;label:string;payload:Pick<StudentModelSaveInput,'structure'|'ioContract'|'operatingPoint'|'trainingRuns'>;frozenAtMs:number}>;
-  comparisons:Array<Pick<VesselModelComparison,'runId'|'modelId'|'actuatorModelId'|'mode'|'purpose'|'timeS'|'actual'|'predicted'|'metrics'|'outputUnit'|'actualHeadingDeg'|'predictedHeadingDeg'|'actualEastM'|'predictedEastM'|'actualBowClearanceM'|'predictedBowClearanceM'> & {metricsVerified?:boolean}>;
-}
+export type { VesselReportEvidence, VesselReportOverviewData } from './report-learning-charts';
 
 const escapeHtml = (value:unknown) => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;').replace(/'/g,'&#39;');

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Prisma, SimulationRun, SimulationEvidenceObject } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { canonicalJson } from '@/lib/student-model-artifact-contract/server-hash';
-import { simulationOssLocation } from '@/features/simulations/public-api';
+import { simulationOssLocation } from '@/features/simulations/evidence';
 import { authorizeSimulationOssUpload, authorizeSimulationOssDownload, confirmSimulationOssUpload,
   simulationEvidenceDirectUploadEnabled, type SimulationOssObjectReceipt } from '@/features/ilab/adapters/oss-object-store';
 import { findOwnedVesselRun, vesselRunStorageSummary } from '../course-evidence-service';

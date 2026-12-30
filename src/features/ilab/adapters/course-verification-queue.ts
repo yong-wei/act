@@ -7,7 +7,7 @@ import { vesselCourseArtifactSchema, type VesselCourseArtifactInput } from '../c
 import { saveVesselCourseArtifact, vesselExperimentKey } from '../course-artifact-service';
 import { VESSEL_EVIDENCE_DOMAIN, vesselRunStorageSummary } from '../course-evidence-service';
 import { IlabServiceError } from '../service-error';
-import type { VesselLocalStepAttempt } from '@/features/simulations/public-api';
+import type { VesselLocalStepAttempt } from '@/features/simulations/evidence';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
 
 const EVENT = 'simulation.course.verify-attempt.v1';

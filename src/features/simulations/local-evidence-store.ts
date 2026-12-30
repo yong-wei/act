@@ -10,31 +10,9 @@ import {
   resetLocalEvidenceHealthForTest,
   subscribeLocalEvidenceDegraded,
 } from './local-evidence-health';
+import type { VesselExperimentDraft, VesselRunArchive, VesselRunSummary } from './recovery-contracts';
 export { isLocalEvidenceDegraded, subscribeLocalEvidenceDegraded };
-
-export interface VesselExperimentDraft {
-  scopeKey: string;
-  stepSequence: number;
-  activeRunId: string | null;
-  prediction: string;
-  explanation: string;
-  durationS: number;
-  checkpoint: string | null;
-  runConfiguration: unknown;
-  completedSteps: number[];
-  updatedAtMs: number;
-  answers?: Record<string, string>;
-  plannedRunId?: string;
-  reportRunIds?: string[];
-  reportClientRef?: string;
-  originId?: string;
-  lngSettings?: import('@/resources/simulations/experiments/lng-course').LngCourseSettings;
-  courseSettings?: Record<string, unknown>;
-  designStudentModelId?: string;
-  controls?: { mode: VesselSessionInput['controlMode']; pid: VesselSessionInput['pid'];
-    manualRudderDeg: number; derivativeFilterTauS: number; integralTrackingEnabled: boolean;
-    integralTrackingTimeS: number; variants: Record<number, string>; controllerSourceRunId?: string; designStudentModelId?: string };
-}
+export type { VesselExperimentDraft, VesselRunArchive, VesselRunSummary } from './recovery-contracts';
 
 let databasePromise: Promise<IDBDatabase> | null = null;
 
@@ -44,21 +22,6 @@ type StoredRun = Omit<VesselRunEvidence, 'trace' | 'nativeSensorSamples' | 'fine
 interface TraceChunk { runId: string; start: number; points: VesselRunEvidence['trace'] }
 interface SensorChunk { runId: string; start: number; points: VesselObservedSample[] }
 interface FineStepChunk { runId:string;start:number;points:VesselFineStepPoint[] }
-export interface VesselRunSummary extends Pick<VesselRunEvidence, 'id' | 'scopeKey' | 'courseVersion' | 'stepSequence' |
-  'createdAtMs' | 'stoppedAtMs' | 'lastTimeS' | 'configuration' | 'parameters' | 'initialInput' | 'stopReason' | 'controllerSourceRunId' | 'designStudentModelId' | 'courseSettings' | 'dredgerModeEvents'> {
-  durationS: number;
-  sampleCount: number;
-  finalInput?:VesselSessionInput;
-  uploadedToReportRef?:string;
-  remoteOnly?: boolean;
-  stopReason: VesselRunEvidence['stopReason'];
-}
-
-export interface VesselRunArchive extends VesselRunSummary {
-  courseKey: VesselRunEvidence['courseKey'];
-  parameterHash: string;
-  uploadReceipt?: VesselEvidenceProgress & { reportClientRef: string };
-}
 
 const pendingRecovery = new Map<string, Promise<(VesselRunEvidence & { revision: number }) | undefined>>();
 

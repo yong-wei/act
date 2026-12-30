@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { VesselLocalStepAttempt, VesselRunEvidence } from '@/features/simulations/run-evidence';
-import type { VesselExperimentDraft } from '@/features/simulations/local-evidence-store';
+import type { VesselExperimentDraft, VesselLocalStepAttempt, VesselRunEvidence } from '@/features/simulations/evidence';
 import { mergeStepDrafts } from '@/features/ilab/adapters/ilab-session-lifecycle';
 import { LNG_COURSE_STEPS, lngCourseDefaultSettings, lngCourseInput } from '@/resources/simulations/experiments/lng-course';
 import type { FrozenVesselStudentModel, VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
@@ -25,7 +24,7 @@ vi.mock('@/features/simulations/local-evidence-store', () => ({
   listRunEvidence: async () => [...storage.runs.values()], listFrozenStudentModels: async () => [], listModelComparisons: async () => [],
   listLocalStepAttempts: async () => storage.attempts, saveFrozenStudentModel: vi.fn(), saveModelComparison: vi.fn(), saveLocalStepAttempt: vi.fn(),
 }));
-import { fetchCourseSessionRecovery, hydrateRecoveredCourseSession, saveVesselCourseDraftToPlatform, uploadVesselCourseArtifacts, type CourseSessionRecoveryPayload } from '@/features/simulations/course-artifact-upload';
+import { fetchCourseSessionRecovery, hydrateRecoveredCourseSession, saveVesselCourseDraftToPlatform, uploadVesselCourseArtifacts, type CourseSessionRecoveryPayload } from '@/features/simulations/client';
 
 function run(timeS: number): VesselRunEvidence {
   return { id: 'run-a', scopeKey: 'round-a', courseKey: 'cruise', courseVersion: 'course-v1',

@@ -4,7 +4,7 @@ import { MAX_VESSEL_EVIDENCE_BYTES as MAX_BYTES, VESSEL_TRACE_COLUMNS, simulatio
 import { decodeVesselTraceColumns, encodeVesselTraceColumns } from './evidence-chunk-columns';
 import { vesselTraceMetadata, type VesselRunEvidence, type VesselTraceChunkData } from './run-evidence';
 import type { VesselEvidenceProgress } from './run-evidence';
-import type { VesselEvidenceOssObject, VesselEvidenceClose } from '@/features/ilab/public-api';
+import type { VesselEvidenceOssObject, VesselEvidenceClose } from '@/features/ilab/evidence-contracts';
 import type { vesselEvidenceOpeningInput } from './evidence-opening';
 
 export type PreparedVesselOssObject = { descriptor: VesselEvidenceOssObject; body: Blob };

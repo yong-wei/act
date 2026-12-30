@@ -8,42 +8,27 @@ import {
 } from '@/lib/browser-compatibility';
 import { VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';
 import { recoverLngBerthingSettings } from '@/resources/simulations/experiments/lng-course';
-import type { VesselReportSections } from '@/features/ilab/course-artifact-contract';
+import type { VesselReportSections } from '@/features/ilab/contracts';
 import type { FrozenVesselStudentModel, VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
 import { requestVesselEvidence, uploadVesselRunEvidence, type VesselEvidenceProgress } from './evidence-upload';
 import {
   listRunEvidence, readRunEvidence, readRunEvidenceHeader, saveRunEvidence, readExperimentDraft, saveExperimentDraft,
-  type VesselExperimentDraft, type VesselRunArchive, saveRunArchive,
+  saveRunArchive,
   listFrozenStudentModels, listModelComparisons, listLocalStepAttempts,
   saveFrozenStudentModel, saveModelComparison, saveLocalStepAttempt, saveRunUploadReceipt,
 } from './local-evidence-store';
 import type { VesselLocalStepAttempt, VesselRunEvidence } from './run-evidence';
 import { VESSEL_TRACE_COLUMNS } from './evidence-reference';
 
+import type {
+  CourseSessionRecoveryPayload,
+  VesselExperimentDraft,
+  VesselReportProgress,
+  VesselRunArchive,
+} from './recovery-contracts';
 export type { CourseRecoveredRun } from './run-recovery';
-export type { VesselRunArchive } from './local-evidence-store';
+export type { CourseSessionRecoveryPayload, VesselReportProgress, VesselRunArchive } from './recovery-contracts';
 import { fetchRecoveredRunHeader, readRecoveredRunChunks, readRecoveredRunState, type CourseRecoveredRun, type CourseRunRecovery } from './run-recovery';
-
-export interface CourseSessionRecoveryPayload<Run extends CourseRunRecovery = CourseRecoveredRun> {
-  report: VesselReportProgress | null;
-  reportClientRef: string | null;
-  runs: Run[];
-  archivedRuns?: VesselRunArchive[];
-  models: FrozenVesselStudentModel[];
-  comparisons: VesselModelComparison[];
-  attempts: VesselLocalStepAttempt[];
-  matchesLocalSave?: boolean;
-  ilabRun: {
-    originId: string;
-    status: number;
-    uploadStatus: string;
-    retryableUpload: boolean;
-    stepDrafts: Record<string, Record<string, string>>;
-    draftActiveSeq?: number;
-    courseState?: Record<string, unknown>;
-    updatedAtMs: number;
-  } | null;
-}
 
 export async function fetchCourseSessionRecovery(
   courseKey: VesselCourseKey,
@@ -418,19 +403,6 @@ export async function triggerPartialCourseIlabUpload(input: {
     uploadedStepCount: typeof payload.uploadedStepCount === 'number' ? payload.uploadedStepCount : 0,
     message: payload.message ?? '已处理阶段进度回传。',
   };
-}
-
-export interface VesselReportProgress {
-  id:string;
-  clientRef:string;
-  status:string;
-  revision:number;
-  score:number | null;
-  maxScore:number;
-  teacherFeedback:string | null;
-  sections:VesselReportSections;
-  hasReportHtml?:boolean;
-  reviewProgress?:{earned:number;complete:boolean;finalScore:number|null}|null;
 }
 
 export async function uploadVesselCourseRun(reportClientRef:string,run:VesselRunEvidence) {

@@ -6,7 +6,7 @@ import {chromium,expect,type BrowserContext,type Page,type Request as Playwright
 import {prisma} from '@/lib/prisma';
 import {readSimulationTraceChunk} from '@/lib/data-governance/simulation-trace-cas';
 import {vesselRunStorageSummary} from '@/features/ilab/course-evidence-service';
-import {simulationOssLocation} from '@/features/simulations/public-api';
+import { simulationOssLocation } from '@/features/simulations/evidence';
 import {writeFile} from 'node:fs/promises';
 
 config({path:'.env.local',quiet:true});

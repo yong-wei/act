@@ -8,9 +8,9 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createServerVesselSession } from '@/lib/control-engine/wasm-server';
 import { closeEvidenceCpuPool } from '@/lib/control-engine/evidence-cpu-pool';
-import { collectVesselTracePoint, type VesselRunEvidence } from '@/features/simulations/run-evidence';
+import { collectVesselTracePoint, type VesselRunEvidence } from '@/features/simulations/evidence';
 import type { VesselSessionFrame } from '@/lib/control-engine/vessel-session';
-import { uploadVesselRunEvidence } from '@/features/simulations/evidence-upload';
+import { uploadVesselRunEvidence } from '@/features/simulations/client';
 import { readVesselEvidenceJson } from '@/features/ilab/course-evidence-api';
 import { vesselEvidenceOpeningSchema as openingSchema, vesselTraceChunkSchema as chunkSchema, vesselEvidenceCloseSchema,
   type VesselEvidenceOpening, type VesselTraceChunk } from '@/features/ilab/course-evidence-contract';

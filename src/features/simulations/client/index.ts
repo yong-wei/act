@@ -1,0 +1,47 @@
+export {
+  fetchCourseSessionRecovery,
+  rememberVesselCloudSave,
+  hasRecoverableLocalDraft,
+  hydrateRecoveredCourseSession,
+  triggerCourseReportIlabUpload,
+  triggerPartialCourseIlabUpload,
+  uploadVesselCourseRun,
+  saveVesselCourseDraftToPlatform,
+  resumeVesselVerifications,
+  uploadVesselCourseArtifacts,
+  saveVesselCourseReport,
+  type CourseSessionRecoveryPayload,
+  type VesselReportProgress,
+  type CourseRecoveredRun,
+  type VesselRunArchive,
+} from '../course-artifact-upload';
+export {
+  listLocalStepAttempts,
+  saveFrozenStudentModel,
+  saveLocalStepAttempt,
+  saveModelComparison,
+  listRunEvidence,
+  listFrozenStudentModels,
+  listModelComparisons,
+  readExperimentDraft,
+  saveExperimentDraft,
+  readRunEvidence,
+  readRunEvidenceHeader,
+  saveRunEvidence,
+  saveRunArchive,
+  saveRunUploadReceipt,
+  type VesselExperimentDraft,
+  type VesselRunSummary,
+} from '../local-evidence-store';
+export {
+  requestVesselEvidence,
+  uploadVesselRunEvidence,
+  type VesselEvidenceProgress,
+} from '../evidence-upload';
+export {
+  prepareVesselOssSave,
+  decodeVesselOssObject,
+  downloadVesselOssObject,
+  type PreparedVesselOssObject,
+  type PreparedVesselOssSave,
+} from '../evidence-worker-format';

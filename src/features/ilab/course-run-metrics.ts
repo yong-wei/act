@@ -1,7 +1,7 @@
 import { vesselRunMetricsRequest, vesselDpMetricsRequest, vesselIceMetricsRequest, vesselDredgerMetricsRequest,
-  type VesselDredgerMetricPoint, type VesselIceMetricPoint, type VesselTracePoint, type VesselRunMetrics } from '@/features/simulations/run-evidence';
+  type VesselDredgerMetricPoint, type VesselIceMetricPoint, type VesselTracePoint, type VesselRunMetrics } from '@/features/simulations/evidence';
 import { computeVirtualSimulationServerStep } from '@/lib/control-engine/server';
-export type { VesselRunMetrics } from '@/features/simulations/run-evidence';
+export type { VesselRunMetrics } from '@/features/simulations/evidence';
 
 /** 评价使用已接收的原始20Hz量测。缺测、环绕和末段保持条件由公共数值入口处理。 */
 export function calculateVesselRunMetrics(points: VesselTracePoint[], endTimeS: number, initialHeadingDeg = 0,

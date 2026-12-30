@@ -1,5 +1,5 @@
 import type { Readable } from 'node:stream';
-import { simulationOssLocation } from '@/features/simulations/public-api';
+import { simulationOssLocation } from '@/features/simulations/evidence';
 
 const MAX_OBJECT_BYTES = 4 * 1024 * 1024;
 const AUTHORIZATION_SECONDS = 300;

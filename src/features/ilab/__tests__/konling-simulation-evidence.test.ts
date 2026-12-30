@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelMessage } from 'ai';
-import type { VesselTracePoint } from '@/features/simulations/run-evidence';
+import type { VesselTracePoint } from '@/features/simulations/evidence';
 
 const mocks = vi.hoisted(() => ({
   session: vi.fn(), report: vi.fn(), attempts: vi.fn(), run: vi.fn(), runCount: vi.fn(), read: vi.fn(),

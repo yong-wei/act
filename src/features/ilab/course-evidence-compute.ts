@@ -6,7 +6,7 @@ import { canonicalJson } from '@/lib/student-model-artifact-contract/server-hash
 import { readSimulationTraceChunk, writeSimulationTraceChunk } from '@/lib/data-governance/simulation-trace-cas';
 import { activeVesselFactors } from '@/resources/simulations/experiments/comparison-factors';
 import { vesselDredgerMetricPoint, vesselDredgerFineMetrics, vesselDredgerModeEvents,
-  type VesselTracePoint } from '@/features/simulations/public-api';
+  type VesselTracePoint } from '@/features/simulations/evidence';
 import { cruiseMsiPercent } from '@/resources/simulations/experiments/cruise-evidence';
 import { vesselTraceChunkSchema, type VesselEvidenceOpening, type VesselEvidenceClose,
   type VesselTraceChunk, type VesselEvidenceRunMetadata, type VesselTraceChunkMetadata } from './course-evidence-contract';

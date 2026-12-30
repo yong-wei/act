@@ -38,12 +38,14 @@ import {
   generateAndPersistCourseReportAiAnalysis,
 } from '../course-report-ai-analysis';
 import { buildReportDigestAndOverview } from '../course-report-digest-builder';
-import { buildVesselCourseReportHtml, finalizeVesselReportHtml, type VesselReportEvidence } from '@/features/simulations/course-report';
 import {
   buildPreviewOverviewFromEvidence,
+  buildVesselCourseReportHtml,
   decodeOverviewMetaFromHtml,
+  finalizeVesselReportHtml,
   hydrateReportHtmlWithAiAnalysis,
-} from '@/features/simulations/report-overview-builder';
+  type VesselReportEvidence,
+} from '@/features/simulations/report';
 import { computeSignalSnapshotFromEvidence } from '@/features/learning-path-v2/signal-bus';
 import { loadPathAssetIndex, loadPbg } from '@/features/learning-path-v2/index-loader';
 

@@ -9,9 +9,9 @@ import {
   type OverviewRadarAxis,
   type OverviewStepTrajectoryPoint,
   type OverviewTradeoffSeries,
+  type VesselReportEvidence,
   type VesselReportOverviewData,
 } from './report-learning-charts';
-import type { VesselReportEvidence } from './course-report';
 
 const escapeHtml = (value: unknown) =>
   String(value ?? '')

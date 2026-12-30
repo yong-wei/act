@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { VesselTracePoint } from '@/features/simulations/run-evidence';
+import type { VesselTracePoint } from '@/features/simulations/evidence';
 import { calculateVesselRunMetrics } from '../course-run-metrics';
 import { summarizeVesselReview, vesselStepReviewLimits, vesselCourseStepReviewLimits, type VesselStepReview } from '../course-report-review-contract';
 

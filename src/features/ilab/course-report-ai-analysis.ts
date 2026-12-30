@@ -7,14 +7,14 @@ import { canonicalJson } from '@/lib/student-model-artifact-contract/server-hash
 import { getSimulationAdmissionScale } from '@/lib/simulation-admission-pressure';
 import { resolveSmartLessonStructuredProvider } from '@/lib/smart-lesson-plan/provider-runtime';
 import type { VesselCourseKey } from '@/resources/simulations/experiments/course-catalog';
-import type {
-  OverviewAiCommentary,
-  OverviewRadarAxis,
-  OverviewStepTrajectoryPoint,
-  OverviewTradeoffSeries,
-  VesselReportOverviewData,
-} from '@/features/simulations/report-learning-charts';
-import { resolveScoreTierLabel } from '@/features/simulations/report-learning-charts';
+import {
+  resolveScoreTierLabel,
+  type OverviewAiCommentary,
+  type OverviewRadarAxis,
+  type OverviewStepTrajectoryPoint,
+  type OverviewTradeoffSeries,
+  type VesselReportOverviewData,
+} from '@/features/simulations/report';
 import { sanitizeSimulationAiText, sanitizeSimulationPromptInput } from './course-ai-rubric-scorer';
 
 const VESSEL_ID_BY_COURSE_KEY: Record<VesselCourseKey, string> = {

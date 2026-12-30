@@ -6,7 +6,7 @@ import { CONTROL_ENGINE_BUILD_HASH } from '@/lib/control-engine/identity.generat
 import { canonicalJson } from '@/lib/student-model-artifact-contract/server-hash';
 import { writeSimulationTraceChunk } from '@/lib/data-governance/simulation-trace-cas';
 import { simulationEvidenceDirectUploadEnabled } from '@/features/ilab/adapters/oss-object-store';
-import { VESSEL_TRACE_COLUMNS } from '@/features/simulations/public-api';
+import { VESSEL_TRACE_COLUMNS } from '@/features/simulations/evidence';
 import { findVesselCourse } from '@/resources/simulations/experiments/course-catalog';
 import { DESTROYER_COURSE_STEPS, VESSEL_COURSE_VERSION, destroyerCourseVariants } from '@/resources/simulations/experiments/destroyer-course';
 import { IlabServiceError } from './run-lock';

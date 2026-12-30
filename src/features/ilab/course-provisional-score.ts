@@ -5,9 +5,25 @@ export interface ObjectiveAttemptLike {
   stepKey?: string;
   attemptSeq: number;
   status: string;
-  selectedFinalAt: Date | null;
+  selectedFinalAt: Date | string | null;
   explanation?: string | null;
   scoreResult?: unknown;
+}
+
+export interface ProvisionalStepDimensionLimits {
+  prediction: number;
+  operation: number;
+  performance: number;
+  interpretation: number;
+}
+
+export interface ProvisionalStepDimensionPrefill {
+  prediction: number;
+  operation: number;
+  performance: number;
+  interpretation: number;
+  feedback: string;
+  usedV2: boolean;
 }
 
 export interface ProvisionalStepScore {
@@ -27,13 +43,36 @@ export interface ObjectiveCourseProvisionalSummary {
   scoringMode: 'v2-tiered-rubric' | 'legacy-status-ratio';
 }
 
-const ATTEMPT_STATUS_WEIGHT: Record<string, { priority: number; ratio: number }> = {
+export const ATTEMPT_STATUS_WEIGHT: Record<string, { priority: number; ratio: number }> = {
   submitted: { priority: 3, ratio: 1.0 },
   scored: { priority: 3, ratio: 1.0 },
   below_target: { priority: 3, ratio: 0.75 },
   model_mismatch: { priority: 2, ratio: 0.45 },
   invalid_run: { priority: 1, ratio: 0.2 },
 };
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+const clampDimensionScore = (raw: number, limit: number): number => {
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? limit : 0;
+  if (!Number.isFinite(raw)) return 0;
+  return Math.max(0, Math.min(safeLimit, round2(raw)));
+};
+
+export function parseSelectedFinalAtMs(value: Date | string | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const ms = Date.parse(trimmed);
+    return Number.isFinite(ms) ? ms : null;
+  }
+  return null;
+}
 
 export function parseCourseStepSeq(stepKey: string): number | null {
   const match = /-step-(\d+)$/.exec(stepKey);
@@ -53,18 +92,48 @@ export function extractStepV2Score(scoreResult: unknown): StepV2ScoreBreakdown |
   return record as StepV2ScoreBreakdown;
 }
 
+export function computeProvisionalStepDimensionPrefill(
+  attempt: Pick<ObjectiveAttemptLike, 'status' | 'scoreResult'>,
+  limits: ProvisionalStepDimensionLimits,
+): ProvisionalStepDimensionPrefill {
+  const isInvalidRun = attempt.status === 'invalid_run';
+  const v2 = extractStepV2Score(attempt.scoreResult);
+  if (v2) {
+    const safetyReasons = Array.isArray(v2.safetyReasons) ? v2.safetyReasons : [];
+    return {
+      prediction: clampDimensionScore(v2.dimensions?.prediction ?? 0, limits.prediction),
+      operation: isInvalidRun ? 0 : clampDimensionScore(v2.dimensions?.operation ?? 0, limits.operation),
+      performance: isInvalidRun ? 0 : clampDimensionScore(v2.dimensions?.performance ?? 0, limits.performance),
+      interpretation: clampDimensionScore(v2.dimensions?.interpretation ?? 0, limits.interpretation),
+      feedback: v2.aiRubricFeedback ?? (safetyReasons.length ? `安全提示：${safetyReasons.join('；')}` : ''),
+      usedV2: true,
+    };
+  }
+
+  const ratio = ATTEMPT_STATUS_WEIGHT[attempt.status]?.ratio ?? 0.5;
+  return {
+    prediction: clampDimensionScore(limits.prediction * ratio, limits.prediction),
+    operation: isInvalidRun ? 0 : clampDimensionScore(limits.operation * ratio, limits.operation),
+    performance: isInvalidRun ? 0 : clampDimensionScore(limits.performance * ratio, limits.performance),
+    interpretation: clampDimensionScore(limits.interpretation * ratio, limits.interpretation),
+    feedback: '',
+    usedV2: false,
+  };
+}
+
 export function selectRepresentativeStepAttempt<T extends ObjectiveAttemptLike>(
   attempts: readonly T[],
 ): T | null {
   if (attempts.length === 0) return null;
-  const selectedFinals = attempts.filter((item) => item.selectedFinalAt !== null);
+  const selectedFinals = attempts.filter((item) => parseSelectedFinalAtMs(item.selectedFinalAt) !== null);
   if (selectedFinals.length > 0) {
-    return selectedFinals.reduce((latest, item) =>
-      (item.selectedFinalAt!.getTime() > latest.selectedFinalAt!.getTime()
-        || (item.selectedFinalAt!.getTime() === latest.selectedFinalAt!.getTime() && item.attemptSeq >= latest.attemptSeq))
+    return selectedFinals.reduce((latest, item) => {
+      const itemMs = parseSelectedFinalAtMs(item.selectedFinalAt)!;
+      const latestMs = parseSelectedFinalAtMs(latest.selectedFinalAt)!;
+      return (itemMs > latestMs || (itemMs === latestMs && item.attemptSeq >= latest.attemptSeq))
         ? item
-        : latest,
-    );
+        : latest;
+    });
   }
 
   // 未经教师终选时：已接受尝试（submitted/scored/below_target）同属最高优先级，

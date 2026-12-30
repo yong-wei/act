@@ -1,4 +1,17 @@
+import type { StudentModelSaveInput } from '@/lib/student-model-artifact-contract';
+import type { VesselSessionConfiguration, VesselSessionFrame, VesselSessionInput } from '@/lib/control-engine/vessel-session';
+import type { VesselModelComparison } from '@/resources/simulations/experiments/student-analysis';
 import type { VesselCourseKey } from '@/resources/simulations/experiments/course-catalog';
+
+export interface VesselReportEvidence {
+  runs:Array<{id:string;stepSequence:number;timeS:number;status:string;configuration:VesselSessionConfiguration;
+    input:VesselSessionInput;metrics?:Record<string,number|null>;fineStepMetrics?:VesselSessionFrame['fineStepMetrics'];
+    parameters?:VesselSessionFrame['parameters'];fuelKg?:number;
+    cruiseComfort?:VesselSessionFrame['cruiseComfort'];
+    voyage?:NonNullable<VesselSessionFrame['containerVoyage']>['progress']}>;
+  models:Array<{id?:string;label:string;payload:Pick<StudentModelSaveInput,'structure'|'ioContract'|'operatingPoint'|'trainingRuns'>;frozenAtMs:number}>;
+  comparisons:Array<Pick<VesselModelComparison,'runId'|'modelId'|'actuatorModelId'|'mode'|'purpose'|'timeS'|'actual'|'predicted'|'metrics'|'outputUnit'|'actualHeadingDeg'|'predictedHeadingDeg'|'actualEastM'|'predictedEastM'|'actualBowClearanceM'|'predictedBowClearanceM'> & {metricsVerified?:boolean}>;
+}
 
 export interface OverviewRadarAxis {
   key: 'prediction' | 'modeling' | 'operation' | 'performance' | 'interpretation';

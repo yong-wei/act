@@ -354,62 +354,89 @@ export async function findRecoverableIlabRun(input: {
 
   if (!existing) return null;
 
+  const runWithRowLock = async (
+    action: (tx: Prisma.TransactionClient, lockedExisting: IlabExperimentRun) => Promise<IlabExperimentRun | null>,
+  ): Promise<IlabExperimentRun | null> => {
+    const execute = async (tx: Prisma.TransactionClient): Promise<IlabExperimentRun | null> => {
+      if (typeof tx.$queryRaw === 'function') {
+        await tx.$queryRaw`SELECT "id" FROM "IlabExperimentRun" WHERE "id" = ${existing.id} FOR UPDATE`;
+      }
+      const latest = typeof tx.ilabExperimentRun?.findUnique === 'function'
+        ? await tx.ilabExperimentRun.findUnique({ where: { id: existing.id } })
+        : existing;
+      if (!latest) return null;
+      return action(tx, latest);
+    };
+    const transactional = db as unknown as {
+      $transaction?: <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>) => Promise<T>;
+    };
+    if (typeof transactional.$transaction === 'function') {
+      return transactional.$transaction(execute);
+    }
+    return execute(db);
+  };
+
   if (input.actor.kind === 'ilab') {
     const grant = input.actor.grantToSet;
     const tokenExpiresAt = grant.expiresAtMs ? new Date(grant.expiresAtMs) : null;
-    if (existing.userId === input.actor.userId
-      && existing.accessToken !== grant.accessToken
-      && existing.tokenExpiresAt && existing.tokenExpiresAt.getTime() > Date.now()
-      && existing.tokenExpiresAt.getTime() > (grant.expiresAtMs ?? 0)) {
-      return existing;
-    }
-    const tokenFloorMs = resolveIlabTokenFloorMs({
-      tokenExpiresAt,
-      grant,
-      stepDrafts: existing.stepDrafts,
-    });
-    const nextStartTimeMs = existing.experimentVersion === 'legacy-v1' && existing.uploadStatus !== 'uploaded'
-      && tokenFloorMs !== null
-      && Number(existing.startTimeMs) < tokenFloorMs
-      ? BigInt(tokenFloorMs)
-      : existing.startTimeMs;
-    const nextDrafts = mergeStepDrafts(existing.stepDrafts, {
-      courseState: {
-        tokenIssuedAtMs: grant.upstreamCreatedAtMs ?? (existing.accessToken === grant.accessToken
-          ? readStoredIlabIssuance(existing.stepDrafts, existing.tokenExpiresAt) : null),
-        tokenTimingExpiresAtMs: grant.expiresAtMs,
-      },
-    });
-
-    const shouldResetNonRemoteUploadStatus =
-      grant.appId !== 'platform'
-      && grant.appId !== 'dev'
-      && grant.accessToken !== 'dev-bypass-token'
-      && (existing.uploadStatus === 'local-only' || existing.uploadStatus === 'skipped');
-
-    return db.ilabExperimentRun.update({
-      where: { id: existing.id },
-      data: {
-        userId: input.actor.userId,
-        appId: grant.appId,
-        ilabUsername: grant.username,
-        displayName: grant.displayName,
-        accessToken: grant.accessToken,
+    return runWithRowLock(async (tx, latest) => {
+      if (latest.userId === input.actor.userId
+        && latest.accessToken !== grant.accessToken
+        && latest.tokenExpiresAt && latest.tokenExpiresAt.getTime() > Date.now()
+        && latest.tokenExpiresAt.getTime() > (grant.expiresAtMs ?? 0)) {
+        return latest;
+      }
+      const tokenFloorMs = resolveIlabTokenFloorMs({
         tokenExpiresAt,
-        startTimeMs: nextStartTimeMs,
-        ...(shouldResetNonRemoteUploadStatus ? { uploadStatus: 'pending' } : {}),
-        stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
-      },
+        grant,
+        stepDrafts: latest.stepDrafts,
+      });
+      const nextStartTimeMs = latest.experimentVersion === 'legacy-v1' && latest.uploadStatus !== 'uploaded'
+        && tokenFloorMs !== null
+        && Number(latest.startTimeMs) < tokenFloorMs
+        ? BigInt(tokenFloorMs)
+        : latest.startTimeMs;
+      const nextDrafts = mergeStepDrafts(latest.stepDrafts, {
+        courseState: {
+          tokenIssuedAtMs: grant.upstreamCreatedAtMs ?? (latest.accessToken === grant.accessToken
+            ? readStoredIlabIssuance(latest.stepDrafts, latest.tokenExpiresAt) : null),
+          tokenTimingExpiresAtMs: grant.expiresAtMs,
+        },
+      });
+
+      const shouldResetNonRemoteUploadStatus =
+        grant.appId !== 'platform'
+        && grant.appId !== 'dev'
+        && grant.accessToken !== 'dev-bypass-token'
+        && (latest.uploadStatus === 'local-only' || latest.uploadStatus === 'skipped');
+
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: {
+          userId: input.actor.userId,
+          appId: grant.appId,
+          ilabUsername: grant.username,
+          displayName: grant.displayName,
+          accessToken: grant.accessToken,
+          tokenExpiresAt,
+          startTimeMs: nextStartTimeMs,
+          ...(shouldResetNonRemoteUploadStatus ? { uploadStatus: 'pending' } : {}),
+          stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
+        },
+      });
     });
   }
 
   if (!existing.userId) {
-    return db.ilabExperimentRun.update({
-      where: { id: existing.id },
-      data: {
-        userId: input.actor.userId,
-        displayName: existing.displayName || input.actor.displayName,
-      },
+    return runWithRowLock(async (tx, latest) => {
+      if (latest.userId) return latest;
+      return tx.ilabExperimentRun.update({
+        where: { id: latest.id },
+        data: {
+          userId: input.actor.userId,
+          displayName: latest.displayName || input.actor.displayName,
+        },
+      });
     });
   }
 

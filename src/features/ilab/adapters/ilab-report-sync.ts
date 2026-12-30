@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
+import { IlabServiceError } from '../run-lock';
 
 /**
  * 将完成一次实验（无论是本平台登录用户还是实验空间用户）的操作结果与报告
@@ -26,8 +27,12 @@ export async function syncPlatformReportForIlabRun(input: {
   const normalizedScore = Math.max(0, Math.round(input.score));
   const normalizedMaxScore = Math.max(1, Math.round(input.maxScore));
   const stepScoresJson = input.stepScores as Prisma.InputJsonValue;
+  const targetVersion = input.experimentVersion || 'legacy-v1';
 
   return prisma.$transaction(async (tx) => {
+    if (typeof tx.$queryRaw === 'function') {
+      await tx.$queryRaw`SELECT "id" FROM "IlabExperimentRun" WHERE "id" = ${input.runId} FOR UPDATE`;
+    }
     const run = await tx.ilabExperimentRun.findUnique({
       where: { id: input.runId },
       select: { id: true, reportId: true },
@@ -39,9 +44,19 @@ export async function syncPlatformReportForIlabRun(input: {
     if (run.reportId) {
       const existing = await tx.virtualSimulationReport.findUnique({
         where: { id: run.reportId },
-        select: { id: true, userId: true },
+        select: { id: true, userId: true, experimentVersion: true, status: true },
       });
       if (existing && existing.userId === userId) {
+        const existingVersion = existing.experimentVersion ?? 'legacy-v1';
+        if (existingVersion !== targetVersion) {
+          throw new IlabServiceError('该实验记录关联的报告版本不一致，禁止跨版本覆盖。', 409);
+        }
+        if (existingVersion !== 'legacy-v1' && existing.status === 'finalized') {
+          throw new IlabServiceError('已终审确认的课程报告禁止被覆盖。', 409);
+        }
+        if (existingVersion === 'legacy-v1' && existing.status === 'finalized') {
+          return { reportId: existing.id };
+        }
         const updated = await tx.virtualSimulationReport.update({
           where: { id: existing.id },
           data: {
@@ -63,7 +78,7 @@ export async function syncPlatformReportForIlabRun(input: {
       data: {
         userId,
         experimentKey: input.experimentKey,
-        experimentVersion: input.experimentVersion || 'legacy-v1',
+        experimentVersion: targetVersion,
         status: 'finalized',
         title: input.title,
         score: normalizedScore,

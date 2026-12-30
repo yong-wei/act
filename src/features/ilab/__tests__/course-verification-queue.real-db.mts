@@ -9,7 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { createServerVesselSession } from '@/lib/control-engine/wasm-server';
 import { CONTROL_ENGINE_BUILD_HASH } from '@/lib/control-engine/identity.generated';
 import type { VesselSessionFrame } from '@/lib/control-engine/vessel-session';
-import { vesselEvidenceOpeningInput } from '@/features/simulations/evidence-opening';
+import { vesselEvidenceOpeningInput } from '@/features/simulations/evidence';
 import { vesselEvidenceOpeningSchema, type VesselEvidenceOpening } from '../course-evidence-contract';
 import { openVesselEvidenceRun } from '../course-evidence-service';
 import { DESTROYER_COURSE_STEPS, VESSEL_COURSE_VERSION } from '@/resources/simulations/experiments/destroyer-course';

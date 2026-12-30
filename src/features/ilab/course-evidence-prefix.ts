@@ -1,4 +1,4 @@
-import { sensorKey, vesselTraceMetadata } from '@/features/simulations/public-api';
+import { sensorKey, vesselTraceMetadata } from '@/features/simulations/evidence';
 import { createHash } from 'node:crypto';
 import { canonicalJson } from '@/lib/student-model-artifact-contract/server-hash';
 import type { VesselTraceChunk, VesselEvidenceRunMetadata, VesselTraceChunkMetadata } from './course-evidence-contract';
