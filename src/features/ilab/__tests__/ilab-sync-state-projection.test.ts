@@ -1342,4 +1342,89 @@ describe('iLab authoritative sync state projection & monotonic write guard', () 
     expect(konlingRevText).toContain('待补同步');
     expect(konlingRevText).not.toContain('报告附件回传已确认');
   });
+
+  it('Round 2 P1 fault-injection regressions: fail-closed when freshRun findUnique or finalized report findUnique rejects', async () => {
+    const now = Date.now();
+
+    // (e) findUnique rejecting inside uploadWithAutoRefresh aborts BEFORE any scoreFetcher/reportFetcher HTTP call
+    const staleRun = {
+      id: 'run-fail-closed',
+      originId: 'dds_fail_closed',
+      userId: 'u-fc',
+      appId: '110382',
+      ilabUsername: 'stu_fc',
+      displayName: '故障注入',
+      accessToken: 'tok-fc',
+      tokenExpiresAt: new Date(now + 3600_000),
+      uploadStatus: 'pending',
+      status: 2,
+      stepDrafts: {},
+    };
+    const scoreFetcher = vi.fn(async () => Response.json({ code: 0 }));
+    const reportFetcher = vi.fn(async () => Response.json({ code: 0 }));
+    mocks.prisma.ilabExperimentRun.findUnique.mockRejectedValueOnce(new Error('DB connection lost'));
+
+    await expect(
+      uploadWithAutoRefresh({
+        run: staleRun,
+        config: ilabConfig(),
+        upload: buildSampleUpload('dds_fail_closed', 1, 90, now),
+        reportFilename: 'r.html',
+        reportTitle: 't',
+        reportHtml: '<html></html>',
+        scoreFetcher,
+        reportFetcher,
+      }),
+    ).rejects.toThrow('DB connection lost');
+    expect(scoreFetcher).not.toHaveBeenCalled();
+    expect(reportFetcher).not.toHaveBeenCalled();
+
+    // (f) loadSimulationKonlingEvidence fails closed when finalized report findUnique rejects
+    state.reports.set('rep-k-fc', {
+      id: 'rep-k-fc',
+      userId: 'u-k-fc',
+      clientRef: 'ref-k-fc',
+      experimentKey: 'destroyer',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      title: '055驱逐舰',
+      status: 'finalized',
+      revision: 4,
+      score: 88,
+      finalizedAt: new Date(now),
+      reportHtml: '<html></html>',
+      createdAt: new Date(now - 3600_000),
+      updatedAt: new Date(now),
+    });
+    state.ilabRuns.set('run-k-fc', {
+      id: 'run-k-fc',
+      originId: 'dds_k_fc',
+      userId: 'u-k-fc',
+      reportId: 'rep-k-fc',
+      vesselId: 'destroyer-055',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      appId: '110382',
+      ilabUsername: 'stu_k_fc',
+      displayName: '控灵故障注入',
+      accessToken: 'tok-k-fc',
+      tokenExpiresAt: new Date(now + 3600_000),
+      startTimeMs: BigInt(now - 3600_000),
+      createdAt: new Date(now - 3600_000),
+      status: 1,
+      score: 88,
+      uploadStatus: 'uploaded',
+      uploadResult: { code: 0, stage: 'finalized', finalizedReportRevision: 3 },
+      attachmentResult: { code: 0 },
+      steps: [],
+      stepDrafts: { activeSeq: 20, bySeq: {}, courseState: { reportClientRef: 'ref-k-fc' } },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(now),
+    });
+
+    mocks.prisma.virtualSimulationReport.findUnique.mockRejectedValueOnce(new Error('DB timeout on finalized meta'));
+    const konlingFaultText = await loadSimulationKonlingEvidence('u-k-fc', 'destroyer-heading-experiment', 'destroyer-step-1');
+    expect(konlingFaultText).toContain('本轮回传状态尚未确认');
+    expect(konlingFaultText).not.toContain('报告附件回传已确认');
+    expect(konlingFaultText).not.toContain('教师终审结果已同步至实验空间');
+  });
 });

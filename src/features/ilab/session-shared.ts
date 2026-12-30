@@ -303,7 +303,7 @@ async function uploadWithAutoRefreshInternal<TRun>(
   });
 
   const freshRun = typeof prisma.ilabExperimentRun?.findUnique === 'function'
-    ? await prisma.ilabExperimentRun.findUnique({ where: { originId: run.originId } }).catch(() => null)
+    ? await prisma.ilabExperimentRun.findUnique({ where: { originId: run.originId } })
     : null;
 
   if (freshRun) {

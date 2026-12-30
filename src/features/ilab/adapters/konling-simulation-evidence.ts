@@ -129,13 +129,21 @@ export async function loadSimulationKonlingEvidence(userId: string, courseId: st
     where: { userId, clientRef: reportClientRef, experimentKey: courseKey },
     select: { id: true, clientRef: true, status: true, finalizedAt: true },
   }) : null;
-  const finalizedReportMeta =
-    report?.status === 'finalized' && typeof prisma.virtualSimulationReport.findUnique === 'function'
-      ? await prisma.virtualSimulationReport.findUnique({
-          where: { id: report.id },
-          select: { revision: true, score: true },
-        }).catch(() => null)
-      : null;
+  let finalizedReportMeta: { revision?: number | null; score?: number | null } | null = null;
+  let finalizedMetaLookupFailed = false;
+  if (report?.status === 'finalized' && typeof prisma.virtualSimulationReport.findUnique === 'function') {
+    try {
+      finalizedReportMeta = await prisma.virtualSimulationReport.findUnique({
+        where: { id: report.id },
+        select: { revision: true, score: true },
+      });
+      if (!finalizedReportMeta) {
+        finalizedMetaLookupFailed = true;
+      }
+    } catch {
+      finalizedMetaLookupFailed = true;
+    }
+  }
   const reportWithMeta = report && finalizedReportMeta
     ? { ...report, ...finalizedReportMeta }
     : report;
@@ -160,9 +168,13 @@ export async function loadSimulationKonlingEvidence(userId: string, courseId: st
           select: { sampleStorageUri: true } } } }),
   ]);
   const syncState = resolveAuthoritativeIlabSyncState(session, reportWithMeta);
+  const konlingStatusDescription =
+    finalizedMetaLookupFailed && (syncState.syncStage === 'finalized' || session?.uploadStatus === 'uploaded')
+      ? '本轮回传状态尚未确认。'
+      : syncState.konlingStatusDescription;
   const progress = [heading, `本轮服务端已保存${runCount}次运行记录。`, `本轮已保存${attempts.length}步有效提交。`,
     report.status === 'finalized' && report.finalizedAt ? '本轮教师终审已完成。' : '本轮教师终审尚未完成。',
-    syncState.konlingStatusDescription,
+    konlingStatusDescription,
     formatEvidenceVerification(run?.summary),
     formatSavedParameters(run?.summary)].filter(Boolean).join('\n');
   const reference = run?.traces[0]?.sampleStorageUri;
