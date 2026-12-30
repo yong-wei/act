@@ -129,6 +129,16 @@ export async function loadSimulationKonlingEvidence(userId: string, courseId: st
     where: { userId, clientRef: reportClientRef, experimentKey: courseKey },
     select: { id: true, clientRef: true, status: true, finalizedAt: true },
   }) : null;
+  const finalizedReportMeta =
+    report?.status === 'finalized' && typeof prisma.virtualSimulationReport.findUnique === 'function'
+      ? await prisma.virtualSimulationReport.findUnique({
+          where: { id: report.id },
+          select: { revision: true, score: true },
+        }).catch(() => null)
+      : null;
+  const reportWithMeta = report && finalizedReportMeta
+    ? { ...report, ...finalizedReportMeta }
+    : report;
   const stepContext = SIMULATION_COURSE_AI_CONTEXTS[courseId]?.getStepContext(stepId ?? '');
   const heading = [
     `当前学习目标是本页船舶实验第${sequence}步，请围绕本步操作、响应和因果关系指导。`,
@@ -149,7 +159,7 @@ export async function loadSimulationKonlingEvidence(userId: string, courseId: st
         traces: { where: { sampleCount: { gt: 0 } }, orderBy: { chunkIndex: 'desc' }, take: 1,
           select: { sampleStorageUri: true } } } }),
   ]);
-  const syncState = resolveAuthoritativeIlabSyncState(session, report);
+  const syncState = resolveAuthoritativeIlabSyncState(session, reportWithMeta);
   const progress = [heading, `本轮服务端已保存${runCount}次运行记录。`, `本轮已保存${attempts.length}步有效提交。`,
     report.status === 'finalized' && report.finalizedAt ? '本轮教师终审已完成。' : '本轮教师终审尚未完成。',
     syncState.konlingStatusDescription,

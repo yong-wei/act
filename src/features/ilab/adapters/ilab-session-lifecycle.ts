@@ -381,6 +381,12 @@ export async function findRecoverableIlabRun(input: {
       },
     });
 
+    const shouldResetNonRemoteUploadStatus =
+      grant.appId !== 'platform'
+      && grant.appId !== 'dev'
+      && grant.accessToken !== 'dev-bypass-token'
+      && (existing.uploadStatus === 'local-only' || existing.uploadStatus === 'skipped');
+
     return db.ilabExperimentRun.update({
       where: { id: existing.id },
       data: {
@@ -391,6 +397,7 @@ export async function findRecoverableIlabRun(input: {
         accessToken: grant.accessToken,
         tokenExpiresAt,
         startTimeMs: nextStartTimeMs,
+        ...(shouldResetNonRemoteUploadStatus ? { uploadStatus: 'pending' } : {}),
         stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
       },
     });

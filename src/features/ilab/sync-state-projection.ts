@@ -104,10 +104,19 @@ function isCapReached(attachmentResult: unknown): boolean {
 }
 
 function resolveUploadModeInternal(run: IlabSyncRunInput): IlabUploadMode {
-  if (run.uploadStatus === 'local-only' || (run.appId === 'platform' && !run.accessToken)) {
+  if (run.accessToken === 'dev-bypass-token' || run.appId === 'dev') {
+    return 'dev-bypass';
+  }
+  if (run.appId === 'platform' && !run.accessToken) {
     return 'local-only';
   }
-  if (run.appId === 'dev' || run.accessToken === 'dev-bypass-token' || run.uploadStatus === 'skipped') {
+  if (run.appId != null && run.appId !== '' && run.appId !== 'platform') {
+    return 'ilab-remote';
+  }
+  if (run.uploadStatus === 'local-only') {
+    return 'local-only';
+  }
+  if (run.uploadStatus === 'skipped') {
     return 'dev-bypass';
   }
   return 'ilab-remote';

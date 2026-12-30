@@ -247,6 +247,19 @@ async function guardedUpdateIlabRun(
   });
 }
 
+function isFinalizedVersionAlreadySynced(
+  row: { uploadStatus?: string | null; uploadResult?: unknown },
+  incoming: IlabSyncVersionDescriptor,
+): boolean {
+  if (row.uploadStatus !== 'uploaded') return false;
+  const meta = asJsonRecord(row.uploadResult);
+  if (meta?.finalizedSyncPending === true) return false;
+  if (incoming.stageRank < 3) return false;
+  if (meta?.stage !== 'finalized') return false;
+  if (incoming.finalizedReportRevision == null) return true;
+  return meta?.finalizedReportRevision === incoming.finalizedReportRevision;
+}
+
 class IlabUploadRejected extends IlabServiceError {
   constructor(message: string, readonly refreshedGrant: IlabGrantPayload | null) {
     super(message, 502);
@@ -289,16 +302,48 @@ async function uploadWithAutoRefreshInternal<TRun>(
     uploadResultMeta: input.uploadResultMeta,
   });
 
-  if (typeof prisma.ilabExperimentRun?.findUnique === 'function') {
-    const freshRun = await prisma.ilabExperimentRun.findUnique({ where: { originId: run.originId } }).catch(() => null);
-    if (freshRun && isMonotonicSyncRegressive(resolvePersistedSyncVersion(freshRun), incomingVersion)) {
+  const freshRun = typeof prisma.ilabExperimentRun?.findUnique === 'function'
+    ? await prisma.ilabExperimentRun.findUnique({ where: { originId: run.originId } }).catch(() => null)
+    : null;
+
+  if (freshRun) {
+    if (isMonotonicSyncRegressive(resolvePersistedSyncVersion(freshRun), incomingVersion)) {
+      return { saved: freshRun as unknown as TRun, refreshedGrant: null };
+    }
+    if (
+      (incomingVersion.stageRank < 3 && freshRun.uploadStatus === 'uploaded' && !input.allowOverwriteUploaded)
+      || isFinalizedVersionAlreadySynced(freshRun, incomingVersion)
+    ) {
       return { saved: freshRun as unknown as TRun, refreshedGrant: null };
     }
   }
 
-  let currentAccessToken = run.accessToken;
-  let currentExpiresAt = run.tokenExpiresAt;
-  let currentStepDrafts: unknown = run.stepDrafts;
+  const effectiveUploadStatus = freshRun?.uploadStatus ?? run.uploadStatus;
+  const effectiveStatus = freshRun?.status ?? run.status;
+  const effectiveUploadResult = freshRun ? freshRun.uploadResult : run.uploadResult;
+  const effectiveAttachmentResult = freshRun ? freshRun.attachmentResult : run.attachmentResult;
+  const effectiveMeta = asJsonRecord(effectiveUploadResult);
+  const effectiveAllowOverwriteUploaded =
+    Boolean(input.allowOverwriteUploaded) || (incomingVersion.stageRank === 3 && effectiveUploadStatus === 'uploaded');
+  const effectiveForceReupload =
+    Boolean(input.forceReupload)
+    || (
+      incomingVersion.stageRank === 3
+      && incomingVersion.finalizedReportRevision != null
+      && effectiveMeta?.finalizedScoreSyncedRevision !== incomingVersion.finalizedReportRevision
+    );
+
+  const shouldUseFreshCreds = Boolean(
+    freshRun
+    && freshRun.accessToken
+    && (
+      !run.tokenExpiresAt
+      || (freshRun.tokenExpiresAt && freshRun.tokenExpiresAt.getTime() >= run.tokenExpiresAt.getTime())
+    ),
+  );
+  let currentAccessToken = shouldUseFreshCreds ? freshRun!.accessToken : run.accessToken;
+  let currentExpiresAt = shouldUseFreshCreds ? freshRun!.tokenExpiresAt : run.tokenExpiresAt;
+  let currentStepDrafts: unknown = shouldUseFreshCreds ? freshRun!.stepDrafts : run.stepDrafts;
   let lastRefreshStartedAtMs: number | null = null;
   let refreshedGrant: IlabGrantPayload | null = null;
   const failedRenewals = new Set<string>();
@@ -472,7 +517,7 @@ async function uploadWithAutoRefreshInternal<TRun>(
           appId: run.appId,
           ilabUsername: run.ilabUsername,
           OR: [
-            { originId: run.originId, ...(input.allowOverwriteUploaded ? {} : { uploadStatus: { not: 'uploaded' } }) },
+            { originId: run.originId, ...(effectiveAllowOverwriteUploaded ? {} : { uploadStatus: { not: 'uploaded' } }) },
             { accessToken: previousAccessToken, uploadStatus: { not: 'uploaded' } },
           ],
         };
@@ -561,7 +606,13 @@ async function uploadWithAutoRefreshInternal<TRun>(
     await adoptNewerDbToken({ requireCoversStartMs: upload.startTime });
   }
 
-  const scoreAlreadySent = !input.forceReupload && (run.uploadStatus === 'score-uploaded' || run.uploadStatus === 'uploaded');
+  const scoreAlreadySent = incomingVersion.stageRank === 3
+    ? (
+        incomingVersion.finalizedReportRevision != null
+          ? effectiveMeta?.finalizedScoreSyncedRevision === incomingVersion.finalizedReportRevision
+          : (!effectiveForceReupload && (effectiveUploadStatus === 'score-uploaded' || effectiveUploadStatus === 'uploaded'))
+      )
+    : (!effectiveForceReupload && (effectiveUploadStatus === 'score-uploaded' || effectiveUploadStatus === 'uploaded'));
   let scoreCode = 0;
   const finalizedSyncRevMeta = incomingVersion.stageRank === 3 && incomingVersion.finalizedReportRevision !== null
     ? { finalizedScoreSyncedRevision: incomingVersion.finalizedReportRevision }
@@ -624,15 +675,15 @@ async function uploadWithAutoRefreshInternal<TRun>(
     // Write site 2: mid-upload score ok
     await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
       const latestIsUploaded = latest.uploadStatus === 'uploaded';
-      if (latestIsUploaded && !input.allowOverwriteUploaded) return null;
-      if (!input.allowOverwriteUploaded && !input.forceReupload && latest.uploadStatus === 'score-uploaded') {
+      if (latestIsUploaded && !effectiveAllowOverwriteUploaded) return null;
+      if (!effectiveAllowOverwriteUploaded && !effectiveForceReupload && latest.uploadStatus === 'score-uploaded') {
         return null;
       }
       const existingMeta = asJsonRecord(latest.uploadResult);
       const preservedScoreSyncRev = existingMeta && typeof existingMeta.finalizedScoreSyncedRevision === 'number'
         ? { finalizedScoreSyncedRevision: existingMeta.finalizedScoreSyncedRevision }
         : {};
-      const preserveOverwrite = Boolean(input.allowOverwriteUploaded && latestIsUploaded);
+      const preserveOverwrite = Boolean(effectiveAllowOverwriteUploaded && latestIsUploaded);
       return tx.ilabExperimentRun.update({
         where: { id: latest.id },
         data: {
@@ -658,7 +709,7 @@ async function uploadWithAutoRefreshInternal<TRun>(
   if (input.skipReportAttachment) {
     // Write site 3: skipReportAttachment (partial-uploaded)
     const saved = await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
-      if (latest.uploadStatus === 'uploaded' && !input.allowOverwriteUploaded) return null;
+      if (latest.uploadStatus === 'uploaded' && !effectiveAllowOverwriteUploaded) return null;
       const existingMeta = asJsonRecord(latest.uploadResult);
       const preservedScoreSyncRev = existingMeta && typeof existingMeta.finalizedScoreSyncedRevision === 'number'
         ? { finalizedScoreSyncedRevision: existingMeta.finalizedScoreSyncedRevision }
@@ -712,11 +763,11 @@ async function uploadWithAutoRefreshInternal<TRun>(
       && /实验报告数量已达上限/.test(reportResult.message);
     const priorCapReached = scoreAlreadySent
       && upload.status === 1
-      && (run.status === undefined || run.status === 1)
+      && (effectiveStatus === undefined || effectiveStatus === 1)
       && canRenewIlabUpload(reportResult, true)
-      && isIlabReportCapReached(run.attachmentResult);
+      && isIlabReportCapReached(effectiveAttachmentResult);
     if (liveCapReached || priorCapReached) {
-      const baseBody = priorCapReached ? run.attachmentResult : reportResult.body;
+      const baseBody = priorCapReached ? effectiveAttachmentResult : reportResult.body;
       const capBody = baseBody && typeof baseBody === 'object' && !Array.isArray(baseBody)
         ? { ...(baseBody as Record<string, unknown>), capReached: true }
         : { code: reportResult.code, msg: reportResult.message, capReached: true };
@@ -750,8 +801,8 @@ async function uploadWithAutoRefreshInternal<TRun>(
     // Write site 5: attachment failure
     await guardedUpdateIlabRun(run.originId, incomingVersion, async (latest, tx) => {
       const latestIsUploaded = latest.uploadStatus === 'uploaded';
-      if (latestIsUploaded && !input.allowOverwriteUploaded) return null;
-      if (input.allowOverwriteUploaded && latestIsUploaded) {
+      if (latestIsUploaded && !effectiveAllowOverwriteUploaded) return null;
+      if (effectiveAllowOverwriteUploaded && latestIsUploaded) {
         const existingMeta = asJsonRecord(latest.uploadResult);
         return tx.ilabExperimentRun.update({
           where: { id: latest.id },
@@ -843,19 +894,27 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
         uploadResultMeta: input.uploadResultMeta,
       });
       // Write site 7: catch fallback with monotonic guard
-      const saved = await withIlabRunLock(input.run.originId, async (latest, tx) => {
+      let alreadyCompletedSameOrHigher = false;
+      const saved = await guardedUpdateIlabRun(input.run.originId, incomingVersion, async (latest, tx) => {
         const persisted = resolvePersistedSyncVersion(latest);
-        if (isMonotonicSyncRegressive(persisted, incomingVersion)) {
-          return latest;
+        const latestMeta = asJsonRecord(latest.uploadResult);
+        const sameVersionNonFinalizedUploaded =
+          incomingVersion.stageRank < 3
+          && latest.uploadStatus === 'uploaded'
+          && latestMeta?.finalizedSyncPending !== true
+          && !input.allowOverwriteUploaded;
+        if (sameVersionNonFinalizedUploaded || isFinalizedVersionAlreadySynced(latest, incomingVersion)) {
+          alreadyCompletedSameOrHigher = true;
+          return null;
         }
         if (latest.uploadStatus === 'uploaded') {
-          if (!input.allowOverwriteUploaded) return latest;
-          const existingRecord = asJsonRecord(latest.uploadResult) ?? {};
+          const allowOverwrite = Boolean(input.allowOverwriteUploaded) || incomingVersion.stageRank === 3;
+          if (!allowOverwrite) return null;
           return tx.ilabExperimentRun.update({
             where: { id: latest.id },
             data: {
               uploadResult: {
-                ...existingRecord,
+                ...(latestMeta ?? {}),
                 finalizedSyncPending: true,
                 finalizedTargetScore: input.upload.score,
                 error: message,
@@ -882,7 +941,7 @@ export async function safeUploadWithAutoRefresh<TRun extends { uploadStatus: str
           },
         });
       });
-      if (!input.allowOverwriteUploaded && saved.uploadStatus === 'uploaded') {
+      if (alreadyCompletedSameOrHigher || (!input.allowOverwriteUploaded && incomingVersion.stageRank < 3 && saved.uploadStatus === 'uploaded')) {
         return { ok: true, saved: saved as unknown as TRun, refreshedGrant: null };
       }
       return {

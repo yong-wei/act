@@ -1004,4 +1004,342 @@ describe('iLab authoritative sync state projection & monotonic write guard', () 
       uploadResult: { code: 0, stage: 'finalized', finalizedReportRevision: 3, finalizedScoreSyncedRevision: 3 },
     });
   });
+
+  it('Round 1 P1 regressions: freshRun snapshot refresh, concurrent same-revision idempotency, local-only ticket upgrade, and konling revision check', async () => {
+    const now = Date.now();
+
+    // (a) Provisional attachment retry (score-uploaded -> uploaded at 70) racing with queued finalize (95, score ok, att fail)
+    const runRaceSnapshot = {
+      id: 'run-race-a',
+      originId: 'dds_race_a',
+      userId: 'u-r1',
+      appId: '110382',
+      ilabUsername: 'ilab_u1',
+      displayName: '并发竞态',
+      accessToken: 'tok-race-a',
+      tokenExpiresAt: new Date(now + 3600_000),
+      startTimeMs: BigInt(now - 120_000),
+      status: 1,
+      score: 70,
+      uploadStatus: 'score-uploaded',
+      uploadResult: { code: 0, stage: 'provisional' },
+      attachmentResult: { code: 11 },
+      reportHtml: '<html>prov-70</html>',
+      stepDrafts: {},
+      aiLedger: emptyAiLedger(),
+      updatedAt: new Date(now),
+    };
+    state.ilabRuns.set('run-race-a', { ...runRaceSnapshot });
+
+    const provRetry = safeUploadWithAutoRefresh({
+      run: { ...runRaceSnapshot },
+      config: ilabConfig(),
+      upload: buildSampleUpload('dds_race_a', 1, 70, now),
+      reportFilename: 'r.html',
+      reportTitle: 't',
+      reportHtml: '<html>prov-70</html>',
+      uploadResultMeta: { stage: 'provisional' },
+      reportFetcher: vi.fn(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        return Response.json({ code: 0 });
+      }),
+    });
+
+    // Finalize snapshot was captured BEFORE provRetry upgraded DB to 'uploaded' (so allowOverwriteUploaded=false!)
+    const queuedFinalize = safeUploadWithAutoRefresh({
+      run: { ...runRaceSnapshot },
+      config: ilabConfig(),
+      upload: buildSampleUpload('dds_race_a', 1, 95, now),
+      reportFilename: 'r.html',
+      reportTitle: 't',
+      reportHtml: '<html>fin-95</html>',
+      forceReupload: true,
+      allowOverwriteUploaded: false,
+      uploadResultMeta: { stage: 'finalized', finalizedReportRevision: 2 },
+      scoreFetcher: vi.fn(async () => Response.json({ code: 0 })),
+      reportFetcher: vi.fn(async () => Response.json({ code: 500, msg: 'att fail' })),
+    });
+
+    const [provRes, finRes] = await Promise.all([provRetry, queuedFinalize]);
+    expect(provRes.ok).toBe(true);
+    expect(finRes.ok).toBe(false);
+    expect(state.ilabRuns.get('run-race-a')).toMatchObject({
+      score: 95,
+      reportHtml: '<html>fin-95</html>',
+      uploadStatus: 'uploaded',
+      uploadResult: expect.objectContaining({
+        stage: 'finalized',
+        finalizedReportRevision: 2,
+        finalizedScoreSyncedRevision: 2,
+        finalizedSyncPending: true,
+        finalizedTargetScore: 95,
+      }),
+    });
+
+    // (b-i) Concurrent same-revision finalize where A succeeds fully -> B short-circuits with 0 fetcher calls & keeps finalizedSyncPending false
+    const runB1 = {
+      id: 'run-b1',
+      originId: 'dds_b1',
+      userId: 'u-r1',
+      appId: '110382',
+      ilabUsername: 'ilab_u1',
+      displayName: '同版幂等',
+      accessToken: 'tok-b1',
+      tokenExpiresAt: new Date(now + 3600_000),
+      startTimeMs: BigInt(now - 120_000),
+      status: 1,
+      score: 70,
+      uploadStatus: 'uploaded',
+      uploadResult: { code: 0, stage: 'provisional' },
+      attachmentResult: { code: 0 },
+      reportHtml: '<html>prov</html>',
+      stepDrafts: {},
+      aiLedger: emptyAiLedger(),
+      updatedAt: new Date(now),
+    };
+    state.ilabRuns.set('run-b1', { ...runB1 });
+    const b1ScoreA = vi.fn(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      return Response.json({ code: 0 });
+    });
+    const b1AttA = vi.fn(async () => Response.json({ code: 0 }));
+    const b1ScoreB = vi.fn(async () => Response.json({ code: 0 }));
+    const b1AttB = vi.fn(async () => Response.json({ code: 0 }));
+
+    const [resB1A, resB1B] = await Promise.all([
+      safeUploadWithAutoRefresh({
+        run: { ...runB1 },
+        config: ilabConfig(),
+        upload: buildSampleUpload('dds_b1', 1, 90, now),
+        reportFilename: 'r.html',
+        reportTitle: 't',
+        reportHtml: '<html>fin-90</html>',
+        forceReupload: true,
+        allowOverwriteUploaded: true,
+        uploadResultMeta: { stage: 'finalized', finalizedReportRevision: 2 },
+        scoreFetcher: b1ScoreA,
+        reportFetcher: b1AttA,
+      }),
+      safeUploadWithAutoRefresh({
+        run: { ...runB1 },
+        config: ilabConfig(),
+        upload: buildSampleUpload('dds_b1', 1, 90, now),
+        reportFilename: 'r.html',
+        reportTitle: 't',
+        reportHtml: '<html>fin-90</html>',
+        forceReupload: true,
+        allowOverwriteUploaded: true,
+        uploadResultMeta: { stage: 'finalized', finalizedReportRevision: 2 },
+        scoreFetcher: b1ScoreB,
+        reportFetcher: b1AttB,
+      }),
+    ]);
+    expect(resB1A.ok).toBe(true);
+    expect(resB1B.ok).toBe(true);
+    expect(b1ScoreA).toHaveBeenCalledTimes(1);
+    expect(b1AttA).toHaveBeenCalledTimes(1);
+    expect(b1ScoreB).not.toHaveBeenCalled();
+    expect(b1AttB).not.toHaveBeenCalled();
+    expect((state.ilabRuns.get('run-b1')?.uploadResult as Record<string, unknown>).finalizedSyncPending).toBeUndefined();
+
+    // (b-ii) Concurrent same-revision finalize where A uploads score then fails attachment, B retries -> skips scoreFetcher (1 total score call)
+    const runB2 = {
+      id: 'run-b2',
+      originId: 'dds_b2',
+      userId: 'u-r1',
+      appId: '110382',
+      ilabUsername: 'ilab_u1',
+      displayName: '同版仅附件重试',
+      accessToken: 'tok-b2',
+      tokenExpiresAt: new Date(now + 3600_000),
+      startTimeMs: BigInt(now - 120_000),
+      status: 2,
+      score: 0,
+      uploadStatus: 'pending',
+      uploadResult: null,
+      attachmentResult: null,
+      reportHtml: null,
+      stepDrafts: {},
+      aiLedger: emptyAiLedger(),
+      updatedAt: new Date(now),
+    };
+    state.ilabRuns.set('run-b2', { ...runB2 });
+    const b2ScoreA = vi.fn(async () => Response.json({ code: 0 }));
+    const b2AttA = vi.fn(async () => Response.json({ code: 500, msg: 'att transient fail' }));
+    const b2ScoreB = vi.fn(async () => Response.json({ code: 0 }));
+    const b2AttB = vi.fn(async () => Response.json({ code: 0 }));
+
+    const [resB2A, resB2B] = await Promise.all([
+      safeUploadWithAutoRefresh({
+        run: { ...runB2 },
+        config: ilabConfig(),
+        upload: buildSampleUpload('dds_b2', 1, 88, now),
+        reportFilename: 'r.html',
+        reportTitle: 't',
+        reportHtml: '<html>fin-88</html>',
+        forceReupload: true,
+        uploadResultMeta: { stage: 'finalized', finalizedReportRevision: 2 },
+        scoreFetcher: b2ScoreA,
+        reportFetcher: b2AttA,
+      }),
+      safeUploadWithAutoRefresh({
+        run: { ...runB2 },
+        config: ilabConfig(),
+        upload: buildSampleUpload('dds_b2', 1, 88, now),
+        reportFilename: 'r.html',
+        reportTitle: 't',
+        reportHtml: '<html>fin-88</html>',
+        forceReupload: true,
+        uploadResultMeta: { stage: 'finalized', finalizedReportRevision: 2 },
+        scoreFetcher: b2ScoreB,
+        reportFetcher: b2AttB,
+      }),
+    ]);
+    expect(resB2A.ok).toBe(false);
+    expect(resB2B.ok).toBe(true);
+    expect(b2ScoreA).toHaveBeenCalledTimes(1);
+    expect(b2ScoreB).not.toHaveBeenCalled();
+    expect(b2AttB).toHaveBeenCalledTimes(1);
+    expect(state.ilabRuns.get('run-b2')).toMatchObject({
+      status: 1,
+      score: 88,
+      uploadStatus: 'uploaded',
+      uploadResult: { code: 0, stage: 'finalized', finalizedReportRevision: 2, finalizedScoreSyncedRevision: 2 },
+    });
+
+    // (c) Platform local-only run upgraded via findRecoverableIlabRun with iLab ticket transitions to ilab-remote and uploads normally
+    const repLocalId = 'rep-local-upgrade';
+    seed20Attempts('u-local-up', 'ref-local-up', now - 3600_000);
+    state.reports.set(repLocalId, {
+      id: repLocalId,
+      userId: 'u-local-up',
+      clientRef: 'ref-local-up',
+      experimentKey: 'destroyer',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      title: '055驱逐舰',
+      status: 'submitted',
+      revision: 1,
+      score: 100,
+      finalizedAt: null,
+      reportHtml: '<html><body>本地升级报告</body></html>',
+      rubric: null,
+      createdAt: new Date(now - 3600_000),
+      updatedAt: new Date(now - 3600_000),
+    });
+    state.ilabRuns.set('run-local-up', {
+      id: 'run-local-up',
+      originId: 'dds_local_up',
+      userId: 'u-local-up',
+      reportId: repLocalId,
+      vesselId: 'destroyer-055',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      appId: 'platform',
+      ilabUsername: 'u-local-up',
+      displayName: '本地转外部',
+      accessToken: '',
+      tokenExpiresAt: null,
+      startTimeMs: BigInt(now - 3600_000),
+      createdAt: new Date(now - 3600_000),
+      status: 2,
+      score: 0,
+      uploadStatus: 'local-only',
+      uploadResult: null,
+      attachmentResult: null,
+      steps: [],
+      stepDrafts: { activeSeq: 20, bySeq: {}, courseState: { reportClientRef: 'ref-local-up' } },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(now - 3600_000),
+    });
+
+    const upgradedRun = await findRecoverableIlabRun({
+      vesselId: 'destroyer-055',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      actor: {
+        kind: 'ilab',
+        userId: 'u-local-up',
+        displayName: '本地转外部',
+        user: { id: 'u-local-up', name: '本地转外部', email: null, role: 'STUDENT', accountSource: 'ILAB' },
+        grantToSet: {
+          v: 1,
+          appId: '110382',
+          username: 'stu_local_up',
+          displayName: '本地转外部',
+          accessToken: 'fresh-up-tok',
+          issuedAtMs: now,
+          upstreamCreatedAtMs: now - 3600_000,
+          expiresAtMs: now + 7200_000,
+          bypass: false,
+          userId: 'u-local-up',
+        },
+      },
+    });
+    expect(upgradedRun).toMatchObject({
+      originId: 'dds_local_up',
+      appId: '110382',
+      accessToken: 'fresh-up-tok',
+      uploadStatus: 'pending',
+    });
+    expect(resolveAuthoritativeIlabSyncState(upgradedRun as never).uploadMode).toBe('ilab-remote');
+    // Even if an un-reset legacy row still carries uploadStatus='local-only' with real appId, projection resolves ilab-remote
+    expect(resolveAuthoritativeIlabSyncState({ ...upgradedRun!, uploadStatus: 'local-only' } as never).uploadMode).toBe('ilab-remote');
+
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ code: 0 })));
+    const uploadedAfterUpgrade = await uploadCourseReportToIlab({ reportId: repLocalId, actorUserId: 'u-local-up' });
+    expect(uploadedAfterUpgrade.uploadMode).toBe('ilab-remote');
+    expect(uploadedAfterUpgrade.uploaded).toBe(true);
+
+    // (d) loadSimulationKonlingEvidence merges revision & score via findUnique when finalized, catching rev 4 vs rev 3 pending sync
+    state.reports.set('rep-k-rev', {
+      id: 'rep-k-rev',
+      userId: 'u-k-rev',
+      clientRef: 'ref-k-rev',
+      experimentKey: 'destroyer',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      title: '055驱逐舰',
+      status: 'finalized',
+      revision: 4,
+      score: 88,
+      finalizedAt: new Date(now),
+      reportHtml: '<html></html>',
+      createdAt: new Date(now - 3600_000),
+      updatedAt: new Date(now),
+    });
+    state.ilabRuns.set('run-k-rev', {
+      id: 'run-k-rev',
+      originId: 'dds_k_rev',
+      userId: 'u-k-rev',
+      reportId: 'rep-k-rev',
+      vesselId: 'destroyer-055',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      appId: '110382',
+      ilabUsername: 'stu_k',
+      displayName: '控灵修订检测',
+      accessToken: 'tok-k',
+      tokenExpiresAt: new Date(now + 3600_000),
+      startTimeMs: BigInt(now - 3600_000),
+      createdAt: new Date(now - 3600_000),
+      status: 1,
+      score: 88,
+      uploadStatus: 'uploaded',
+      uploadResult: { code: 0, stage: 'finalized', finalizedReportRevision: 3 },
+      attachmentResult: { code: 0 },
+      steps: [],
+      stepDrafts: { activeSeq: 20, bySeq: {}, courseState: { reportClientRef: 'ref-k-rev' } },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(now),
+    });
+
+    const konlingRevText = await loadSimulationKonlingEvidence('u-k-rev', 'destroyer-heading-experiment', 'destroyer-step-1');
+    expect(mocks.prisma.virtualSimulationReport.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      select: { id: true, clientRef: true, status: true, finalizedAt: true },
+    }));
+    expect(mocks.prisma.virtualSimulationReport.findUnique).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'rep-k-rev' },
+      select: { revision: true, score: true },
+    }));
+    expect(konlingRevText).toContain('待补同步');
+    expect(konlingRevText).not.toContain('报告附件回传已确认');
+  });
 });
