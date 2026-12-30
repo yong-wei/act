@@ -315,10 +315,86 @@ const TEACHER_FORBIDDEN_CANONICAL_EVENT_TYPES = new Set([
   'ethical_resolved',
 ]);
 
-const TEACHER_TELEMETRY_FORBIDDEN_FIELDS = [
+const ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS = new Set([
+  'eventType',
+  'resourceKey',
+  'resourceId',
+  'sessionId',
+  'lessonKey',
+  'stepId',
+  'actorRole',
+  'attemptKey',
+  'cardId',
+  'sourceLogId',
+  'clientEventAt',
+  'clientEventId',
+  'originPath',
+  'dedupeIdentity',
+  'timestamp',
+  'pageType',
+  'stepIndex',
+  'nextStepId',
+  'currentStepId',
+  'finalStepId',
+  'finalStepIndex',
+  'totalSteps',
+  'completionRatio',
+  'endedBeforeAssessment',
+  'endedBeforeSummary',
+  'outcome',
+  'countAfterSessionEnd',
+  'scope',
+  'message',
+  'source',
+  'url',
+  'method',
+  'failureKind',
+  'status',
+  'statusText',
+  'responseContentType',
+  'errorName',
+  'errorMessage',
+  'elapsedMs',
+  'navigatorOnLine',
+  'documentVisibilityState',
+  'connectionEffectiveType',
+  'connectionRtt',
+  'connectionDownlink',
+  'pollIntervalMs',
+  'timeoutMs',
+  'timedOut',
+  'incidentKey',
+  'incidentKeyFields',
+  'incidentBurstWindowMs',
+  'incidentSource',
+  'incidentFailureKind',
+  'incidentStatus',
+  'incidentConsecutiveFailures',
+  'incidentOccurrenceCount',
+  'incidentFirstSeenAt',
+  'incidentLastSeenAt',
+  'incidentSeverity',
+  'incidentRecoveryState',
+  'incidentSuppressed',
+  'recoveryState',
+  'rawDiagnostics',
+  'recovered',
+  'suppressed',
+  'recoveredIncidentCount',
+  'recoveredFailureCount',
+  'errorCode',
+  'retryCount',
+]);
+
+const TEACHER_SUBMISSION_PAYLOAD_FIELDS = [
+  'answer',
   'answers',
   'answerDigest',
+  'answerKeys',
+  'questionId',
+  'cardId',
   'questionSummaries',
+  'responseSummaries',
   'score',
   'totalScore',
   'overallScore',
@@ -340,14 +416,14 @@ function hasNonEmptyFieldValue(value: unknown): boolean {
   return false;
 }
 
-function hasTeacherTelemetryForbiddenPayload(
+function hasTeacherSubmissionPayload(
   event: ClassroomInteractionEventInput,
   payload: Record<string, unknown>,
 ): boolean {
   if (hasNonEmptyFieldValue(event.attemptKey) || hasNonEmptyFieldValue(payload.attemptKey)) {
     return true;
   }
-  return TEACHER_TELEMETRY_FORBIDDEN_FIELDS.some((field) => {
+  return TEACHER_SUBMISSION_PAYLOAD_FIELDS.some((field) => {
     const value = payload[field];
     if (value === undefined || value === null) return false;
     if (typeof value === 'string') return value.trim().length > 0;
@@ -363,7 +439,27 @@ function isAllowedTeacherClassroomTelemetryEvent(
   if (!ALLOWED_TEACHER_CLASSROOM_TELEMETRY_EVENT_TYPES.has(canonicalEventType)) {
     return false;
   }
-  return !hasTeacherTelemetryForbiddenPayload(event, payload);
+  if (
+    hasNonEmptyFieldValue(event.attemptKey)
+    || hasNonEmptyFieldValue(payload.attemptKey)
+    || hasNonEmptyFieldValue(payload.cardId)
+    || hasNonEmptyFieldValue(payload.sourceLogId)
+  ) {
+    return false;
+  }
+  if (!Object.keys(payload).every((key) => ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(key))) {
+    return false;
+  }
+  if ('rawDiagnostics' in payload && payload.rawDiagnostics !== undefined && payload.rawDiagnostics !== null) {
+    if (canonicalEventType !== 'sync_error' && canonicalEventType !== 'sync_recovered') {
+      return false;
+    }
+    const rawDiagnostics = readRecord(payload.rawDiagnostics);
+    if (!Object.keys(rawDiagnostics).every((key) => ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(key))) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function isPreviewInteractionEvent(event: ClassroomInteractionEventInput): boolean {
@@ -418,7 +514,7 @@ function isForbiddenNonPreviewTeacherWrite(event: ClassroomInteractionEventInput
   return (
     isAuthoritativePathSubmission(payload)
     || claimedPathLaunchFields(payload)
-    || hasTeacherTelemetryForbiddenPayload(event, payload)
+    || hasTeacherSubmissionPayload(event, payload)
     || event.type === 'submit'
     || event.type === 'complete'
   );

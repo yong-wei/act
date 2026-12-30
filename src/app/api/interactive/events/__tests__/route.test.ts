@@ -2353,6 +2353,37 @@ describe('POST /api/interactive/events teacher classroom write isolation (R4)', 
         },
       },
     },
+    {
+      label: 'TEACHER session_finalize carrying questionId and answer',
+      role: 'TEACHER',
+      event: {
+        id: 't-finalize-with-question-answer',
+        type: 'complete',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'session_finalize',
+          questionId: 'q1',
+          answer: 'A',
+        },
+      },
+    },
+    {
+      label: 'TEACHER session_finalize carrying answerKeys',
+      role: 'TEACHER',
+      event: {
+        id: 't-finalize-with-answer-keys',
+        type: 'complete',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'session_finalize',
+          answerKeys: { q1: 'A' },
+        },
+      },
+    },
   ])('rejects non-preview $label with 403 and zero persistence writes', async ({ role, event }) => {
     mocks.getServerSession.mockResolvedValue({
       user: { id: 'teacher-1', role },
@@ -2406,6 +2437,52 @@ describe('POST /api/interactive/events teacher classroom write isolation (R4)', 
     expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
     expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
     expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+  });
+
+  it('rejects a mixed batch of lesson_step_view and session_finalize with answer/answerKeys with 403 and zero writes', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-view-ok-2',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-01',
+          attemptKey: null,
+          data: { eventType: 'lesson_step_view', stepIndex: 0 },
+        },
+        {
+          id: 't-finalize-bad-mixed',
+          type: 'complete',
+          timestamp: Date.parse('2026-09-12T01:00:01.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          data: {
+            eventType: 'session_finalize',
+            questionId: 'q1',
+            answer: 'A',
+            answerKeys: { q1: 'A' },
+          },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body).toEqual({
+      error: '教师或管理员账号在非预览模式下禁止触发学生作答与学习事实写入。',
+      code: 'TEACHER_CLASSROOM_WRITE_FORBIDDEN',
+    });
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
   });
 
   it('allows legitimate teacher lesson_step_view and session_finalize telemetry without writing student evidence or LearningFact', async () => {
