@@ -501,3 +501,12 @@ rtk npm run runtime:activate -- --store-dir /home/projects/act/data/runtime/cas-
 - **前端多模态目录扩展与 `3-10` 解禁**：更新 `src/features/interactive/shared/lesson-multimodal-catalog.ts`，将 `3-1`～`3-10` 全面纳入 `ENABLED_INTRO_VIDEO_LESSON_IDS`、`REMADE_DIGITAL_HUMAN_LESSON_IDS`，补齐各讲精确时长与基于真实字幕提炼的故事导语，并将 `3-10` 从 `NO_INTRO_VIDEO_CORE_LESSON_IDS` 移除，统一开启数字人导学卡片、实景封面与 WebVTT 字幕轨。
 - **第三单元数据层、封面图与 AI 上下文补齐**：将 `3-2` 2026-12-23 新版导入视频（`10:12`）与 `.srt` 同步至 `runtime` 并重建绑定新 SHA-256 的 `transcript.json`；在 `3-10-media.md` 补登 `3-10-intro-video.mp4`；扩展 `scripts/media/extract-video-posters.mjs` 生成全部 10 张 `3-*-intro-poster.webp` 封面；扩展 `scripts/knowledge/media-transcripts/export_notebook_ai_transcripts.py` 为第三单元重建含 `introVideo` 的 `media-ai-context.json`，并修复原子写文件权限（将全课程 84 处 `0600` runtime JSON 规范为 `0644`）。
 - **双通道发布生效**：同步完成 OSS CAS Runtime 增量发布、阿里云 `runtime:activate` 与校内 `runtime:publish:campus` 严格模式激活，并随 `v1.6.3` 应用镜像部署至阿里云与校内双节点。
+
+## 2026-12-30 v1.6.4 实验空间同步权威收拢、教师写入边界加固与构建全链路零警告重构
+
+`1.6.4` 版本基于两轮受控重构与 `astra 6.3` / `kimi 3.1 pro` 双审收口，聚焦可维护性提升、课堂角色数据隔离与构建门禁零警告（零数据库 Schema 变更、保留 `legacy-v1` 历史会话与既有 HTTP 契约兼容）：
+
+- **实验空间（iLab）同步状态唯一权威投影与单调版本写守卫**：新增 `src/features/ilab/sync-state-projection.ts` 统一驱动恢复、会话、生命周期、控灵伴学与审计遥测 6 个消费入口；在 `session-shared.ts`、`ilab-course-upload.ts`、`ilab-session-lifecycle.ts` 与 `ilab-report-sync.ts` 落地同 `originId` 串行队列（`withOriginUploadQueue`）、`FOR UPDATE` 行锁与按 `(stageRank, finalizedReportRevision)` 的单调写守卫，阻断迟到初评回执覆写终审成绩/HTML 及换票重进误建空白轮次缺陷。
+- **教师复核台预填统一、跨模块依赖收敛与七船样板收拢**：复核台 `course-report-review-panel.tsx` 统一复用服务端 `selectRepresentativeStepAttempt` 选优逻辑；将 `VesselReportEvidence` 迁入 `report-learning-charts.ts` 消除 `course-report.ts <-> report-overview-builder.ts` 循环依赖，通过模块公开边界清零 `features/ilab <-> features/simulations` 60 条跨模块禁止深层导入与新 SCC；新增 `vessel-session-core.ts` 与 `vessel-simulation-shell.tsx` 收敛双会话入口与七船页面壳 432 行重复样板。
+- **非 preview 正式课堂教师写入隔离与受控容量复测**：在 `src/app/api/interactive/events/route.ts` 与 `submission-evidence-commands.ts` 补齐 `actorRole === 'student'` 纵深校验，非 preview 模式下教师触发学生作答、学习事实或越界写请求显式返回 HTTP `403`（`TEACHER_CLASSROOM_WRITE_FORBIDDEN`）且零落库，仅严格白名单放行合法教师课堂遥测；同步完成 4 vCPU / Node 20 / 10 连接池隔离容器 `1×200` vs `4×50` 五轮交错基线复测（`1×200` HTTP P95 均值 `1.26 s`、末人 `1.68 s`，满足达标停止条件）。
+- **构建追踪门禁修复与全量零警告收口**：修复 `scripts/build-next-with-trace-check.mjs` 对 Next.js 16.3.4 宽泛追踪告警的 ANSI 剥离与匹配正则，收敛动态文件追踪并排除宿主仅用目录（`data/simulation-evidence`、`deploy/images`），在 `scripts/build.sh` 为专用 Buildx 构建器增加 `30GB` 缓存上限回收；全量 Rust/WASM、`next build`、`typecheck` 与 `eslint --max-warnings=0` 全部零错误、零警告；同步补齐控制奥德赛注册元数据与第三/四单元作者态媒体字幕资产。
