@@ -30,7 +30,7 @@ import {
   type StoredIlabStep,
   type IlabUploadBody,
 } from '../payload';
-import { IlabServiceError } from '../run-lock';
+import { IlabServiceError, withIlabRunLock } from '../run-lock';
 import { ilabConfig, safeUploadWithAutoRefresh } from '../session-shared';
 import { resolveAuthoritativeIlabSyncState } from '../sync-state-projection';
 import { mergeStepDrafts, parseStepDrafts, resolveIlabTokenFloorMs } from './ilab-session-lifecycle';
@@ -1028,23 +1028,28 @@ export async function uploadPartialCourseProgressToIlab(input: {
     };
   }
 
-  const nextDrafts = mergeStepDrafts(run.stepDrafts, {
-    courseState: {
-      lastPartialUpload: {
-        snapshotOriginId: run.originId,
-        uploadedAtMs: nowMs,
-        completedStepCount: storedSteps.length,
-        score: upload.score,
-        timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
+  await withIlabRunLock(run.originId, async (lockedRun, tx) => {
+    const lockedOriginStartMs = Math.min(Number(lockedRun.startTimeMs), lockedRun.createdAt.getTime());
+    const nextDrafts = mergeStepDrafts(lockedRun.stepDrafts, {
+      courseState: {
+        lastPartialUpload: {
+          snapshotOriginId: lockedRun.originId,
+          uploadedAtMs: nowMs,
+          completedStepCount: storedSteps.length,
+          score: upload.score,
+          timeUsedSeconds: uploadOutcome.saved.timeUsedSeconds ?? upload.timeUsed,
+        },
       },
-    },
-  });
-  await prisma.ilabExperimentRun.update({
-    where: { id: run.id },
-    data: {
-      ...(Number(run.startTimeMs) > run.createdAt.getTime() ? { startTimeMs: BigInt(trueOriginStartMs) } : {}),
-      stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
-    },
+    });
+    await tx.ilabExperimentRun.update({
+      where: { id: lockedRun.id },
+      data: {
+        ...(Number(lockedRun.startTimeMs) > lockedRun.createdAt.getTime()
+          ? { startTimeMs: BigInt(lockedOriginStartMs) }
+          : {}),
+        stepDrafts: nextDrafts as unknown as Prisma.InputJsonValue,
+      },
+    });
   });
 
   return {

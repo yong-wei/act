@@ -207,6 +207,7 @@ import {
 import {
   rescueFailedCourseIlabUploads,
   uploadCourseReportToIlab,
+  uploadPartialCourseProgressToIlab,
 } from '@/features/ilab/adapters/ilab-course-upload';
 import { loadCourseSessionRecovery } from '@/features/ilab/adapters/course-session-recovery';
 import { findRecoverableIlabRun } from '@/features/ilab/adapters/ilab-session-lifecycle';
@@ -1426,5 +1427,124 @@ describe('iLab authoritative sync state projection & monotonic write guard', () 
     expect(konlingFaultText).toContain('本轮回传状态尚未确认');
     expect(konlingFaultText).not.toContain('报告附件回传已确认');
     expect(konlingFaultText).not.toContain('教师终审结果已同步至实验空间');
+  });
+
+  it('Gate 2 Challenger P1: uploadPartialCourseProgressToIlab persists lastPartialUpload inside withIlabRunLock without clobbering refreshed token issuance or concurrent drafts', async () => {
+    const now = Date.now();
+    const startMs = now - 300_000;
+    const oldIssuedAt = startMs - 60_000;
+    const oldExpiresAt = now - 5_000;
+    const refreshedIssuedAt = startMs;
+    const refreshedExpiresAt = now + 7_200_000;
+
+    state.ilabRuns.set('run-partial-lock', {
+      id: 'run-partial-lock',
+      originId: 'dds_partial_lock',
+      userId: 'u-pl',
+      reportId: null,
+      vesselId: 'destroyer-055',
+      experimentVersion: VESSEL_COURSE_VERSION,
+      appId: '110382',
+      ilabUsername: 'stu_pl',
+      displayName: '阶段锁定测试',
+      accessToken: 'expired-pl-tok',
+      tokenExpiresAt: new Date(oldExpiresAt),
+      startTimeMs: BigInt(startMs),
+      createdAt: new Date(startMs),
+      status: 2,
+      score: 0,
+      uploadStatus: 'pending',
+      uploadResult: null,
+      attachmentResult: null,
+      steps: [],
+      stepDrafts: {
+        activeSeq: 2,
+        bySeq: { '2': { prediction: 'old draft' } },
+        courseState: {
+          reportClientRef: 'ref-partial-lock',
+          tokenIssuedAtMs: oldIssuedAt,
+          tokenTimingExpiresAtMs: oldExpiresAt,
+        },
+      },
+      aiLedger: emptyAiLedger(),
+      reportHtml: null,
+      updatedAt: new Date(startMs),
+    });
+
+    state.attempts.push({
+      id: 'att-pl-1',
+      userId: 'u-pl',
+      experimentKey: 'destroyer:ref-partial-lock',
+      stepKey: 'destroyer-step-1',
+      attemptSeq: 1,
+      status: 'submitted',
+      selectedFinalAt: null,
+      explanation: '第一步已提交',
+      createdAt: new Date(startMs + 60_000),
+      updatedAt: new Date(startMs + 60_000),
+    });
+
+    vi.stubGlobal('fetch', vi.fn(async (url: RequestInfo | URL) => {
+      const target = String(url);
+      if (target.includes('token/refresh')) {
+        return Response.json({
+          code: 0,
+          access_token: 'refreshed-pl-tok',
+          create_time: refreshedIssuedAt,
+          expires_time: refreshedExpiresAt,
+          un: 'stu_pl',
+        });
+      }
+      if (target.includes('data_upload')) {
+        // Simulate a concurrent step draft write arriving during external data_upload
+        const latest = state.ilabRuns.get('run-partial-lock')!;
+        const drafts = latest.stepDrafts as { bySeq?: Record<string, unknown>; courseState?: Record<string, unknown> };
+        latest.stepDrafts = {
+          ...drafts,
+          bySeq: { ...(drafts.bySeq ?? {}), '3': { prediction: 'concurrent step 3 draft' } },
+        };
+        return Response.json({ code: 0, msg: 'ok' });
+      }
+      return Response.json({ code: 0 });
+    }));
+
+    mocks.prisma.$transaction.mockClear();
+    mocks.prisma.$queryRaw.mockClear();
+    mocks.prisma.ilabExperimentRun.update.mockClear();
+
+    const outcome = await uploadPartialCourseProgressToIlab({
+      courseKey: 'destroyer',
+      actorUserId: 'u-pl',
+      originId: 'dds_partial_lock',
+      reportClientRef: 'ref-partial-lock',
+    });
+
+    expect(outcome.uploaded).toBe(true);
+    expect(outcome.isPartial).toBe(true);
+
+    const saved = state.ilabRuns.get('run-partial-lock')!;
+    const savedDrafts = saved.stepDrafts as {
+      bySeq?: Record<string, Record<string, string>>;
+      courseState?: Record<string, unknown>;
+    };
+    expect(savedDrafts.bySeq?.['2']?.prediction).toBe('old draft');
+    expect(savedDrafts.bySeq?.['3']?.prediction).toBe('concurrent step 3 draft');
+    expect(savedDrafts.courseState?.tokenIssuedAtMs).toBe(refreshedIssuedAt);
+    expect(savedDrafts.courseState?.tokenTimingExpiresAtMs).toBe(refreshedExpiresAt);
+    expect(savedDrafts.courseState?.lastPartialUpload).toMatchObject({
+      snapshotOriginId: 'dds_partial_lock',
+      completedStepCount: 1,
+      score: outcome.score,
+    });
+
+    // Verify lastPartialUpload write ran inside withIlabRunLock ($transaction + $queryRaw FOR UPDATE + tx.update)
+    const txCount = mocks.prisma.$transaction.mock.calls.length;
+    const lockCount = mocks.prisma.$queryRaw.mock.calls.length;
+    const updateCalls = mocks.prisma.ilabExperimentRun.update.mock.calls;
+    expect(txCount).toBeGreaterThanOrEqual(3); // tryRefresh lock + site 3 lock + lastPartialUpload lock
+    expect(lockCount).toBe(txCount);
+    const lastUpdateArg = updateCalls.at(-1)?.[0] as { where?: { id?: string }; data?: { stepDrafts?: { courseState?: { lastPartialUpload?: unknown } } } };
+    expect(lastUpdateArg?.where).toEqual({ id: 'run-partial-lock' });
+    expect(lastUpdateArg?.data?.stepDrafts?.courseState?.lastPartialUpload).toBeTruthy();
   });
 });

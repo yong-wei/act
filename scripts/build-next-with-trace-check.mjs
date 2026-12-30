@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import { stripVTControlCharacters } from 'node:util';
 import { createGzip } from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -50,7 +51,7 @@ function runNodeScript(scriptPath) {
  */
 export function findTracingWarnings(output) {
   if (typeof output !== 'string' || output.length === 0) return [];
-  return output
+  return stripVTControlCharacters(output)
     .split(/\r?\n/u)
     .filter((line) => warningPatterns.some((pattern) => pattern.test(line)));
 }

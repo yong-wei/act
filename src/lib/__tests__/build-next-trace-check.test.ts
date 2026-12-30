@@ -57,6 +57,14 @@ describe('build-next-with-trace-check warning detection', () => {
     expect(findTracingWarnings(legacyOutput)).toHaveLength(3);
   });
 
+  it('detects ANSI-colored Next.js 16.3.4 Turbopack warnings when FORCE_COLOR is enabled', () => {
+    const ansiColoredWarning = '\u001b[33mWarning:\u001b[39m The file pattern (<dynamic>) matches 295565 files in [project]/';
+    expect(containsTracingWarning(ansiColoredWarning)).toBe(true);
+    expect(findTracingWarnings(ansiColoredWarning)).toEqual([
+      'Warning: The file pattern (<dynamic>) matches 295565 files in [project]/',
+    ]);
+  });
+
   it('returns false and empty array for clean Next.js 16.3.4 build output (including middleware notice)', () => {
     expect(containsTracingWarning(CLEAN_NEXT_1634_BUILD_LOG)).toBe(false);
     expect(findTracingWarnings(CLEAN_NEXT_1634_BUILD_LOG)).toEqual([]);
