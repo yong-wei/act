@@ -297,24 +297,6 @@ const ALLOWED_TEACHER_CLASSROOM_TELEMETRY_EVENT_TYPES = new Set([
   'session_finalize',
 ]);
 
-const TEACHER_FORBIDDEN_CANONICAL_EVENT_TYPES = new Set([
-  'lesson_submit',
-  'lesson_resubmit',
-  'answer_submit',
-  'assessment_complete',
-  'handout_quickcheck_submit',
-  'handout_lab_checkpoint',
-  'simulation_finish',
-  'simulation_session_complete',
-  'design_session_complete',
-  'resource_complete',
-  'workspace_param_change',
-  'ai_intervention_complete',
-  'prompt_assessed',
-  'ethical_violation',
-  'ethical_resolved',
-]);
-
 const ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS = new Set([
   'eventType',
   'resourceKey',
@@ -388,25 +370,10 @@ const ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS = new Set([
   'userId',
 ]);
 
-const TEACHER_SUBMISSION_PAYLOAD_FIELDS = [
-  'answer',
-  'answers',
-  'answerDigest',
-  'answerKeys',
-  'questionId',
-  'cardId',
-  'questionSummaries',
-  'responseSummaries',
-  'score',
-  'totalScore',
-  'overallScore',
-  'consistencyScore',
-  'pathId',
-  'nodeId',
-  'controlWorkbenchEvidenceDraft',
-  'annotatedMediaEvidenceDraft',
-  'simulationRunId',
-] as const;
+const NORMALIZED_TEACHER_CONTEXT_PAYLOAD_FIELDS = new Set([
+  'learningContext',
+  'afterSessionEnd',
+]);
 
 function hasNonEmptyFieldValue(value: unknown): boolean {
   if (value === undefined || value === null) return false;
@@ -416,21 +383,6 @@ function hasNonEmptyFieldValue(value: unknown): boolean {
   if (Array.isArray(value)) return value.length > 0;
   if (typeof value === 'object') return Object.keys(value).length > 0;
   return false;
-}
-
-function hasTeacherSubmissionPayload(
-  event: ClassroomInteractionEventInput,
-  payload: Record<string, unknown>,
-): boolean {
-  if (hasNonEmptyFieldValue(event.attemptKey) || hasNonEmptyFieldValue(payload.attemptKey)) {
-    return true;
-  }
-  return TEACHER_SUBMISSION_PAYLOAD_FIELDS.some((field) => {
-    const value = payload[field];
-    if (value === undefined || value === null) return false;
-    if (typeof value === 'string') return value.trim().length > 0;
-    return true;
-  });
 }
 
 function isScalarTelemetryValue(value: unknown): boolean {
@@ -461,6 +413,7 @@ function isStringArrayOrNullish(value: unknown): boolean {
 
 function isAllowedTeacherClassroomTelemetryEvent(
   event: ClassroomInteractionEventInput,
+  options?: { allowNormalizedContextFields?: boolean },
 ): boolean {
   if (event.data !== undefined && event.data !== null && !isPlainObject(event.data)) {
     return false;
@@ -479,7 +432,11 @@ function isAllowedTeacherClassroomTelemetryEvent(
     return false;
   }
   for (const key of Object.keys(payload)) {
-    if (!ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(key)) {
+    const isNormalizedContextField = Boolean(
+      options?.allowNormalizedContextFields
+      && NORMALIZED_TEACHER_CONTEXT_PAYLOAD_FIELDS.has(key),
+    );
+    if (!ALLOWED_TEACHER_TELEMETRY_PAYLOAD_FIELDS.has(key) && !isNormalizedContextField) {
       return false;
     }
     const value = payload[key];
@@ -555,36 +512,14 @@ function isForbiddenNonPreviewTeacherWrite(event: ClassroomInteractionEventInput
     return false;
   }
 
-  const payload = readRecord(event.data);
-  const canonicalEventType = resolveCanonicalEventType(event.type, payload);
-
-  if (ALLOWED_TEACHER_CLASSROOM_TELEMETRY_EVENT_TYPES.has(canonicalEventType)) {
-    return true;
-  }
-
-  if (
-    TEACHER_FORBIDDEN_CANONICAL_EVENT_TYPES.has(canonicalEventType)
-    || canonicalEventType.startsWith('arena_')
-    || isCoreEvent(canonicalEventType)
-    || shouldMaterializeLearningFact(canonicalEventType, payload)
-  ) {
-    return true;
-  }
-
-  return (
-    isAuthoritativePathSubmission(payload)
-    || claimedPathLaunchFields(payload)
-    || hasTeacherSubmissionPayload(event, payload)
-    || event.type === 'submit'
-    || event.type === 'complete'
-  );
+  return true;
 }
 
 function applyServerActorRole(
   event: ClassroomInteractionEventInput,
   actorRole: string,
 ): ClassroomInteractionEventInput {
-  const data = event.data && typeof event.data === 'object' ? event.data : {};
+  const data = isPlainObject(event.data) ? event.data : {};
   return {
     ...event,
     actorRole,
@@ -1356,6 +1291,15 @@ export async function POST(request: NextRequest) {
 
       if (
         serverActorRole !== 'student'
+        && event.data !== undefined
+        && event.data !== null
+        && !isPlainObject(event.data)
+      ) {
+        return NextResponse.json(TEACHER_CLASSROOM_WRITE_FORBIDDEN_RESPONSE, { status: 403 });
+      }
+
+      if (
+        serverActorRole !== 'student'
         && normalizedEvent.type
         && isForbiddenNonPreviewTeacherWrite(normalizedEvent)
       ) {
@@ -1403,11 +1347,33 @@ export async function POST(request: NextRequest) {
       profile: session.user.profile ?? null,
     });
 
+    const activeValidEvents: NormalizedInteractionEvent[] = [];
+    for (const item of enrichedValidEvents) {
+      if (serverActorRole !== 'student') {
+        if (item.invalidContextReason === 'forbidden_session') {
+          return NextResponse.json(TEACHER_CLASSROOM_WRITE_FORBIDDEN_RESPONSE, { status: 403 });
+        }
+        if (
+          item.invalidContextReason === 'invalid_session_id_format'
+          || item.invalidContextReason === 'unknown_session'
+        ) {
+          degradedEvents.push({ event: item.event, reason: item.invalidContextReason });
+          logDegradedEvent(session.user.id, item.event, item.invalidContextReason);
+          continue;
+        }
+        if (isPreviewInteractionEvent(item.event)) {
+          // 教师预览模式：无持久化、无副作用、不计入 count 与 degraded
+          continue;
+        }
+      }
+      activeValidEvents.push(item);
+    }
+
     // 先分区：分类提交的幂等权威在写入器事务内（唯一锚点 + 回执重放），
     // 绝不被通用 clientEventId 预过滤拦截——同 clientEventId 的重试必须
     // 到达写入器以取得 DUPLICATE 回执并重放持久化证据。
     const prePartition = partitionClassifiedSubmissionEvents(
-      enrichedValidEvents,
+      activeValidEvents,
       session.user.id,
       serverActorRole,
     );
@@ -1490,6 +1456,18 @@ export async function POST(request: NextRequest) {
         cleanEventData,
         resolveCanonicalEventType(item.event.type, cleanEventData),
       );
+      if (
+        serverActorRole !== 'student'
+        && !isAllowedTeacherClassroomTelemetryEvent(
+          {
+            ...item.event,
+            data: finalEventData,
+          },
+          { allowNormalizedContextFields: true },
+        )
+      ) {
+        continue;
+      }
       sanitizedLegacyEvents.push({
         ...item,
         resourceId: bound.resourceId,
@@ -1551,7 +1529,7 @@ export async function POST(request: NextRequest) {
       })),
     );
     const retrySourceLinkedEvents = attachSourceLogIds(
-      enrichedValidEvents
+      activeValidEvents
         .filter((item) =>
           Boolean(item.clientEventId && persistedClientEventIds.has(item.clientEventId))
           // 已由写入器事务持久化的分类提交不再重复构建响应行

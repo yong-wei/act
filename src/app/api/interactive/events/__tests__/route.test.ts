@@ -2833,4 +2833,376 @@ describe('POST /api/interactive/events teacher classroom write isolation (R4)', 
     expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
     expect(mocks.routeEvent).not.toHaveBeenCalled();
   });
+
+  it.each([
+    {
+      label: 'TEACHER page_view (type=view)',
+      role: 'TEACHER',
+      event: {
+        id: 't-page-view',
+        type: 'view',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'unit-4-3',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: { originPath: '/interactive-learning/courses/unit-4-3' },
+      },
+    },
+    {
+      label: 'TEACHER resource_view',
+      role: 'TEACHER',
+      event: {
+        id: 't-resource-view',
+        type: 'interact',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'unit-4-3',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: { eventType: 'resource_view' },
+      },
+    },
+    {
+      label: 'TEACHER ai_query',
+      role: 'TEACHER',
+      event: {
+        id: 't-ai-query',
+        type: 'ai_query',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'unit-4-3',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: { question: 'test' },
+      },
+    },
+    {
+      label: 'TEACHER ai_query_submit',
+      role: 'TEACHER',
+      event: {
+        id: 't-ai-query-submit',
+        type: 'interact',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'unit-4-3',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: { eventType: 'ai_query_submit', question: 'test' },
+      },
+    },
+    {
+      label: 'TEACHER ai_panel_open',
+      role: 'TEACHER',
+      event: {
+        id: 't-ai-panel-open',
+        type: 'interact',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'unit-4-3',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: { eventType: 'ai_panel_open' },
+      },
+    },
+    {
+      label: 'TEACHER simulation_start',
+      role: 'TEACHER',
+      event: {
+        id: 't-simulation-start',
+        type: 'simulation_start',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'sim-pid-v1',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: { eventType: 'simulation_start' },
+      },
+    },
+    {
+      label: 'ADMIN custom_foo',
+      role: 'ADMIN',
+      event: {
+        id: 'a-custom-foo',
+        type: 'custom_foo',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'unit-4-3',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: { eventType: 'custom_foo' },
+      },
+    },
+    {
+      label: 'TEACHER non-plain array event.data',
+      role: 'TEACHER',
+      event: {
+        id: 't-array-data',
+        type: 'view',
+        timestamp: Date.parse('2026-09-12T02:00:00.000Z'),
+        resourceKey: 'unit-4-3',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: ['invalid-array-payload'],
+      },
+    },
+  ])('rejects non-preview non-telemetry $label with 403 and zero persistence writes (M5)', async ({ role, event }) => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role },
+    });
+
+    const response = await POST(createPostRequest({ events: [event] }));
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body).toEqual({
+      error: '教师或管理员账号在非预览模式下禁止触发学生作答与学习事实写入。',
+      code: 'TEACHER_CLASSROOM_WRITE_FORBIDDEN',
+    });
+    expect(mocks.prisma.classSession.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.interactionLog.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+    expect(mocks.routeEvent).not.toHaveBeenCalled();
+  });
+
+  it('consumes TEACHER preview events with zero DB queries/writes, count=0, and degraded=0 (M5)', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-preview-only-1',
+          type: 'submit',
+          timestamp: Date.parse('2026-09-12T02:10:00.000Z'),
+          resourceKey: 'unit-4-3',
+          data: {
+            eventType: 'answer_submit',
+            isPreview: true,
+            answers: { q1: 'A' },
+          },
+        },
+        {
+          id: 't-preview-only-2',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T02:10:01.000Z'),
+          resourceKey: 'unit-4-3',
+          data: {
+            learningPhase: 'preview',
+          },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      success: true,
+      count: 0,
+      degraded: 0,
+      duplicates: 0,
+      acceptedSubmissions: 0,
+      routing: {},
+    });
+    expect(mocks.prisma.classSession.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.interactionLog.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+    expect(mocks.routeEvent).not.toHaveBeenCalled();
+    expect(mocks.generateSessionSummaryReports).not.toHaveBeenCalled();
+    expect(mocks.enqueueSessionSummaryReportRefresh).not.toHaveBeenCalled();
+  });
+
+  it('excludes TEACHER preview items from count and persistence when mixed with valid teacher telemetry (M5)', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-preview-mixed',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T02:11:00.000Z'),
+          resourceKey: 'unit-4-3',
+          data: { isPreview: true },
+        },
+        {
+          id: 't-telemetry-mixed',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T02:11:01.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-01',
+          attemptKey: null,
+          data: { eventType: 'lesson_step_view', stepIndex: 0 },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      success: true,
+      count: 1,
+      degraded: 0,
+    });
+    expect(mocks.prisma.interactionLog.createManyAndReturn).toHaveBeenCalledTimes(1);
+    const rows = mocks.prisma.interactionLog.createManyAndReturn.mock.calls[0][0].data;
+    expect(rows).toHaveLength(1);
+    expect(rows[0].clientEventId).toBe('t-telemetry-mixed');
+  });
+
+  it('rejects TEACHER telemetry targeting a forbidden foreign session with 403 and zero writes or finalize side effects (M5)', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+    mocks.prisma.classSession.findMany.mockResolvedValue([
+      {
+        id: 'cmoxloe52000uq5bcojma7r78',
+        status: 'ACTIVE',
+        endTime: null,
+        classId: 'class-2',
+        teacherId: 'teacher-2',
+      },
+    ]);
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-foreign-finalize',
+          type: 'complete',
+          timestamp: Date.parse('2026-09-12T02:15:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          attemptKey: null,
+          data: { eventType: 'session_finalize', attemptKey: null },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body).toEqual({
+      error: '教师或管理员账号在非预览模式下禁止触发学生作答与学习事实写入。',
+      code: 'TEACHER_CLASSROOM_WRITE_FORBIDDEN',
+    });
+    expect(mocks.prisma.interactionLog.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.generateSessionSummaryReports).not.toHaveBeenCalled();
+    expect(mocks.enqueueSessionSummaryReportRefresh).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      label: 'unknown_session',
+      sessionId: 'cmoxloe52000uq5bcojma7r99',
+    },
+    {
+      label: 'invalid_session_id_format',
+      sessionId: 'not-a-valid-cuid!',
+    },
+  ])('excludes TEACHER telemetry with $label from InteractionLog and session_finalize refresh while incrementing degraded (M5)', async ({ sessionId }) => {
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+    mocks.prisma.classSession.findMany.mockResolvedValue([]);
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: `t-bad-ctx-${sessionId}`,
+          type: 'complete',
+          timestamp: Date.parse('2026-09-12T02:20:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId,
+          attemptKey: null,
+          data: { eventType: 'session_finalize', attemptKey: null },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      success: true,
+      count: 0,
+      degraded: 1,
+    });
+    expect(mocks.prisma.interactionLog.findMany).not.toHaveBeenCalled();
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.generateSessionSummaryReports).not.toHaveBeenCalled();
+    expect(mocks.enqueueSessionSummaryReportRefresh).not.toHaveBeenCalled();
+
+    consoleWarn.mockRestore();
+  });
+
+  it('allows legitimate TEACHER telemetry on FINISHED owned sessions with server-attached review context (M5)', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+    mocks.prisma.classSession.findMany.mockResolvedValue([
+      {
+        id: 'cmoxloe52000uq5bcojma7r78',
+        status: 'FINISHED',
+        endTime: new Date('2026-09-12T01:00:00.000Z'),
+        classId: 'class-1',
+        teacherId: 'teacher-1',
+      },
+    ]);
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-finished-step-view',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T02:30:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-02',
+          attemptKey: null,
+          data: {
+            eventType: 'lesson_step_view',
+            stepIndex: 1,
+          },
+        },
+        {
+          id: 't-finished-step-leave',
+          type: 'interact',
+          timestamp: Date.parse('2026-09-12T02:31:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-02',
+          attemptKey: null,
+          data: {
+            eventType: 'lesson_step_leave',
+            stepIndex: 1,
+            elapsedMs: 60000,
+          },
+        },
+        {
+          id: 't-finished-sync-error',
+          type: 'error',
+          timestamp: Date.parse('2026-09-12T02:31:30.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          attemptKey: null,
+          data: {
+            eventType: 'sync_error',
+            scope: 'teacher-page',
+            failureKind: 'network',
+          },
+        },
+      ],
+    }));
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      success: true,
+      count: 3,
+      degraded: 0,
+    });
+    expect(mocks.prisma.interactionLog.createManyAndReturn).toHaveBeenCalledTimes(1);
+    const createdRows = mocks.prisma.interactionLog.createManyAndReturn.mock.calls[0][0].data;
+    expect(createdRows).toHaveLength(3);
+    expect(createdRows[0].eventData).toMatchObject({
+      learningContext: 'classroom_review',
+      afterSessionEnd: true,
+    });
+  });
 });
