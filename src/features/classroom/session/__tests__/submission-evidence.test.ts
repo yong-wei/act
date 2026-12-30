@@ -375,3 +375,21 @@ describe('preview read-only contexts', () => {
     expect(base.upsertStudentState).not.toHaveBeenCalled();
   });
 });
+
+describe('acceptClassifiedSubmissionCommand actorRole isolation (R4)', () => {
+  it('rejects non-student actorRole before queuing or starting a database transaction', async () => {
+    const tx = createTx();
+    const db = createDb(tx);
+    const input = buildInput();
+    input.sourceEvent.actorRole = 'teacher';
+
+    await expect(acceptClassifiedSubmissionCommand(db as never, input)).rejects.toMatchObject({
+      code: 'forbidden',
+      message: 'Teacher accounts cannot write student submission responses',
+    });
+    expect(db.$transaction).not.toHaveBeenCalled();
+    expect(tx.classSession.updateManyAndReturn).not.toHaveBeenCalled();
+    expect(tx.interactionLog.create).not.toHaveBeenCalled();
+    expect(tx.studentStepResponse.create).not.toHaveBeenCalled();
+  });
+});

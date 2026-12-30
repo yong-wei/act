@@ -120,6 +120,9 @@ export async function acceptClassifiedSubmissionCommand(
   prisma: Prisma.TransactionClient,
   input: ClassifiedSubmissionWriteInput,
 ): Promise<ClassroomSubmissionEvidenceReceipt> {
+  if (input.sourceEvent.actorRole && input.sourceEvent.actorRole !== 'student') {
+    throw new ClassroomSessionError('forbidden', 'Teacher accounts cannot write student submission responses');
+  }
   const sessionId = input.sourceEvent.sessionId;
   try {
     return await queueClassroomWrite(sessionId, () => prisma.$transaction(async (tx) => {

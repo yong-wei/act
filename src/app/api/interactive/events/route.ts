@@ -276,12 +276,152 @@ function resolvePageType(payload: Record<string, unknown>): PageType {
   return 'dashboard';
 }
 
-function normalizeActorRole(role: unknown) {
+function normalizeActorRole(role: unknown): 'student' | 'teacher' {
   const value = String(role ?? '').toLowerCase();
   if (value.includes('teacher') || value.includes('admin') || value.includes('教师') || value.includes('管理员')) {
     return 'teacher';
   }
   return 'student';
+}
+
+const TEACHER_CLASSROOM_WRITE_FORBIDDEN_RESPONSE = {
+  error: '教师或管理员账号在非预览模式下禁止触发学生作答与学习事实写入。',
+  code: 'TEACHER_CLASSROOM_WRITE_FORBIDDEN',
+} as const;
+
+const ALLOWED_TEACHER_CLASSROOM_TELEMETRY_EVENT_TYPES = new Set([
+  'lesson_step_view',
+  'lesson_step_leave',
+  'sync_error',
+  'sync_recovered',
+  'session_finalize',
+]);
+
+const TEACHER_FORBIDDEN_CANONICAL_EVENT_TYPES = new Set([
+  'lesson_submit',
+  'lesson_resubmit',
+  'answer_submit',
+  'assessment_complete',
+  'handout_quickcheck_submit',
+  'handout_lab_checkpoint',
+  'simulation_finish',
+  'simulation_session_complete',
+  'design_session_complete',
+  'resource_complete',
+  'workspace_param_change',
+  'ai_intervention_complete',
+  'prompt_assessed',
+  'ethical_violation',
+  'ethical_resolved',
+]);
+
+const TEACHER_TELEMETRY_FORBIDDEN_FIELDS = [
+  'answers',
+  'answerDigest',
+  'questionSummaries',
+  'score',
+  'totalScore',
+  'overallScore',
+  'consistencyScore',
+  'pathId',
+  'nodeId',
+  'controlWorkbenchEvidenceDraft',
+  'annotatedMediaEvidenceDraft',
+  'simulationRunId',
+] as const;
+
+function hasNonEmptyFieldValue(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'boolean') return true;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'object') return Object.keys(value).length > 0;
+  return false;
+}
+
+function hasTeacherTelemetryForbiddenPayload(
+  event: ClassroomInteractionEventInput,
+  payload: Record<string, unknown>,
+): boolean {
+  if (hasNonEmptyFieldValue(event.attemptKey) || hasNonEmptyFieldValue(payload.attemptKey)) {
+    return true;
+  }
+  return TEACHER_TELEMETRY_FORBIDDEN_FIELDS.some((field) => {
+    const value = payload[field];
+    if (value === undefined || value === null) return false;
+    if (typeof value === 'string') return value.trim().length > 0;
+    return true;
+  });
+}
+
+function isAllowedTeacherClassroomTelemetryEvent(
+  event: ClassroomInteractionEventInput,
+): boolean {
+  const payload = readRecord(event.data);
+  const canonicalEventType = resolveCanonicalEventType(event.type, payload);
+  if (!ALLOWED_TEACHER_CLASSROOM_TELEMETRY_EVENT_TYPES.has(canonicalEventType)) {
+    return false;
+  }
+  return !hasTeacherTelemetryForbiddenPayload(event, payload);
+}
+
+function isPreviewInteractionEvent(event: ClassroomInteractionEventInput): boolean {
+  const payload = readRecord(event.data);
+  const hasEventSessionId =
+    typeof event.sessionId === 'string' && event.sessionId.trim().length > 0;
+  const hasPayloadSessionId =
+    typeof payload.sessionId === 'string' && payload.sessionId.trim().length > 0;
+  const hadRejectedSessionId = typeof payload.invalidContextReason === 'string'
+    && payload.invalidContextReason.trim().length > 0;
+  if (hasEventSessionId || hasPayloadSessionId || hadRejectedSessionId) {
+    return false;
+  }
+
+  const canonicalEventType = resolveCanonicalEventType(event.type, payload);
+  if (canonicalEventType === 'lesson_submit' || canonicalEventType === 'lesson_resubmit') {
+    return false;
+  }
+
+  return (
+    payload.learningPhase === 'preview'
+    || payload.phase === 'preview'
+    || payload.isPreview === true
+    || payload.preview === true
+  );
+}
+
+function isForbiddenNonPreviewTeacherWrite(event: ClassroomInteractionEventInput): boolean {
+  if (isAllowedTeacherClassroomTelemetryEvent(event)) {
+    return false;
+  }
+  if (isPreviewInteractionEvent(event)) {
+    return false;
+  }
+
+  const payload = readRecord(event.data);
+  const canonicalEventType = resolveCanonicalEventType(event.type, payload);
+
+  if (ALLOWED_TEACHER_CLASSROOM_TELEMETRY_EVENT_TYPES.has(canonicalEventType)) {
+    return true;
+  }
+
+  if (
+    TEACHER_FORBIDDEN_CANONICAL_EVENT_TYPES.has(canonicalEventType)
+    || canonicalEventType.startsWith('arena_')
+    || isCoreEvent(canonicalEventType)
+    || shouldMaterializeLearningFact(canonicalEventType, payload)
+  ) {
+    return true;
+  }
+
+  return (
+    isAuthoritativePathSubmission(payload)
+    || claimedPathLaunchFields(payload)
+    || hasTeacherTelemetryForbiddenPayload(event, payload)
+    || event.type === 'submit'
+    || event.type === 'complete'
+  );
 }
 
 function applyServerActorRole(
@@ -439,7 +579,14 @@ function resolveClassifiedSubmissionStepId(item: NormalizedInteractionEvent): st
   return item.event.stepId ?? readPayloadString(readRecord(item.event.data), 'stepId');
 }
 
-function isClassifiedSubmissionEvent(item: NormalizedInteractionEvent, userId: string): boolean {
+function isClassifiedSubmissionEvent(
+  item: NormalizedInteractionEvent,
+  userId: string,
+  serverActorRole: 'student' | 'teacher' = 'student',
+): boolean {
+  if (serverActorRole !== 'student' || item.event.actorRole !== 'student') {
+    return false;
+  }
   const payload = readRecord(item.event.data);
   const canonicalEventType = resolveCanonicalEventType(item.event.type, payload);
   const isSubmission = canonicalEventType === 'lesson_submit' || canonicalEventType === 'lesson_resubmit';
@@ -466,7 +613,11 @@ function isClassifiedSubmissionEvent(item: NormalizedInteractionEvent, userId: s
  * 无法建立规范身份的提交视为契约违约事件降级（不入库），确保不存在
  * 绕过水位边界的证据写入路径。
  */
-function partitionClassifiedSubmissionEvents(events: NormalizedInteractionEvent[], userId: string): {
+function partitionClassifiedSubmissionEvents(
+  events: NormalizedInteractionEvent[],
+  userId: string,
+  serverActorRole: 'student' | 'teacher' = 'student',
+): {
   submissions: NormalizedInteractionEvent[];
   identityLessSubmissions: NormalizedInteractionEvent[];
   legacy: NormalizedInteractionEvent[];
@@ -480,7 +631,9 @@ function partitionClassifiedSubmissionEvents(events: NormalizedInteractionEvent[
     const isSubmission = canonicalEventType === 'lesson_submit' || canonicalEventType === 'lesson_resubmit';
     if (!isSubmission) {
       legacy.push(item);
-    } else if (isClassifiedSubmissionEvent(item, userId)) {
+    } else if (serverActorRole !== 'student' || item.event.actorRole !== 'student') {
+      identityLessSubmissions.push(item);
+    } else if (isClassifiedSubmissionEvent(item, userId, serverActorRole)) {
       submissions.push(item);
     } else if (claimedPathLaunchFields(payload) && isAuthoritativePathSubmission(payload)) {
       legacy.push(item);
@@ -1045,6 +1198,14 @@ export async function POST(request: NextRequest) {
         resourceKey: event.resourceKey || event.resourceId || '',
       }, serverActorRole);
 
+      if (
+        serverActorRole !== 'student'
+        && normalizedEvent.type
+        && isForbiddenNonPreviewTeacherWrite(normalizedEvent)
+      ) {
+        return NextResponse.json(TEACHER_CLASSROOM_WRITE_FORBIDDEN_RESPONSE, { status: 403 });
+      }
+
       // 基础校验
       if (!normalizedEvent.type || typeof normalizedEvent.timestamp !== 'number') {
         degradedEvents.push({ event: normalizedEvent, reason: 'missing_type_or_timestamp' });
@@ -1089,7 +1250,11 @@ export async function POST(request: NextRequest) {
     // 先分区：分类提交的幂等权威在写入器事务内（唯一锚点 + 回执重放），
     // 绝不被通用 clientEventId 预过滤拦截——同 clientEventId 的重试必须
     // 到达写入器以取得 DUPLICATE 回执并重放持久化证据。
-    const prePartition = partitionClassifiedSubmissionEvents(enrichedValidEvents, session.user.id);
+    const prePartition = partitionClassifiedSubmissionEvents(
+      enrichedValidEvents,
+      session.user.id,
+      serverActorRole,
+    );
     let degradedSubmissionEvents = 0;
     for (const item of prePartition.identityLessSubmissions) {
       logDegradedEvent(session.user.id, item.event, 'submission_without_canonical_identity');
@@ -1234,7 +1399,7 @@ export async function POST(request: NextRequest) {
         .filter((item) =>
           Boolean(item.clientEventId && persistedClientEventIds.has(item.clientEventId))
           // 已由写入器事务持久化的分类提交不再重复构建响应行
-          && !isClassifiedSubmissionEvent(item, session.user.id)
+          && !isClassifiedSubmissionEvent(item, session.user.id, serverActorRole)
         )
         .map((item) => {
           const clean = stripUntrustedClientScoringFields(readRecord(item.event.data));
@@ -1322,7 +1487,13 @@ export async function POST(request: NextRequest) {
           : {};
       const canonicalEventType = resolveCanonicalEventType(eventData.event.type, payload);
       const clientEventId = resolveClientEventId(eventData.event);
-      if (canonicalEventType === MIGRATED_INTERACTIVE_PRODUCER_ACTION && clientEventId) {
+      const canIngestLearningFact =
+        serverActorRole === 'student' && !isPreviewInteractionEvent(eventData.event);
+      if (
+        canIngestLearningFact
+        && canonicalEventType === MIGRATED_INTERACTIVE_PRODUCER_ACTION
+        && clientEventId
+      ) {
         try {
           await acceptLearningRecordEvent(learningRecordStore, {
             subjectId: session.user.id,
@@ -1385,24 +1556,42 @@ export async function POST(request: NextRequest) {
         payload && typeof payload === 'object' ? payload : {},
       );
       if (materializesFact) {
-        const ingestResult = await ingestLearningFact({
-          db: prisma as never,
-          transport: 'direct',
-          event: learningEvent,
-          actorUserId: session.user.id,
-          captureRevision: currentCaptureRevision(),
-          classId: learningEvent.classId,
-        });
-        const ingestFailed = ingestResult.status === INGESTION_STATUS.terminalFailed
-          || ingestResult.status === INGESTION_STATUS.retryableFailed;
-        if (ingestFailed) ingestDegraded += 1;
+        if (!canIngestLearningFact) {
+          routingResults.push({
+            eventType: learningEvent.actionType,
+            destination: 'postgresql',
+            factsCreated: 0,
+            factActionType: canonicalEventType,
+            clientEventId,
+          });
+        } else {
+          const ingestResult = await ingestLearningFact({
+            db: prisma as never,
+            transport: 'direct',
+            event: learningEvent,
+            actorUserId: session.user.id,
+            captureRevision: currentCaptureRevision(),
+            classId: learningEvent.classId,
+          });
+          const ingestFailed = ingestResult.status === INGESTION_STATUS.terminalFailed
+            || ingestResult.status === INGESTION_STATUS.retryableFailed;
+          if (ingestFailed) ingestDegraded += 1;
+          routingResults.push({
+            eventType: learningEvent.actionType,
+            destination: ingestFailed ? 'dropped' : 'postgresql',
+            reason: ingestFailed
+              ? (ingestResult.failure?.code ?? ingestResult.adapter?.reason ?? ingestResult.status)
+              : undefined,
+            factsCreated: ingestFailed ? 0 : ingestResult.factsCreated,
+            factActionType: canonicalEventType,
+            clientEventId,
+          });
+        }
+      } else if (!canIngestLearningFact) {
         routingResults.push({
           eventType: learningEvent.actionType,
-          destination: ingestFailed ? 'dropped' : 'postgresql',
-          reason: ingestFailed
-            ? (ingestResult.failure?.code ?? ingestResult.adapter?.reason ?? ingestResult.status)
-            : undefined,
-          factsCreated: ingestFailed ? 0 : ingestResult.factsCreated,
+          destination: 'postgresql',
+          factsCreated: 0,
           factActionType: canonicalEventType,
           clientEventId,
         });

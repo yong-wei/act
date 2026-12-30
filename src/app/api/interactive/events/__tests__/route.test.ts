@@ -1798,6 +1798,52 @@ describe('POST /api/interactive/events', () => {
       pathExecutionBound: true,
     });
   });
+
+  it('strips forged client scoring fields from stateless and legacy path-launch events before persistence (P1-R2-02)', async () => {
+    mocks.prisma.interactionLog.findMany.mockResolvedValue([]);
+    mocks.prisma.interactionLog.createManyAndReturn.mockResolvedValue([
+      { id: 'log-stripped-path', clientEventId: 'client-stripped-path', eventData: { clientEventId: 'client-stripped-path' } },
+    ]);
+    mocks.prisma.learningPath.findFirst.mockResolvedValue({
+      id: 'path-1',
+      goalId: 'control-correction',
+      nodeIds: ['teaching-resource:cmoxloe52000uq5bcojma7r79'],
+      pathPayload: {
+        planNodes: [{
+          nodeId: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+          type: 'quiz',
+          sourceKind: 'teaching_resource',
+          sourceRef: 'cmoxloe52000uq5bcojma7r79',
+        }],
+      },
+    });
+    mocks.prisma.teachingResource.findFirst.mockResolvedValue({ id: 'cmoxloe52000uq5bcojma7r79' });
+
+    const response = await POST(createPostRequest({
+      events: [{
+        id: 'client-stripped-path',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-11T01:05:00.000Z'),
+        resourceKey: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+        data: {
+          pathId: 'path-1',
+          nodeId: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+          resourceType: 'quiz',
+          score: 100,
+          isCorrect: true,
+          serverScored: true,
+          answers: { q1: 'A' },
+        },
+      }],
+    }));
+
+    expect(response.status).toBe(200);
+    const savedData = mocks.prisma.interactionLog.createManyAndReturn.mock.calls[0][0].data[0].eventData as Record<string, unknown>;
+    expect(savedData.pathExecutionBound).toBe(true);
+    expect(savedData.score).toBeUndefined();
+    expect(savedData.isCorrect).toBeUndefined();
+    expect(savedData.serverScored).toBeUndefined();
+  });
 });
 
 function createGetRequest(query: string): NextRequest {
@@ -2101,50 +2147,359 @@ describe('GET /api/interactive/events', () => {
     const forbidden = await GET(createGetRequest('diagnostics=annotated-media&resourceKey=annotated-media-activity-fixture'));
     expect(forbidden.status).toBe(403);
   });
+});
 
-  it('strips forged client scoring fields from stateless and legacy path-launch events before persistence (P1-R2-02)', async () => {
-    mocks.prisma.interactionLog.findMany.mockResolvedValue([]);
-    mocks.prisma.interactionLog.createManyAndReturn.mockResolvedValue([
-      { id: 'log-stripped-path', clientEventId: 'client-stripped-path', eventData: { clientEventId: 'client-stripped-path' } },
-    ]);
-    mocks.prisma.learningPath.findFirst.mockResolvedValue({
-      id: 'path-1',
-      goalId: 'control-correction',
-      nodeIds: ['teaching-resource:cmoxloe52000uq5bcojma7r79'],
-      pathPayload: {
-        planNodes: [{
-          nodeId: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
-          type: 'quiz',
-          sourceKind: 'teaching_resource',
-          sourceRef: 'cmoxloe52000uq5bcojma7r79',
-        }],
+describe('POST /api/interactive/events teacher classroom write isolation (R4)', () => {
+  beforeEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+    mocks.eventRateLimiter.check.mockReturnValue({ allowed: true });
+    mocks.prisma.classSession.findMany.mockResolvedValue([
+      {
+        id: 'cmoxloe52000uq5bcojma7r78',
+        status: 'ACTIVE',
+        endTime: null,
+        classId: 'class-1',
+        teacherId: 'teacher-1',
       },
+    ]);
+    mocks.prisma.interactionLog.findMany.mockResolvedValue([]);
+    mocks.prisma.interactionLog.createManyAndReturn.mockImplementation(
+      async (args: { data: Array<{ clientEventId: string | null }> }) =>
+        args.data.map((row, idx) => ({
+          id: `teacher-log-${idx + 1}`,
+          clientEventId: row.clientEventId,
+          eventData: { clientEventId: row.clientEventId },
+        })),
+    );
+    mocks.prisma.studentStepResponse.createMany.mockResolvedValue({ count: 0 });
+    mocks.prisma.learningFact.createMany.mockResolvedValue({ count: 0 });
+    mocks.routeEvent.mockResolvedValue({ destination: 'postgresql' });
+    mocks.ingestLearningFact.mockResolvedValue({ factsCreated: 1, status: 'applied' });
+    mocks.generateSessionSummaryReports.mockResolvedValue({
+      classReports: 1,
+      studentReports: 1,
+      skipped: false,
     });
-    mocks.prisma.teachingResource.findFirst.mockResolvedValue({ id: 'cmoxloe52000uq5bcojma7r79' });
+    mocks.enqueueSessionSummaryReportRefresh.mockResolvedValue({
+      reportRefreshJobs: 1,
+      skipped: false,
+    });
+  });
 
-    const response = await POST(createPostRequest({
-      events: [{
-        id: 'client-stripped-path',
+  it.each([
+    {
+      label: 'TEACHER lesson_submit',
+      role: 'TEACHER',
+      event: {
+        id: 't-lesson-submit',
         type: 'submit',
-        timestamp: Date.parse('2026-09-11T01:05:00.000Z'),
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4-fixed-structure-optimization-modeling',
+        lessonKey: 'unit-4-4-fixed-structure-optimization-modeling-v1',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        stepId: 'step-08',
+        attemptKey: 'step-08:response:1',
+        data: {
+          eventType: 'lesson_submit',
+          score: 100,
+          answerDigest: { 'weight-preference': 'C' },
+        },
+      },
+    },
+    {
+      label: 'ADMIN lesson_resubmit',
+      role: 'ADMIN',
+      event: {
+        id: 'a-lesson-resubmit',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4-fixed-structure-optimization-modeling',
+        lessonKey: 'unit-4-4-fixed-structure-optimization-modeling-v1',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        stepId: 'step-08',
+        attemptKey: 'step-08:response:2',
+        data: {
+          eventType: 'lesson_resubmit',
+          answers: { 'weight-preference': 'C' },
+        },
+      },
+    },
+    {
+      label: 'TEACHER answer_submit',
+      role: 'TEACHER',
+      event: {
+        id: 't-answer-submit',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'answer_submit',
+          questionId: 'q1',
+          answer: 'A',
+        },
+      },
+    },
+    {
+      label: 'TEACHER simulation_finish',
+      role: 'TEACHER',
+      event: {
+        id: 't-sim-finish',
+        type: 'complete',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'sim-pid-v1',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'simulation_finish',
+          simulationRunId: 'run-1',
+        },
+      },
+    },
+    {
+      label: 'TEACHER workspace_param_change',
+      role: 'TEACHER',
+      event: {
+        id: 't-param-change',
+        type: 'param_change',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-2-1',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'workspace_param_change',
+          sampled: true,
+        },
+      },
+    },
+    {
+      label: 'TEACHER authoritative path submission',
+      role: 'TEACHER',
+      event: {
+        id: 't-path-submit',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
         resourceKey: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
         data: {
           pathId: 'path-1',
           nodeId: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
           resourceType: 'quiz',
+          answers: { q1: 'A' },
           score: 100,
           isCorrect: true,
           serverScored: true,
+        },
+      },
+    },
+    {
+      label: 'TEACHER path-launch quiz submission without score',
+      role: 'TEACHER',
+      event: {
+        id: 't-path-quiz-no-score',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+        data: {
+          pathId: 'path-1',
+          nodeId: 'teaching-resource:cmoxloe52000uq5bcojma7r79',
+          resourceType: 'quiz',
           answers: { q1: 'A' },
         },
-      }],
+      },
+    },
+    {
+      label: 'TEACHER lesson_submit disguised with isPreview',
+      role: 'TEACHER',
+      event: {
+        id: 't-lesson-submit-preview',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        stepId: 'step-08',
+        data: {
+          eventType: 'lesson_submit',
+          isPreview: true,
+          answers: { q1: 'A' },
+        },
+      },
+    },
+    {
+      label: 'TEACHER answer_submit with sessionId and isPreview',
+      role: 'TEACHER',
+      event: {
+        id: 't-session-preview',
+        type: 'submit',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'answer_submit',
+          isPreview: true,
+          answers: { q1: 'A' },
+        },
+      },
+    },
+    {
+      label: 'TEACHER session_finalize carrying submission payload',
+      role: 'TEACHER',
+      event: {
+        id: 't-finalize-with-answers',
+        type: 'complete',
+        timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+        resourceKey: 'unit-4-4',
+        sessionId: 'cmoxloe52000uq5bcojma7r78',
+        data: {
+          eventType: 'session_finalize',
+          answers: { q1: 'A' },
+        },
+      },
+    },
+  ])('rejects non-preview $label with 403 and zero persistence writes', async ({ role, event }) => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role },
+    });
+
+    const response = await POST(createPostRequest({ events: [event] }));
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body).toEqual({
+      error: '教师或管理员账号在非预览模式下禁止触发学生作答与学习事实写入。',
+      code: 'TEACHER_CLASSROOM_WRITE_FORBIDDEN',
+    });
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects the entire batch with 403 when a teacher mixes telemetry with a forbidden submission', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-view-ok',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-01',
+          attemptKey: null,
+          data: { eventType: 'lesson_step_view', stepIndex: 0 },
+        },
+        {
+          id: 't-submit-bad',
+          type: 'submit',
+          timestamp: Date.parse('2026-09-12T01:00:01.000Z'),
+          resourceKey: 'unit-4-4',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-08',
+          data: { eventType: 'lesson_submit', answerDigest: { q1: 'A' } },
+        },
+      ],
+    }));
+
+    expect(response.status).toBe(403);
+    expect(mocks.prisma.interactionLog.createManyAndReturn).not.toHaveBeenCalled();
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+  });
+
+  it('allows legitimate teacher lesson_step_view and session_finalize telemetry without writing student evidence or LearningFact', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-step-view',
+          type: 'view',
+          timestamp: Date.parse('2026-09-12T01:00:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          stepId: 'step-02',
+          attemptKey: null,
+          data: {
+            eventType: 'lesson_step_view',
+            attemptKey: null,
+            pageType: 'theory',
+            stepIndex: 1,
+          },
+        },
+        {
+          id: 't-session-finalize',
+          type: 'complete',
+          timestamp: Date.parse('2026-09-12T01:05:00.000Z'),
+          resourceKey: 'unit-4-3',
+          sessionId: 'cmoxloe52000uq5bcojma7r78',
+          attemptKey: null,
+          data: {
+            eventType: 'session_finalize',
+            attemptKey: null,
+          },
+        },
+      ],
     }));
 
     expect(response.status).toBe(200);
-    const savedData = mocks.prisma.interactionLog.createManyAndReturn.mock.calls[0][0].data[0].eventData as Record<string, unknown>;
-    expect(savedData.pathExecutionBound).toBe(true);
-    expect(savedData.score).toBeUndefined();
-    expect(savedData.isCorrect).toBeUndefined();
-    expect(savedData.serverScored).toBeUndefined();
+    expect(mocks.prisma.interactionLog.createManyAndReturn).toHaveBeenCalledTimes(1);
+    const createdRows = mocks.prisma.interactionLog.createManyAndReturn.mock.calls[0][0].data;
+    expect(createdRows).toHaveLength(2);
+    expect(createdRows[0].actorRole).toBe('teacher');
+    expect(createdRows[1].actorRole).toBe('teacher');
+    expect(mocks.generateSessionSummaryReports).toHaveBeenCalledWith(
+      mocks.prisma,
+      'cmoxloe52000uq5bcojma7r78',
+    );
+    expect(mocks.enqueueSessionSummaryReportRefresh).toHaveBeenCalledWith('cmoxloe52000uq5bcojma7r78');
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+    expect(mocks.routeEvent).not.toHaveBeenCalled();
+  });
+
+  it('never writes StudentStepResponse, submissionSequence, or LearningFact when TEACHER sends isPreview events', async () => {
+    mocks.getServerSession.mockResolvedValue({
+      user: { id: 'teacher-1', role: 'TEACHER' },
+    });
+
+    const response = await POST(createPostRequest({
+      events: [
+        {
+          id: 't-preview-answer',
+          type: 'submit',
+          timestamp: Date.parse('2026-09-12T01:10:00.000Z'),
+          resourceKey: 'unit-4-3',
+          data: {
+            eventType: 'answer_submit',
+            isPreview: true,
+            answers: { q1: 'A' },
+          },
+        },
+        {
+          id: 't-preview-sim',
+          type: 'complete',
+          timestamp: Date.parse('2026-09-12T01:10:01.000Z'),
+          resourceKey: 'sim-pid-v1',
+          data: {
+            eventType: 'simulation_finish',
+            isPreview: true,
+            simulationRunId: 'run-preview-1',
+          },
+        },
+      ],
+    }));
+
+    expect(response.status).toBe(200);
+    expect(mocks.submissionEvidenceRuntime.acceptClassifiedSubmission).not.toHaveBeenCalled();
+    expect(mocks.prisma.studentStepResponse.createMany).not.toHaveBeenCalled();
+    expect(mocks.ingestLearningFact).not.toHaveBeenCalled();
+    expect(mocks.prisma.learningFact.createMany).not.toHaveBeenCalled();
+    expect(mocks.routeEvent).not.toHaveBeenCalled();
   });
 });
