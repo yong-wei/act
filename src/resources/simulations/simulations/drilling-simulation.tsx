@@ -6,7 +6,7 @@ import { OrbitControls, Html, PerspectiveCamera } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { Anchor, ArrowDownFromLine, Compass, Crosshair, Gauge, Orbit, Target, Video, Waves } from 'lucide-react';
-import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid } from '../scene/lines/marine-grid';
 import { MarineCanvas } from '../scene/marine-canvas';
 import { vesselWaterlineY } from '../scene/water/water-datum';
 import { MarineWater } from '../scene/water/marine-water';
@@ -19,16 +19,9 @@ import { VersionedFleetShip, type FleetShipLivePose } from '../components/versio
 import type { BindingTelemetrySource } from '../components/semantic-bindings-rig';
 import { RightClickFreeModeBridge } from '../components/camera-controller';
 import { SCENE_CAMERA_SHOTS, StayPutCameraController, getStepDirectorScript, getVesselHullCollider, IDLE_DIRECTOR_VISUAL_STATE, type DirectorVisualState } from '../scene/camera';
-import { CameraViewSwitcher } from '../components/camera-view-switcher';
-import { useFastComputeMode } from './use-fast-compute-mode';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
-import {
-  ONBOARDING_STORAGE_KEY,
-  SimulationOnboardingTour,
-  shouldShowOnboardingTour,
-} from '../components/simulation-onboarding-tour';
-import { SimulationTopBar, simulationUi } from '../components/simulation-ui';
-import { useSimulationSceneTheme, simulationScenePalette } from '../components/simulation-theme';
+import { SimulationOnboardingBridge } from '../components/simulation-onboarding-tour';
+import { simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
 import { EnvironmentScene, MarineSceneLayoutObjects, SceneEnvironmentProvider, useEnvironmentWaterColors } from '../scene/environment';
 import { SceneSoundscapeProvider, SoundscapeAmbienceDriver } from '../scene/audio';
 import { TeachingAnnotationsProvider, useTeachingAnnotations } from '../scene/annotations';
@@ -49,7 +42,13 @@ import { DrillingCourseControls } from '../experiments/drilling-course-controls'
 import { vesselSampleMark } from './vessel-experiment';
 import { VesselExperimentDocks, VesselCourseEvidencePanel } from './vessel-experiment-panels';
 import { useVesselExperiment } from './use-vessel-experiment';
-import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, getSimulationDeltaFromMilliseconds, planAdaptiveBatchStep } from '../lib/simulation-timing';
+import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, planAdaptiveBatchStep } from '../lib/simulation-timing';
+import {
+  SceneQualityAttributes,
+  VesselSimulationChrome,
+  stepCourseSimulationBatch,
+  useVesselSimulationShell,
+} from './vessel-simulation-shell';
 
 interface SimulationMetrics {
   positionError: number;
@@ -423,41 +422,6 @@ const CAMERA_SHOT_VIEWS = [
   { id: 'closeup', label: '特写', shortLabel: '写', icon: Crosshair, description: '按当前步骤自动聚焦核心水下/井架组件' },
 ];
 
-function DrillingOnboardingBridge({
-  open,
-  onOpenReplay,
-  onClose,
-}: {
-  open: boolean;
-  onOpenReplay: () => void;
-  onClose: () => void;
-}) {
-  const { replayOnboardingSignal } = useTeachingAnnotations();
-  const prevSignalRef = useRef(replayOnboardingSignal);
-  useEffect(() => {
-    if (replayOnboardingSignal !== prevSignalRef.current) {
-      prevSignalRef.current = replayOnboardingSignal;
-      onOpenReplay();
-    }
-  }, [replayOnboardingSignal, onOpenReplay]);
-  return <SimulationOnboardingTour open={open} onClose={onClose} />;
-}
-
-/** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
-function SceneQualityAttributes() {
-  const { tier, override, params } = useSceneQuality();
-  return (
-    <span
-      hidden
-      data-scene-quality-tier={tier}
-      data-scene-quality-override={override ?? ''}
-      data-wake-particle-cap={Math.round(2200 * params.particleScale)}
-      data-water-tier={params.waterTier}
-      data-post-enabled={params.postEnabled}
-    />
-  );
-}
-
 /** 海面颜色随环境预设、细分随质量档位的桥接组件（DP 平台位置直读 ref）。 */
 function DrillingWater({
   platformStateRef,
@@ -578,7 +542,7 @@ function DrillingCanvasContent({
   platformStateRef: RefObject<PlatformViewState>;
   livePoseRef: MutableRefObject<FleetShipLivePose>;
   bindingRef: MutableRefObject<BindingTelemetrySource>;
-  sceneTheme: ReturnType<typeof useSimulationSceneTheme>;
+  sceneTheme: SimulationSceneTheme;
   waveVisual?: ExperimentWaveVisual;
   onRequestFreeMode: () => void;
   onHeroIntroComplete: () => void;
@@ -718,34 +682,37 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
   sessionRef.current = session;
   const [frame, setFrame] = useState<VesselSessionFrame | null>(null);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
-  const [cameraMode, setCameraMode] = useState('chase');
-  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [showWellheadEnvelope, setShowWellheadEnvelope] = useState(true);
-  const [speedScale, setSpeedScale] = useState(8);
-  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+  const {
+    cameraMode,
+    setCameraMode,
+    showGrid,
+    speedScale,
+    speedScaleRef,
+    fastComputeMode,
+    recordSimProgressRef,
+    resetCount,
+    setResetCount,
+    viewResetCount,
+    onboardingOpen,
+    setOnboardingOpen,
+    handleHeroIntroComplete,
+    sceneTheme,
+    controlsRef,
+    clockRef,
+    batchCarryRef,
+    lastTimeRef,
+    lastHudUpdateRef,
+    lastTrajectoryTimeRef: lastTrajectoryRef,
+    markRef,
+    animationRef,
+    getCameraSwitcherProps,
+  } = useVesselSimulationShell({
     running: Boolean(session.course?.running),
     activeSeq: session.activeSeq,
-    speedScale,
     notifyFeedback: session.notifyFeedback,
+    createClock: () => new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }),
   });
-  const [resetCount, setResetCount] = useState(0);
-  const [viewResetCount, setViewResetCount] = useState(0);
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const sceneTheme = useSimulationSceneTheme();
-
-  const handleHeroIntroComplete = useCallback(() => {
-    finishGridIntro();
-    if (typeof window === 'undefined') return;
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
-      setOnboardingOpen(true);
-    }
-  }, [finishGridIntro]);
   const platformStateRef = useRef<PlatformViewState>({ x: 0, y: 0, psi: 0, u: 0, v: 0, thrusters: [] });
   const livePoseRef = useRef<FleetShipLivePose>({
     position: { x: 0, z: 0 },
@@ -755,15 +722,6 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     rollRad: 0,
   });
   const bindingRef = useRef<BindingTelemetrySource>({ rudderDeg: 0, speedMps: 0, attainedCount: 0, advancing: false });
-  const controlsRef = useRef<OrbitControlsImpl>(null);
-  const animationRef = useRef<number | null>(null);
-  const speedScaleRef = useRef(8);
-  const lastTimeRef = useRef(0);
-  const lastHudUpdateRef = useRef(0);
-  const lastTrajectoryRef = useRef(0);
-  const markRef = useRef(-1);
-  const clockRef = useRef(new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }));
-  const batchCarryRef = useRef(0);
   const isRunning = Boolean(session.course?.running);
   const target = frame?.input.semisubDp?.targetPositionM ?? [0, 0];
   const targetHeading = frame?.input.semisubDp?.targetHeadingDeg ?? 0;
@@ -826,52 +784,30 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     lastHudUpdateRef.current = 0;
     lastTrajectoryRef.current = 0;
     markRef.current = vesselSampleMark(actual.timeS);
-  }, [session.course?.ready, session.activeSeq, projectFrame]);
+  }, [session.course?.ready, session.activeSeq, projectFrame, batchCarryRef, clockRef, lastHudUpdateRef, lastTimeRef, lastTrajectoryRef, markRef, setResetCount]);
 
   const simulate = useCallback((timestamp: number) => {
     const current = sessionRef.current;
     const course = current.course;
     if (!course?.ready || !course.running) return;
-    const elapsed = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
-    lastTimeRef.current = timestamp;
-    let pendingSeconds = 0;
-    clockRef.current.advance(elapsed, (dt) => {
-      pendingSeconds += dt;
+    const { frame: actual } = stepCourseSimulationBatch({
+      course,
+      timestamp,
+      speedScale: speedScaleRef.current,
+      clock: clockRef.current,
+      batchCarryRef,
+      lastTimeRef,
+      markRef,
+      extractSamples: (pts) => drillingCourseTraceSamples(pts),
+      observe: (sample) => current.observe(sample),
+      trackLatest: (sample) => current.trackLatest(sample),
+      advanceClock: (dt, onTick) => clockRef.current.advance(dt, onTick),
+      planStep: (args) => planAdaptiveBatchStep(args),
+      readTraceSlice: (prevLen) => course.traceSlice(prevLen),
     });
-    let actual = course.read();
-    const plan = actual
-      ? planAdaptiveBatchStep({
-          currentTimeS: actual.timeS,
-          durationS: course.durationS,
-          budgetS: batchCarryRef.current + pendingSeconds,
-          speedScale: speedScaleRef.current,
-          schedule: course.inputSchedule(),
-        })
-      : { stepS: 0, carryS: 0 };
-    batchCarryRef.current = plan.carryS;
-    if (plan.stepS > 0 && course.running) {
-      const prevTraceLen = course.traceLength();
-      const advanced = course.advance(plan.stepS);
-      if (advanced) {
-        actual = advanced;
-        const newPoints = course.traceSlice(prevTraceLen);
-        if (newPoints.length > 0) {
-          for (const pt of newPoints) {
-            const mark = vesselSampleMark(pt.timeS);
-            if (mark > markRef.current) {
-              markRef.current = mark;
-              const sample = drillingCourseTraceSamples([pt])[0];
-              if (sample) current.observe(sample);
-            }
-          }
-          const latestSample = drillingCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
-          if (latestSample) current.trackLatest(latestSample);
-        }
-      }
-    }
     if (actual) {
       projectFrame(actual, course.running);
-      if (course.running) recordSimProgress(timestamp, actual.timeS);
+      if (course.running) recordSimProgressRef.current(timestamp, actual.timeS);
     }
     if (actual && (timestamp - lastHudUpdateRef.current >= 125 || actual.paused || !course.running)) {
       setFrame(actual);
@@ -883,9 +819,8 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
       setTrajectory((previous) => [...previous.slice(-600), point]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(simulate);
-  }, [projectFrame, recordSimProgress]);
+  }, [projectFrame, lastHudUpdateRef, lastTrajectoryRef, recordSimProgressRef, animationRef, batchCarryRef, clockRef, lastTimeRef, markRef, speedScaleRef]);
 
-  useEffect(() => { speedScaleRef.current = speedScale; }, [speedScale]);
   useEffect(() => {
     if (session.course?.running) {
       clockRef.current.reset();
@@ -898,7 +833,7 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
       bindingRef.current = { ...bindingRef.current, advancing: false };
     }
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
-  }, [session.course?.running, simulate, projectFrame]);
+  }, [session.course?.running, simulate, projectFrame, animationRef, batchCarryRef, clockRef, lastTimeRef]);
 
   const waveVisual = useMemo(
     () => resolveExperimentWaveVisual(session.course?.configuration, config.seaStateLevel),
@@ -910,96 +845,82 @@ export function DrillingSimulation({ ticket = '' }: { ticket?: string }) {
     <SceneSoundscapeProvider>
     <TeachingAnnotationsProvider>
     <SceneQualityProvider>
-    <div className={simulationUi.root} data-sim-ui>
-      <SceneQualityAttributes />
-      {/* 3D 场景 */}
-      <MarineCanvas preloadShipId="drilling-rig" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
-        <DrillingCanvasContent
-          activeSeq={session.activeSeq}
-          cameraMode={cameraMode}
-          showGrid={showGrid}
-          showWellheadEnvelope={showWellheadEnvelope}
-          seaStateLevel={config.seaStateLevel}
-          targetPosition={config.targetPosition}
-          targetHeading={config.targetHeading}
-          platformPosition={platformPosition}
-          platformHeading={platformHeading}
-          thrusters={thrusters}
-          trajectory={trajectory}
-          frame={frame}
-          resetCount={resetCount}
-          viewResetCount={viewResetCount}
-          isRunning={isRunning}
-          controlsRef={controlsRef}
-          platformStateRef={platformStateRef}
-          livePoseRef={livePoseRef}
-          bindingRef={bindingRef}
-          sceneTheme={sceneTheme}
-          onRequestFreeMode={() => setCameraMode('free')}
-          onHeroIntroComplete={handleHeroIntroComplete}
-          waveVisual={waveVisual}
+      <VesselSimulationChrome
+        qualityAttributes={<SceneQualityAttributes />}
+        canvas={(
+          <MarineCanvas preloadShipId="drilling-rig" shadows={{ type: THREE.PCFShadowMap }} idle={!isRunning || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+            <DrillingCanvasContent
+              activeSeq={session.activeSeq}
+              cameraMode={cameraMode}
+              showGrid={showGrid}
+              showWellheadEnvelope={showWellheadEnvelope}
+              seaStateLevel={config.seaStateLevel}
+              targetPosition={config.targetPosition}
+              targetHeading={config.targetHeading}
+              platformPosition={platformPosition}
+              platformHeading={platformHeading}
+              thrusters={thrusters}
+              trajectory={trajectory}
+              frame={frame}
+              resetCount={resetCount}
+              viewResetCount={viewResetCount}
+              isRunning={isRunning}
+              controlsRef={controlsRef}
+              platformStateRef={platformStateRef}
+              livePoseRef={livePoseRef}
+              bindingRef={bindingRef}
+              sceneTheme={sceneTheme}
+              onRequestFreeMode={() => setCameraMode('free')}
+              onHeroIntroComplete={handleHeroIntroComplete}
+              waveVisual={waveVisual}
+            />
+          </MarineCanvas>
+        )}
+        cameraSwitcher={getCameraSwitcherProps(CAMERA_SHOT_VIEWS)}
+        topBar={{
+          title: '海洋石油981动力定位',
+          subtitle: 'DP 解耦控制 · 推力分配 · 风浪流扰动',
+          badge: 'Drilling / OBE',
+        }}
+        overlays={(
+          <SimulationOnboardingBridge
+            open={onboardingOpen}
+            onOpenReplay={() => setOnboardingOpen(true)}
+            onClose={() => setOnboardingOpen(false)}
+          />
+        )}
+      >
+        <VesselExperimentDocks
+          experiment={drillingExperiment}
+          session={session}
+          hasExternalOnboardingTour
+          simTimeS={metrics.time}
+          status={(
+            <HUD
+              metrics={metrics}
+              violations={violations}
+              isRunning={isRunning}
+              thrusters={thrusters}
+              decouplingEnabled={config.decouplingEnabled}
+              frame={frame}
+              completed={Boolean(session.course?.completed)}
+              showWellheadEnvelope={showWellheadEnvelope}
+              onToggleWellheadEnvelope={() => setShowWellheadEnvelope((value) => !value)}
+            />
+          )}
+          controls={(
+            <DrillingCourseControls session={session} timeS={metrics.time} />
+          )}
+          assessment={(
+            <VesselCourseEvidencePanel
+              session={session}
+              defaultChannel="dp-low-frequency"
+              courseKey="drilling"
+              stepSequence={session.step.seq}
+            />
+          )}
         />
-      </MarineCanvas>
-
-      <CameraViewSwitcher
-        currentMode={cameraMode}
-        onModeChange={setCameraMode}
-        onViewReset={() => setViewResetCount((previous) => previous + 1)}
-        views={CAMERA_SHOT_VIEWS}
-        gridEnabled={showGrid}
-        onToggleGrid={toggleGrid}
-        speedScale={speedScale}
-        onSpeedChange={setSpeedScale}
-        maxSpeedScale={8}
-        actualSpeedScale={actualSpeedScale}
-        fastComputeMode={fastComputeMode}
-        onToggleFastCompute={toggleFastComputeMode}
-        className={simulationUi.cameraSwitcherPosition}
-      />
-
-      <VesselExperimentDocks
-        experiment={drillingExperiment}
-        session={session}
-        hasExternalOnboardingTour
-        simTimeS={metrics.time}
-        status={(
-          <HUD
-            metrics={metrics}
-            violations={violations}
-            isRunning={isRunning}
-            thrusters={thrusters}
-            decouplingEnabled={config.decouplingEnabled}
-            frame={frame}
-            completed={Boolean(session.course?.completed)}
-            showWellheadEnvelope={showWellheadEnvelope}
-            onToggleWellheadEnvelope={() => setShowWellheadEnvelope((value) => !value)}
-          />
-        )}
-        controls={(
-          <DrillingCourseControls session={session} timeS={metrics.time} />
-        )}
-        assessment={(
-          <VesselCourseEvidencePanel
-            session={session}
-            defaultChannel="dp-low-frequency"
-            courseKey="drilling"
-            stepSequence={session.step.seq}
-          />
-        )}
-      />
-
-      <SimulationTopBar
-        title="海洋石油981动力定位"
-        subtitle="DP 解耦控制 · 推力分配 · 风浪流扰动"
-        badge="Drilling / OBE"
-      />
-      <DrillingOnboardingBridge
-        open={onboardingOpen}
-        onOpenReplay={() => setOnboardingOpen(true)}
-        onClose={() => setOnboardingOpen(false)}
-      />
-
-    </div>
+      </VesselSimulationChrome>
     </SceneQualityProvider>
     </TeachingAnnotationsProvider>
     </SceneSoundscapeProvider>

@@ -1,5 +1,5 @@
 'use client';
-import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid } from '../scene/lines/marine-grid';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
 
 /**
@@ -39,15 +39,9 @@ import {
   resolveShipLocalWorldPoint,
   type DirectorVisualState,
 } from '../scene/camera';
-import {
-  ONBOARDING_STORAGE_KEY,
-  SimulationOnboardingBridge,
-  shouldShowOnboardingTour,
-} from '../components/simulation-onboarding-tour';
-import { CameraViewSwitcher } from '../components/camera-view-switcher';
-import { useFastComputeMode } from './use-fast-compute-mode';
+import { SimulationOnboardingBridge } from '../components/simulation-onboarding-tour';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
-import { SimulationTopBar, SimulationAssessmentPanel, simulationUi } from '../components/simulation-ui';
+import { SimulationAssessmentPanel } from '../components/simulation-ui';
 import {
   SimNotice,
   SimPanelSection,
@@ -58,7 +52,7 @@ import {
   simToneForMagnitude,
   type SimRunState,
 } from '../components/simulation-panels';
-import { useSimulationSceneTheme, simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
+import { simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
 import {
   EnvironmentScene,
   MARINE_SCENE_LAYOUTS,
@@ -100,9 +94,14 @@ import { toRadians, LNG_CHANGHENG_PARAMS } from '../core/constants';
 import {
   SIMULATION_FIXED_STEP_SECONDS,
   SIMULATION_MAX_SUB_STEPS,
-  getSimulationDeltaFromMilliseconds,
   planAdaptiveBatchStep,
 } from '../lib/simulation-timing';
+import {
+  SceneQualityAttributes,
+  VesselSimulationChrome,
+  stepCourseSimulationBatch,
+  useVesselSimulationShell,
+} from './vessel-simulation-shell';
 
 // ============ 类型定义 ============
 
@@ -271,21 +270,6 @@ const CAMERA_SHOT_VIEWS = [
   { id: SCENE_CAMERA_SHOTS.topDown.id, label: '顶视', shortLabel: '顶', icon: ArrowDownFromLine, description: SCENE_CAMERA_SHOTS.topDown.description },
   { id: 'closeup', label: '特写', shortLabel: '写', icon: Crosshair, description: '按当前步骤自动聚焦双桨或液舱晃荡结构' },
 ];
-
-/** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
-function SceneQualityAttributes() {
-  const { tier, override, params } = useSceneQuality();
-  return (
-    <span
-      hidden
-      data-scene-quality-tier={tier}
-      data-scene-quality-override={override ?? ''}
-      data-wake-particle-cap={Math.round(2200 * params.particleScale)}
-      data-water-tier={params.waterTier}
-      data-post-enabled={params.postEnabled}
-    />
-  );
-}
 
 /** 海面颜色随环境预设、细分随质量档位的桥接组件。 */
 function LNGWater({
@@ -663,15 +647,6 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   const session = useVesselExperiment(lngExperiment, ticket);
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  const animationRef = useRef<number | null>(null);
-  const lastTimeRef = useRef(0);
-  const markRef = useRef(-1);
-  const clockRef = useRef(new SimulationClock({dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS}));
-  const batchCarryRef = useRef(0);
-  const controlsRef = useRef<OrbitControlsImpl>(null);
-  const speedScaleRef = useRef(8);
-  const lastHudUpdateRef = useRef(0);
-  const lastTrajectoryTimeRef = useRef(0);
   const bindingRef = useRef<BindingTelemetrySource>({rudderDeg: 0, speedMps: 4, attainedCount: 0, advancing: false});
   const livePoseRef = useRef<FleetShipLivePose>({
     position: {x: 0, z: 0},
@@ -683,36 +658,36 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
   const liveBowDistanceRef = useRef<number | null>(null);
   const liveSpeedRef = useRef(4);
   const [berthRing, setBerthRing] = useState<BerthRingVisualState>({visible: false, distanceM: null, tone: 'safe'});
-  const [cameraMode, setCameraMode] = useState('chase');
-  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
-  const [speedScale, setSpeedScale] = useState(8);
-  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+  const {
+    cameraMode,
+    setCameraMode,
+    showGrid,
+    speedScale,
+    speedScaleRef,
+    fastComputeMode,
+    recordSimProgressRef,
+    resetCount,
+    setResetCount,
+    viewResetCount,
+    onboardingOpen,
+    setOnboardingOpen,
+    handleHeroIntroComplete,
+    sceneTheme,
+    controlsRef,
+    clockRef,
+    batchCarryRef,
+    lastTimeRef,
+    lastHudUpdateRef,
+    lastTrajectoryTimeRef,
+    markRef,
+    animationRef,
+    getCameraSwitcherProps,
+  } = useVesselSimulationShell({
     running: Boolean(session.course?.running),
     activeSeq: session.activeSeq,
-    speedScale,
     notifyFeedback: session.notifyFeedback,
+    createClock: () => new SimulationClock({dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS}),
   });
-  const recordSimProgressRef = useRef(recordSimProgress);
-  recordSimProgressRef.current = recordSimProgress;
-  const [resetCount, setResetCount] = useState(0);
-  const [viewResetCount, setViewResetCount] = useState(0);
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const sceneTheme = useSimulationSceneTheme();
-
-  const handleHeroIntroComplete = useCallback(() => {
-    finishGridIntro();
-    if (typeof window === 'undefined') return;
-    if (new URLSearchParams(window.location.search).get('embed') === '1') return;
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
-      setOnboardingOpen(true);
-    }
-  }, [finishGridIntro]);
   const [state, setState] = useState<LNGSimulationState>({isRunning: false, isPaused: false, isCompleted: false, time: 0,
     position: {x: 0, z: 0}, heading: 0, yawRate: 0, rudder: 0, speed: 4, sloshHeightM: 0,
     liquidWithinDomain: true, liquidDepthM: 22.1, rollRad: 0, pitchRad: 0, heaveM: 0, draftM: 11.5,
@@ -758,49 +733,27 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     markRef.current = vesselSampleMark(frame.timeS);
     clockRef.current.reset(); batchCarryRef.current = 0; lastTimeRef.current = 0;
     setTrajectory([]); setResetCount((value) => value + 1);
-  }, [session.course?.ready, session.activeSeq, syncLivePose]);
+  }, [session.course?.ready, session.activeSeq, syncLivePose, batchCarryRef, clockRef, lastHudUpdateRef, lastTimeRef, lastTrajectoryTimeRef, markRef, setResetCount]);
 
   const simulationStep = useCallback((timestamp: number) => {
     const current = sessionRef.current;
     const course = current.course;
     if (!course?.ready || !course.running) return;
-    const frameDt = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
-    lastTimeRef.current = timestamp;
-    let pendingSeconds = 0;
-    clockRef.current.advance(frameDt, (dt) => {
-      pendingSeconds += dt;
+    const { frame } = stepCourseSimulationBatch({
+      course,
+      timestamp,
+      speedScale: speedScaleRef.current,
+      clock: clockRef.current,
+      batchCarryRef,
+      lastTimeRef,
+      markRef,
+      extractSamples: (pts) => lngCourseTraceSamples(pts),
+      observe: (sample) => current.observe(sample),
+      trackLatest: (sample) => current.trackLatest(sample),
+      advanceClock: (dt, onTick) => clockRef.current.advance(dt, onTick),
+      planStep: (args) => planAdaptiveBatchStep(args),
+      readTraceSlice: (prevLen) => course.traceSlice(prevLen),
     });
-    let frame = course.read();
-    const plan = frame
-      ? planAdaptiveBatchStep({
-          currentTimeS: frame.timeS,
-          durationS: course.durationS,
-          budgetS: batchCarryRef.current + pendingSeconds,
-          speedScale: speedScaleRef.current,
-          schedule: course.inputSchedule(),
-        })
-      : { stepS: 0, carryS: 0 };
-    batchCarryRef.current = plan.carryS;
-    if (plan.stepS > 0 && course.running) {
-      const prevTraceLen = course.traceLength();
-      const advanced = course.advance(plan.stepS);
-      if (advanced) {
-        frame = advanced;
-        const newPoints = course.traceSlice(prevTraceLen);
-        if (newPoints.length > 0) {
-          for (const pt of newPoints) {
-            const mark = vesselSampleMark(pt.timeS);
-            if (mark > markRef.current) {
-              markRef.current = mark;
-              const sample = lngCourseTraceSamples([pt])[0];
-              if (sample) current.observe(sample);
-            }
-          }
-          const latestSample = lngCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
-          if (latestSample) current.trackLatest(latestSample);
-        }
-      }
-    }
     if (frame) {
       livePoseRef.current = {
         position: {x: frame.truth.position_ned[0], z: frame.truth.position_ned[1]},
@@ -843,9 +796,9 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
       setTrajectory((previous) => [...previous.slice(-600), position]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(simulationStep);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {speedScaleRef.current = speedScale;}, [speedScale]);
   useEffect(() => {
     if (session.course?.running) {
       clockRef.current.reset(); batchCarryRef.current = 0; lastTimeRef.current = performance.now();
@@ -860,6 +813,7 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
       bindingRef.current = {...bindingRef.current, advancing: false};
     }
     return () => {if (animationRef.current) cancelAnimationFrame(animationRef.current);};
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.course?.running, simulationStep]);
 
   const waveVisual = useMemo(
@@ -872,91 +826,77 @@ export function LNGSimulation({ ticket = '' }: { ticket?: string }) {
     <SceneSoundscapeProvider>
     <TeachingAnnotationsProvider>
     <SceneQualityProvider>
-    <div className={simulationUi.root} data-sim-ui>
-      <SceneQualityAttributes />
-      <MarineCanvas preloadShipId="lng-carrier" shadows={{ type: THREE.PCFShadowMap }} idle={!session.course?.running || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
-        <Scene
-          state={state}
-          activeSeq={session.activeSeq}
-          trajectory={trajectory}
-          showGrid={showGrid}
-          sceneTheme={sceneTheme}
-          cameraMode={cameraMode}
-          onCameraModeChange={setCameraMode}
-          onHeroIntroComplete={handleHeroIntroComplete}
-          controlsRef={controlsRef}
-          resetToken={resetCount}
-          resetSignal={viewResetCount}
-          simRef={bindingRef}
-          berthRing={berthRing}
-          livePoseRef={livePoseRef}
-          liveBowDistanceRef={liveBowDistanceRef}
-          liveSpeedRef={liveSpeedRef}
-          waveVisual={waveVisual}
-        />
-      </MarineCanvas>
-
-      <VesselExperimentDocks
-        experiment={lngExperiment}
-        session={session}
-        hasExternalOnboardingTour
-        simTimeS={state.time}
-        status={<StatusPanel state={state} />}
-        controls={<LngCourseControls session={session} timeS={state.time} />}
-        assessment={(
-          <div className="space-y-4">
-            <VesselCourseEvidencePanel
-              session={session}
-              courseKey="lng"
-              stepSequence={session.step.seq}
-              defaultChannel="shaft-reference-to-speed"
+      <VesselSimulationChrome
+        qualityAttributes={<SceneQualityAttributes />}
+        canvas={(
+          <MarineCanvas preloadShipId="lng-carrier" shadows={{ type: THREE.PCFShadowMap }} idle={!session.course?.running || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+            <Scene
+              state={state}
+              activeSeq={session.activeSeq}
+              trajectory={trajectory}
+              showGrid={showGrid}
+              sceneTheme={sceneTheme}
+              cameraMode={cameraMode}
+              onCameraModeChange={setCameraMode}
+              onHeroIntroComplete={handleHeroIntroComplete}
+              controlsRef={controlsRef}
+              resetToken={resetCount}
+              resetSignal={viewResetCount}
+              simRef={bindingRef}
+              berthRing={berthRing}
+              livePoseRef={livePoseRef}
+              liveBowDistanceRef={liveBowDistanceRef}
+              liveSpeedRef={liveSpeedRef}
+              waveVisual={waveVisual}
             />
-            {session.step.seq >= 13 && session.step.seq <= 19 ? (
-              <SimulationAssessmentPanel
-                title="运行质量评估"
-                pendingReview
-                metrics={[
-                  { id: 'heading-error', label: '航向误差', value: Math.abs(state.heading - state.targetHeading), max: 30, better: 'lower', unit: '°', precision: 1 },
-                  { id: 'rudder', label: '舵角幅值', value: Math.abs(state.rudder), max: 35, better: 'lower', unit: '°', precision: 1 },
-                  { id: 'sloshing', label: '液面幅值真值', value: state.sloshHeightM, max: .1 * state.liquidDepthM, better: 'lower', unit: 'm', precision: 3 },
-                  { id: 'roll', label: '横摇真值', value: Math.abs(state.rollRad * 180 / Math.PI), max: 8, better: 'lower', unit: '°', precision: 2 },
-                ]}
-              />
-            ) : null}
-            <p className="text-xs leading-5 text-platform-fg-secondary">采用教学标称参数及既有零航速代表波浪数据。局部模型的速度、加载与低速外推误差随本人对照保留。</p>
-          </div>
+          </MarineCanvas>
         )}
-      />
-
-      <SimulationTopBar
-        title="长恒系列 LNG 大惯性操纵"
-        subtitle="时滞补偿控制 · 液货晃荡耦合"
-        badge="LNG / OBE"
-      />
-
-      {/* 视角切换器 */}
-      <CameraViewSwitcher
-        currentMode={cameraMode}
-        onModeChange={setCameraMode}
-        onViewReset={() => setViewResetCount((previous) => previous + 1)}
-        views={CAMERA_SHOT_VIEWS}
-        gridEnabled={showGrid}
-        onToggleGrid={toggleGrid}
-        speedScale={speedScale}
-        onSpeedChange={setSpeedScale}
-        maxSpeedScale={8}
-        actualSpeedScale={actualSpeedScale}
-        fastComputeMode={fastComputeMode}
-        onToggleFastCompute={toggleFastComputeMode}
-        className={simulationUi.cameraSwitcherPosition}
-      />
-
-      <SimulationOnboardingBridge
-        open={onboardingOpen}
-        onOpenReplay={() => setOnboardingOpen(true)}
-        onClose={() => setOnboardingOpen(false)}
-      />
-    </div>
+        topBar={{
+          title: '长恒系列 LNG 大惯性操纵',
+          subtitle: '时滞补偿控制 · 液货晃荡耦合',
+          badge: 'LNG / OBE',
+        }}
+        cameraSwitcher={getCameraSwitcherProps(CAMERA_SHOT_VIEWS)}
+        overlays={(
+          <SimulationOnboardingBridge
+            open={onboardingOpen}
+            onOpenReplay={() => setOnboardingOpen(true)}
+            onClose={() => setOnboardingOpen(false)}
+          />
+        )}
+      >
+        <VesselExperimentDocks
+          experiment={lngExperiment}
+          session={session}
+          hasExternalOnboardingTour
+          simTimeS={state.time}
+          status={<StatusPanel state={state} />}
+          controls={<LngCourseControls session={session} timeS={state.time} />}
+          assessment={(
+            <div className="space-y-4">
+              <VesselCourseEvidencePanel
+                session={session}
+                courseKey="lng"
+                stepSequence={session.step.seq}
+                defaultChannel="shaft-reference-to-speed"
+              />
+              {session.step.seq >= 13 && session.step.seq <= 19 ? (
+                <SimulationAssessmentPanel
+                  title="运行质量评估"
+                  pendingReview
+                  metrics={[
+                    { id: 'heading-error', label: '航向误差', value: Math.abs(state.heading - state.targetHeading), max: 30, better: 'lower', unit: '°', precision: 1 },
+                    { id: 'rudder', label: '舵角幅值', value: Math.abs(state.rudder), max: 35, better: 'lower', unit: '°', precision: 1 },
+                    { id: 'sloshing', label: '液面幅值真值', value: state.sloshHeightM, max: .1 * state.liquidDepthM, better: 'lower', unit: 'm', precision: 3 },
+                    { id: 'roll', label: '横摇真值', value: Math.abs(state.rollRad * 180 / Math.PI), max: 8, better: 'lower', unit: '°', precision: 2 },
+                  ]}
+                />
+              ) : null}
+              <p className="text-xs leading-5 text-platform-fg-secondary">采用教学标称参数及既有零航速代表波浪数据。局部模型的速度、加载与低速外推误差随本人对照保留。</p>
+            </div>
+          )}
+        />
+      </VesselSimulationChrome>
     </SceneQualityProvider>
     </TeachingAnnotationsProvider>
     </SceneSoundscapeProvider>

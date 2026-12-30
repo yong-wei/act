@@ -1,13 +1,5 @@
 'use client';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
-import { useMarineGridVisibility } from '../scene/lines/marine-grid';
-
-/**
- * 055型驱逐舰航向控制仿真
- * 统一接入七船课程框架（useVesselExperiment + VesselExperimentDocks + VesselCourseAdapter），
- * 保留纯代码 055 旗舰 3D 场景与海洋视觉合同。
- */
-
 import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
@@ -62,11 +54,7 @@ import {
   TeachingAnnotationsProvider,
   useTeachingAnnotations,
 } from '../scene/annotations';
-import {
-  ONBOARDING_STORAGE_KEY,
-  SimulationOnboardingBridge,
-  shouldShowOnboardingTour,
-} from '../components/simulation-onboarding-tour';
+import { SimulationOnboardingBridge } from '../components/simulation-onboarding-tour';
 import {
   SceneQualityDriver,
   SceneQualityProvider,
@@ -92,14 +80,12 @@ import {
 import { resolveShipLocalWorldPoint } from '../scene/camera';
 import { platformHeadingToSceneRad } from '../scene/heading';
 import { CameraViewSwitcher } from '../components/camera-view-switcher';
-import { useFastComputeMode } from './use-fast-compute-mode';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
-import { SimulationAssessmentPanel, SimulationTopBar, simulationUi } from '../components/simulation-ui';
-import { useSimulationSceneTheme, simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
+import { SimulationAssessmentPanel, simulationUi } from '../components/simulation-ui';
+import { simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
 import {
   SIMULATION_FIXED_STEP_SECONDS,
   SIMULATION_MAX_SUB_STEPS,
-  getSimulationDeltaFromMilliseconds,
   planAdaptiveBatchStep,
 } from '../lib/simulation-timing';
 import {
@@ -117,6 +103,12 @@ import { signedHeading } from './destroyer-experiment';
 import { vesselSampleMark } from './vessel-experiment';
 import { useVesselExperiment } from './use-vessel-experiment';
 import { VesselCourseEvidencePanel, VesselExperimentDocks } from './vessel-experiment-panels';
+import {
+  SceneQualityAttributes,
+  VesselSimulationChrome,
+  stepCourseSimulationBatch,
+  useVesselSimulationShell,
+} from './vessel-simulation-shell';
 
 export type { AttainmentState };
 export { advanceAttainment, createAttainmentState };
@@ -400,20 +392,6 @@ function GuideRoute({ points }: { points: THREE.Vector3[] }) {
   return <Line name="marine-guide" points={points} color={simulationScenePalette.danger} lineWidth={3} dashed={false} />;
 }
 
-function SceneQualityAttributes() {
-  const { tier, override, params } = useSceneQuality();
-  return (
-    <span
-      hidden
-      data-scene-quality-tier={tier}
-      data-scene-quality-override={override ?? ''}
-      data-wake-particle-cap={Math.round(2200 * params.particleScale)}
-      data-water-tier={params.waterTier}
-      data-post-enabled={params.postEnabled}
-    />
-  );
-}
-
 function TeachingAnnotationsGate({
   simRef,
   targetHeadingSampler,
@@ -589,37 +567,49 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
   const session = useVesselExperiment(destroyerCourseExperiment, ticket, destroyerCourseAdapter);
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  const animationRef = useRef<number | null>(null);
-  const lastTimeRef = useRef(0);
-  const markRef = useRef(-1);
-  const clockRef = useRef(
-    new SimulationClock({
-      dt: SIMULATION_FIXED_STEP_SECONDS,
-      maxSubSteps: SIMULATION_MAX_SUB_STEPS,
-    }),
-  );
-  const batchCarryRef = useRef(0);
-  const lastHudUpdateRef = useRef(0);
   const totalErrorRef = useRef(0);
   const errorSampleCountRef = useRef(0);
   const attainmentRef = useRef<AttainmentState>(createAttainmentState());
   const finishedRef = useRef(false);
-  const controlsRef = useRef<OrbitControlsImpl>(null);
-  const speedScaleRef = useRef(8);
 
-  const [cameraMode, setCameraMode] = useState<string>('chase');
-  const [viewResetCount, setViewResetCount] = useState(0);
-  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
-  const [speedScale, setSpeedScale] = useState(8);
-  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+  const {
+    cameraMode,
+    setCameraMode,
+    showGrid,
+    toggleGrid,
+    speedScale,
+    setSpeedScale,
+    speedScaleRef,
+    fastComputeMode,
+    actualSpeedScale,
+    recordSimProgressRef,
+    toggleFastComputeMode,
+    resetCount,
+    setResetCount,
+    viewResetCount,
+    setViewResetCount,
+    onboardingOpen,
+    setOnboardingOpen,
+    handleHeroIntroComplete,
+    sceneTheme,
+    controlsRef,
+    clockRef,
+    batchCarryRef,
+    lastTimeRef,
+    lastHudUpdateRef,
+    markRef,
+    animationRef,
+    getCameraSwitcherProps,
+  } = useVesselSimulationShell({
     running: Boolean(session.course?.running),
     activeSeq: session.step.seq,
-    speedScale,
     notifyFeedback: session.notifyFeedback,
+    createClock: () =>
+      new SimulationClock({
+        dt: SIMULATION_FIXED_STEP_SECONDS,
+        maxSubSteps: SIMULATION_MAX_SUB_STEPS,
+      }),
   });
-  const [resetCount, setResetCount] = useState(0);
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const sceneTheme = useSimulationSceneTheme();
 
   const activeSeq = session.step.seq;
   const activeStep = DESTROYER_COURSE_STEPS[activeSeq - 1] ?? DESTROYER_COURSE_STEPS[0];
@@ -738,68 +728,44 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     batchCarryRef.current = 0;
     lastTimeRef.current = 0;
     setResetCount((value) => value + 1);
-  }, [session.course?.ready, session.activeSeq, hudFromFrame]);
+  }, [session.course?.ready, session.activeSeq, hudFromFrame, batchCarryRef, clockRef, lastHudUpdateRef, lastTimeRef, markRef, setResetCount]);
 
   const simulationStep = useCallback((timestamp: number) => {
     const current = sessionRef.current;
     const course = current.course;
     if (!course?.ready || !course.running) return;
 
-    const frameDt = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
-    lastTimeRef.current = timestamp;
-    let pendingSeconds = 0;
-    clockRef.current.advance(frameDt, (dt) => {
-      pendingSeconds += dt;
+    const { frame, stepS } = stepCourseSimulationBatch({
+      course,
+      timestamp,
+      speedScale: speedScaleRef.current,
+      clock: clockRef.current,
+      batchCarryRef,
+      lastTimeRef,
+      markRef,
+      extractSamples: (pts) => destroyerCourseTraceSamples(pts),
+      observe: (sample) => current.observe(sample),
+      trackLatest: (sample) => current.trackLatest(sample),
+      flushSamples: () => current.flushSamples(),
+      onTracePoint: (pt) => {
+        totalErrorRef.current += getCrossTrackError(
+          new THREE.Vector3(pt.estimate.northM, 0, pt.estimate.eastM),
+          guidePathRef.current,
+          true,
+        );
+        errorSampleCountRef.current += 1;
+      },
+      advanceClock: (dt, onTick) => clockRef.current.advance(dt, onTick),
+      planStep: (args) => planAdaptiveBatchStep(args),
+      readTraceSlice: (prevLen) => course.traceSlice(prevLen),
     });
-
-    let frame = course.read();
-    const plan = frame
-      ? planAdaptiveBatchStep({
-          currentTimeS: frame.timeS,
-          durationS: course.durationS,
-          budgetS: batchCarryRef.current + pendingSeconds,
-          speedScale: speedScaleRef.current,
-          schedule: course.inputSchedule(),
-        })
-      : { stepS: 0, carryS: 0 };
-    batchCarryRef.current = plan.carryS;
-
-    if (plan.stepS > 0 && course.running) {
-      const prevTraceLen = course.traceLength();
-      const advanced = course.advance(plan.stepS);
-      if (advanced) {
-        frame = advanced;
-        const newPoints = course.traceSlice(prevTraceLen);
-        if (newPoints.length > 0) {
-          for (const pt of newPoints) {
-            totalErrorRef.current += getCrossTrackError(
-              new THREE.Vector3(pt.estimate.northM, 0, pt.estimate.eastM),
-              guidePathRef.current,
-              true,
-            );
-            errorSampleCountRef.current += 1;
-            const mark = vesselSampleMark(pt.timeS);
-            if (mark > markRef.current) {
-              markRef.current = mark;
-              const sample = destroyerCourseTraceSamples([pt])[0];
-              if (sample) current.observe(sample);
-            }
-          }
-          const latestSample = destroyerCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
-          if (latestSample) current.trackLatest(latestSample);
-          if (frame && (course.completed || frame.timeS >= course.durationS - 1e-8)) {
-            current.flushSamples();
-          }
-        }
-      }
-    }
 
     if (frame) {
       applyPhysicalFrame(simRef.current, frame);
       simTimeRef.current = frame.timeS;
       const targetHeading = scenarioLogicRef.current.getDesiredHeading(frame.timeS);
       const headingErrorDeg = Math.abs(normalizeSignedHeading(targetHeading - frame.attitudeDeg.heading));
-      if (plan.stepS > 0 && advanceAttainment(attainmentRef.current, targetHeading, headingErrorDeg, 5, plan.stepS, 60)) {
+      if (stepS > 0 && advanceAttainment(attainmentRef.current, targetHeading, headingErrorDeg, 5, stepS, 60)) {
         simRef.current.attainedCount += 1;
       }
       simRef.current.weaponShowcaseId = resolveStepVisualLinkage('destroyer', current.step.seq, {
@@ -813,7 +779,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
         finishedRef.current = true;
         simRef.current.advancing = false;
       }
-      if (course.running) recordSimProgress(timestamp, frame.timeS);
+      if (course.running) recordSimProgressRef.current(timestamp, frame.timeS);
     }
 
     if (frame && (timestamp - lastHudUpdateRef.current >= 125 || frame.paused || !course.running)) {
@@ -824,11 +790,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     if (course.running) {
       animationRef.current = requestAnimationFrame(simulationStep);
     }
-  }, [hudFromFrame, recordSimProgress]);
-
-  useEffect(() => {
-    speedScaleRef.current = speedScale;
-  }, [speedScale]);
+  }, [hudFromFrame, animationRef, batchCarryRef, clockRef, lastHudUpdateRef, lastTimeRef, markRef, recordSimProgressRef, speedScaleRef]);
 
   useEffect(() => {
     if (session.course?.running) {
@@ -850,22 +812,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
     return () => {
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
     };
-  }, [session.course?.running, simulationStep, hudFromFrame]);
-
-  const handleHeroIntroComplete = useCallback(() => {
-    finishGridIntro();
-    if (typeof window === 'undefined') return;
-    if (new URLSearchParams(window.location.search).get('embed') === '1') return;
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
-      setOnboardingOpen(true);
-    }
-  }, [finishGridIntro]);
+  }, [session.course?.running, simulationStep, hudFromFrame, animationRef, batchCarryRef, clockRef, lastTimeRef]);
 
   const destroyerWaveVisual = useMemo(
     () => resolveExperimentWaveVisual(session.course?.configuration ?? activeStep.configuration, 3),
@@ -883,33 +830,53 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
         <SceneSoundscapeProvider>
           <TeachingAnnotationsProvider>
             <SceneQualityProvider>
-              <div className={simulationUi.root} data-sim-ui>
-                <SceneQualityAttributes />
-                <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }} idle={!courseRunning || fastComputeMode} renderKey={`${activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
-                  <DestroyerCanvasContent
-                    simRef={simRef}
-                    simTimeRef={simTimeRef}
-                    finishedRef={finishedRef}
-                    resetToken={resetCount}
-                    viewResetCount={viewResetCount}
-                    physicalPose={courseReady}
-                    cameraMode={cameraMode}
-                    setCameraMode={setCameraMode}
-                    controlsRef={controlsRef}
-                    seaState={seaState}
-                    showGrid={showGrid}
-                    sceneTheme={sceneTheme}
-                    guidePath={guidePath}
-                    scenarioLogic={scenarioLogic}
-                    hudState={hudState}
-                    activeSeq={activeSeq}
-                    isRunning={courseRunning}
-                    runtimeReady={courseReady}
-                    attainedCount={hudState.attainedCount}
-                    onHeroIntroComplete={handleHeroIntroComplete}
+              <VesselSimulationChrome
+                qualityAttributes={<SceneQualityAttributes />}
+                canvas={(
+                  <MarineCanvas preloadShipId="destroyer" shadows={{ type: THREE.PCFShadowMap }} idle={!courseRunning || fastComputeMode} renderKey={`${activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+                    <DestroyerCanvasContent
+                      simRef={simRef}
+                      simTimeRef={simTimeRef}
+                      finishedRef={finishedRef}
+                      resetToken={resetCount}
+                      viewResetCount={viewResetCount}
+                      physicalPose={courseReady}
+                      cameraMode={cameraMode}
+                      setCameraMode={setCameraMode}
+                      controlsRef={controlsRef}
+                      seaState={seaState}
+                      showGrid={showGrid}
+                      sceneTheme={sceneTheme}
+                      guidePath={guidePath}
+                      scenarioLogic={scenarioLogic}
+                      hudState={hudState}
+                      activeSeq={activeSeq}
+                      isRunning={courseRunning}
+                      runtimeReady={courseReady}
+                      attainedCount={hudState.attainedCount}
+                      onHeroIntroComplete={handleHeroIntroComplete}
+                    />
+                  </MarineCanvas>
+                )}
+                cameraSwitcherNode={(
+                  <CameraViewSwitcher
+                    {...getCameraSwitcherProps(CAMERA_SHOT_VIEWS)}
+                    className={simulationUi.cameraSwitcherPosition}
                   />
-                </MarineCanvas>
-
+                )}
+                topBar={{
+                  title: '055 型驱逐舰航向控制',
+                  subtitle: '高保真航向控制',
+                  badge: 'Destroyer / OBE',
+                }}
+                overlays={(
+                  <SimulationOnboardingBridge
+                    open={onboardingOpen}
+                    onOpenReplay={() => setOnboardingOpen(true)}
+                    onClose={() => setOnboardingOpen(false)}
+                  />
+                )}
+              >
                 <VesselExperimentDocks
                   experiment={destroyerCourseExperiment}
                   session={session}
@@ -953,35 +920,7 @@ export default function DestroyerSimulation({ ticket = '' }: { ticket?: string }
                     </div>
                   )}
                 />
-
-                <CameraViewSwitcher
-                  currentMode={cameraMode}
-                  onModeChange={setCameraMode}
-                  onViewReset={() => setViewResetCount((previous) => previous + 1)}
-                  views={CAMERA_SHOT_VIEWS}
-                  gridEnabled={showGrid}
-                  onToggleGrid={toggleGrid}
-                  speedScale={speedScale}
-                  onSpeedChange={setSpeedScale}
-                  maxSpeedScale={8}
-                  actualSpeedScale={actualSpeedScale}
-                  fastComputeMode={fastComputeMode}
-                  onToggleFastCompute={toggleFastComputeMode}
-                  className={simulationUi.cameraSwitcherPosition}
-                />
-
-                <SimulationTopBar
-                  title="055 型驱逐舰航向控制"
-                  subtitle="高保真航向控制"
-                  badge="Destroyer / OBE"
-                />
-
-                <SimulationOnboardingBridge
-                  open={onboardingOpen}
-                  onOpenReplay={() => setOnboardingOpen(true)}
-                  onClose={() => setOnboardingOpen(false)}
-                />
-              </div>
+              </VesselSimulationChrome>
             </SceneQualityProvider>
           </TeachingAnnotationsProvider>
         </SceneSoundscapeProvider>

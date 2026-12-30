@@ -1,5 +1,5 @@
 'use client';
-import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid } from '../scene/lines/marine-grid';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
 
 /**
@@ -7,7 +7,7 @@ import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-l
  * 保留既有场景和面板，投影六自由度接触、有限浮冰与受限双吊舱会话。
  */
 
-import { Suspense, useState, useRef, useCallback, useEffect, useMemo, type MutableRefObject, type ReactNode } from 'react';
+import { Suspense, useState, useRef, useCallback, useEffect, useMemo, type MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -30,15 +30,8 @@ import {
   resolveShipLocalWorldPoint,
   type DirectorVisualState,
 } from '../scene/camera';
-import {
-  ONBOARDING_STORAGE_KEY,
-  SimulationOnboardingBridge,
-  shouldShowOnboardingTour,
-} from '../components/simulation-onboarding-tour';
-import { CameraViewSwitcher } from '../components/camera-view-switcher';
-import { useFastComputeMode } from './use-fast-compute-mode';
+import { SimulationOnboardingBridge } from '../components/simulation-onboarding-tour';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
-import { SimulationTopBar, simulationUi } from '../components/simulation-ui';
 import { icebreakerCourseExperiment as iceExperiment, icebreakerTraceSamples } from '../experiments/icebreaker-experiment';
 import { icebreakerCourseAdapter } from '../experiments/icebreaker-course-adapter';
 import { IcebreakerCourseControls } from '../experiments/icebreaker-course-controls';
@@ -47,7 +40,7 @@ import { IceContactField } from '../scene/ice-contact-field';
 import { vesselSampleMark } from './vessel-experiment';
 import { VesselCourseEvidencePanel, VesselExperimentDocks } from './vessel-experiment-panels';
 import { useVesselExperiment } from './use-vessel-experiment';
-import { useSimulationSceneTheme, simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
+import { simulationScenePalette, type SimulationSceneTheme } from '../components/simulation-theme';
 import {
   EnvironmentScene,
   MarineSceneLayoutObjects,
@@ -70,7 +63,13 @@ import {
 import { icebreakerXuelongProfile } from '../profiles/icebreaker-xuelong';
 import type { Vector2 } from '../core/types';
 import { toRadians, toDegrees, XUELONG_ICEBREAKER_PARAMS } from '../core/constants';
-import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, getSimulationDeltaFromMilliseconds, planAdaptiveBatchStep } from '../lib/simulation-timing';
+import { SIMULATION_FIXED_STEP_SECONDS, SIMULATION_MAX_SUB_STEPS, planAdaptiveBatchStep } from '../lib/simulation-timing';
+import {
+  SceneQualityAttributes,
+  VesselSimulationChrome,
+  stepCourseSimulationBatch,
+  useVesselSimulationShell,
+} from './vessel-simulation-shell';
 
 // ============ 着色器材质 ============
 
@@ -163,21 +162,6 @@ const CAMERA_SHOT_VIEWS = [
   { id: SCENE_CAMERA_SHOTS.topDown.id, label: '顶视', shortLabel: '顶', icon: ArrowDownFromLine, description: SCENE_CAMERA_SHOTS.topDown.description },
   { id: 'closeup', label: '特写', shortLabel: '写', icon: Crosshair, description: '按当前步骤自动聚焦水下双吊舱与破冰船艏' },
 ];
-
-/** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
-function SceneQualityAttributes() {
-  const { tier, override, params } = useSceneQuality();
-  return (
-    <span
-      hidden
-      data-scene-quality-tier={tier}
-      data-scene-quality-override={override ?? ''}
-      data-wake-particle-cap={Math.round(2200 * params.particleScale)}
-      data-water-tier={params.waterTier}
-      data-post-enabled={params.postEnabled}
-    />
-  );
-}
 
 /** 海面颜色随环境预设、细分随质量档位的桥接组件。 */
 function IcebreakerWater({
@@ -479,14 +463,6 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
   const session = useVesselExperiment(iceExperiment, ticket, icebreakerCourseAdapter);
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  const animationRef = useRef<number | null>(null);
-  const lastTimeRef = useRef(0);
-  const lastHudRef = useRef(0);
-  const lastTrailRef = useRef(0);
-  const markRef = useRef(-1);
-  const clockRef = useRef(new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }));
-  const batchCarryRef = useRef(0);
-  const controlsRef = useRef<OrbitControlsImpl>(null);
   const bindingRef = useRef<BindingTelemetrySource>({ rudderDeg: 0, speedMps: 0, attainedCount: 0, advancing: false });
   const livePoseRef = useRef<FleetShipLivePose>({
     position: { x: 0, z: 0 },
@@ -497,37 +473,37 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
   });
   const liveSpeedRef = useRef(0);
   const iceCoverageRef = useRef(0);
-  const speedScaleRef = useRef(8);
   const [frame, setFrame] = useState<VesselSessionFrame | null>(null);
   const [trail, setTrail] = useState<Vector2[]>([]);
-  const [cameraMode, setCameraMode] = useState('chase');
-  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
-  const [resetCount, setResetCount] = useState(0);
-  const [viewResetCount, setViewResetCount] = useState(0);
-  const [speedScale, setSpeedScale] = useState(8);
-  const { fastComputeMode, actualSpeedScale, recordSimProgress, toggleFastComputeMode } = useFastComputeMode({
+  const {
+    cameraMode,
+    setCameraMode,
+    showGrid,
+    speedScaleRef,
+    fastComputeMode,
+    recordSimProgressRef,
+    resetCount,
+    setResetCount,
+    viewResetCount,
+    onboardingOpen,
+    setOnboardingOpen,
+    handleHeroIntroComplete,
+    sceneTheme,
+    controlsRef,
+    clockRef,
+    batchCarryRef,
+    lastTimeRef,
+    lastHudUpdateRef: lastHudRef,
+    lastTrajectoryTimeRef: lastTrailRef,
+    markRef,
+    animationRef,
+    getCameraSwitcherProps,
+  } = useVesselSimulationShell({
     running: Boolean(session.course?.running),
     activeSeq: session.activeSeq,
-    speedScale,
     notifyFeedback: session.notifyFeedback,
+    createClock: () => new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }),
   });
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const sceneTheme = useSimulationSceneTheme();
-
-  const handleHeroIntroComplete = useCallback(() => {
-    finishGridIntro();
-    if (typeof window === 'undefined') return;
-    if (new URLSearchParams(window.location.search).get('embed') === '1') return;
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
-      setOnboardingOpen(true);
-    }
-  }, [finishGridIntro]);
 
   const syncLivePose = useCallback((next: VesselSessionFrame) => {
     livePoseRef.current = {
@@ -567,49 +543,27 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
     lastHudRef.current = 0;
     lastTrailRef.current = 0;
     markRef.current = vesselSampleMark(initial.timeS);
-  }, [session.course?.ready, session.activeSeq, syncLivePose]);
+  }, [session.course?.ready, session.activeSeq, syncLivePose, batchCarryRef, clockRef, lastHudRef, lastTimeRef, lastTrailRef, markRef, setResetCount]);
 
   const loop = useCallback((timestamp: number) => {
     const current = sessionRef.current;
     const course = current.course;
     if (!course?.ready || !course.running) return;
-    const elapsed = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
-    lastTimeRef.current = timestamp;
-    let pendingSeconds = 0;
-    clockRef.current.advance(elapsed, (dt) => {
-      pendingSeconds += dt;
+    const { frame: next } = stepCourseSimulationBatch({
+      course,
+      timestamp,
+      speedScale: speedScaleRef.current,
+      clock: clockRef.current,
+      batchCarryRef,
+      lastTimeRef,
+      markRef,
+      extractSamples: (pts) => icebreakerTraceSamples(pts),
+      observe: (sample) => current.observe(sample),
+      trackLatest: (sample) => current.trackLatest(sample),
+      advanceClock: (dt, onTick) => clockRef.current.advance(dt, onTick),
+      planStep: (args) => planAdaptiveBatchStep(args),
+      readTraceSlice: (prevLen) => course.traceSlice(prevLen),
     });
-    let next = course.read();
-    const plan = next
-      ? planAdaptiveBatchStep({
-          currentTimeS: next.timeS,
-          durationS: course.durationS,
-          budgetS: batchCarryRef.current + pendingSeconds,
-          speedScale: speedScaleRef.current,
-          schedule: course.inputSchedule(),
-        })
-      : { stepS: 0, carryS: 0 };
-    batchCarryRef.current = plan.carryS;
-    if (plan.stepS > 0 && course.running) {
-      const prevTraceLen = course.traceLength();
-      const advanced = course.advance(plan.stepS);
-      if (advanced) {
-        next = advanced;
-        const newPoints = course.traceSlice(prevTraceLen);
-        if (newPoints.length > 0) {
-          for (const pt of newPoints) {
-            const mark = vesselSampleMark(pt.timeS);
-            if (mark > markRef.current) {
-              markRef.current = mark;
-              const sample = icebreakerTraceSamples([pt])[0];
-              if (sample) current.observe(sample);
-            }
-          }
-          const latestSample = icebreakerTraceSamples([newPoints[newPoints.length - 1]])[0];
-          if (latestSample) current.trackLatest(latestSample);
-        }
-      }
-    }
     if (next) {
       syncLivePose(next);
       const actual = next.truth.actuator_states;
@@ -625,7 +579,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
       });
       bindingRef.current = linkage.bindingPatch;
       iceCoverageRef.current = linkage.iceCoverage ?? 0;
-      if (course.running) recordSimProgress(timestamp, next.timeS);
+      if (course.running) recordSimProgressRef.current(timestamp, next.timeS);
     }
     if (next && (timestamp - lastHudRef.current >= 125 || next.paused || !course.running)) {
       setFrame(next);
@@ -637,9 +591,8 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
       setTrail((previous) => [...previous.slice(-600), point]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(loop);
-  }, [syncLivePose, recordSimProgress]);
+  }, [syncLivePose, lastHudRef, lastTrailRef, recordSimProgressRef, animationRef, batchCarryRef, clockRef, lastTimeRef, markRef, speedScaleRef]);
 
-  useEffect(() => { speedScaleRef.current = speedScale; }, [speedScale]);
   useEffect(() => {
     if (session.course?.running) {
       clockRef.current.reset();
@@ -655,7 +608,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
       bindingRef.current = { ...bindingRef.current, advancing: false };
     }
     return () => { if (animationRef.current !== null) cancelAnimationFrame(animationRef.current); };
-  }, [session.course?.running, loop, syncLivePose]);
+  }, [session.course?.running, loop, syncLivePose, animationRef, batchCarryRef, clockRef, lastTimeRef]);
 
   const position = { x: frame?.truth.position_ned[0] ?? 0, z: frame?.truth.position_ned[1] ?? 0 };
   const heading = toRadians(frame?.attitudeDeg.heading ?? 0);
@@ -667,18 +620,34 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
   );
   return (
     <SceneEnvironmentProvider><SceneSoundscapeProvider><TeachingAnnotationsProvider><SceneQualityProvider>
-      <div className={simulationUi.root} data-sim-ui>
-        <SceneQualityAttributes />
-        <MarineCanvas preloadShipId="icebreaker" shadows={{ type: THREE.PCFShadowMap }} idle={!running || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
-          <Scene position={position} heading={heading} targetHeading={frame?.input.targetHeadingDeg ?? 0}
-            azimuth1={frame?.truth.actuator_states.azimuth_angles_rad[0] ?? 0}
-            azimuth2={frame?.truth.actuator_states.azimuth_angles_rad[1] ?? 0}
-            trail={trail} speed={frame?.waterVelocityBody[0] ?? 0} playing={running} activeSeq={session.activeSeq} showGrid={showGrid}
-            sceneTheme={sceneTheme} controlsRef={controlsRef} cameraMode={cameraMode} onCameraModeChange={setCameraMode}
-            onHeroIntroComplete={handleHeroIntroComplete}
-            resetToken={resetCount} resetSignal={viewResetCount} simRef={bindingRef} livePoseRef={livePoseRef}
-            liveSpeedRef={liveSpeedRef} frame={frame} iceCoverageRef={iceCoverageRef} waveVisual={waveVisual} />
-        </MarineCanvas>
+      <VesselSimulationChrome
+        qualityAttributes={<SceneQualityAttributes />}
+        canvas={(
+          <MarineCanvas preloadShipId="icebreaker" shadows={{ type: THREE.PCFShadowMap }} idle={!running || fastComputeMode} renderKey={`${session.activeSeq}-${cameraMode}-${viewResetCount}-${resetCount}`}>
+            <Scene position={position} heading={heading} targetHeading={frame?.input.targetHeadingDeg ?? 0}
+              azimuth1={frame?.truth.actuator_states.azimuth_angles_rad[0] ?? 0}
+              azimuth2={frame?.truth.actuator_states.azimuth_angles_rad[1] ?? 0}
+              trail={trail} speed={frame?.waterVelocityBody[0] ?? 0} playing={running} activeSeq={session.activeSeq} showGrid={showGrid}
+              sceneTheme={sceneTheme} controlsRef={controlsRef} cameraMode={cameraMode} onCameraModeChange={setCameraMode}
+              onHeroIntroComplete={handleHeroIntroComplete}
+              resetToken={resetCount} resetSignal={viewResetCount} simRef={bindingRef} livePoseRef={livePoseRef}
+              liveSpeedRef={liveSpeedRef} frame={frame} iceCoverageRef={iceCoverageRef} waveVisual={waveVisual} />
+          </MarineCanvas>
+        )}
+        cameraSwitcher={getCameraSwitcherProps(CAMERA_SHOT_VIEWS)}
+        topBar={{
+          title: '雪龙2号吊舱与冰区控制',
+          subtitle: '双吊舱约束 · 六自由度冰接触 · 本人局部模型',
+          badge: icebreakerXuelongProfile.name,
+        }}
+        overlays={(
+          <SimulationOnboardingBridge
+            open={onboardingOpen}
+            onOpenReplay={() => setOnboardingOpen(true)}
+            onClose={() => setOnboardingOpen(false)}
+          />
+        )}
+      >
         <VesselExperimentDocks experiment={iceExperiment} session={session} hasExternalOnboardingTour simTimeS={time}
           status={<SimPanelStack>
             <SimStatusStrip state={running ? 'running' : time > 0 ? 'paused' : 'idle'} time={`${time.toFixed(1)}s`} />
@@ -702,20 +671,7 @@ export default function IcebreakerSimulation({ ticket = '' }: { ticket?: string 
               />
             </div>
           )} />
-        <CameraViewSwitcher currentMode={cameraMode} onModeChange={setCameraMode}
-          onViewReset={() => setViewResetCount((value) => value + 1)} views={CAMERA_SHOT_VIEWS}
-          gridEnabled={showGrid} onToggleGrid={toggleGrid} speedScale={speedScale}
-          onSpeedChange={setSpeedScale} maxSpeedScale={8} actualSpeedScale={actualSpeedScale}
-          fastComputeMode={fastComputeMode} onToggleFastCompute={toggleFastComputeMode}
-          className={simulationUi.cameraSwitcherPosition} />
-        <SimulationTopBar title="雪龙2号吊舱与冰区控制" subtitle="双吊舱约束 · 六自由度冰接触 · 本人局部模型"
-          badge={icebreakerXuelongProfile.name} />
-        <SimulationOnboardingBridge
-          open={onboardingOpen}
-          onOpenReplay={() => setOnboardingOpen(true)}
-          onClose={() => setOnboardingOpen(false)}
-        />
-      </div>
+      </VesselSimulationChrome>
     </SceneQualityProvider></TeachingAnnotationsProvider></SceneSoundscapeProvider></SceneEnvironmentProvider>
   );
 }

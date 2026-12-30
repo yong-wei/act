@@ -1,5 +1,5 @@
 'use client';
-import { MarineGrid as Grid, useMarineGridVisibility } from '../scene/lines/marine-grid';
+import { MarineGrid as Grid } from '../scene/lines/marine-grid';
 import { MarineLine as Line } from '@/resources/simulations/scene/lines/marine-line';
 
 /**
@@ -24,14 +24,9 @@ import type { BindingTelemetrySource } from '@/resources/simulations/components/
 import { RightClickFreeModeBridge } from '../components/camera-controller';
 import { SCENE_CAMERA_SHOTS, StayPutCameraController, getStepDirectorScript, getVesselHullCollider, IDLE_DIRECTOR_VISUAL_STATE, resolveShipLocalWorldPoint, type DirectorVisualState } from '../scene/camera';
 import { UnderwaterAtmosphere } from '../scene/water/underwater-atmosphere';
-import { CameraViewSwitcher } from '../components/camera-view-switcher';
 import { ModelLoadingPlaceholder } from '../components/model-loading-placeholder';
-import {
-  ONBOARDING_STORAGE_KEY,
-  SimulationOnboardingTour,
-  shouldShowOnboardingTour,
-} from '../components/simulation-onboarding-tour';
-import { SimulationTopBar, simulationUi } from '../components/simulation-ui';
+import { SimulationOnboardingBridge } from '../components/simulation-onboarding-tour';
+import { simulationUi } from '../components/simulation-ui';
 import {
   SimChip,
   SimMeter,
@@ -45,7 +40,6 @@ import {
   SimToggleRow,
 } from '../components/simulation-panels';
 import {
-  useSimulationSceneTheme,
   simulationScenePalette,
   type SimulationSceneTheme,
 } from '../components/simulation-theme';
@@ -110,9 +104,14 @@ import { toDegrees, toRadians, CRUISE_ADORA_PARAMS } from '../core/constants';
 import {
   SIMULATION_FIXED_STEP_SECONDS,
   SIMULATION_MAX_SUB_STEPS,
-  getSimulationDeltaFromMilliseconds,
   planAdaptiveBatchStep,
 } from '../lib/simulation-timing';
+import {
+  SceneQualityAttributes,
+  VesselSimulationChrome,
+  stepCourseSimulationBatch,
+  useVesselSimulationShell,
+} from './vessel-simulation-shell';
 
 // ============ 类型定义 ============
 
@@ -934,14 +933,6 @@ function HUD({
   );
 }
 
-function SceneShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className={simulationUi.root} data-sim-ui data-scene-shell="cruise">
-      {children}
-    </div>
-  );
-}
-
 // ============ 管线桥接组件 ============
 
 const CAMERA_SHOT_VIEWS = [
@@ -981,41 +972,6 @@ const CAMERA_SHOT_VIEWS = [
     description: '按当前步骤自动聚焦核心运动部件',
   },
 ];
-
-function CruiseOnboardingBridge({
-  open,
-  onOpenReplay,
-  onClose,
-}: {
-  open: boolean;
-  onOpenReplay: () => void;
-  onClose: () => void;
-}) {
-  const { replayOnboardingSignal } = useTeachingAnnotations();
-  const prevSignalRef = useRef(replayOnboardingSignal);
-  useEffect(() => {
-    if (replayOnboardingSignal !== prevSignalRef.current) {
-      prevSignalRef.current = replayOnboardingSignal;
-      onOpenReplay();
-    }
-  }, [replayOnboardingSignal, onOpenReplay]);
-  return <SimulationOnboardingTour open={open} onClose={onClose} />;
-}
-
-/** QA 钩子：把质量档位与派生预算暴露为 DOM 属性（性能 spec 与视觉 QA 消费）。 */
-function SceneQualityAttributes() {
-  const { tier, override, params } = useSceneQuality();
-  return (
-    <span
-      hidden
-      data-scene-quality-tier={tier}
-      data-scene-quality-override={override ?? ''}
-      data-wake-particle-cap={Math.round(2200 * params.particleScale)}
-      data-water-tier={params.waterTier}
-      data-post-enabled={params.postEnabled}
-    />
-  );
-}
 
 /** 海面颜色随环境预设、细分随质量档位及科普水面透视窗的桥接组件。 */
 function CruiseWater({
@@ -1337,18 +1293,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
   const session = useVesselExperiment(cruiseExperiment, ticket, cruiseCourseAdapter);
   const sessionRef = useRef(session);
   sessionRef.current = session;
-  const animationRef = useRef<number | null>(null);
-  const lastTimeRef = useRef(0);
-  const lastHudUpdateRef = useRef(0);
-  const lastTrajectoryTime = useRef(0);
-  const markRef = useRef(-1);
-  const clockRef = useRef(
-    new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }),
-  );
-  const batchCarryRef = useRef(0);
   const speedWindowRef = useRef<{ timestamp: number; simTime: number; slowWindows: number } | null>(null);
-  const controlsRef = useRef<OrbitControlsImpl>(null);
-  const speedScaleRef = useRef(8);
   const bindingRef = useRef<BindingTelemetrySource>({
     speedMps: 8,
     rudderDeg: 0,
@@ -1373,37 +1318,54 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     running: false,
   });
   const liveSpeedRef = useRef(8);
-  const [cameraMode, setCameraMode] = useState('chase');
-  const { showGrid, toggleGrid, finishGridIntro } = useMarineGridVisibility();
   const [showForceVectors, setShowForceVectors] = useState(true);
   const [finWearIntegralDeg, setFinWearIntegralDeg] = useState(0);
   const finWearRef = useRef({ lastPort: 0, lastStbd: 0, total: 0 });
-  const [speedScale, setSpeedScale] = useState(8);
   const [actualSpeedScale, setActualSpeedScale] = useState<number | null>(null);
   const [autoLightScene, setAutoLightScene] = useState(false);
   const [lightSceneOverride, setLightSceneOverride] = useState<boolean | null>(null);
   const lightScene = lightSceneOverride ?? autoLightScene;
-  const [resetCount, setResetCount] = useState(0);
-  const [viewResetCount, setViewResetCount] = useState(0);
   const [trajectory, setTrajectory] = useState<Vector2[]>([]);
-  const sceneTheme = useSimulationSceneTheme();
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const searchParams = useSearchParams();
   const isEmbedded = searchParams.get('embed') === '1';
 
-  const handleHeroIntroComplete = useCallback(() => {
-    finishGridIntro();
-    if (isEmbedded || typeof window === 'undefined') return;
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    if (shouldShowOnboardingTour({ storageValue: stored, search: window.location.search })) {
-      setOnboardingOpen(true);
-    }
-  }, [isEmbedded, finishGridIntro]);
+  const {
+    cameraMode,
+    setCameraMode,
+    showGrid,
+    speedScale,
+    speedScaleRef,
+    resetCount,
+    setResetCount,
+    viewResetCount,
+    onboardingOpen,
+    setOnboardingOpen,
+    handleHeroIntroComplete,
+    sceneTheme,
+    controlsRef,
+    clockRef,
+    batchCarryRef,
+    lastTimeRef,
+    lastHudUpdateRef,
+    lastTrajectoryTimeRef: lastTrajectoryTime,
+    markRef,
+    animationRef,
+    getCameraSwitcherProps,
+  } = useVesselSimulationShell({
+    running: Boolean(session.course?.running),
+    activeSeq: session.activeSeq,
+    notifyFeedback: session.notifyFeedback,
+    isEmbedded,
+    fastComputeOverride: {
+      fastComputeMode: lightScene,
+      actualSpeedScale,
+      recordSimProgress: () => undefined,
+      toggleFastComputeMode: () => setLightSceneOverride(!lightScene),
+    },
+    createClock: () =>
+      new SimulationClock({ dt: SIMULATION_FIXED_STEP_SECONDS, maxSubSteps: SIMULATION_MAX_SUB_STEPS }),
+  });
+
   const desiredRoutePoints = useMemo(
     () => buildCruiseDesiredRoute([11, 12, 16, 17, 18, 19].includes(session.activeSeq)),
     [session.activeSeq],
@@ -1493,56 +1455,36 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     setFinWearIntegralDeg(0);
     setTrajectory([]);
     setResetCount((value) => value + 1);
-  }, [session.course?.ready, session.activeSeq]);
+  }, [session.course?.ready, session.activeSeq, batchCarryRef, clockRef, lastHudUpdateRef, lastTimeRef, lastTrajectoryTime, markRef, setResetCount]);
 
   const simulate = useCallback((timestamp: number) => {
     const current = sessionRef.current;
     const course = current.course;
     if (!course?.ready || !course.running) return;
-    const elapsed = getSimulationDeltaFromMilliseconds(timestamp, lastTimeRef.current, speedScaleRef.current);
-    lastTimeRef.current = timestamp;
-    let pendingSeconds = 0;
-    clockRef.current.advance(elapsed, (dt) => {
-      pendingSeconds += dt;
+    const { frame } = stepCourseSimulationBatch({
+      course,
+      timestamp,
+      speedScale: speedScaleRef.current,
+      clock: clockRef.current,
+      batchCarryRef,
+      lastTimeRef,
+      markRef,
+      extractSamples: (pts) => cruiseCourseTraceSamples(pts),
+      observe: (sample) => current.observe(sample),
+      trackLatest: (sample) => current.trackLatest(sample),
+      onTracePoint: (pt) => {
+        const p = pt.truth.surfaceDeg[0] ?? 0;
+        const s = pt.truth.surfaceDeg[1] ?? 0;
+        finWearRef.current.total +=
+          Math.abs(p - finWearRef.current.lastPort) +
+          Math.abs(s - finWearRef.current.lastStbd);
+        finWearRef.current.lastPort = p;
+        finWearRef.current.lastStbd = s;
+      },
+      advanceClock: (dt, onTick) => clockRef.current.advance(dt, onTick),
+      planStep: (args) => planAdaptiveBatchStep(args),
+      readTraceSlice: (prevLen) => course.traceSlice(prevLen),
     });
-    let frame = course.read();
-    const plan = frame
-      ? planAdaptiveBatchStep({
-          currentTimeS: frame.timeS,
-          durationS: course.durationS,
-          budgetS: batchCarryRef.current + pendingSeconds,
-          speedScale: speedScaleRef.current,
-          schedule: course.inputSchedule(),
-        })
-      : { stepS: 0, carryS: 0 };
-    batchCarryRef.current = plan.carryS;
-    if (plan.stepS > 0 && course.running) {
-      const prevTraceLen = course.traceLength();
-      const advanced = course.advance(plan.stepS);
-      if (advanced) {
-        frame = advanced;
-        const newPoints = course.traceSlice(prevTraceLen);
-        if (newPoints.length > 0) {
-          for (const pt of newPoints) {
-            const p = pt.truth.surfaceDeg[0] ?? 0;
-            const s = pt.truth.surfaceDeg[1] ?? 0;
-            finWearRef.current.total +=
-              Math.abs(p - finWearRef.current.lastPort) +
-              Math.abs(s - finWearRef.current.lastStbd);
-            finWearRef.current.lastPort = p;
-            finWearRef.current.lastStbd = s;
-            const mark = vesselSampleMark(pt.timeS);
-            if (mark > markRef.current) {
-              markRef.current = mark;
-              const sample = cruiseCourseTraceSamples([pt])[0];
-              if (sample) current.observe(sample);
-            }
-          }
-          const latestSample = cruiseCourseTraceSamples([newPoints[newPoints.length - 1]])[0];
-          if (latestSample) current.trackLatest(latestSample);
-        }
-      }
-    }
     if (frame) {
       if (document.visibilityState === 'visible') {
         const speedWindow = speedWindowRef.current;
@@ -1614,11 +1556,9 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
       setTrajectory((previous) => [...previous.slice(-600), position]);
     }
     if (course.running) animationRef.current = requestAnimationFrame(simulate);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    speedScaleRef.current = speedScale;
-  }, [speedScale]);
   useEffect(() => {
     speedWindowRef.current = null;
     setActualSpeedScale(null);
@@ -1667,6 +1607,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
     return () => {
       if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.course?.running, simulate]);
 
   const finFaultLocked = Boolean(state.time >= 180 && session.activeSeq === 19);
@@ -1787,50 +1728,59 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
       <SceneSoundscapeProvider>
         <TeachingAnnotationsProvider>
           <SceneQualityProvider>
-            <SceneShell>
-              <SceneQualityAttributes />
-              <VisualizationLayer
-                idle={!Boolean(session.course?.running) || lightScene}
-                state={state}
-                livePoseRef={livePoseRef}
-                liveActuatorRef={liveActuatorRef}
-                liveSpeedRef={liveSpeedRef}
-                activeSeq={session.activeSeq}
-                showGrid={showGrid}
-                showForceVectors={showForceVectors}
-                finFaultLocked={finFaultLocked}
-                sceneTheme={sceneTheme}
-                desiredRoutePoints={desiredRoutePoints}
-                trajectoryPoints={trajectory}
-                cameraMode={cameraMode}
-                controlsRef={controlsRef}
-                onRequestFreeMode={() => setCameraMode('free')}
-                onHeroIntroComplete={handleHeroIntroComplete}
-                resetToken={resetCount}
-                resetSignal={viewResetCount}
-                simRef={bindingRef}
-                waveVisual={waveVisual}
-              />
-              <CameraViewSwitcher
-                currentMode={cameraMode}
-                onModeChange={setCameraMode}
-                onViewReset={() => setViewResetCount((value) => value + 1)}
-                views={CAMERA_SHOT_VIEWS}
-                gridEnabled={showGrid}
-                onToggleGrid={toggleGrid}
-                speedScale={speedScale}
-                actualSpeedScale={actualSpeedScale}
-                fastComputeMode={lightScene}
-                onToggleFastCompute={() => setLightSceneOverride(!lightScene)}
-                onSpeedChange={setSpeedScale}
-                maxSpeedScale={8}
-                className={simulationUi.cameraSwitcherPosition}
-              />
-              {lightScene && session.course?.running ? (
-                <div role="status" className="pointer-events-none absolute inset-x-0 bottom-14 z-10 mx-auto w-fit rounded border border-platform-fg-primary/15 bg-platform-canvas/80 px-2 py-1 text-xs text-platform-fg-secondary">
-                  画面降低刷新频率，仿真时间和读数仍实时更新。
-                </div>
-              ) : null}
+            <VesselSimulationChrome
+              sceneShellName="cruise"
+              qualityAttributes={<SceneQualityAttributes />}
+              canvas={(
+                <VisualizationLayer
+                  idle={!Boolean(session.course?.running) || lightScene}
+                  state={state}
+                  livePoseRef={livePoseRef}
+                  liveActuatorRef={liveActuatorRef}
+                  liveSpeedRef={liveSpeedRef}
+                  activeSeq={session.activeSeq}
+                  showGrid={showGrid}
+                  showForceVectors={showForceVectors}
+                  finFaultLocked={finFaultLocked}
+                  sceneTheme={sceneTheme}
+                  desiredRoutePoints={desiredRoutePoints}
+                  trajectoryPoints={trajectory}
+                  cameraMode={cameraMode}
+                  controlsRef={controlsRef}
+                  onRequestFreeMode={() => setCameraMode('free')}
+                  onHeroIntroComplete={handleHeroIntroComplete}
+                  resetToken={resetCount}
+                  resetSignal={viewResetCount}
+                  simRef={bindingRef}
+                  waveVisual={waveVisual}
+                />
+              )}
+              cameraSwitcher={getCameraSwitcherProps(CAMERA_SHOT_VIEWS)}
+              topBar={!isEmbedded ? {
+                title: '爱达·魔都号邮轮横摇控制',
+                subtitle: '双吊舱操纵 · 有限减摇鳍 · 教学舒适性代理',
+                badge: 'Cruise / OBE',
+              } : null}
+              overlays={(
+                <>
+                  {lightScene && session.course?.running ? (
+                    <div role="status" className="pointer-events-none absolute inset-x-0 bottom-14 z-10 mx-auto w-fit rounded border border-platform-fg-primary/15 bg-platform-canvas/80 px-2 py-1 text-xs text-platform-fg-secondary">
+                      画面降低刷新频率，仿真时间和读数仍实时更新。
+                    </div>
+                  ) : null}
+                  <div
+                    className={`${simulationUi.panel} absolute bottom-4 left-4 z-10 hidden max-w-[calc(50%-12rem)] truncate px-3 py-2 text-[11px] text-platform-fg-secondary xl:block`}
+                  >
+                    拖拽旋转 · 滚轮缩放 · 右键平移 · 浅蓝为期望航线，深蓝为实际航迹
+                  </div>
+                  <SimulationOnboardingBridge
+                    open={onboardingOpen}
+                    onOpenReplay={() => setOnboardingOpen(true)}
+                    onClose={() => setOnboardingOpen(false)}
+                  />
+                </>
+              )}
+            >
               <VesselExperimentDocks
                 experiment={cruiseExperiment}
                 session={session}
@@ -1859,24 +1809,7 @@ export default function CruiseSimulation({ ticket = '' }: { ticket?: string }) {
                   />
                 }
               />
-              {!isEmbedded ? (
-                <SimulationTopBar
-                  title="爱达·魔都号邮轮横摇控制"
-                  subtitle="双吊舱操纵 · 有限减摇鳍 · 教学舒适性代理"
-                  badge="Cruise / OBE"
-                />
-              ) : null}
-              <div
-                className={`${simulationUi.panel} absolute bottom-4 left-4 z-10 hidden max-w-[calc(50%-12rem)] truncate px-3 py-2 text-[11px] text-platform-fg-secondary xl:block`}
-              >
-                拖拽旋转 · 滚轮缩放 · 右键平移 · 浅蓝为期望航线，深蓝为实际航迹
-              </div>
-              <CruiseOnboardingBridge
-                open={onboardingOpen}
-                onOpenReplay={() => setOnboardingOpen(true)}
-                onClose={() => setOnboardingOpen(false)}
-              />
-            </SceneShell>
+            </VesselSimulationChrome>
           </SceneQualityProvider>
         </TeachingAnnotationsProvider>
       </SceneSoundscapeProvider>
