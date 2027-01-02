@@ -131,7 +131,7 @@ export const UNIT_4_2_TEACHER_STATE_KEY = 'teacher-sync';
 export const UNIT_4_2_COURSE_TITLE = '4-2：灵敏度守恒极限、水床效应与频域回路成形设计';
 export const UNIT_4_2_COURSE_SUBTITLE = 'Sensitivity Limits, Waterbed Effect & Loop Shaping';
 export const UNIT_4_2_COURSE_DESCRIPTION =
-  '掌握四灵敏度恒等分离、Bode 水床积分守恒、RHP 零极点带宽夹逼、Ms 圆盘双裕度兜底与 LQR/LQG 返回差圆盘破缺验证。';
+  '掌握四灵敏度恒等分离、Bode 水床积分守恒、RHP 零极点带宽夹逼、Ms 圆盘双裕度兜底与三频段频域回路成形联合校核。';
 
 export const UNIT_4_2_STAGE_LABEL: Record<UNIT_4_2StageCode, string> = {
   B: 'B · 导入',
@@ -174,19 +174,19 @@ function pageTypeFromInteraction(interactionKind: string, stepId?: string): UNIT
 }
 
 const STEP_SOURCE = [
-  { id: 'step-01', stage: 'B', title: '守恒极限入口：拿掉限幅后性能自由吗？', hint: '从灵敏度恒等式、水床积分到卡尔曼圆盘建立频域物理边界。', duration: '3 min', interactionKind: 'none' },
-  { id: 'step-02', stage: 'O', title: '学习目标与四阶段路线', hint: '明确恒等分离、水床积分、Ms 兜底与回路成形四项产出。', duration: '3 min', interactionKind: 'none' },
-  { id: 'step-03', stage: 'P1', title: '先修基线测试（3 题）', hint: '复核扰动与噪声冲突、纯滞后判稳及双裕度基线。', duration: '5 min', interactionKind: 'quiz_group' },
-  { id: 'step-04', stage: 'P2', title: '四灵敏度恒等式与三大守恒律预览', hint: '建立 Gang of Four 映射并预览三条结构守恒公式。', duration: '7 min', interactionKind: 'none' },
-  { id: 'step-05', stage: 'P2', title: '图 4-2-1 精读：水床积分、夹逼与圆盘', hint: '定量检验 A/B 标杆水床面积、倒立摆冲突区与 1/Ms 禁区圆。', duration: '10 min', interactionKind: 'none' },
-  { id: 'step-06', stage: 'P2', title: '随堂预测：观测器反馈能继承圆盘吗？', hint: '在揭晓实测前独立预测增益下跌 k=0.52 下的闭环稳定性。', duration: '5 min', interactionKind: 'single_choice' },
-  { id: 'step-07', stage: 'P2', title: '双栏对比：经验带宽夹逼 vs 最大灵敏度兜底界', hint: '区分经验估算尺度与内插下界及 Ms 双裕度门槛。', duration: '8 min', interactionKind: 'none' },
-  { id: 'step-08', stage: 'P2', title: '标量 LQG 增益摄动实时探索（5 拍）', hint: '拖动增益 k 实测观测器回路临界点包围演化。', duration: '11 min', interactionKind: 'parameter_slider' },
-  { id: 'step-09', stage: 'P2', title: '图 4-2-2 揭晓：回路成形与四灵敏度', hint: '检验三阶标杆包络约束与 Gang of Four 联合指标。', duration: '9 min', interactionKind: 'none' },
-  { id: 'step-10', stage: 'P2', title: '卡尔曼圆盘破缺与恢复代价', hint: '对照全状态 LQR、观测器 LQG(H=3) 与 LTR(H=30)。', duration: '9 min', interactionKind: 'none' },
-  { id: 'step-11', stage: 'P2', title: '软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本', hint: '复算水床积分、Loop Shaping 裕度与摄动极点。', duration: '6 min', interactionKind: 'none' },
-  { id: 'step-12', stage: 'P3', title: '随堂后测：新工况独立迁移验收（3 题）', hint: '检验内插下界、Ms 双裕度与 H=6 观测器减益门槛。', duration: '8 min', interactionKind: 'quiz_group' },
-  { id: 'step-13', stage: 'S', title: '总结回顾：四象限全景图与 4-3 衔接', hint: '完成讲义末尾课后随堂核对题并衔接 4-3 结构选型。', duration: '6 min', interactionKind: 'none' },
+  { id: 'step-01', stage: 'B', title: '守恒极限入口：拿掉限幅后性能自由吗？', hint: '从灵敏度恒等式、水床积分到三频段回路成形建立频域物理边界。', duration: '4 min', interactionKind: 'none' },
+  { id: 'step-02', stage: 'O', title: '学习目标与四阶段路线', hint: '明确恒等分离、水床积分、Ms 兜底与回路成形四项产出。', duration: '4 min', interactionKind: 'none' },
+  { id: 'step-03', stage: 'P1', title: '先修基线测试（3 题）', hint: '复核扰动与噪声冲突、纯滞后判稳及双裕度基线。', duration: '6 min', interactionKind: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '四灵敏度恒等式与三大守恒律预览', hint: '建立 Gang of Four 映射并预览三条结构守恒公式。', duration: '8 min', interactionKind: 'none' },
+  { id: 'step-05', stage: 'P2', title: '图 4-2-1 精读：水床积分、夹逼与圆盘', hint: '定量检验 A/B 标杆水床面积、倒立摆冲突区与 1/Ms 禁区圆。', duration: '11 min', interactionKind: 'none' },
+  { id: 'step-06', stage: 'P2', title: '随堂预测：对数横轴目测面积为何错判水床？', hint: '在揭晓实测前独立判断 Bode 对数坐标与水床积分横轴的差异。', duration: '5 min', interactionKind: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '双栏对比：经验带宽夹逼 vs 最大灵敏度兜底界', hint: '区分经验估算尺度与内插下界及 Ms 双裕度门槛。', duration: '9 min', interactionKind: 'none' },
+  { id: 'step-08', stage: 'P2', title: '三阶航向标杆增益折衷实时探索（5 拍）', hint: '拖动增益倍率 k 实测截止频率外扩与 Ms/超调权衡。', duration: '11 min', interactionKind: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 4-2-2 揭晓：回路成形与四灵敏度', hint: '检验三阶标杆包络约束、Gang of Four 与 0.5C/1.0C/2.0C 权衡。', duration: '10 min', interactionKind: 'none' },
+  { id: 'step-10', stage: 'P2', title: '四灵敏度全谱特征点对账（表 4-2-3）', hint: '逐频点复核低频抗扰边、截止频率、Ms 峰点与高频抑噪边。', duration: '6 min', interactionKind: 'none' },
+  { id: 'step-11', stage: 'P2', title: '软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本', hint: '复算水床积分、Loop Shaping 裕度与三档增益灵敏度峰值。', duration: '5 min', interactionKind: 'none' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：新工况独立迁移验收（3 题）', hint: '检验水床坐标与前提、内插下界与 Ms=1.50 双裕度底线。', duration: '6 min', interactionKind: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '总结回顾：四象限全景图与 4-3 衔接', hint: '完成讲义末尾课后随堂核对题并衔接 4-3 结构选型。', duration: '5 min', interactionKind: 'none' },
 ] as const;
 
 const VIEW_CONTROLS: UNIT_4_2PageContract['teacherControls'] = {
@@ -344,8 +344,8 @@ export const UNIT_4_2_PREMIUM_LESSON_CARD = {
 
 const UNIT_4_2_MEDIA_BY_STEP_ID: Record<string, string> = {
   'step-05': '/course-runtime/lessons/4-2/media/4-2-fig-01-waterbed-and-bandwidth-squeeze.webp',
-  'step-09': '/course-runtime/lessons/4-2/media/4-2-fig-02-loop-shaping-and-kalman-disk.webp',
-  'step-10': '/course-runtime/lessons/4-2/media/4-2-fig-02-loop-shaping-and-kalman-disk.webp',
+  'step-09': '/course-runtime/lessons/4-2/media/4-2-fig-02-loop-shaping-and-gang-of-four.webp',
+  'step-10': '/course-runtime/lessons/4-2/media/4-2-fig-02-loop-shaping-and-gang-of-four.webp',
 };
 
 export function getUNIT_4_2MediaSrc(stepId: string) {

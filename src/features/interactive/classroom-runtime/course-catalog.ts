@@ -144,7 +144,7 @@ export const CLASSROOM_2_COURSES: Record<string, Classroom2CourseMeta> = {
     lessonId: '4-2',
     routeSegment: 'unit-4-2-controller-selection-first-start',
     presetKey: 'unit-4-2-controller-selection-first-start-v1',
-    subtitle: '掌握四灵敏度恒等分离、Bode 水床积分守恒、RHP 零极点带宽夹逼、Ms 圆盘双裕度兜底与 LQR/LQG 返回差圆盘破缺验证。',
+    subtitle: '掌握四灵敏度恒等分离、Bode 水床积分守恒、RHP 零极点带宽夹逼、Ms 圆盘双裕度兜底与频域回路成形边界。',
   },
   'unit-4-3-initial-scheme-practice-first-validation': {
     lessonId: '4-3',
@@ -156,19 +156,19 @@ export const CLASSROOM_2_COURSES: Record<string, Classroom2CourseMeta> = {
     lessonId: '4-4',
     routeSegment: 'unit-4-4-fixed-structure-optimization-modeling',
     presetKey: 'unit-4-4-fixed-structure-optimization-modeling-v1',
-    subtitle: '掌握超前/滞后/滞后-超前串联网络机理、角亏平分线法与近原点偶极子、不完全微分/微分先行与四大整定法、Bode 综合与陷波失配边界及选型决策矩阵。',
+    subtitle: '掌握超前、滞后与滞后-超前串联网络机理、Bode 频域与典型 I/II 型期望对数特性综合、根轨迹角亏平分线法及陷波滤波失配边界。',
   },
   'unit-4-5-constraint-aware-parameter-optimization': {
     lessonId: '4-5',
     routeSegment: 'unit-4-5-constraint-aware-parameter-optimization',
     presetKey: 'unit-4-5-constraint-aware-parameter-optimization-v1',
-    subtitle: '掌握乘性不确定性权函数包络、卡里托诺夫四顶点判据、IMC 单参数 λ 鲁棒 PID、小增益圆盘与 QFT 不确定模板及双实体虚实残差归因。',
+    subtitle: '掌握 PI/PD/PID 三道实用工程防护（不完全微分、微分先行、抗积分饱和）、Z-N 与临界比例度整定、五维选型矩阵及参数漂移/寄生滞后双实体残差归因。',
   },
   'unit-4-6-fixed-structure-boundary-structural-encoding': {
     lessonId: '4-6',
     routeSegment: 'unit-4-6-fixed-structure-boundary-structural-encoding',
     presetKey: 'unit-4-6-fixed-structure-boundary-structural-encoding-v1',
-    subtitle: '掌握硬约束多目标 Pareto 前沿、典型 I/II 型期望特性综合、可行热启动数值寻优与 AI 辅助设计四道工程合规复核闸门。',
+    subtitle: '从优化视角补齐经典整定直觉，掌握硬约束多目标 Pareto 前沿、多工况 {S0,S+,S-} 漂移筛选、可行热启动 SLSQP 寻优与 AI 辅助设计四道工程合规闸门。',
   },
   'unit-4-7-destroyer-hifi-design-closure': {
     lessonId: '4-7',
@@ -228,7 +228,7 @@ export const CLASSROOM_2_COURSES: Record<string, Classroom2CourseMeta> = {
     lessonId: '6-1',
     routeSegment: 'unit-6-1-course-kg-capstone-and-self-check',
     presetKey: 'unit-6-1-course-kg-capstone-and-self-check-v1',
-    subtitle: '依托 289 项无环课程知识图谱与“五扇枢纽门”，打通闭卷 35/35/30 能力矩阵与十大止损自检清单，并衔接高阶拓展导航。',
+    subtitle: '依托 284 项无环课程知识图谱与“五扇枢纽门”，打通闭卷 35/35/30 能力矩阵与十大止损自检清单，并衔接高阶拓展导航。',
   },
 };
 

@@ -6,4 +6,3 @@
 {"source_id": "KP-270", "source_name": "灵敏度与补灵敏度恒等式及频段分离", "target_id": "KP-273", "target_name": "最大灵敏度峰值Ms与临界点最短距离", "relation": "prerequisite", "strength": 0.9, "run_id": "4-2"}
 {"source_id": "KP-272", "source_name": "不稳定极点与非最小相位零点带宽边界", "target_id": "KP-274", "target_name": "频域回路成形（Loop Shaping）设计", "relation": "prerequisite", "strength": 0.9, "run_id": "4-2"}
 {"source_id": "KP-273", "source_name": "最大灵敏度峰值Ms与临界点最短距离", "target_id": "KP-274", "target_name": "频域回路成形（Loop Shaping）设计", "relation": "prerequisite", "strength": 0.9, "run_id": "4-2"}
-{"source_id": "KP-274", "source_name": "频域回路成形（Loop Shaping）设计", "target_id": "KP-275", "target_name": "LQR返回差恒等式与LQG鲁棒裕度恢复", "relation": "prerequisite", "strength": 0.9, "run_id": "4-2"}

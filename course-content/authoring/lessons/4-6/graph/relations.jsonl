@@ -1,6 +1,8 @@
-{"source_id": "KP-175", "source_name": "局部负反馈校正（硬软测速）与去敏", "target_id": "KP-179", "target_name": "期望对数特性综合法（典型I与II型）", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
 {"source_id": "KP-152", "source_name": "误差积分准则（ISE、IAE与ITSE）", "target_id": "KP-180", "target_name": "控制硬约束多目标权衡与Pareto前沿", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
 {"source_id": "KP-157", "source_name": "执行器幅值限幅对系统带宽的约束", "target_id": "KP-180", "target_name": "控制硬约束多目标权衡与Pareto前沿", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
+{"source_id": "KP-276", "source_name": "参数漂移、未建模动态与工程鲁棒验证边界", "target_id": "KP-180", "target_name": "控制硬约束多目标权衡与Pareto前沿", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
 {"source_id": "KP-162", "source_name": "齐格勒-尼科尔斯临界比例度整定法", "target_id": "KP-181", "target_name": "固定结构控制器数值寻优与热启动", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
 {"source_id": "KP-174", "source_name": "超前、滞后、滞后-超前与PID选型决策", "target_id": "KP-181", "target_name": "固定结构控制器数值寻优与热启动", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
 {"source_id": "KP-180", "source_name": "控制硬约束多目标权衡与Pareto前沿", "target_id": "KP-181", "target_name": "固定结构控制器数值寻优与热启动", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
+{"source_id": "KP-276", "source_name": "参数漂移、未建模动态与工程鲁棒验证边界", "target_id": "KP-183", "target_name": "AI辅助校正设计提示与工程合规复核", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}
+{"source_id": "KP-181", "source_name": "固定结构控制器数值寻优与热启动", "target_id": "KP-183", "target_name": "AI辅助校正设计提示与工程合规复核", "relation": "prerequisite", "strength": 0.9, "run_id": "4-6"}

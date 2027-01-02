@@ -11,7 +11,7 @@ import { resolveSessionRouteFromPlanTitle } from '@/lib/classroom-session-route'
 const UNIT_4_5_ROUTE_SEGMENT = 'unit-4-5-constraint-aware-parameter-optimization';
 const UNIT_4_5_PRESET_KEY = 'unit-4-5-constraint-aware-parameter-optimization-v1';
 const UNIT_4_5_COURSE_ID = 'unit-4-5-constraint-aware-parameter-optimization';
-const UNIT_4_5_COURSE_TITLE = '4-5：鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板';
+const UNIT_4_5_COURSE_TITLE = '4-5：实用 PID 控制、经典整定、工程失配边界与选型决策';
 
 describe('unit 4-5 platform wiring', () => {
   it('registers the 4-5 AI context registry entry and quick questions', () => {
@@ -56,7 +56,7 @@ describe('unit 4-5 platform wiring', () => {
     expect(preset?.totalDuration).toBe(90);
     expect(preset?.items).toHaveLength(13);
     expect(preset?.items[0]).toMatchObject({
-      title: '名义模型失灵：为什么桌面满分却上船/上车振荡？',
+      title: '理想公式碰壁：为何 PID 上真机抖动、换工况就振荡？',
       stage: 'BRIDGE_IN',
     });
     expect(preset?.items[1]).toMatchObject({
@@ -64,11 +64,11 @@ describe('unit 4-5 platform wiring', () => {
       stage: 'OBJECTIVE',
     });
     expect(preset?.items[11]).toMatchObject({
-      title: '随堂后测：新工况独立迁移验收（3 题）',
+      title: '随堂后测：实用 PID 与失配边界迁移验收（3 题）',
       stage: 'POST_ASSESSMENT',
     });
     expect(preset?.items[12]).toMatchObject({
-      title: '单元总结与 4-6 结构编码衔接',
+      title: '单元总结与 4-6 多目标约束优化衔接',
       stage: 'SUMMARY',
     });
     expect(ALL_PRESETS.some((item) => item.key === UNIT_4_5_PRESET_KEY)).toBe(true);

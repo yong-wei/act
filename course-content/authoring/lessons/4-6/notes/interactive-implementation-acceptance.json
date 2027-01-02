@@ -4,7 +4,7 @@
   "route_segment": "unit-4-6-fixed-structure-boundary-structural-encoding",
   "preset_key": "unit-4-6-fixed-structure-boundary-structural-encoding-v1",
   "status": "accepted",
-  "accepted_at": "2026-12-19T15:03:00+08:00",
+  "accepted_at": "2027-01-02T16:55:00+08:00",
   "reviewed_runtime_artifacts": [
     "course-content/runtime/lessons/4-6/interactive-manifest.json",
     "course-content/runtime/lessons/4-6/interactive-handout.json",
@@ -30,8 +30,8 @@
         "step-01", "step-02", "step-04", "step-05", "step-07", "step-08", "step-09", "step-10", "step-11", "step-13"
       ],
       "evidence": [
-        "step-02 使用 declarative roadmap；step-05 仅挂载 4-6-fig-01；step-07/10 使用原生 payload: { text, left, right, verdict }（并同步修复 DualCompareStageLayout 兼容旧版 payload.columns）；step-08 挂载真实 bode_nyquist_lab（Ld=k/[s(0.2s+1)]，4 拍 k=1.0/2.5/5.0/8.0）；step-09 仅挂载 4-6-fig-02-ai-compliance-and-counterexamples；step-11 10 行 Octave 脚本实跑 EXIT 0；step-13 使用 s13-info infograph/quadrants（中心圆「约束综合」居中）。",
-        "全部 6 项已批准 PNG/PDF（含 4-6-fig-02-textbook 备选印刷件）SHA-256 保持未变；10 张旧 PNG 与 4 项旧音视频已在 4-6-media.md 中隔离。"
+        "step-05 仅挂载重绘 4-6-fig-01-pareto-multiscenario-and-opt.webp；step-07/10 使用原生 payload: { text, left, right, verdict }；step-08 挂载真实 bode_nyquist_lab（P0=k/[s(s+1)(0.2s+1)]，4 拍 k=0.5/1.0/1.5/2.5）；step-09 仅挂载 4-6-fig-02-ai-compliance-and-counterexamples.webp。",
+        "旧版 Notebook 音视频与讲义课件已在 4-6-media.md 标记 superseded_pending_regeneration 并排除出 runtime/media 与 runtime/media-ai-context.json。"
       ]
     },
     "content_source_completeness": {
@@ -41,13 +41,13 @@
         "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"
       ],
       "evidence": [
-        "4-6-handout.md（13 个严格单调 step-sync、无 KP-/ext-4-6 泄露）、4-6-boppps.md、4-6-interactive-page.md、4-6-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、4 双卡 KP-179/180/181/183 与 kg-v2026.json 同步修正（h=τ/T 统一、Z-N 缩放不可达 45° 说明、BadSeed 有限窗与三点邻域、TypeII h=16 反例）、unit-4-6-course.ts（保留全部旧版导出）。",
-        "Astra R3 PASS_WITH_NOTES（0/0/0）与 Kimi R3 PASS_WITH_NOTES（0/0/2，签收前已补齐两处证据/文字细节）；浏览器 E2E R1+R2 全通过（final_step_41.png + final_step_47.png，0 console/pageerror/HTTP>=400）；typecheck PASS（web 3119 + worker 505）；Vitest 4/4（6/6）+ unit-4-6 3/3（7/7）全通过。"
+        "4-6-handout.md（剥离 KP-179 至 4-4，新增“优化视角补齐经典整定直觉”与多工况 {S0,S+,S-} 漂移硬约束筛选、SLSQP 可行热启动与 AI 四道合规闸门；13 个 step-sync、2 道 quickcheck 无偏无禁用词、无 KP-/ext-4-6 泄露）、4-6-boppps.md、4-6-interactive-page.md、4-6-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、manifest.json（3 节点：KP-180/181/183）、unit-4-6-course.ts 与单测一致。",
+        "2026 卷四平衡化两轮三方围读（主作者 + Astra 6.3 xhigh + Kimi 3.1 Pro）收敛至 0 P0 / 0 P1，handout:validate 与 Vitest/typecheck 全部绿灯。"
       ]
     }
   },
   "notes": [
-    "2026 版 13 幕理论讲授课《4-6 约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核》已完成实施、双审 3 轮收敛（0 P0 / 0 P1）、浏览器实机 E2E 复验与 Stage F 归档。",
-    "保留原图哈希注记：4-6-fig-01(a) P1~P4 为离散候选集非支配解，(c) 四位小数终点实算 σ%=20.0030% 略超限（签收采用 P4），BadSeed 30s 有限窗 J=4890.60 且有局部下降方向（由稳定约束拦截），均已在 4-6-media.md、讲义图注与 step-05 抽屉注明。"
+    "2026 平衡化修订版 13 幕理论讲授课《4-6 约束多目标权衡、多工况鲁棒筛选、数值寻优与 AI 合规复核》已完成两轮三方围读（0 P0 / 0 P1）、PDF 出版验收与运行态全链路校验。",
+    "保留边界注记：P_rob 为收紧边界下 SLSQP 迭代取整后的多工况可行示范解，有限三工况 {S0,S+,S-} 抽检不等价连续摄动空间全局鲁棒证明。"
   ]
 }

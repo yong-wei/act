@@ -77,7 +77,7 @@ describe('unit 4-1 interactive course (Classroom 2.0, 2026)', () => {
     const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '4-1', markdown: rawHandout });
     expect(Object.keys(parsedHandout.stepMap)).toHaveLength(13);
     const qcBlocks = parsedHandout.sections.flatMap((s) => s.blocks.filter((b) => b.type === 'quickcheck'));
-    expect(qcBlocks).toHaveLength(1);
+    expect(qcBlocks).toHaveLength(2);
     expect(qcBlocks[0]?.relatedStepId).toBe('step-13');
     expect(rawHandout.replace(/<!--[\s\S]*?-->/g, '')).not.toMatch(/step-0\d|step-1\d/);
 

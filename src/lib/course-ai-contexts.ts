@@ -742,7 +742,7 @@ export const COURSE_AI_CONTEXT_REGISTRY: Record<
       courseId: 'unit-4-2-controller-selection-first-start-v1',
       courseTitle: '4-2：灵敏度守恒极限、水床效应与频域回路成形设计',
       courseDescription:
-        '围绕四灵敏度恒等分离、Bode 水床积分、RHP 零极点夹逼、Ms 圆盘禁区与 LQR/LQG 鲁棒边界，建立线性反馈频域设计极限与联合校核口径。',
+        '围绕四灵敏度恒等分离、Bode 水床积分、RHP 零极点夹逼、Ms 圆盘禁区与低中高频回路成形边界，建立线性反馈频域设计极限与联合校核口径。',
     },
   },
 

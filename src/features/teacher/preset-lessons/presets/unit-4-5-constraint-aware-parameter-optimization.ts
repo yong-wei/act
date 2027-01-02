@@ -13,9 +13,9 @@ export const UNIT_4_5_CONSTRAINT_AWARE_PARAMETER_OPTIMIZATION_PRESET: PresetLess
   key: UNIT_4_5_PRESET_KEY,
   title: UNIT_4_5_COURSE_TITLE,
   description:
-    '围绕越界证据、硬约束翻译、罚函数写模与三方案闭环比较，把 4-4 的无约束候选推进成固定结构下的可交付解。',
+    '围绕 PI/PD/PID 三道实用防护、经典整定与短板、五维选型决策矩阵以及参数漂移/寄生滞后下的双实体虚实残差归因展开。',
   totalDuration: 90,
-  tags: ['精品课程', '模块4', '约束优化', '罚函数', '固定结构'],
+  tags: ['精品课程', '模块4', '实用PID', '经典整定', '选型矩阵', '工程失配'],
   items: UNIT_4_5_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_4_5_STAGE_MAP[step.stage],
     order: index + 1,

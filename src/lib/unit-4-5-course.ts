@@ -113,10 +113,10 @@ export const UNIT_4_5_STUDENT_ITEM_ID = 'student:unit45:state';
 export const UNIT_4_5_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_4_5_STUDENT_STATE_KEY = 'course';
 export const UNIT_4_5_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_4_5_COURSE_TITLE = '4-5：鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板';
-export const UNIT_4_5_COURSE_SUBTITLE = 'Robust Control Foundations, Kharitonov, IMC PID & QFT Templates';
+export const UNIT_4_5_COURSE_TITLE = '4-5：实用 PID 控制、经典整定、工程失配边界与选型决策';
+export const UNIT_4_5_COURSE_SUBTITLE = 'Practical PID Control, Classical Tuning, Engineering Mismatch & Selection';
 export const UNIT_4_5_COURSE_DESCRIPTION =
-  '掌握乘性不确定性权函数包络、卡里托诺夫四顶点判据、IMC 单参数 λ 鲁棒 PID、小增益圆盘与 QFT 不确定模板及双实体虚实残差归因。';
+  '掌握 PI/PD/PID 零极点直觉与三道工业防护（不完全微分、微分先行、遇限停积前导）、Z-N 与频域/根轨迹经典整定、参数漂移与寄生滞后失配边界及五维经典控制器选型决策矩阵。';
 
 export const UNIT_4_5_STAGE_LABEL: Record<UNIT_4_5StageCode, string> = {
   B: 'B · 导入',
@@ -518,19 +518,19 @@ const UNIT_4_5_PER_CARD_QUIZ_STEPS = new Set(['step-03', 'step-06', 'step-12']);
 const UNIT_4_5_PER_CARD_TEXT_STEPS = new Set<string>();
 
 export const UNIT_4_5_LESSON_STEPS: readonly UNIT_4_5StepDefinition[] = [
-  { id: 'step-01', stage: 'B', title: '名义模型失灵：为什么桌面满分却上船/上车振荡？', hint: '从乘性不确定性、区间族稳定性检验、IMC 整定到 QFT 模板与虚实残差归因。', duration: '5 min', pageType: 'display' },
-  { id: 'step-02', stage: 'O', title: '学习目标与课堂路线图', hint: '四阶段递进路径与两大科学纪律。', duration: '4 min', pageType: 'display' },
-  { id: 'step-03', stage: 'P1', title: '随堂前测：直觉基线诊断（3 题）', hint: '开放式摸底不确定性包络、区间稳定与内模结构。', duration: '6 min', pageType: 'quiz_group' },
-  { id: 'step-04', stage: 'P2', title: '三条鲁棒基石方程逐行装配', hint: '乘性权函数包络、卡里托诺夫四顶点与小增益鲁棒稳定判据。', duration: '7 min', pageType: 'display' },
-  { id: 'step-05', stage: 'P2', title: '图 4-5-1 揭晓：乘性包络与卡里托诺夫四顶点', hint: '核验 Wm(s) 上确界 0.9091 与 K3 右半平面极点。', duration: '9 min', pageType: 'display' },
-  { id: 'step-06', stage: 'P2', title: '课堂快投：为什么仅查中心点会漏判失稳？', hint: '在区间族中识别 K3 失稳的代数机理。', duration: '6 min', pageType: 'single_choice' },
-  { id: 'step-07', stage: 'P2', title: '内模原理与单参数 λ 鲁棒 PID 整定', hint: '对照 λ=0.25/0.50/1.00 三组参数与小增益范数。', duration: '9 min', pageType: 'display' },
-  { id: 'step-08', stage: 'P2', title: 'QFT 标称对象增益折衷实时探索（4 拍）', hint: '对比 CB=0.5 与 CA=1.0 及更高增益的裕度变化。', duration: '9 min', pageType: 'parameter_slider' },
-  { id: 'step-09', stage: 'P2', title: '图 4-5-2 揭晓：小增益圆盘与 QFT 模板', hint: '对照圆盘避开临界点、离散漏判与两步解耦达标。', duration: '9 min', pageType: 'display' },
-  { id: 'step-10', stage: 'P2', title: '双实体（船舶/Car Lab）虚实残差归因', hint: '区分模型间验证偏差与仿真—实测虚实残差。', duration: '7 min', pageType: 'display' },
-  { id: 'step-11', stage: 'P2', title: 'GNU Octave 独立复算工作坊（10 行脚本）', hint: '复算 Wm 上确界、K3 极点、小增益范数与 QFT 全局 Ms。', duration: '6 min', pageType: 'display' },
-  { id: 'step-12', stage: 'P3', title: '随堂后测：新工况独立迁移验收（3 题）', hint: '检验新区间族、IMC λ 参数与前置预滤波器职责。', duration: '8 min', pageType: 'quiz_group' },
-  { id: 'step-13', stage: 'S', title: '单元总结与 4-6 结构编码衔接', hint: '四大鲁棒支柱收束全课并衔接后续课程。', duration: '5 min', pageType: 'summary' },
+  { id: 'step-01', stage: 'B', title: '理想公式碰壁：为何 PID 上真机抖动、换工况就振荡？', hint: '从实用 PID 三道防护、经典整定初值到参数漂移/寄生滞后失配与选型矩阵。', duration: '5 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与课堂路线图', hint: '四阶段递进路径与两大工程复核纪律。', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：PID 防护与失配直觉诊断（3 题）', hint: '开放式摸底理想微分跳变、无模型经验整定与寄生延时侵蚀。', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: 'PID 零极点机理与三道工业防护核心式', hint: '逐行装配不完全微分、微分先行与寄生滞后/纯延时相角扣减。', duration: '10 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 4-5-1 揭晓：三道工程防护与经典 PID 整定对比', hint: '核验 N=10 抑噪、微分先行降初值、遇限停积前导与 Z-N/频域阶跃对照。', duration: '6 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：微分先行改接输出端为何不改变闭环极点？', hint: '辨析前向零点消除与闭环特征方程不变的物理机理。', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '经典 PID 整定主线：经验热启动 vs 模型解析与滤波复核', hint: '对照 Z-N1 完整手算、Z-N2 适用边界、频域解析 PID 及 N=10 裕度复核。', duration: '16 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '积分惯性对象增益漂移与裕度退化实时探索（4 拍）', hint: '对比 k=0.50/1.00/1.50/2.00 下带宽外扩与裕度压缩。', duration: '7 min', pageType: 'parameter_slider' },
+  { id: 'step-09', stage: 'P2', title: '图 4-5-2 揭晓：工程失配三阶段退化与虚实残差边界', hint: '追踪同一滤波 PID 叠加 +30% 漂移、寄生惯性与纯延时后的失稳演化。', duration: '10 min', pageType: 'display' },
+  { id: 'step-10', stage: 'P2', title: '经典控制器五维选型决策矩阵（表 4-5-4）', hint: '汇合 4-4 串联网络与实用 PID 匹配五类工程场景并声明代价。', duration: '7 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 独立复算工作坊（10 行脚本）', hint: '复算 Z-N1、频域 PID 滤波前后的裕度落差与失配退化链。', duration: '4 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：实用 PID 与失配边界迁移验收（3 题）', hint: '检验滤波后复核、微分先行特征根不变性与延时相角扣减。', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 4-6 多目标约束优化衔接', hint: '四大经典工程支柱收束全课并自然引出 4-6 优化视角与 AI 合规。', duration: '4 min', pageType: 'summary' },
 ] as const;
 
 function fallbackManifestStep(step: UNIT_4_5StepDefinition): InteractiveRuntimeStepManifest {
@@ -640,15 +640,15 @@ export function createEmptyUNIT_4_5StudentState(studentName: string): UNIT_4_5St
 export const UNIT_4_5_PREMIUM_LESSON_CARD = {
   id: 'unit-4-5-constraint-aware-parameter-optimization',
   title: UNIT_4_5_COURSE_TITLE,
-  description: '精品互动课：掌握乘性包络、卡里托诺夫四顶点、IMC 单参数 PID、小增益/QFT 模板与双实体虚实残差归因。',
+  description: '精品互动课：掌握实用 PID 三道工业防护、Z-N 与频域/根轨迹经典整定、参数漂移与寄生滞后失配边界及五维选型矩阵。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_4_5_ROUTE_SEGMENT}`,
   badge: '精品课程',
 } as const;
 
 const UNIT_4_5_MEDIA_BY_STEP_ID: Record<string, string> = {
-  'step-05': '/course-runtime/lessons/4-5/media/4-5-fig-01-uncertainty-and-kharitonov.webp',
-  'step-09': '/course-runtime/lessons/4-5/media/4-5-fig-02-small-gain-and-qft-templates.webp',
+  'step-05': '/course-runtime/lessons/4-5/media/4-5-fig-01-practical-pid-and-tuning.webp',
+  'step-09': '/course-runtime/lessons/4-5/media/4-5-fig-02-mismatch-and-sim2real-residuals.webp',
 };
 
 export function getUNIT_4_5MediaSrc(stepId: string) {

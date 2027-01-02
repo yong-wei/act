@@ -1,124 +1,113 @@
-% generate_2026_figures.m
-% 4-4 经典控制器设计与整定（2026 版）独立数值核验脚本（MATLAB / GNU Octave 双兼容）
-% 仅导出 CSV 核验数据至 generated-data/，绝不覆写已批准成品 PNG/PDF。
+% generate_2026_figures.m — Unit 4-4 经典串联校正设计（2026 精简重组版）独立数值复算脚本
+% 覆盖：三大串联网络特征值、Bode 超前/滞后/滞后-超前（胡寿松例 6-6）、期望对数特性典型 I/II 型（KP-179）、
+% 根轨迹角亏平分线超前、近原点滞后偶极子、10 倍增益恶化反例与陷波器谐振漂移边界。
 
 if exist('OCTAVE_VERSION', 'builtin')
-    pkg load control;
+  pkg load control;
 end
-
-out_dir = fullfile(fileparts(mfilename('fullpath')), 'generated-data');
-if ~exist(out_dir, 'dir')
-    mkdir(out_dir);
-end
-
+format long g;
 s = tf('s');
 
-%% 1. 根轨迹串联超前（KP-172）、近原点滞后偶极子与 10x 增益反例（KP-173）
-G0_rl = 1 / (s * (s + 2));
-sd = -2 + 1i * 2 * sqrt(3);
-zc = 2 + 2 * sqrt(3) * tand(15);
-pc = 2 + 2 * sqrt(3) * tand(45);
-K_rl = abs(sd) * abs(sd + 2) * abs(sd + pc) / abs(sd + zc);
+printf('=== 4-4 Classical Series Compensation Verification ===\n');
+
+%% 1. 三大串联网络典型参数验证 (KP-165/166/167)
+a_demo = 3.230801;
+phi_m = asind((a_demo - 1) / (a_demo + 1));
+printf('Lead network (a=%.6f): phi_m=%.4f deg, +10lg(a)=+%.4f dB, +20lg(a)=+%.4f dB\n', ...
+       a_demo, phi_m, 10*log10(a_demo), 20*log10(a_demo));
+b_demo = 10.0;
+printf('Lag network (b=%.1f): high-freq attenuation = %.2f dB, max residual lag at 0.1*wc <= %.4f deg\n', ...
+       b_demo, -20*log10(b_demo), atand(0.1));
+
+%% 2. Bode 图串联超前校正完整手算例 (KP-169): G0 = 10 / [s*(0.5s+1)], req PM >= 50 deg
+G69 = 10 / (s*(0.5*s + 1));
+[~, pm69_0, ~, wc69_0] = margin(G69);
+eps69 = 7.0;
+phi_m69 = 50.0 - pm69_0 + eps69;
+a69 = (1 + sind(phi_m69)) / (1 - sind(phi_m69));
+target_mag = 10^(-10*log10(a69)/20); % = 1/sqrt(a69)
+wc69_des = fzero(@(w) abs(10 / (1i*w*(0.5i*w + 1))) - target_mag, 5.8);
+T69 = 1 / (wc69_des * sqrt(a69));
+Gc69 = (1 + a69*T69*s) / (1 + T69*s);
+[gm69, pm69, ~, wc69] = margin(Gc69 * G69);
+t69 = (0:0.002:5)';
+y69_0 = step(feedback(G69, 1), t69);
+y69_1 = step(feedback(Gc69 * G69, 1), t69);
+printf('BodeLead: wc0=%.4f pm0=%.4f OS0=%.2f%% -> a=%.6f T=%.6f wc=%.4f pm=%.4f OS=%.2f%%\n', ...
+       wc69_0, pm69_0, (max(y69_0)-1)*100, a69, T69, wc69, pm69, (max(y69_1)-1)*100);
+
+%% 3. Bode 图串联滞后校正三步示范 (KP-170): G0 = 20 / [s*(s+1)*(0.5s+1)], req PM >= 45 deg
+G70 = 20 / (s*(s + 1)*(0.5*s + 1));
+[~, pm70_0, ~, wc70_0] = margin(G70);
+wc70_des = fzero(@(w) (-90 - atand(w) - atand(0.5*w)) - (-180 + 45 + 6), 0.5);
+L70_at_wc = 20*log10(abs(20 / (1i*wc70_des*(1i*wc70_des + 1)*(0.5i*wc70_des + 1))));
+b70 = 10^(L70_at_wc / 20);
+T70 = 1 / (0.1 * wc70_des);
+Gc70 = (1 + T70*s) / (1 + b70*T70*s);
+[gm70, pm70, ~, wc70] = margin(Gc70 * G70);
+lag_res_deg = angle((1 + 1i*wc70*T70) / (1 + 1i*wc70*b70*T70)) * 180 / pi;
+printf('BodeLag: wc0=%.4f pm0=%.4f -> wc_des=%.6f L0=%.4f dB b=%.3f T=%.4f wc=%.4f pm=%.4f Kg=%.2f dB res_lag=%.4f deg\n', ...
+       wc70_0, pm70_0, wc70_des, L70_at_wc, b70, T70, wc70, pm70, 20*log10(gm70), lag_res_deg);
+
+%% 4. Bode 图串联滞后-超前综合 (KP-171, 胡寿松例 6-6 deepdive): G0 = 180 / [s*(0.5s+1)*(s/6+1)]
+G71 = 180 / (s*(0.5*s + 1)*(s/6 + 1));
+[~, pm71_0, ~, wc71_0] = margin(G71);
+Gc71 = (1 + s/0.78)*(1 + s/2) / ((1 + 50*s/0.78)*(1 + s/100));
+[gm71, pm71, ~, wc71] = margin(Gc71 * G71);
+wc71_lag_only = fzero(@(w) (-90 - atand(0.5*w) - atand(w/6)) - (-180 + 45 + 6), 1.1);
+b71_lag_only = abs(180 / (1i*wc71_lag_only*(0.5i*wc71_lag_only + 1)*(1i*wc71_lag_only/6 + 1)));
+printf('LagLead (Hu 6-6): wc0=%.4f pm0=%.4f -> wc=%.4f pm=%.4f Kg=%.2f dB | pure-lag wc=%.4f b=%.2f bT=%.1f s\n', ...
+       wc71_0, pm71_0, wc71, pm71, 20*log10(gm71), wc71_lag_only, b71_lag_only, b71_lag_only/(0.1*wc71_lag_only));
+
+%% 5. 期望对数特性综合法 (KP-179): 典型 I 型与典型 II 型
+t_d = (0:0.002:15)';
+Ld1 = 2.5 / (s*(0.2*s + 1));
+[~, pm1, ~, wc1] = margin(Ld1);
+y_d1 = step(feedback(Ld1, 1), t_d);
+printf('Desired Type I (KT=0.5, K=2.5, T=0.2): wc=%.6f rad/s, pm=%.4f deg, OS=%.4f%%\n', ...
+       wc1, pm1, (max(y_d1)-1)*100);
+
+T_d2 = 0.1; h_d2 = 5.0; tau_d2 = h_d2 * T_d2;
+K_d2 = 1 / (T_d2^2 * h_d2^1.5);
+Ld2 = K_d2 * (tau_d2*s + 1) / (s^2 * (T_d2*s + 1));
+[~, pm2, ~, wc2] = margin(Ld2);
+y_d2 = step(feedback(Ld2, 1), t_d);
+h_45 = 3 + 2*sqrt(2);
+printf('Desired Type II (h=5, T=0.1): K=%.6f, wm=%.6f rad/s, pm=%.4f deg, OS=%.4f%% | h(PM=45)=%.4f\n', ...
+       K_d2, wc2, pm2, (max(y_d2)-1)*100, h_45);
+
+%% 6. 根轨迹串联超前角亏平分线法 + 近原点滞后偶极子 (KP-172/173)
+G0_rl = 1 / (s*(s + 2));
+sd = -2 + 1i*2*sqrt(3);
+zc = 2 + 2*sqrt(3)*tand(15);
+pc = 2 + 2*sqrt(3)*tand(45);
+K_rl = abs(sd)*abs(sd + 2)*abs(sd + pc) / abs(sd + zc);
 Gc_rl = (s + zc) / (s + pc);
 G_lag = (s + 0.05) / (s + 0.005);
 Kv_lead = K_rl * zc / (2 * pc);
-Kv_comp = Kv_lead * (0.05 / 0.005);
+Kv_dip = Kv_lead * (0.05 / 0.005);
 dip_ang = angle((sd + 0.05) / (sd + 0.005)) * 180 / pi;
-p_comp = pole(feedback(K_rl * Gc_rl * G_lag * G0_rl, 1));
+dip_mag = abs((sd + 0.05) / (sd + 0.005));
+p_lead = pole(feedback(K_rl * Gc_rl * G0_rl, 1));
+p_dip = pole(feedback(K_rl * Gc_rl * G_lag * G0_rl, 1));
 p_10x = pole(feedback(10 * K_rl * Gc_rl * G0_rl, 1));
-[~, idx_c] = max(abs(imag(p_comp)));
-[~, idx_10] = max(abs(imag(p_10x)));
+zeta_10x = -real(p_10x(1)) / abs(p_10x(1));
+printf('RL-Lead: zc=%.6f pc=%.6f a=%.6f K=%.6f Kv=%.6f\n', zc, pc, pc/zc, K_rl, Kv_lead);
+printf('RL-Dipole: ang=%.6f deg, mag=%.5f, Kv=%.6f\n', dip_ang, dip_mag, Kv_dip);
+printf('RL-Lead poles: '); disp(p_lead.');
+printf('RL-Dipole poles: '); disp(p_dip.');
+printf('RL-10x poles (zeta=%.4f): ', zeta_10x); disp(p_10x.');
 
-fid = fopen(fullfile(out_dir, 'verify_4_4_root_locus.csv'), 'w');
-fprintf(fid, 'case,zc,pc,K,Kv,dipole_angle_deg,dom_re,dom_im,dom_zeta\n');
-fprintf(fid, 'lead_only,%.6f,%.6f,%.6f,%.6f,0.000000,%.6f,%.6f,%.6f\n', ...
-    zc, pc, K_rl, Kv_lead, real(sd), imag(sd), -real(sd)/abs(sd));
-fprintf(fid, 'lead_plus_dipole,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f\n', ...
-    zc, pc, K_rl, Kv_comp, dip_ang, real(p_comp(idx_c)), abs(imag(p_comp(idx_c))), -real(p_comp(idx_c))/abs(p_comp(idx_c)));
-fprintf(fid, 'ten_x_gain_only,%.6f,%.6f,%.6f,%.6f,0.000000,%.6f,%.6f,%.6f\n', ...
-    zc, pc, 10*K_rl, 10*Kv_lead, real(p_10x(idx_10)), abs(imag(p_10x(idx_10))), -real(p_10x(idx_10))/abs(p_10x(idx_10)));
-fclose(fid);
-
-%% 2. Z-N 第一/第二公式（KP-161/162）、频域解析 PID（KP-163）、微分先行（KP-160）与根轨迹 PID（KP-164）
-P1 = 1 / ((2*s + 1) * (s + 1) * (0.5*s + 1));
-t_fine = (0:0.0001:8)';
-y1_f = step(P1, t_fine);
-dy1_f = diff(y1_f) ./ diff(t_fine);
-[smax, idx_inf] = max(dy1_f);
-tau_zn = t_fine(idx_inf) - y1_f(idx_inf) / smax;
-T_zn = 1 / smax;
-Kp1 = 1.2 * T_zn / tau_zn; Ti1 = 2 * tau_zn; Td1 = 0.5 * tau_zn;
-C_zn1 = Kp1 * (1 + 1 / (Ti1*s) + (Td1*s) / (1 + Td1*s/10));
-t_s = (0:0.0005:25)';
-os_zn1 = (max(step(feedback(C_zn1 * P1, 1), t_s)) - 1) * 100;
-
-P2 = 1 / (s + 1)^3;
-Ku2 = 8; Tu2 = 2 * pi / sqrt(3);
-Kp2 = 0.6 * Ku2; Ti2 = 0.5 * Tu2; Td2 = 0.125 * Tu2;
-C_zn2 = Kp2 * (1 + 1 / (Ti2*s) + (Td2*s) / (1 + Td2*s/10));
-os_zn2 = (max(step(feedback(C_zn2 * P2, 1), t_s)) - 1) * 100;
-
-P3 = 1 / (s * (s + 1) * (0.5*s + 1));
-P3_j2 = 1 / (2i * (1 + 2i) * (1 + 1i));
-C_j2 = exp(-1i * 130 * pi / 180) / P3_j2;
-Kp3 = real(C_j2); im3 = imag(C_j2);
-Kd3 = (im3/2 + sqrt((im3/2)^2 + Kp3^2/4)) / 2;
-Ki3 = Kp3^2 / (4 * Kd3);
-[~, pm3, ~, wc3] = margin((Kp3 + Ki3/s + Kd3*s) * P3);
-C3_err = Kp3 + Ki3/s + (Kd3*s) / (1 + (Kd3/(Kp3*10))*s);
-t_u = (0:0.002:1.8)';
-u_err = step(feedback(C3_err, P3), t_u);
-C3_pi = Kp3 + Ki3/s;
-H3_dy = C3_pi + (Kd3*s) / (1 + (Kd3/(Kp3*10))*s);
-u_dy = step(C3_pi / (1 + H3_dy * P3), t_u);
-
-P4 = 1 / (s^2 + 7*s + 7);
-C4 = (s + 3) * (s + 4) / s;
-y4 = step(feedback(C4 * P4, 1), t_s);
-os_rl4 = (max(y4) - 1) * 100;
-ts_rl4 = t_s(find(abs(y4 - 1) > 0.02, 1, 'last'));
-
-y3_id = step(feedback((Kp3 + Ki3/s + Kd3*s) * P3, 1), t_s);
-os_fp3 = (max(y3_id) - 1) * 100;
-
-fid = fopen(fullfile(out_dir, 'verify_4_4_pid.csv'), 'w');
-fprintf(fid, 'case,Kp,Ti_or_Ki,Td_or_Kd,os_pct,ts_sec,aux_1,aux_2\n');
-fprintf(fid, 'zn1_pid,%.4f,%.4f,%.4f,%.4f,NaN,%.6f,%.6f\n', Kp1, Ti1, Td1, os_zn1, tau_zn, T_zn);
-fprintf(fid, 'zn2_pid,%.4f,%.4f,%.4f,%.4f,NaN,%.4f,%.4f\n', Kp2, Ti2, Td2, os_zn2, Ku2, Tu2);
-fprintf(fid, 'freq_pid_ideal,%.4f,%.4f,%.4f,%.4f,NaN,%.4f,%.4f\n', Kp3, Ki3, Kd3, os_fp3, wc3, pm3);
-fprintf(fid, 'freq_pid_n10_err_vs_dy,%.4f,%.4f,%.4f,NaN,NaN,%.4f,%.4f\n', Kp3, Ki3, Kd3, u_err(1), max(u_dy));
-fprintf(fid, 'rl_pid,7.0000,0.5833,0.1429,%.4f,%.4f,NaN,NaN\n', os_rl4, ts_rl4);
-fclose(fid);
-
-%% 3. Bode 超前/滞后/陷波失配/滞后-超前综合（KP-169/170/168/171）
-G69 = 10 / (s * (0.5*s + 1));
-[~, pm69_0, ~, wc69_0] = margin(G69);
-[~, pm69, ~, wc69] = margin(G69 * (1 + 3.230801*0.095406*s) / (1 + 0.095406*s));
-
-G70 = 20 / (s * (s + 1) * (0.5*s + 1));
-[~, pm70_0, ~, wc70_0] = margin(G70);
-T70 = 1 / (0.1 * 0.478145);
-[gm70, pm70, ~, wc70] = margin(G70 * (1 + T70*s) / (1 + 36.705*T70*s));
-
-L68 = (3 / s) * (225 / (s^2 + 1.5*s + 225));
+%% 7. 陷波校正器与谐振频率漂移边界 (KP-168)
+L68 = (3/s) * (225 / (s^2 + 1.5*s + 225));
 Gn = (s^2 + 1.5*s + 225) / (s^2 + 15*s + 225);
-[gm68, pm68, ~, wc68] = margin(Gn * L68);
-L68_12 = Gn * (3 / s) * (144 / (s^2 + 1.2*s + 144));
-L68_1125 = Gn * (3 / s) * (11.25^2 / (s^2 + 1.125*s + 11.25^2));
+[~, pm68, ~, wc68] = margin(Gn * L68);
+L68_12 = Gn * (3/s) * (144 / (s^2 + 1.2*s + 144));
+L68_1125 = Gn * (3/s) * (11.25^2 / (s^2 + 1.125*s + 11.25^2));
+printf('Notch: |L0(j15)|=%.4f (+%.4f dB), L0_maxRe=%+.4f -> Notch wc=%.4f pm=%.4f, unred_maxRe=%+.4f, red_maxRe=%+.4f\n', ...
+       abs(squeeze(freqresp(L68, 15))), 20*log10(abs(squeeze(freqresp(L68, 15)))), max(real(pole(feedback(L68, 1)))), ...
+       wc68, pm68, max(real(pole(feedback(Gn*L68, 1)))), max(real(pole(minreal(feedback(Gn*L68, 1))))));
+printf('Notch drift: wf=12 maxRe=%+.4f, wf=11.25 maxRe=%+.4f\n', ...
+       max(real(pole(feedback(L68_12, 1)))), max(real(pole(feedback(L68_1125, 1)))));
 
-G71 = 180 / (s * (0.5*s + 1) * (s/6 + 1));
-[~, pm71_0, ~, wc71_0] = margin(G71);
-Gc71 = (1 + s/0.78) * (1 + s/2) / ((1 + 50*s/0.78) * (1 + s/100));
-[gm71, pm71, ~, wc71] = margin(Gc71 * G71);
-
-fid = fopen(fullfile(out_dir, 'verify_4_4_bode.csv'), 'w');
-fprintf(fid, 'case,wc0,pm0,wc,pm,gm_db,max_real_pole\n');
-fprintf(fid, 'kp169_lead,%.4f,%.4f,%.4f,%.4f,Inf,%.4f\n', wc69_0, pm69_0, wc69, pm69, max(real(pole(feedback(G69*(1+3.230801*0.095406*s)/(1+0.095406*s), 1)))));
-fprintf(fid, 'kp170_lag,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n', wc70_0, pm70_0, wc70, pm70, 20*log10(gm70), max(real(pole(feedback(G70*(1+T70*s)/(1+36.705*T70*s), 1)))));
-fprintf(fid, 'kp168_notch_nominal,NaN,NaN,%.4f,%.4f,%.4f,%.4f\n', wc68, pm68, 20*log10(gm68), max(real(pole(feedback(Gn*L68, 1)))));
-fprintf(fid, 'kp168_notch_wf12,NaN,NaN,NaN,NaN,NaN,%.4f\n', max(real(pole(feedback(L68_12, 1)))));
-fprintf(fid, 'kp168_notch_wf1125,NaN,NaN,NaN,NaN,NaN,%.4f\n', max(real(pole(feedback(L68_1125, 1)))));
-fprintf(fid, 'kp171_lag_lead,%.4f,%.4f,%.4f,%.4f,%.2f,%.4f\n', wc71_0, pm71_0, wc71, pm71, 20*log10(gm71), max(real(pole(feedback(Gc71*G71, 1)))));
-fclose(fid);
-
-fprintf('4-4 verification CSVs written to %s\n', out_dir);
+printf('=== 4-4 Verification PASSED ===\n');

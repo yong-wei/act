@@ -149,7 +149,25 @@ step: 第 4 步 · 分离闭环特征多项式 | \det(s\mathbf{I}-\mathbf{A}_{\m
 
 **图 ext-6-1-2** （a）$\mathbf{B}\mapsto 1.2\mathbf{B}$ 下前馈失去零静差（$1.05882$）vs 积分增广无静差（$1$）；（b）全维 $4$ 极点 vs 降维 $3$ 极点组合特征根分离收敛验证；（c）四个权重 $\rho$ 下 SRL 与 ARE 闭环特征多项式系数偏差全部低于 $10^{-13}$。
 
-### 5.2 飞行器俯仰与卫星姿态多回路综合基准
+### 5.2 LQR 返回差恒等式与 LQG/LTR 观测器裕度恢复
+
+将 LQR 全状态最优调节从状态空间转入频域几何审视，即可建立**LQR返回差恒等式与LQG鲁棒裕度恢复**（定义：单输入全状态最优调节器 LQR 满足卡尔曼返回差圆盘不等式 $\lvert 1+KG_x(j\omega)\rvert \ge 1$，保证 $M_s=1$、无穷大上增益裕度、一般严格稳定减益界 $k \in (1/2, \infty)$ 与 $\ge 60^\circ$ 相角裕度；而引入状态观测器构成 LQG 输出反馈后该圆盘保证可能丧失，需借高观测器增益向全状态回路逼近恢复并权衡高频噪声放大代价）。
+
+对连续时间单输入系统 $\dot{\mathbf{x}}=\mathbf{A}\mathbf{x}+\mathbf{B}u$（$\mathbf{Q}\succeq 0,\; R>0$，无状态控制交叉项），记开环状态传递矩阵 $\mathbf{G}_x(s)=(s\mathbf{I}-\mathbf{A})^{-1}\mathbf{B}$，由代数黎卡提方程直接导出**卡尔曼返回差恒等式**：
+
+$$\lvert 1 + \mathbf{K}\mathbf{G}_x(j\omega)\rvert^2 = 1 + \frac{\mathbf{G}_x(j\omega)^*\mathbf{Q}\mathbf{G}_x(j\omega)}{R} \implies \lvert 1 + \mathbf{K}\mathbf{G}_x(j\omega)\rvert \ge 1$$
+
+几何含义极其鲜明：全状态 LQR 的开环 Nyquist 曲线永远被排除在以 $(-1,\;j0)$ 为圆心的**单位圆盘外部**（图 ext-6-1-4），因而必然享有 $M_s=1$、至少 $60^\circ$ 的相角裕度与一般充分减益稳定区间 $k\in(1/2,\infty)$。然而一旦改用含观测器的输出反馈（LQG），尽管分离原理保住了标称闭环极点位置，上述频域圆盘保证仍**可能失效，本例即出现明显裕度损失**。以一阶不稳定标量对象 $\dot{x}=x+u+w,\;y=x+v$（取 $Q=3,\;R=1$，全状态最优增益 $K=3$；卡尔曼滤波增益满足 $H=1+\sqrt{1+W/V}$，下文 $H=3$ 与 $H=30$ 分别对应独立过程/测量噪声强度比 $W/V=3$ 与 $W/V=840$）为例：
+
+- **全状态 LQR**：$L_{\mathrm{LQR}}(s)=\frac{3}{s-1}$，满足 $\lvert 1+L_{\mathrm{LQR}}(j\omega)\rvert^2=1+\frac{3}{\omega^2+1}\ge 1$，$M_s=1,\;\gamma=70.53^\circ$；输入增益下跌至 $k=0.52$ 时闭环极点为 $-0.56$，依然稳定。
+- **含观测器 LQG（观测器增益 $H=3$）**：等效开环 $L_{\mathrm{LQG}}(s)=\frac{9}{(s-1)(s+5)}$ 虽具有相同的稳定标称极点 $\{-2,-2\}$，但 Nyquist 轨迹闯入单位禁区圆内（图 ext-6-1-4 红线），峰值抬升至 $M_s=1.5119$、相角裕度跌落至 $38.94^\circ$，实际稳定减益下界急剧收紧至 $k>5/9$——同样遭遇 $k=0.52$ 摄动时，最右闭环极点蹿入右半平面 $+0.0785$ 直接失稳！
+- **回路传递恢复（LTR）与噪声代价**：保持 $K=3$ 而把观测器增益拉高至 $H=30$，得 $L_{\mathrm{LTR}}(s)=\frac{90}{(s-1)(s+32)}$，曲线退回单位圆外侧附近（$M_s=1.0779,\;\gamma=64.42^\circ$，$k=0.52$ 时最右极点回到 $-0.4850$ 复稳）；但代价是高频测量噪声到控制量的传递显著放大（$\omega=100\,\text{rad/s}$ 处 $\lvert CS\rvert$ 由 $0.0900$ 飙升近十倍至 $0.8643$），且对非最小相位或一般高阶系统并无无条件全局恢复保证。
+
+![卡尔曼返回差单位圆盘与LQG观测器裕度破缺及LTR噪声权衡](../media/processed/ext-6-1-fig-04-kalman-disk-and-lqg-ltr.webp)
+
+**图 ext-6-1-4** 一阶不稳定对象下全状态 LQR 单位圆盘禁区保证、LQG 观测器（$H=3$）圆盘破缺致 $k=0.52$ 失稳及高增益恢复（$H=30$）与高频控制噪声 $\lvert CS\rvert$ 放大代价对比。
+
+### 5.3 飞行器俯仰与卫星姿态多回路综合基准
 
 > **标准定义（飞行器俯仰与卫星姿态多回路设计案例）**：融合飞行器速率陀螺增阻尼内环加俯仰角 PI 保持外环的分步根轨迹设计，以及航天器刚体姿态系统在喷气推力器开关相平面抛物线制动、全状态 LQR 能量最优调节与大角度逆系统伪线性化控制间的多方案综合对比。
 
@@ -294,6 +312,17 @@ for mode = {'bangbang_local', 'lqr', 'inv'}
   idx_out = find(abs(th_h) > 0.02); t_set = ts_grid(idx_out(end)+1);
   fprintf('SAT %-14s: ts=%.2fs, Ju=%.3f, fuel=%.3f\n', mode{1}, t_set, dt*sum(u_h.^2), dt*sum(abs(u_h)));
 end
+
+% 4. Kalman return-difference disk & LQG (H=3) breach vs LTR (H=30) recovery
+k_pert = 0.52;
+r_lqr = roots([1, 3*k_pert - 1]);
+r_lqg = roots([1, 4, 9*k_pert - 5]);
+r_ltr = roots([1, 31, 90*k_pert - 32]);
+fprintf('LQG/LTR k=0.52 maxRe: LQR=%+.4f, LQG(H=3)=%+.6f, LTR(H=30)=%+.6f\n', ...
+        max(real(r_lqr)), max(real(r_lqg)), max(real(r_ltr)));
+fprintf('LQG/LTR |CS(j100)|: LQG(H=3)=%.4f, LTR(H=30)=%.4f\n', ...
+        abs((9/(100i+5)) / (1 + 9/((100i-1)*(100i+5)))), ...
+        abs((90/(100i+32)) / (1 + 90/((100i-1)*(100i+32)))));
 ```
 <!-- pdf-exclude-line -->
 :::

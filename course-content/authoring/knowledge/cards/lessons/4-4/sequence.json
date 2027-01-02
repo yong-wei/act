@@ -4,7 +4,7 @@
   "groups": [
     {
       "group_id": "series-networks",
-      "title": "三大串联校正网络",
+      "title": "三大串联校正网络频段机理",
       "step_ids": [
         "step-04"
       ],
@@ -15,53 +15,37 @@
       ]
     },
     {
-      "group_id": "rl-pid-structure",
-      "title": "PI/PD/PID、根轨迹配置与实用结构",
+      "group_id": "bode-series",
+      "title": "Bode 串联超前、滞后与滞后-超前综合",
       "step_ids": [
         "step-05"
       ],
       "node_ids": [
-        "KP-158",
-        "KP-159",
-        "KP-172",
-        "KP-173",
-        "KP-160"
-      ]
-    },
-    {
-      "group_id": "pid-tuning",
-      "title": "PID 四大经典整定方法",
-      "step_ids": [
-        "step-07"
-      ],
-      "node_ids": [
-        "KP-161",
-        "KP-162",
-        "KP-163",
-        "KP-164"
-      ]
-    },
-    {
-      "group_id": "bode-notch",
-      "title": "Bode 串联校正与陷波器",
-      "step_ids": [
-        "step-09"
-      ],
-      "node_ids": [
         "KP-169",
         "KP-170",
-        "KP-168",
         "KP-171"
       ]
     },
     {
-      "group_id": "selection-matrix",
-      "title": "工程选型决策矩阵",
+      "group_id": "desired-bode",
+      "title": "期望对数特性综合法（典型 I/II 型）",
       "step_ids": [
-        "step-10"
+        "step-07"
       ],
       "node_ids": [
-        "KP-174"
+        "KP-179"
+      ]
+    },
+    {
+      "group_id": "rl-and-notch",
+      "title": "根轨迹串联配置、偶极子与陷波器",
+      "step_ids": [
+        "step-09"
+      ],
+      "node_ids": [
+        "KP-172",
+        "KP-173",
+        "KP-168"
       ]
     },
     {
@@ -71,9 +55,10 @@
         "step-13"
       ],
       "node_ids": [
-        "KP-174",
+        "KP-169",
+        "KP-170",
         "KP-171",
-        "KP-163",
+        "KP-179",
         "KP-172"
       ]
     }
@@ -82,19 +67,12 @@
     "KP-165",
     "KP-166",
     "KP-167",
-    "KP-158",
-    "KP-159",
-    "KP-172",
-    "KP-173",
-    "KP-160",
-    "KP-161",
-    "KP-162",
-    "KP-163",
-    "KP-164",
     "KP-169",
     "KP-170",
-    "KP-168",
     "KP-171",
-    "KP-174"
+    "KP-179",
+    "KP-172",
+    "KP-173",
+    "KP-168"
   ]
 }

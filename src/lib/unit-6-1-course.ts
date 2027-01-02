@@ -106,7 +106,7 @@ export const UNIT_6_1_TEACHER_STATE_KEY = 'teacher-sync';
 export const UNIT_6_1_COURSE_TITLE = '6-1：课程知识图谱全局收束与闭卷综合自诊';
 export const UNIT_6_1_COURSE_SUBTITLE = 'Course KG Capstone & Self-Check';
 export const UNIT_6_1_COURSE_DESCRIPTION =
-  '依托 289 项无环课程知识图谱与“五扇枢纽门”，打通闭卷 35/35/30 能力矩阵与十大止损自检清单，并衔接数字控制与现代状态空间拓展。';
+  '依托 284 项无环课程知识图谱与“五扇枢纽门”，打通闭卷 35/35/30 能力矩阵与十大止损自检清单，并衔接数字控制与现代状态空间拓展。';
 
 export const UNIT_6_1_STAGE_LABEL: Record<UNIT_6_1StageCode, string> = {
   B: 'B · 导入',
@@ -131,7 +131,7 @@ export const UNIT_6_1_LESSON_STEPS: readonly UNIT_6_1StepDefinition[] = [
   { id: 'step-02', stage: 'O', title: '收官路线图与学习目标', hint: '五扇枢纽门 → 闭卷 35/35/30 矩阵 → 十大止损自检 → 高阶导航', duration: '4 min', pageType: 'display' },
   { id: 'step-03', stage: 'P1', title: '随堂前测：经典控制前提与口径自检（3 题）', hint: '匿名作答，检验终值定理条件、增益口径与非单位反馈误差计算', duration: '6 min', pageType: 'quiz_group' },
   { id: 'step-04', stage: 'P2', title: '门三核心：同频互补恒等与 Bode 水床守恒装配', hint: '严格区分同频代数约束 S(jω)+T(jω)=1 与跨频段对数积分守恒', duration: '7 min', pageType: 'display' },
-  { id: 'step-05', stage: 'P2', title: '图 6-1-1 精读：289 知识点图谱与五扇枢纽门', hint: '总览“主线 223 + 拓展 66”拓扑分布与五门逐层锁定关系', duration: '9 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 6-1-1 精读：284 知识点图谱与五扇枢纽门', hint: '总览“主线 217 + 拓展 67”拓扑分布与五门逐层锁定关系', duration: '9 min', pageType: 'display' },
   { id: 'step-06', stage: 'P2', title: '课堂快投：右半平面零极点对消稳定性裁决', hint: '匿名判断化简后的参考→输出闭环传函稳定时，系统内部是否稳定', duration: '5 min', pageType: 'single_choice' },
   { id: 'step-07', stage: 'P2', title: '图 6-1-2 揭晓：闭卷 35/35/30 矩阵与四步止损动作树', hint: '先判稳 → 核口径 → 查水床近似 → 验执行边界', duration: '7 min', pageType: 'display' },
   { id: 'step-08', stage: 'P2', title: '综合对象 G_cap(s)=4k/[s(s+1)(s+4)] 增益与裕度扫频', hint: '串联 K vs K*=4k 口径与劳斯稳定上限 k_lim=5.0（K*=20）', duration: '9 min', pageType: 'parameter_slider' },
@@ -179,7 +179,7 @@ export function createEmptyUNIT_6_1StudentState(studentName: string): UNIT_6_1St
 export const UNIT_6_1_PREMIUM_LESSON_CARD = {
   id: UNIT_6_1_RESOURCE_KEY,
   title: UNIT_6_1_COURSE_TITLE,
-  description: '精品互动课：289 知识点图谱全局收束、五扇枢纽门与闭卷十大止损自检综合自诊。',
+  description: '精品互动课：284 知识点图谱全局收束、五扇枢纽门与闭卷十大止损自检综合自诊。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_6_1_ROUTE_SEGMENT}`,
   badge: '精品课程',

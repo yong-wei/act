@@ -25,6 +25,8 @@ export interface LessonMediaAIContext {
   lessonId: string;
   title: string;
   updatedAt: string;
+  status?: 'active' | 'superseded_pending_regeneration';
+  supersededReason?: string;
   media: {
     course?: LessonMediaTranscriptEntry;
     podcast?: LessonMediaTranscriptEntry;
@@ -95,6 +97,7 @@ export function selectRelevantMediaPromptContext(
   context: LessonMediaAIContext,
   options?: { query?: string; maxChars?: number; preferredSources?: LessonMediaContextKey[] },
 ): string {
+  if (context.status === 'superseded_pending_regeneration') return '';
   const maxChars = Math.max(200, options?.maxChars ?? 1800);
   const sources: LessonMediaContextKey[] = options?.preferredSources ?? ['course', 'podcast', 'introVideo'];
   const tokens = tokenizeQuery(options?.query ?? '');

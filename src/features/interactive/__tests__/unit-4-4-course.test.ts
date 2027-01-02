@@ -69,15 +69,15 @@ describe('unit 4-4 interactive course (Classroom 2.0, 2026)', () => {
     // Figure separation: fig-01 in step-05 only, fig-02 in step-09 only
     const step05Fig = manifest!.steps.find((s) => s.id === 'step-05')!.modules.find((m) => m.kind === 'content.figure')!;
     const step09Fig = manifest!.steps.find((s) => s.id === 'step-09')!.modules.find((m) => m.kind === 'content.figure')!;
-    expect(step05Fig.payload?.imageSrc).toBe('4-4-fig-01-root-locus-pid-and-zn.webp');
-    expect(step09Fig.payload?.imageSrc).toBe('4-4-fig-02-bode-series-and-notch.webp');
+    expect(step05Fig.payload?.imageSrc).toBe('4-4-fig-01-series-networks-and-root-locus.webp');
+    expect(step09Fig.payload?.imageSrc).toBe('4-4-fig-02-bode-desired-and-notch.webp');
 
-    // Handout stepMap & quickcheck bound to step-13
+    // Handout stepMap & quickchecks bound cleanly
     const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '4-4', markdown: rawHandout });
     expect(Object.keys(parsedHandout.stepMap)).toHaveLength(13);
     const qcBlocks = parsedHandout.sections.flatMap((s) => s.blocks.filter((b) => b.type === 'quickcheck'));
-    expect(qcBlocks).toHaveLength(1);
-    expect(qcBlocks[0]?.relatedStepId).toBe('step-13');
+    expect(qcBlocks).toHaveLength(2);
+    expect(qcBlocks.some((b) => b.relatedStepId === 'step-13')).toBe(true);
     expect(rawHandout.replace(/<!--[\s\S]*?-->/g, '').replace(/:::quickcheck[\s\S]*?:::/g, '')).not.toMatch(/step-0\d|step-1\d/);
 
     const s05Idx = rawHandout.indexOf('<!-- step-sync: step-05 -->');
@@ -115,24 +115,26 @@ describe('unit 4-4 interactive course (Classroom 2.0, 2026)', () => {
     }
     expect(totalQuizCards).toBe(7);
 
-    const qcMatch = rawHandout.match(/:::quickcheck[\s\S]*?:::/);
-    expect(qcMatch).not.toBeNull();
-    const qcText = qcMatch![0];
-    const qcPrompt = qcText.match(/^prompt:\s*(.+)$/m)![1]!;
-    const qcOpts = [...qcText.matchAll(/^option:\s*([A-D])\s*\|\s*(.+)$/gm)].map((m) => ({ value: m[1]!, label: m[2]! }));
-    const qcAns = qcText.match(/^answer:\s*([A-D])$/m)![1]!;
-    const qcLabels = qcOpts.map((o) => o.label);
-    for (const txt of [qcPrompt, ...qcLabels]) {
-      for (const w of absWords) {
-        expect(txt, `qc-4-4 banned ${w}`).not.toContain(w);
+    const qcMatches = [...rawHandout.matchAll(/:::quickcheck[\s\S]*?:::/g)];
+    expect(qcMatches).toHaveLength(2);
+    for (const [qcIdxNum, qcMatch] of qcMatches.entries()) {
+      const qcText = qcMatch[0];
+      const qcPrompt = qcText.match(/^prompt:\s*(.+)$/m)![1]!;
+      const qcOpts = [...qcText.matchAll(/^option:\s*([A-D])\s*\|\s*(.+)$/gm)].map((m) => ({ value: m[1]!, label: m[2]! }));
+      const qcAns = qcText.match(/^answer:\s*([A-D])$/m)![1]!;
+      const qcLabels = qcOpts.map((o) => o.label);
+      for (const txt of [qcPrompt, ...qcLabels]) {
+        for (const w of absWords) {
+          expect(txt, `qc-4-4#${qcIdxNum + 1} banned ${w}`).not.toContain(w);
+        }
       }
-    }
-    const qcIdx = qcOpts.findIndex((o) => o.value === qcAns);
-    for (const lens of [qcLabels.map((t) => t.length), qcLabels.map((t) => t.replace(/\s+/g, '').length)]) {
-      const mx = Math.max(...lens);
-      const mn = Math.min(...lens);
-      if (lens[qcIdx] === mx && lens.filter((l) => l === mx).length === 1) longestCorrect += 1;
-      if (lens[qcIdx] === mn && lens.filter((l) => l === mn).length === 1) shortestCorrect += 1;
+      const qcIdx = qcOpts.findIndex((o) => o.value === qcAns);
+      for (const lens of [qcLabels.map((t) => t.length), qcLabels.map((t) => t.replace(/\s+/g, '').length)]) {
+        const mx = Math.max(...lens);
+        const mn = Math.min(...lens);
+        if (lens[qcIdx] === mx && lens.filter((l) => l === mx).length === 1) longestCorrect += 1;
+        if (lens[qcIdx] === mn && lens.filter((l) => l === mn).length === 1) shortestCorrect += 1;
+      }
     }
     expect(longestCorrect).toBe(0);
     expect(shortestCorrect).toBe(0);
@@ -166,8 +168,11 @@ describe('unit 4-4 interactive course (Classroom 2.0, 2026)', () => {
       expect((res.result.stepResponse?.points ?? []).every((p) => Number.isFinite(p.y)), `k=${b.k}`).toBe(true);
     }
 
-    // Scientific refinements persisted across course metadata and KG cards
-    expect(UNIT_4_4_COURSE_DESCRIPTION).toContain('选型决策矩阵');
+    // Scientific refinements persisted across course metadata and KG cards (incl. KP-179 moved to 4-4)
+    expect(UNIT_4_4_COURSE_DESCRIPTION).toContain('期望对数特性');
+    const kp179 = readFileSync(join(process.cwd(), 'course-content/authoring/knowledge/cards/nodes/KP-179.md'), 'utf8');
+    expect(kp179).toContain('4-4');
+    expect(kp179).toContain('h=τ/T');
     const kp172 = readFileSync(join(process.cwd(), 'course-content/authoring/knowledge/cards/nodes/KP-172.md'), 'utf8');
     expect(kp172).toContain('φ=-180°-∠G0(sd)');
     expect(kp172).toContain('category: 程序性');

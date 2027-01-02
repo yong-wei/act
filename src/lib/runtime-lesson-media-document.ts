@@ -75,16 +75,22 @@ export function parseRuntimeLessonMediaDocument(markdown: string): RuntimeLesson
   let currentFilename: string | null = null;
   let currentTitle: string | null = null;
   let currentUrl: string | null = null;
+  let currentSuperseded = false;
   let handoutSummary: string | null = null;
   let inHandoutSection = false;
 
   const flushCurrent = () => {
     if (!currentFilename) return;
     const kind = inferRuntimeMediaKind(currentFilename);
-    if (isLessonHandoutMarkdownFilename(currentFilename) || seenFilenames.has(currentFilename)) {
+    if (
+      currentSuperseded ||
+      isLessonHandoutMarkdownFilename(currentFilename) ||
+      seenFilenames.has(currentFilename)
+    ) {
       currentFilename = null;
       currentTitle = null;
       currentUrl = null;
+      currentSuperseded = false;
       return;
     }
     seenFilenames.add(currentFilename);
@@ -99,6 +105,10 @@ export function parseRuntimeLessonMediaDocument(markdown: string): RuntimeLesson
       status: currentUrl ? 'ready' : 'pending',
       featured: currentFilename.includes('-course.'),
     });
+    currentFilename = null;
+    currentTitle = null;
+    currentUrl = null;
+    currentSuperseded = false;
   };
 
   for (const rawLine of lines) {
@@ -111,17 +121,23 @@ export function parseRuntimeLessonMediaDocument(markdown: string): RuntimeLesson
         currentFilename = null;
         currentTitle = null;
         currentUrl = null;
+        currentSuperseded = false;
         inHandoutSection = false;
         continue;
       }
       currentFilename = filename;
       currentTitle = null;
       currentUrl = null;
+      currentSuperseded = false;
       inHandoutSection = isLessonHandoutMarkdownFilename(currentFilename);
       continue;
     }
     if (inHandoutSection) {
       if (line) handoutSummary = handoutSummary ? `${handoutSummary} ${line}` : line;
+      continue;
+    }
+    if (currentFilename && /^(?:-\s*)?status\s*:\s*superseded_pending_regeneration\b/i.test(line)) {
+      currentSuperseded = true;
       continue;
     }
     if (currentFilename && !currentTitle && line.startsWith('- ')) {

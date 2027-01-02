@@ -107,10 +107,10 @@ export const UNIT_4_6_STUDENT_ITEM_ID = 'student:unit46:state';
 export const UNIT_4_6_TEACHER_SYNC_ITEM_ID = 'teacher:course-sync';
 export const UNIT_4_6_STUDENT_STATE_KEY = 'course';
 export const UNIT_4_6_TEACHER_STATE_KEY = 'teacher-sync';
-export const UNIT_4_6_COURSE_TITLE = '4-6：约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核';
-export const UNIT_4_6_COURSE_SUBTITLE = 'Pareto, Desired Bode, Warm Start & AI Compliance';
+export const UNIT_4_6_COURSE_TITLE = '4-6：前沿工程设计范式：多目标约束权衡、多工况热启动寻优与 AI 合规复核';
+export const UNIT_4_6_COURSE_SUBTITLE = 'Multi-Objective Pareto, Multi-Scenario Warm Start & AI Compliance';
 export const UNIT_4_6_COURSE_DESCRIPTION =
-  '掌握硬约束多目标 Pareto 前沿、典型 I/II 型期望特性综合、可行热启动数值寻优与 AI 辅助设计四道工程合规复核闸门。';
+  '掌握硬约束多目标 Pareto 前沿、代表性多工况参数漂移硬约束筛选、多工况可行热启动数值寻优与 AI 辅助设计五要素提示及四道工程合规复核闸门。';
 
 export const UNIT_4_6_STAGE_LABEL: Record<UNIT_4_6StageCode, string> = {
   B: 'B · 导入',
@@ -135,35 +135,35 @@ function preview(stepId: string) {
 }
 
 export const UNIT_4_6_LESSON_STEPS: readonly UNIT_4_6StepDefinition[] = [
-  { id: 'step-01', stage: 'B', title: '两难权衡与合规防线：为什么误差小仍可能失格？', hint: '从硬约束 Pareto 权衡、期望对数特性、可行热启动到智能工具合规复核。', duration: '6 min', pageType: 'display' },
-  { id: 'step-02', stage: 'O', title: '学习目标与课堂路线图', hint: '四步贯通硬约束权衡、期望特性、热启动寻优与合规四闸门。', duration: '4 min', pageType: 'display' },
-  { id: 'step-03', stage: 'P1', title: '随堂前测：前置直觉诊断（3 题）', hint: '诊断理想微分、执行器变化率与内部稳定直觉。', duration: '6 min', pageType: 'quiz_group' },
-  { id: 'step-04', stage: 'P2', title: '三条核心结构式逐行装配', hint: '光滑参考变化率、典型 II 型公式与归一化双目标代价。', duration: '7 min', pageType: 'display' },
-  { id: 'step-05', stage: 'P2', title: '图 4-6-1 揭晓：Pareto 前沿、期望 Bode 与热启动', hint: '对照越界淘汰解 E_viol、期望曲线与可行收敛轨迹。', duration: '9 min', pageType: 'display' },
-  { id: 'step-06', stage: 'P2', title: '课堂快投：Z-N 经典初值的热启动评估', hint: '结合六项硬约束评估临界比例度公式初值的适用性。', duration: '5 min', pageType: 'single_choice' },
-  { id: 'step-07', stage: 'P2', title: 'Pareto 候选集与典型 I/II 型选型边界', hint: '双栏对照表 4-6-1 数据与典型原型工程约束。', duration: '8 min', pageType: 'display' },
-  { id: 'step-08', stage: 'P2', title: '典型 I 型开环增益折衷实时探索（4 拍）', hint: '在 Ld(s)=k/[s(0.2s+1)] 上对比 KT=0.20~1.60。', duration: '9 min', pageType: 'parameter_slider' },
+  { id: 'step-01', stage: 'B', title: '两难权衡与合规防线：为什么误差小仍可能失格？', hint: '从硬约束 Pareto 权衡、多工况鲁棒筛选、可行热启动到智能工具合规复核。', duration: '6 min', pageType: 'display' },
+  { id: 'step-02', stage: 'O', title: '学习目标与课堂路线图', hint: '四步贯通多目标约束权衡、多工况筛选、热启动寻优与合规四闸门。', duration: '4 min', pageType: 'display' },
+  { id: 'step-03', stage: 'P1', title: '随堂前测：前置直觉诊断（3 题）', hint: '诊断光滑参考变化率、名义可行延拓与内部稳定直觉。', duration: '6 min', pageType: 'quiz_group' },
+  { id: 'step-04', stage: 'P2', title: '约束综合与优化热启动三条核心式', hint: '光滑参考变化率、多工况可行集合与归一化双目标代价。', duration: '8 min', pageType: 'display' },
+  { id: 'step-05', stage: 'P2', title: '图 4-6-1 揭晓：名义/多工况 Pareto 前沿与热启动', hint: '对照越界解 E_viol、S+ 淘汰解 P4 与可行热启动示范解 P_rob。', duration: '10 min', pageType: 'display' },
+  { id: 'step-06', stage: 'P2', title: '课堂快投：为何名义最优 P4 在多工况筛选中出局？', hint: '结合 {S0, S+, S-} 硬约束与有限抽检边界做出判断。', duration: '5 min', pageType: 'single_choice' },
+  { id: 'step-07', stage: 'P2', title: '表 4-6-1 多工况核验与非凸热启动对比', hint: '双栏对照候选集分列核验与坏初值/Z-N/P2 热启动结果。', duration: '10 min', pageType: 'display' },
+  { id: 'step-08', stage: 'P2', title: '三阶标杆对象增益折衷与硬约束边界探索（4 拍）', hint: '在 P0(s)=k/[s(s+1)(0.2s+1)] 上对比 k=0.5/1.0/1.5/2.5 裕度与超调。', duration: '7 min', pageType: 'parameter_slider' },
   { id: 'step-09', stage: 'P2', title: '图 4-6-2 揭晓：AI 四道合规闸门与两项反例', hint: '拦截非正则 PD 高频放大与 RHP 极点对消陷阱。', duration: '9 min', pageType: 'display' },
-  { id: 'step-10', stage: 'P2', title: '五要素提示模板与闸门处分标准', hint: '对齐结构化输入契约与表 4-6-2 输出复核准则。', duration: '7 min', pageType: 'display' },
-  { id: 'step-11', stage: 'P2', title: 'GNU Octave 核心复算工作坊', hint: '10 行脚本复算 P4 指标、典型 I 型与两项违规反例。', duration: '7 min', pageType: 'display' },
-  { id: 'step-12', stage: 'P3', title: '随堂后测：新工况迁移与合规判断（3 题）', hint: '检验典型 II 型 h 边界、正则抑噪与内部稳定判别。', duration: '8 min', pageType: 'quiz_group' },
-  { id: 'step-13', stage: 'S', title: '单元总结与 4-7 衔接', hint: '四大工程支柱收束全课并衔接后续验证闭环。', duration: '5 min', pageType: 'summary' },
+  { id: 'step-10', stage: 'P2', title: '五要素提示模板与闸门四项留痕核验', hint: '对齐结构化五要素契约与表 4-6-2 逐项核验及采样敏感度边界。', duration: '8 min', pageType: 'display' },
+  { id: 'step-11', stage: 'P2', title: 'GNU Octave 核心复算工作坊', hint: '10 行脚本复算多工况 P_rob/P4/E_viol 与 RHP 对消留数。', duration: '5 min', pageType: 'display' },
+  { id: 'step-12', stage: 'P3', title: '随堂后测：多工况筛选与 AI 合规判断（3 题）', hint: '检验变化率核验、多工况可行域收缩与内部稳定判别。', duration: '7 min', pageType: 'quiz_group' },
+  { id: 'step-13', stage: 'S', title: '单元总结与 4-7 衔接', hint: '四大工程支柱收束全课并衔接 4-7/4-8/4-9 验证闭环。', duration: '5 min', pageType: 'summary' },
 ] as const;
 
 export const UNIT_4_6_AI_PAGE_GOALS: Record<string, string> = {
-  'step-01': '从误差最小化与物理代价冲突切入，引出约束筛选与合规复核主线。',
+  'step-01': '从误差最小化、载荷漂移越界与 AI 伪稳定风险切入，引出约束筛选与合规复核主线。',
   'step-02': '明确四项学习目标与两大工程纪律。',
-  'step-03': '摸底理想微分、执行器变化率与内部稳定直觉；闭票前防剧透。',
-  'step-04': '逐拍讲解光滑参考变化率、典型 II 型公式与归一化代价。',
-  'step-05': '对照 E_viol 淘汰、典型 I/II 型 Bode 与 SLSQP 热启动收敛。',
-  'step-06': '结合六项硬约束评估临界比例度公式初值；闭票前防剧透。',
-  'step-07': '对比表 4-6-1 候选集与典型 I/II 型工程门槛及预滤波斜坡代价。',
-  'step-08': '引导对比 KT=0.20/0.50/1.00/1.60 的相角裕度与超调量。',
+  'step-03': '摸底光滑参考变化率、多工况延拓与内部稳定直觉；闭票前防剧透。',
+  'step-04': '逐拍讲解光滑参考变化率、多工况约束集合与归一化代价。',
+  'step-05': '对照 E_viol 淘汰、P4 在 S+ 越界出局与 P2 热启动收敛至 P_rob。',
+  'step-06': '结合多工况硬约束与有限抽检边界评估候选解；闭票前防剧透。',
+  'step-07': '对比表 4-6-1 名义/多工况核验与三类寻优出发点。',
+  'step-08': '引导对比三阶标杆 k=0.5/1.0/1.5/2.5 的相角裕度、Ms 与超调越界规律。',
   'step-09': '核验非正则 PD 高频放大与 RHP 极点对消 PS 发散。',
-  'step-10': '对齐结构化五要素输入模板与表 4-6-2 四道输出处分标准。',
+  'step-10': '对齐结构化五要素输入模板与表 4-6-2 四道输出留痕（含采样周期条件通过）。',
   'step-11': '讲解 10 行独立复算脚本与终端指标核对。',
-  'step-12': '引导完成典型 II 型 h 边界、非正则抑噪与禁消律判断；闭票前防剧透。',
-  'step-13': '收束四大支柱并衔接驱逐舰高保真验证与扰动边界闭环。',
+  'step-12': '引导完成变化率核验、多工况可行域收缩与禁消律判断；闭票前防剧透。',
+  'step-13': '收束四大支柱并衔接 4-7 先独立初设留痕再调用 AI 及 4-8/4-9 闭环。',
 };
 
 function pageContractFromManifestStep(step: InteractiveRuntimeStepManifest): UNIT_4_6PageContract {
@@ -217,9 +217,9 @@ const UNIT_4_6_TELEMETRY_BY_STEP: Record<string, string[]> = {
 };
 
 const UNIT_4_6_MISCONCEPTIONS_BY_STEP: Record<string, string[]> = {
-  'step-03': ['ideal_deriv_jump', 'ignore_rate_limit', 'reduced_tf_illusion'],
-  'step-06': ['stable_equals_feasible'],
-  'step-12': ['type2_h_bound_error', 'improper_pd_pass', 'rhp_cancel_accept'],
+  'step-03': ['ideal_deriv_jump', 'nominal_implies_multiscenario', 'reduced_tf_illusion'],
+  'step-06': ['nominal_best_always_survives'],
+  'step-12': ['rate_limit_check_error', 'finite_sampling_proof_fallacy', 'rhp_cancel_accept'],
 };
 
 function fallbackManifestStep(step: UNIT_4_6StepDefinition): InteractiveRuntimeStepManifest {
@@ -337,7 +337,7 @@ export const UNIT_4_6_PREMIUM_LESSON_CARD = {
   id: UNIT_4_6_RESOURCE_KEY,
   title: UNIT_4_6_COURSE_TITLE,
   description:
-    '精品互动课：掌握硬约束 Pareto 前沿、典型 I/II 型期望特性、SLSQP 可行热启动与 AI 四道合规复核闸门。',
+    '精品互动课：掌握硬约束多目标 Pareto 前沿、多工况参数漂移鲁棒筛选、SLSQP 可行热启动与 AI 四道合规复核闸门。',
   duration: '90 分钟',
   href: `/interactive-learning/courses/${UNIT_4_6_ROUTE_SEGMENT}`,
   badge: '精品课程',

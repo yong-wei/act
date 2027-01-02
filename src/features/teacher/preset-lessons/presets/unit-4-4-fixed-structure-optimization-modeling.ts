@@ -13,9 +13,9 @@ export const UNIT_4_4_FIXED_STRUCTURE_OPTIMIZATION_MODELING_PRESET: PresetLesson
   key: UNIT_4_4_PRESET_KEY,
   title: UNIT_4_4_COURSE_TITLE,
   description:
-    '围绕固定结构下的多目标拉扯、自由目标表达、无约束候选族与 Pareto 最小取舍，把 4-3 的首轮证据推进成 4-5 可复核的候选族。',
+    '围绕超前/滞后/滞后-超前串联网络机理、Bode 频域与典型 I/II 型期望特性解析综合、根轨迹角亏平分线法及陷波滤波边界展开。',
   totalDuration: 90,
-  tags: ['精品课程', '模块4', '无约束优化', 'Pareto', '固定结构'],
+  tags: ['精品课程', '模块4', '串联校正', '期望特性', '根轨迹校正'],
   items: UNIT_4_4_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_4_4_STAGE_MAP[step.stage],
     order: index + 1,

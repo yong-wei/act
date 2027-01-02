@@ -521,8 +521,37 @@ def export_handout(lesson_id: str) -> None:
         legacy_pdf_destination.unlink()
 
 
-def copy_media_assets(source_dir: Path, destination_dir: Path) -> list[str]:
+def extract_superseded_media_filenames(media_index_markdown: str | None) -> set[str]:
+    if not media_index_markdown:
+        return set()
+    superseded: set[str] = set()
+    current_name: str | None = None
+    for raw_line in media_index_markdown.splitlines():
+        line = raw_line.strip()
+        heading = re.match(r'^#{1,6}\s+(.+)$', line)
+        if heading:
+            current_name = heading.group(1).strip()
+            continue
+        if current_name and re.match(r'^(?:-\s*)?status\s*:\s*superseded_pending_regeneration\b', line, re.I):
+            superseded.add(current_name)
+            if current_name.endswith('-course.mp4'):
+                superseded.add(current_name[:-len('-course.mp4')] + '-course-poster.webp')
+                superseded.add(current_name[:-len('-course.mp4')] + '-course.transcript.json')
+            elif current_name.endswith('-audio.m4a'):
+                superseded.add(current_name[:-len('-audio.m4a')] + '-audio.transcript.json')
+            elif current_name.endswith('-intro-video.mp4'):
+                superseded.add(current_name[:-len('-intro-video.mp4')] + '-intro-video.srt')
+                superseded.add(current_name[:-len('-intro-video.mp4')] + '-intro-video.transcript.json')
+    return superseded
+
+
+def copy_media_assets(
+    source_dir: Path,
+    destination_dir: Path,
+    excluded_filenames: set[str] | None = None,
+) -> list[str]:
     copied: list[str] = []
+    excluded = excluded_filenames or set()
     static_suffixes = {
         '.png',
         '.jpg',
@@ -542,6 +571,8 @@ def copy_media_assets(source_dir: Path, destination_dir: Path) -> list[str]:
 
     for asset in sorted(source_dir.iterdir()):
         if not asset.is_file() or asset.suffix.lower() not in static_suffixes:
+            continue
+        if asset.name in excluded:
             continue
         shutil.copy2(asset, destination_dir / asset.name)
         copied.append(asset.name)
@@ -576,14 +607,15 @@ def generate_runtime_media(lesson_id: str) -> None:
 
     processed_dir = lesson_dir / 'media' / 'processed'
     if processed_dir.exists() and any(path.is_file() for path in processed_dir.iterdir()):
-        copy_media_assets(processed_dir, output_dir)
-        copy_generated_media_data(lesson_dir, output_dir)
         processed_media_index = processed_dir / f'{lesson_id}-media.md'
         media_index_seed = (
             processed_media_index.read_text(encoding='utf-8')
             if processed_media_index.exists()
             else existing_media_index
         )
+        superseded_names = extract_superseded_media_filenames(media_index_seed)
+        copy_media_assets(processed_dir, output_dir, excluded_filenames=superseded_names)
+        copy_generated_media_data(lesson_dir, output_dir)
         ensure_runtime_media_index(media_index_path, lesson_id, media_index_seed)
         return
 

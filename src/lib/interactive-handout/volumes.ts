@@ -58,9 +58,9 @@ export const HANDOUT_BOOK_VOLUMES: readonly HandoutBookVolumeEntry[] = [
     volumeId: 'vol-6',
     volumeNumber: '卷六',
     title: '课程知识图谱全局收束',
-    subtitle: '289 知识点贯通与闭卷综合自诊',
+    subtitle: '284 知识点贯通与闭卷综合自诊',
     description:
-      '依托 289 项无环课程知识图谱与“五扇枢纽门”，打通期末闭卷基础计算、跨域机理与约束设计三大核心能力与十大止损自检清单，并明确衔接数字控制与状态空间高阶拓展出口。',
+      '依托 284 项无环课程知识图谱与“五扇枢纽门”，打通期末闭卷基础计算、跨域机理与约束设计三大核心能力与十大止损自检清单，并明确衔接数字控制与状态空间高阶拓展出口。',
     lessonIds: ['6-1'],
   },
   {
@@ -97,11 +97,11 @@ export const HANDOUT_LESSON_META: readonly HandoutLessonCatalogMeta[] = [
   { lessonId: '3-9', routeSegment: 'unit-3-9-cross-domain-mapping-lab', volumeId: 'vol-3', defaultTitle: '3-9：实验——零点改善、局部负反馈与 Car Lab 平衡内环挑战', keywords: ['误差PD', '测速局部负反馈', '串联超前', 'RHP零点逆响应', 'Car Lab平衡内环', 'Nyquist包围'] },
   { lessonId: '3-10', routeSegment: 'unit-3-10-three-domain-synthesis-and-co2', volumeId: 'vol-3', defaultTitle: '3-10：综合实验——闭环频域指标、三频段塑造与三域映射收束', keywords: ['闭环谐振峰值Mr', '闭环带宽wb', '开环三频段塑造', '结构弹性模态权衡', '三域表征映射选型', 'CO2扰动复算'] },
   { lessonId: '4-1', routeSegment: 'unit-4-1-design-task-expression', volumeId: 'vol-4', defaultTitle: '4-1：工程设计任务与约束表达——积分准则、物理限幅与二自由度架构', keywords: ['误差积分准则', 'ITAE原型', '工程任务分类卡', '执行器峰值平方律', '二自由度预滤波', '连续无差拍'] },
-  { lessonId: '4-2', routeSegment: 'unit-4-2-controller-selection-first-start', volumeId: 'vol-4', defaultTitle: '4-2：灵敏度守恒极限、水床效应与频域回路成形设计', keywords: ['四灵敏度矩阵', 'Bode灵敏度积分', '水床效应', 'RHP零极点夹逼', '三频段回路成形', 'LQR/LQG/LTR'] },
+  { lessonId: '4-2', routeSegment: 'unit-4-2-controller-selection-first-start', volumeId: 'vol-4', defaultTitle: '4-2：灵敏度守恒极限、水床效应与频域回路成形设计', keywords: ['四灵敏度矩阵', 'Bode灵敏度积分', '水床效应', 'RHP零极点夹逼', '三频段回路成形', '最大灵敏度Ms'] },
   { lessonId: '4-3', routeSegment: 'unit-4-3-initial-scheme-practice-first-validation', volumeId: 'vol-4', defaultTitle: '4-3：控制架构选型——前馈复合控制、模型失配边界与局部反馈去敏', keywords: ['前馈复合控制', '全补偿不变性', '模型失配敏感度', '二自由度', '串级控制', '局部反馈去敏'] },
-  { lessonId: '4-4', routeSegment: 'unit-4-4-fixed-structure-optimization-modeling', volumeId: 'vol-4', defaultTitle: '4-4：经典控制器设计与整定——串联网络、根轨迹配置、实用 PID 与选型矩阵', keywords: ['超前校正', '滞后校正', '滞后-超前', '角亏平分线', '滞后偶极子', '不完全微分', '微分先行', 'Z-N整定', '陷波器'] },
-  { lessonId: '4-5', routeSegment: 'unit-4-5-constraint-aware-parameter-optimization', volumeId: 'vol-4', defaultTitle: '4-5：不确定性建模、鲁棒稳定判据、QFT 与实车虚实残差', keywords: ['乘性不确定性', '加权函数Wm', '卡里托诺夫', '内模控制IMC', '小增益判据', 'QFT模板', 'Car Lab虚实残差'] },
-  { lessonId: '4-6', routeSegment: 'unit-4-6-fixed-structure-boundary-structural-encoding', volumeId: 'vol-4', defaultTitle: '4-6：约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核', keywords: ['Pareto前沿', '期望对数特性', '典型I型', '典型II型', 'SLSQP热启动', 'AI合规闸门', '高频CS'] },
+  { lessonId: '4-4', routeSegment: 'unit-4-4-fixed-structure-optimization-modeling', volumeId: 'vol-4', defaultTitle: '4-4：经典串联校正设计——校正网络机理、Bode 频域整形、期望特性与根轨迹配置', keywords: ['超前校正', '滞后校正', '滞后-超前', '期望对数特性', '典型I型', '典型II型', '角亏平分线', '滞后偶极子', '陷波器'] },
+  { lessonId: '4-5', routeSegment: 'unit-4-5-constraint-aware-parameter-optimization', volumeId: 'vol-4', defaultTitle: '4-5：实用 PID 控制、经典整定、工程失配边界与选型决策', keywords: ['PI/PD/PID规律', '不完全微分', '微分先行', '遇限停积前导', 'Z-N整定', '频域PID', '参数漂移', '寄生滞后', '经典选型矩阵'] },
+  { lessonId: '4-6', routeSegment: 'unit-4-6-fixed-structure-boundary-structural-encoding', volumeId: 'vol-4', defaultTitle: '4-6：前沿工程设计范式——多目标约束权衡、多工况热启动寻优与 AI 合规复核', keywords: ['Pareto前沿', '多工况鲁棒筛选', 'SLSQP热启动', '非凸参数寻优', 'AI五要素提示', 'AI合规闸门', '高频CS'] },
   { lessonId: 'ext-4-6', routeSegment: 'ext-4-6-structural-boundaries-and-search', volumeId: 'vol-ext', defaultTitle: 'ext-4-6：[高阶拓展] 场景迁移下固定结构性能边界与控制器结构寻优', keywords: ['二自由度预滤波', '斜坡超调极限', '柔性模态陷波', '可行空集证明', '增益调度', '前馈失配兜底'] },
   { lessonId: '4-7', routeSegment: 'unit-4-7-destroyer-hifi-design-closure', volumeId: 'vol-4', defaultTitle: '4-7：一体化实践——手算初设锁定、AI 对比基准与双路实操（考核 5）', keywords: ['考核5', '手写锁定', '邮轮超前基准', 'Car Lab平衡内环', '2p工程判据', 'AI对比基准'] },
   { lessonId: '4-8', routeSegment: 'unit-4-8-car-lab-residual-and-ai-diagnosis', volumeId: 'vol-4', defaultTitle: '4-8：一体化实践——Car Lab 虚实偏差归因与 AI 协同诊断实战', keywords: ['虚实残差', '蓝牙遥测', '延时容限', '带宽陷阱', '寄生惯性', 'AI反例诊断'] },
@@ -111,8 +111,8 @@ export const HANDOUT_LESSON_META: readonly HandoutLessonCatalogMeta[] = [
   { lessonId: '5-3', routeSegment: 'unit-5-3-mass-coordination-chain', volumeId: 'vol-5', defaultTitle: '5-3：从单回路到深远海自主控制路线迁移——MASS 分层链路与 MPC / 数据驱动 / RL 进入条件', keywords: ['MASS', '海上自主水面船舶', 'MPC', '数据驱动控制', '强化学习进入条件', '动力定位', '舵机抗饱和'] },
   { lessonId: 'ext-5-3', routeSegment: 'ext-5-3-computer-digital-control-pipeline', volumeId: 'vol-ext', defaultTitle: 'ext-5-3：[高阶拓展] 计算机数字控制全链路——采样离散化、z 域判稳、最少拍与抗浪/精密定位工程综合', keywords: ['香农采样定理', 'z变换', '零阶保持器', '朱利判据', '最少拍无波纹', '定点量化极限环', '减摇鳍w域'] },
   { lessonId: '5-4', routeSegment: 'unit-5-4-data-driven-mpc-transition', volumeId: 'vol-5', defaultTitle: '5-4：一体化实践——真实约束冲突下的路线比较、失效辨识与安全决策（考核 7）', keywords: ['考核7', '单变量消融', '硬约束MPC', '规则护航MLP', 'OOD风险', '安全优先决策'] },
-  { lessonId: '6-1', routeSegment: 'unit-6-1-course-kg-capstone-and-self-check', volumeId: 'vol-6', defaultTitle: '6-1：课程知识图谱全局收束、跨域机理贯通与闭卷综合自诊', keywords: ['289知识点图谱', '五扇枢纽门', '35/35/30配比', '十大止损自检', '闭卷综合收束'] },
-  { lessonId: 'ext-6-1', routeSegment: 'ext-6-1-modern-state-space-control', volumeId: 'vol-ext', defaultTitle: 'ext-6-1：[高阶拓展] 现代状态空间控制全谱——能控能观、李雅普诺夫稳定、极点配置、观测分离与 LQR 最优设计', keywords: ['能控能观', '卡尔曼分解', '李雅普诺夫判据', '阿克曼公式', '龙伯格观测器', '分离原理', 'LQR/ARE', '对称根轨迹'] },
+  { lessonId: '6-1', routeSegment: 'unit-6-1-course-kg-capstone-and-self-check', volumeId: 'vol-6', defaultTitle: '6-1：课程知识图谱全局收束、跨域机理贯通与闭卷综合自诊', keywords: ['284知识点图谱', '五扇枢纽门', '35/35/30配比', '十大止损自检', '闭卷综合收束'] },
+  { lessonId: 'ext-6-1', routeSegment: 'ext-6-1-modern-state-space-control', volumeId: 'vol-ext', defaultTitle: 'ext-6-1：[高阶拓展] 现代状态空间控制全谱——能控能观、李雅普诺夫稳定、极点配置、观测分离与 LQR/LQG/LTR 最优设计', keywords: ['能控能观', '卡尔曼分解', '李雅普诺夫判据', '阿克曼公式', '龙伯格观测器', '分离原理', 'LQR/ARE', '卡尔曼返回差圆盘', 'LQG/LTR'] },
 ];
 
 export function getHandoutLessonMeta(lessonId: string): HandoutLessonCatalogMeta | null {

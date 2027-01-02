@@ -1,12 +1,12 @@
 {
   "schemaVersion": "kg-v2026.1",
-  "generatedAt": "2026-12-18T02:46:02+00:00",
-  "sourceXlsx": "/Users/YW/JianguoYun/1教学/教学材料-课程/@自动控制原理/未来学习中心/自动控制原理-课程知识点_改进版_20261216对齐版.xlsx",
-  "sourceXlsxSha256": "1608aacee3f574b1bb441c0db518db7f6b7501406c10105ee6b8913f437fadaa",
+  "generatedAt": "2027-01-02T07:24:37+00:00",
+  "sourceXlsx": "/Users/YW/Documents/Site/act.just.edu.cn/course-content/authoring/knowledge-graph-v2026/自动控制原理-课程知识点_2026精简鲁棒对齐版.xlsx",
+  "sourceXlsxSha256": "8d5f07ebfa44890c9376d3287e0d59a9b061608d90cd76b7be24e1ec84080bbc",
   "stats": {
-    "categoryCount": 116,
-    "kpCount": 289,
-    "edgeCount": 531,
+    "categoryCount": 115,
+    "kpCount": 284,
+    "edgeCount": 524,
     "directedCycles": 0
   },
   "categories": [
@@ -1128,105 +1128,94 @@
       "description": "设计全维与降维龙伯格状态观测器并证明分离特性，在紧凑本科边界内贯通最优控制变分/极小值导引、对称根轨迹与LQR黎卡提求解。"
     },
     {
-      "rowNum": 378,
-      "level": 1,
-      "name": "鲁棒控制与综合工程案例",
-      "path": [
-        "鲁棒控制与综合工程案例"
-      ],
-      "description": "建立灵敏度守恒水床极限、频域回路成形与不确定系统鲁棒稳定及内模控制理论，贯通船海机电航空全链条工程案例与自主系统、MPC及强化学习迁移边界。"
-    },
-    {
       "rowNum": 379,
-      "level": 2,
-      "name": "灵敏度守恒极限与频域回路成形设计",
+      "level": 1,
+      "name": "回路成形、工程鲁棒与综合案例",
       "path": [
-        "鲁棒控制与综合工程案例",
-        "灵敏度守恒极限与频域回路成形设计"
+        "回路成形、工程鲁棒与综合案例"
       ],
-      "description": "揭示灵敏度与补灵敏度恒等约束、Bode灵敏度积分水床效应、RHP零极点带宽硬边界及频域回路成形与LQR返回差鲁棒指标。"
+      "description": "建立灵敏度守恒水床极限、频域回路成形与参数漂移/未建模动态工程鲁棒边界，贯通船海机电航空全链条工程案例与自主系统、MPC及强化学习迁移边界。"
     },
     {
       "rowNum": 380,
+      "level": 2,
+      "name": "灵敏度守恒极限与频域回路成形设计",
+      "path": [
+        "回路成形、工程鲁棒与综合案例",
+        "灵敏度守恒极限与频域回路成形设计"
+      ],
+      "description": "揭示灵敏度与补灵敏度恒等约束、Bode灵敏度积分水床效应、RHP零极点带宽边界、最大灵敏度峰值Ms及三频段频域回路成形原则。"
+    },
+    {
+      "rowNum": 381,
       "level": 3,
       "name": "灵敏度恒等约束与Bode水床效应",
       "path": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "灵敏度守恒极限与频域回路成形设计",
         "灵敏度恒等约束与Bode水床效应"
       ],
       "description": "证明线性反馈不可逾越的S+T=1代数恒等式、Bode灵敏度积分水床定律及右半平面极点与非最小相位零点的带宽硬边界。"
     },
     {
-      "rowNum": 384,
+      "rowNum": 385,
       "level": 3,
       "name": "最大灵敏度峰值与频域回路成形",
       "path": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "灵敏度守恒极限与频域回路成形设计",
         "最大灵敏度峰值与频域回路成形"
       ],
-      "description": "建立奈氏轨迹距临界点最短距离Ms鲁棒指标、高低频上下界回路成形设计法，贯通全状态LQR卡尔曼返回差裕度与LQG失效机理。"
+      "description": "建立奈氏轨迹距临界点最短距离Ms鲁棒指标与低/中/高频三频段开环回路成形原则，并与四灵敏度函数联合校核闭环安全裕度。"
     },
     {
       "rowNum": 388,
       "level": 2,
-      "name": "不确定系统鲁棒稳定判据与鲁棒控制器设计",
+      "name": "工程鲁棒边界与模型失配验证",
       "path": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计"
+        "回路成形、工程鲁棒与综合案例",
+        "工程鲁棒边界与模型失配验证"
       ],
-      "description": "表征区间参数摄动与乘性高频未建模动态，运用卡里托诺夫四多项式定理、小增益频域鲁棒判据、鲁棒内模控制（IMC）及定量反馈（QFT）保障鲁棒性能。"
+      "description": "区分结构化参数漂移与高频未建模动态，结合幅相裕度、灵敏度峰值与多工况失配验证建立本科工程鲁棒底线，衔接船舶与智能车虚实偏差归因。"
     },
     {
       "rowNum": 389,
       "level": 3,
-      "name": "不确定性表征与鲁棒稳定充要判据",
+      "name": "参数漂移、未建模动态与工程失配边界",
       "path": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "不确定性表征与鲁棒稳定充要判据"
+        "回路成形、工程鲁棒与综合案例",
+        "工程鲁棒边界与模型失配验证",
+        "参数漂移、未建模动态与工程失配边界"
       ],
-      "description": "区分结构化物理参数摄动与非结构化高频未建模动态，运用卡里托诺夫顶点定理与小增益判据|Wm·T|<1判定全族鲁棒稳定。"
+      "description": "辨识增益/时间常数参数漂移与高频寄生惯性/纯滞后失配，阐明高频闭环增益滚降与多工况独立验证/实测残差核验的工程必要性。"
     },
     {
-      "rowNum": 393,
-      "level": 3,
-      "name": "鲁棒内模控制（IMC）与定量反馈理论",
-      "path": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "鲁棒内模控制（IMC）与定量反馈理论"
-      ],
-      "description": "阐明开环稳定对象下的内模并联残差结构、基于IMC单滤波时间常数λ的鲁棒PID解析整定及Nichols图不确定模板QFT思想。"
-    },
-    {
-      "rowNum": 397,
+      "rowNum": 391,
       "level": 2,
       "name": "综合工程控制案例与前沿方法边界迁移",
       "path": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移"
       ],
       "description": "贯通船舶航向减摇、磁盘磁头寻道与飞行器姿态四类全链条综合案例，界定经典与现代鲁棒控制向自主航行器、MPC及强化学习的迁移边界。"
     },
     {
-      "rowNum": 398,
+      "rowNum": 392,
       "level": 3,
       "name": "船海装备、精密机电与航宇全链条案例",
       "path": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "船海装备、精密机电与航宇全链条案例"
       ],
       "description": "综合应用机理辨识、三域分析、串联与陷波校正、数字离散化、Anti-windup抗饱和、状态空间与鲁棒设计解决典型工程控制问题。"
     },
     {
-      "rowNum": 403,
+      "rowNum": 397,
       "level": 3,
       "name": "经典控制边界与自主系统、MPC及RL迁移",
       "path": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "经典控制边界与自主系统、MPC及RL迁移"
       ],
@@ -4079,7 +4068,7 @@
         "高阶系统闭环主导极点近似判据"
       ],
       "postrequisites": [
-        "结构化参数摄动与乘性未建模动态"
+        "参数漂移、未建模动态与工程鲁棒验证边界"
       ],
       "related": [
         "卡尔曼四子空间分解与最小实现定理"
@@ -4375,8 +4364,7 @@
       ],
       "postrequisites": [
         "虚轴左移变换检验相对稳定度储备",
-        "提高稳态精度措施与稳准折中权衡",
-        "区间多项式卡里托诺夫鲁棒稳定定理"
+        "提高稳态精度措施与稳准折中权衡"
       ],
       "related": [],
       "tags": [
@@ -4389,7 +4377,7 @@
       "definition": "针对含待定增益K或时间常数T的特征方程列写参数劳斯表，联立首列全部元素严格大于零的不等式组求交集得出稳定参数域，临界边界代入A(s)=0即得临界振荡频率。",
       "topoLevel": 13,
       "topoRank": 144,
-      "edgeCountOut": 3,
+      "edgeCountOut": 2,
       "targetLessonId": "3-1",
       "termAliases": [
         "应用劳斯判据求参数稳定区间"
@@ -4774,8 +4762,7 @@
       "postrequisites": [
         "误差积分准则（ISE、IAE与ITSE）",
         "比例与比例积分（PI）提型消差规律",
-        "按输入补偿复合控制与物理可实现性",
-        "内模原理与鲁棒内模控制（IMC）结构"
+        "按输入补偿复合控制与物理可实现性"
       ],
       "related": [],
       "tags": [
@@ -4786,7 +4773,7 @@
       "definition": "增大开环增益K或串入积分环节提型虽能减小或消除稳态误差，但会恶化相对稳定度乃至导致闭环失稳；工程上需结合串级内环抗扰、超前相位补偿或前馈复合控制化解稳准矛盾。",
       "topoLevel": 15,
       "topoRank": 181,
-      "edgeCountOut": 4,
+      "edgeCountOut": 3,
       "targetLessonId": "3-5",
       "termAliases": [
         "提高稳态精度措施与稳准折中权衡"
@@ -5520,9 +5507,7 @@
         "闭环对参数摄动的Bode灵敏度函数",
         "根轨迹分离点方程与多分支分离角"
       ],
-      "postrequisites": [
-        "区间多项式卡里托诺夫鲁棒稳定定理"
-      ],
+      "postrequisites": [],
       "related": [],
       "tags": [
         "分析",
@@ -5532,7 +5517,7 @@
       "definition": "单重闭环极点si对增益K的根灵敏度S_K^(si)正比于1/(s-si)处留数；而在l重根分离点处，微小参数ΔK会引发|Δs|∝|ΔK|^(1/l)的分数幂剧烈极点分裂，动态品质对参数微扰高度敏感。",
       "topoLevel": 14,
       "topoRank": 170,
-      "edgeCountOut": 1,
+      "edgeCountOut": 0,
       "targetLessonId": "3-4",
       "termAliases": [
         "闭环特征根灵敏度与重根点脆弱性"
@@ -5567,7 +5552,7 @@
       "knowledgeClass": "程序性",
       "definition": "针对船舶航向自动舵与船载陀螺稳定平台闭环模型，绘制根轨迹求解失稳临界增益、最佳阻尼比ζ=0.707工作点及引入微分超前零点后的轨迹左移增稳效果。",
       "topoLevel": 17,
-      "topoRank": 211,
+      "topoRank": 210,
       "edgeCountOut": 1,
       "targetLessonId": "3-4",
       "termAliases": [
@@ -5699,8 +5684,7 @@
         "对数频率特性（Bode图）分贝坐标"
       ],
       "postrequisites": [
-        "闭环谐振峰值Mr、带宽ωb与信号频谱",
-        "定量反馈理论（QFT）不确定模板思想"
+        "闭环谐振峰值Mr、带宽ωb与信号频谱"
       ],
       "related": [],
       "tags": [
@@ -5710,7 +5694,7 @@
       "definition": "尼科尔斯（Nichols）图以开环相角φ(ω)为横轴、对数幅值L(ω)为纵轴绘单条参数曲线，叠加单位反馈闭环等幅值M圆簇与等相角N圆簇可直接图解读取闭环谐振峰值Mr与带宽。",
       "topoLevel": 11,
       "topoRank": 113,
-      "edgeCountOut": 2,
+      "edgeCountOut": 1,
       "targetLessonId": "2-5",
       "termAliases": [
         "对数幅相图（Nichols图）与M、N圆"
@@ -6371,7 +6355,7 @@
       "knowledgeClass": "概念性",
       "definition": "仅在开环稳定（P=0）且单次穿越前提下γ>0且Kg>0dB（h>1）方等价于闭环稳定；单一裕度大仍可能因曲线贴近(-1,j0)而强振荡，故工程规范要求二者兼备：γ∈[30°,60°]且Kg≥6dB。",
       "topoLevel": 17,
-      "topoRank": 219,
+      "topoRank": 218,
       "edgeCountOut": 3,
       "targetLessonId": "3-6",
       "termAliases": [
@@ -6587,7 +6571,7 @@
       "knowledgeClass": "概念性",
       "definition": "增大截止频率ωc与闭环带宽ωb虽能加快动态响应，但受限于机械臂/船体/磁盘悬臂的高频轻阻尼结构谐振频率ω_res（通常要求ωc≤(1/5~1/3)ω_res）及测量噪声引发的执行器高频磨损饱和。",
       "topoLevel": 17,
-      "topoRank": 221,
+      "topoRank": 220,
       "edgeCountOut": 2,
       "targetLessonId": "3-10",
       "termAliases": [
@@ -6622,7 +6606,7 @@
       "knowledgeClass": "元认知",
       "definition": "时域直接解算瞬态波形与稳态误差但高阶综合不便；复域根轨迹擅长直观观察单/双参数变化下的闭环极点与瞬态品质；频域法支持实验辨识、精确包容纯滞后与高频不确定性，三者互译互补。",
       "topoLevel": 17,
-      "topoRank": 222,
+      "topoRank": 221,
       "edgeCountOut": 0,
       "targetLessonId": "3-10",
       "termAliases": [
@@ -6656,7 +6640,7 @@
       "knowledgeClass": "概念性",
       "definition": "校正（补偿）是通过增设附加动态装置重塑开环零极点或频率特性；设计前需将时域σ%、ts、e_ss协同转化为频域γ、ωc、Mr或s平面目标主导极点sd。",
       "topoLevel": 17,
-      "topoRank": 223,
+      "topoRank": 222,
       "edgeCountOut": 2,
       "targetLessonId": "4-1",
       "termAliases": [
@@ -6726,7 +6710,7 @@
       "knowledgeClass": "程序性",
       "definition": "时间乘绝对误差积分ITAE=∫₀^∞t|e(t)|dt严厉惩罚长尾残余振荡，具有最佳实用动态选择性；按系统阶次与无静差型别匹配ITAE标准归一化特征多项式可直接反解控制器参数。",
       "topoLevel": 17,
-      "topoRank": 213,
+      "topoRank": 212,
       "edgeCountOut": 1,
       "targetLessonId": "4-1",
       "termAliases": [
@@ -6759,7 +6743,7 @@
       "knowledgeClass": "概念性",
       "definition": "串联校正置于前向通道信号能量低微处，电路结构简单易实现；局部反馈校正以副回路包围对象局部环节，擅长抑制内环参数时变、弱非线性与二次扰动。",
       "topoLevel": 18,
-      "topoRank": 247,
+      "topoRank": 244,
       "edgeCountOut": 2,
       "targetLessonId": "4-1",
       "termAliases": [
@@ -6784,8 +6768,7 @@
         "串联校正与局部反馈校正拓扑对比"
       ],
       "postrequisites": [
-        "连续无差拍系数表与预滤波设计",
-        "定量反馈理论（QFT）不确定模板思想"
+        "连续无差拍系数表与预滤波设计"
       ],
       "related": [
         "按输入补偿复合控制与物理可实现性"
@@ -6797,8 +6780,8 @@
       "knowledgeClass": "程序性",
       "definition": "当反馈控制器引入闭环左半平面零点导致参考阶跃超调过大时，在参考输入端串联前置低通预滤波器Gp(s)对消该闭环零点，实现回路抗扰稳定与参考跟踪的二自由度独立设计。",
       "topoLevel": 19,
-      "topoRank": 259,
-      "edgeCountOut": 2,
+      "topoRank": 255,
+      "edgeCountOut": 1,
       "targetLessonId": "4-1",
       "termAliases": [
         "二自由度前置预滤波跟踪架构"
@@ -6831,7 +6814,7 @@
       "knowledgeClass": "程序性",
       "definition": "连续无差拍（最小节拍）响应要求阶跃超调量小于2%且无振荡快速收敛至稳态；工程上通过无差拍标准归一化闭环多项式配置极点并用前置预滤波器消去分子多余零点。",
       "topoLevel": 20,
-      "topoRank": 268,
+      "topoRank": 264,
       "edgeCountOut": 0,
       "targetLessonId": "4-1",
       "termAliases": [
@@ -6867,7 +6850,7 @@
       "knowledgeClass": "概念性",
       "definition": "阶跃输入R0瞬间控制峰值u(0⁺)正比于高频增益及(ωc)²，执行器最大物理输出能力u_max硬性封顶闭环自然频率ωn与截止频率ωc上限，盲目扩带宽必致执行器深度饱和。",
       "topoLevel": 18,
-      "topoRank": 248,
+      "topoRank": 245,
       "edgeCountOut": 1,
       "targetLessonId": "4-1",
       "termAliases": [
@@ -6905,7 +6888,7 @@
       "topoLevel": 16,
       "topoRank": 196,
       "edgeCountOut": 3,
-      "targetLessonId": "4-4",
+      "targetLessonId": "4-5",
       "termAliases": [
         "比例与比例积分（PI）提型消差规律"
       ]
@@ -6931,8 +6914,7 @@
         "齐格勒-尼科尔斯临界比例度整定法",
         "基于频域相角裕度的PID解析设计",
         "基于根轨迹主导极点的PID零点设计",
-        "α阶积分逆系统构造与伪线性综合设计",
-        "基于IMC单参数λ的鲁棒PID解析整定"
+        "α阶积分逆系统构造与伪线性综合设计"
       ],
       "related": [],
       "tags": [
@@ -6943,9 +6925,9 @@
       "knowledgeClass": "概念性",
       "definition": "标准PID控制器Gc(s)=Kp(1+1/(Ti·s)+Td·s)集比例即时响应、积分累积消静差与微分预测变化率提供超前阻尼三项功能于一体，等效引入原点极点与两个可调左半平面零点。",
       "topoLevel": 17,
-      "topoRank": 215,
-      "edgeCountOut": 7,
-      "targetLessonId": "4-4",
+      "topoRank": 214,
+      "edgeCountOut": 6,
+      "targetLessonId": "4-5",
       "termAliases": [
         "比例微分（PD）与PID三项协同规律"
       ]
@@ -6977,11 +6959,12 @@
       "knowledgeClass": "概念性",
       "definition": "纯微分在高频增益趋于无穷会剧烈放大传感器测量噪声，工业实用PID在微分项串联小时间常数滤波极点Td·s/(1+Td·s/N)，并采用仅对输出y(t)微分的微分先行结构避免设定值阶跃冲击。",
       "topoLevel": 18,
-      "topoRank": 234,
+      "topoRank": 231,
       "edgeCountOut": 1,
-      "targetLessonId": "4-4",
+      "targetLessonId": "4-5",
       "termAliases": [
-        "不完全微分与微分先行实用PID结构"
+        "不完全微分",
+        "微分先行"
       ]
     },
     {
@@ -7002,8 +6985,7 @@
       ],
       "postrequisites": [],
       "related": [
-        "齐格勒-尼科尔斯临界比例度整定法",
-        "基于IMC单参数λ的鲁棒PID解析整定"
+        "齐格勒-尼科尔斯临界比例度整定法"
       ],
       "tags": [
         "应用",
@@ -7012,11 +6994,12 @@
       "knowledgeClass": "程序性",
       "definition": "对开环稳定自衡对象测取S形单位阶跃反应曲线，由拐点最大斜率切线提取等效纯滞后τ与等效时间常数T，按Z-N第一整定公式表直接给出P、PI、PID参数工程初值。",
       "topoLevel": 18,
-      "topoRank": 235,
+      "topoRank": 232,
       "edgeCountOut": 0,
-      "targetLessonId": "4-4",
+      "targetLessonId": "4-5",
       "termAliases": [
-        "齐格勒-尼科尔斯阶跃反应曲线整定"
+        "阶跃反应曲线",
+        "第一公式"
       ]
     },
     {
@@ -7049,11 +7032,12 @@
       "knowledgeClass": "程序性",
       "definition": "先切除积分微分仅用纯比例闭环由小到大调增益至等幅持续振荡，记录临界增益Ku与临界振荡周期Tu（或用4:1衰减曲线法），按Z-N第二经验公式表整定Kp、Ti、Td。",
       "topoLevel": 18,
-      "topoRank": 236,
+      "topoRank": 233,
       "edgeCountOut": 1,
-      "targetLessonId": "4-4",
+      "targetLessonId": "4-5",
       "termAliases": [
-        "齐格勒-尼科尔斯临界比例度整定法"
+        "临界比例度",
+        "第二公式"
       ]
     },
     {
@@ -7085,11 +7069,12 @@
       "knowledgeClass": "程序性",
       "definition": "指定校正后目标截止频率ωc'与目标相角裕度γ，利用|Gc(jωc')G0(jωc')|=1与∠Gc(jωc')=γ-180°-∠G0(jωc')联立实部虚部复数方程，解析解出PI、PD或固定Ti/Td比的PID参数。",
       "topoLevel": 18,
-      "topoRank": 237,
+      "topoRank": 234,
       "edgeCountOut": 1,
-      "targetLessonId": "4-4",
+      "targetLessonId": "4-5",
       "termAliases": [
-        "基于频域相角裕度的PID解析设计"
+        "频域相角裕度",
+        "解析设计"
       ]
     },
     {
@@ -7122,11 +7107,13 @@
       "knowledgeClass": "程序性",
       "definition": "在s平面标定目标闭环主导极点sd，利用PID控制器原点极点保稳态无静差，调节两个开环零点补齐sd处的180°相角亏量，再由模值条件唯一确定控制器增益。",
       "topoLevel": 18,
-      "topoRank": 238,
+      "topoRank": 235,
       "edgeCountOut": 1,
-      "targetLessonId": "4-4",
+      "targetLessonId": "4-5",
       "termAliases": [
-        "基于根轨迹主导极点的PID零点设计"
+        "根轨迹主导极点",
+        "PID零点",
+        "PID 零点"
       ]
     },
     {
@@ -7264,7 +7251,7 @@
       "knowledgeClass": "程序性",
       "definition": "陷波滤波器（Notch Filter）G_notch(s)=(s²+2ζz·ω0·s+ω0²)/(s²+2ζp·ω0·s+ω0²)（ζz≪ζp）以一对浅阻尼复零点精确对消或压平受控机械结构的轻阻尼弹性谐振峰，突破带宽瓶颈。",
       "topoLevel": 18,
-      "topoRank": 246,
+      "topoRank": 243,
       "edgeCountOut": 1,
       "targetLessonId": "4-4",
       "termAliases": [
@@ -7304,7 +7291,7 @@
       "knowledgeClass": "程序性",
       "definition": "计及截止频率右移引起的对象相角跌落附加5°~15°余量求φm与分度系数a=(1+sinφm)/(1-sinφm)，在原系统L0(ω)=-10lga处定新截止频率ωc'=ωm，使最大超前角精准落于新截止频率处。",
       "topoLevel": 18,
-      "topoRank": 242,
+      "topoRank": 239,
       "edgeCountOut": 1,
       "targetLessonId": "4-4",
       "termAliases": [
@@ -7343,7 +7330,7 @@
       "knowledgeClass": "程序性",
       "definition": "在原系统相频曲线上查找满足φ0(ωc')=-180°+γ+(5°~12°)的频率作为新ωc'，由L0(ωc')=20lgb确定衰减系数b>1，并将滞后网络上转折频率1/T置于0.1ωc'处以控制残余负相移不超过-6°。",
       "topoLevel": 18,
-      "topoRank": 243,
+      "topoRank": 240,
       "edgeCountOut": 1,
       "targetLessonId": "4-4",
       "termAliases": [
@@ -7383,7 +7370,7 @@
       "knowledgeClass": "程序性",
       "definition": "当未校正系统既不稳定（或中频相角陡降单级超前a过大）又要求高截止频率时，先选定目标ωc'设计滞后段斜率过渡，再匹配对称或独立系数超前段补齐目标相角裕度γ并复核幅值裕度Kg。",
       "topoLevel": 19,
-      "topoRank": 256,
+      "topoRank": 252,
       "edgeCountOut": 2,
       "targetLessonId": "4-4",
       "termAliases": [
@@ -7422,7 +7409,7 @@
       "knowledgeClass": "程序性",
       "definition": "由时域指标标定目标主导极点sd并算相角亏量φ=180°-∠G0(sd)：连接水平线与原点射线sdO作角平分线，在其两侧各张φ/2角交负实轴即得使分度系数a最小（噪声放大最轻）的超前零极点。",
       "topoLevel": 17,
-      "topoRank": 212,
+      "topoRank": 211,
       "edgeCountOut": 1,
       "targetLessonId": "4-4",
       "termAliases": [
@@ -7461,7 +7448,7 @@
       "knowledgeClass": "程序性",
       "definition": "当根轨迹主导极点动态已满足要求而稳态误差系数欠缺b倍时，在紧靠原点处增设对sd夹角小于5°、幅值比≈1的滞后偶极子(s+zc)/(s+pc)（zc/pc≈b），在不扰动sd的前提下提升稳态精度。",
       "topoLevel": 17,
-      "topoRank": 218,
+      "topoRank": 217,
       "edgeCountOut": 1,
       "targetLessonId": "4-4",
       "termAliases": [
@@ -7486,13 +7473,15 @@
         "陷波校正器抑制轻阻尼机械谐振机理",
         "Bode图串联滞后-超前校正综合设计",
         "根轨迹串联超前校正与角亏平分线法",
-        "根轨迹串联滞后偶极子与复合校正"
+        "根轨迹串联滞后偶极子与复合校正",
+        "参数漂移、未建模动态与工程鲁棒验证边界"
       ],
       "postrequisites": [
         "固定结构控制器数值寻优与热启动",
         "频率预畸变Tustin离散等效设计",
         "零极点匹配法离散等效控制器设计",
-        "船舶航向PID超前校正与舵机抗饱和案例"
+        "船舶航向PID超前校正与舵机抗饱和案例",
+        "经典鲁棒控制与数据驱动策略安全性选型"
       ],
       "related": [],
       "tags": [
@@ -7503,11 +7492,12 @@
       "knowledgeClass": "程序性",
       "definition": "选型准则：要求扩带宽提快速性且高频噪声弱选超前（或PD）；快速性已够仅需提稳态精度或抑高频噪声选滞后（或PI）；中频相角陡降且稳快准皆高选滞后-超前（或PID）；含弹性谐振峰配陷波器。",
       "topoLevel": 20,
-      "topoRank": 265,
-      "edgeCountOut": 4,
-      "targetLessonId": "4-4",
+      "topoRank": 262,
+      "edgeCountOut": 5,
+      "targetLessonId": "4-5",
       "termAliases": [
-        "超前、滞后、滞后-超前与PID选型决策"
+        "选型决策",
+        "选型矩阵"
       ]
     },
     {
@@ -7539,7 +7529,7 @@
       "knowledgeClass": "概念性",
       "definition": "在易变或含小惯性环节的对象外围施加高增益局部负反馈Gc(s)，当|G2(jω)Gc(jω)|≫1时包围段近似为1/Gc(s)，既消弱被包围环节参数漂移与弱非线性，又缩小等效时间常数（软测速加s消除静态降增益）。",
       "topoLevel": 19,
-      "topoRank": 260,
+      "topoRank": 256,
       "edgeCountOut": 2,
       "targetLessonId": "4-3",
       "termAliases": [
@@ -7566,7 +7556,6 @@
         "前馈模型失配过补偿与闭环兜底边界"
       ],
       "related": [
-        "内模原理与鲁棒内模控制（IMC）结构",
         "多变量系统前馈与状态反馈解耦控制"
       ],
       "tags": [
@@ -7640,7 +7629,7 @@
         "场景迁移下固定结构边界与结构寻优"
       ],
       "related": [
-        "乘性不确定性下的小增益鲁棒稳定判据"
+        "参数漂移、未建模动态与工程鲁棒验证边界"
       ],
       "tags": [
         "评价",
@@ -7650,7 +7639,7 @@
       "knowledgeClass": "概念性",
       "definition": "纯前馈依赖对象精确逆模型，一旦被控对象增益衰减或纯滞后漂移发生模型失配，前馈即退化为欠补偿甚至反向过补偿放大误差；工程系统必须以鲁棒负反馈闭环作为稳定与消除残差的安全兜底底座。",
       "topoLevel": 17,
-      "topoRank": 217,
+      "topoRank": 216,
       "edgeCountOut": 1,
       "targetLessonId": "4-3",
       "termAliases": [
@@ -7683,11 +7672,15 @@
       "knowledgeClass": "程序性",
       "definition": "先按稳快准指标构造期望开环Bode折线Ld(ω)（如最佳阻尼典型I型KT=1/2，或转折频率比h=τ/T>1、几何中心ωm=1/(T√h)对应最大相角裕度sinφm=(h-1)/(h+1)的典型II型工程最佳参数），再由Ld(ω)-L0(ω)图解相减导出校正环节Gc(s)并复核分子分母阶次正则可实现性。",
       "topoLevel": 20,
-      "topoRank": 270,
+      "topoRank": 265,
       "edgeCountOut": 0,
-      "targetLessonId": "4-6",
+      "targetLessonId": "4-4",
       "termAliases": [
-        "期望对数特性综合法（典型I与II型）"
+        "期望对数特性",
+        "典型I型",
+        "典型 I 型",
+        "典型II型",
+        "典型 II 型"
       ]
     },
     {
@@ -7704,7 +7697,8 @@
       ],
       "prerequisites": [
         "误差积分准则（ISE、IAE与ITSE）",
-        "执行器幅值限幅对系统带宽的约束"
+        "执行器幅值限幅对系统带宽的约束",
+        "参数漂移、未建模动态与工程鲁棒验证边界"
       ],
       "postrequisites": [
         "固定结构控制器数值寻优与热启动",
@@ -7718,9 +7712,9 @@
         "技能点"
       ],
       "knowledgeClass": "程序性",
-      "definition": "在执行器幅值|u(t)|≤u_max与变化率|du/dt|≤v_max硬约束下联合优化调节时间ts、超调量σ%与控制能耗∫u²dt，构成相互冲突的非支配Pareto最优前沿，支撑工程折中决策。",
-      "topoLevel": 19,
-      "topoRank": 261,
+      "definition": "在执行器幅值|u(t)|≤u_max、变化率|du/dt|≤v_max及多工况参数漂移与稳定裕度硬约束下，联合优化调节时间ts、超调量σ%与控制能耗∫u²dt，构成相互冲突的非支配Pareto最优前沿，支撑工程折中决策。",
+      "topoLevel": 20,
+      "topoRank": 263,
       "edgeCountOut": 3,
       "targetLessonId": "4-6",
       "termAliases": [
@@ -7745,7 +7739,8 @@
         "控制硬约束多目标权衡与Pareto前沿"
       ],
       "postrequisites": [
-        "场景迁移下固定结构边界与结构寻优"
+        "场景迁移下固定结构边界与结构寻优",
+        "AI辅助校正设计提示与工程合规复核"
       ],
       "related": [],
       "tags": [
@@ -7755,8 +7750,8 @@
       "knowledgeClass": "程序性",
       "definition": "以经完整约束核验的经典频域校正或重配后的PID解作为数值非凸优化的可行热启动初值（Z-N临界初值仅作参考，若越界须重配参数比例或改选可行解，正比例缩放未必能满足相角裕度），将稳定裕度γ≥γmin、Kg≥Kgmin、最大灵敏度Ms≤Mmax及执行器限幅设为不等式约束，数值寻优固定阶次控制器参数。",
       "topoLevel": 21,
-      "topoRank": 276,
-      "edgeCountOut": 1,
+      "topoRank": 272,
+      "edgeCountOut": 2,
       "targetLessonId": "4-6",
       "termAliases": [
         "固定结构控制器数值寻优与热启动"
@@ -7778,9 +7773,7 @@
         "前馈模型失配过补偿与闭环兜底边界",
         "固定结构控制器数值寻优与热启动"
       ],
-      "postrequisites": [
-        "AI辅助校正设计提示与工程合规复核"
-      ],
+      "postrequisites": [],
       "related": [],
       "tags": [
         "评价",
@@ -7789,8 +7782,8 @@
       "knowledgeClass": "程序性",
       "definition": "当装备由小扰动定常工况迁移至宽速域、变负载或激发柔性模态工况时，单回路固定PID触及水床与阶次性能天花板，需引入预滤波、陷波器、增益调度或前馈支路开展控制器结构寻优。",
       "topoLevel": 22,
-      "topoRank": 282,
-      "edgeCountOut": 1,
+      "topoRank": 278,
+      "edgeCountOut": 0,
       "targetLessonId": "ext-4-6",
       "termAliases": [
         "场景迁移下固定结构边界与结构寻优"
@@ -7809,7 +7802,8 @@
         "多目标约束寻优与AI协同设计核验"
       ],
       "prerequisites": [
-        "场景迁移下固定结构边界与结构寻优"
+        "参数漂移、未建模动态与工程鲁棒验证边界",
+        "固定结构控制器数值寻优与热启动"
       ],
       "postrequisites": [
         "经典鲁棒控制与数据驱动策略安全性选型"
@@ -7823,8 +7817,8 @@
       ],
       "knowledgeClass": "元认知",
       "definition": "人机协同设计须在提示词中完整锁定对象传递函数、不确定边界、采样率与执行器限幅；对AI输出的控制器必须逐项复核真分式因果性、不稳定零极点禁消律、高频噪声增益及稳定裕度。",
-      "topoLevel": 23,
-      "topoRank": 285,
+      "topoLevel": 22,
+      "topoRank": 279,
       "edgeCountOut": 1,
       "targetLessonId": "4-6",
       "termAliases": [
@@ -8449,7 +8443,7 @@
       "knowledgeClass": "程序性",
       "definition": "先经w变换劳斯表或朱利判据确认闭环稳定后，按开环G(z)H(z)含z=1极点(z-1)^ν重数定0、I、II型系统，由z→1极限定义离散位置Kp、速度Kv=(1/T)lim(z-1)GH、加速度Ka=(1/T²)lim(z-1)²GH求采样点稳态误差。",
       "topoLevel": 17,
-      "topoRank": 225,
+      "topoRank": 224,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8517,7 +8511,7 @@
       "knowledgeClass": "程序性",
       "definition": "z域特征方程1+K*·N(z)/D(z)=0的根轨迹绘制八法则与s平面完全一致，但判稳边界由虚轴替换为单位圆|z|=1（求根轨迹与单位圆交点定临界增益），动态品质由z平面等阻尼对数螺旋线网格标定。",
       "topoLevel": 17,
-      "topoRank": 226,
+      "topoRank": 225,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8553,7 +8547,7 @@
       "knowledgeClass": "程序性",
       "definition": "将模拟控制器Gc(s)离散为D(z)：前向欧拉s=(z-1)/T可能将稳定极点映出单位圆失稳；后向差分s=(z-1)/(Tz)与双线性Tustin变换s=(2/T)(z-1)/(z+1)均严格保证稳定模拟控制器映射为稳定数字控制器。",
       "topoLevel": 17,
-      "topoRank": 224,
+      "topoRank": 223,
       "edgeCountOut": 4,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8590,7 +8584,7 @@
       "knowledgeClass": "程序性",
       "definition": "先将ZOH半周期滞后e^(-sT/2)并入连续对象设计Gc(s)；为消除常规Tustin高频正切频率压缩畸变，采用预畸变代换s=[ω1/tan(ω1T/2)](z-1)/(z+1)，使D(z)在目标截止频率ω1=ωc处幅相精确吻合Gc(jω1)。",
       "topoLevel": 21,
-      "topoRank": 277,
+      "topoRank": 269,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8626,7 +8620,7 @@
       "knowledgeClass": "程序性",
       "definition": "零极点匹配法按z=e^(sT)将模拟控制器Gc(s)的有限极点与有限零点逐一映射至z平面，对n-m个无穷远零点补充(z+1)因子（或留一拍因果延迟），最后在ω=0（或ωc）处令离散与连续增益相等标定比例系数。",
       "topoLevel": 21,
-      "topoRank": 278,
+      "topoRank": 270,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8661,7 +8655,7 @@
       "knowledgeClass": "程序性",
       "definition": "将含ZOH的脉冲传函G(z)经z=(1+w'T/2)/(1-w'T/2)精确变换为有理分式G(w')（低频段w'≈s且天然引入右半平面非最小相位零点w'=2/T表征采样滞后），直接套用连续Bode三频段法设计D(w')再反变回D(z)。",
       "topoLevel": 20,
-      "topoRank": 266,
+      "topoRank": 260,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8699,7 +8693,7 @@
       "knowledgeClass": "程序性",
       "definition": "位置式数字PID以累加和代替积分、后向差分代替微分直接输出全量u(k)；增量式算法仅计算相邻两拍增量Δu(k)=u(k)-u(k-1)，误动作影响小、天然防积分突跳且极易实现手动/自动无扰切换。",
       "topoLevel": 19,
-      "topoRank": 254,
+      "topoRank": 250,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8734,7 +8728,7 @@
       "knowledgeClass": "概念性",
       "definition": "微控制器有限字长引入A/D信号量化噪声、高采样率下系数定点截断引发的闭环极点密集敏感漂移，以及定点乘法舍入死区诱发的稳态小幅值数字量化极限环。",
       "topoLevel": 20,
-      "topoRank": 264,
+      "topoRank": 259,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8768,7 +8762,7 @@
       "knowledgeClass": "概念性",
       "definition": "最少拍直接综合D(z)=Φ(z)/[G(z)Φe(z)]必须严守两条铁律：①若G(z)含m拍纯延迟z^(-m)，则Φ(z)必含z^(-m)以保证D(z)因果物理可实现；②严禁D(z)对消G(z)在单位圆上及圆外的不稳定零极点，必须将其保留进Φ(z)与1-Φ(z)。",
       "topoLevel": 18,
-      "topoRank": 249,
+      "topoRank": 246,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8804,7 +8798,7 @@
       "knowledgeClass": "程序性",
       "definition": "针对R(z)=A(z)/(1-z⁻¹)^q（阶跃q=1、斜坡q=2、加速度q=3），构造满足不稳定零极点约束的最低阶Φe(z)=(1-z⁻¹)^q·F1(z)与Φ(z)=z^(-m)·F2(z)联立Φ+Φe=1求待定系数，使采样时刻误差在最少拍内精确归零。",
       "topoLevel": 19,
-      "topoRank": 262,
+      "topoRank": 257,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8839,7 +8833,7 @@
       "knowledgeClass": "程序性",
       "definition": "有纹波设计因D(z)对消G(z)稳定零点使控制量u(kT)稳态仍交替拍振导致采样点间输出波动；无纹波设计要求连续对象至少含q-1个积分器，并强制令期望闭环Φ(z)包含G(z)的全部有限零点因子，使u(kT)进入稳态常值。",
       "topoLevel": 20,
-      "topoRank": 274,
+      "topoRank": 267,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8864,9 +8858,7 @@
       "postrequisites": [
         "连续对象c2d离散化与混合采样仿真"
       ],
-      "related": [
-        "内模原理与鲁棒内模控制（IMC）结构"
-      ],
+      "related": [],
       "tags": [
         "分析",
         "难点"
@@ -8874,7 +8866,7 @@
       "knowledgeClass": "概念性",
       "definition": "当D(z)含有靠近z=-1的负实轴极点z=-α（α>0）时，控制输出u(kT)在过渡初期出现每拍大幅正负衰减摆动的“振铃现象”加剧执行器磨损；令该极点因子(1+αz⁻¹)取稳态z=1即替换为常数(1+α)，可彻底消除振铃且不改稳态精度。",
       "topoLevel": 21,
-      "topoRank": 281,
+      "topoRank": 276,
       "edgeCountOut": 1,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -8912,7 +8904,7 @@
       "knowledgeClass": "程序性",
       "definition": "调用MATLAB的c2d函数按'zoh'精确求取开环脉冲传函或按'tustin'/'prewarp'/'matched'离散化控制器，结合连续被控对象与离散D(z)构建混合采样闭环仿真，直观检验采样间真实连续波形纹波与控制量峰值。",
       "topoLevel": 22,
-      "topoRank": 284,
+      "topoRank": 280,
       "edgeCountOut": 2,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -9130,7 +9122,7 @@
       "knowledgeClass": "概念性",
       "definition": "当大幅阶跃或持续扰动使控制输出触及执行器物理饱和限幅时，反馈回路等效断开而误差未能如期快速减小，导致PI/PID积分项持续恶性累积（Windup），引发巨幅超调、漫长退饱和延迟甚至失稳。",
       "topoLevel": 17,
-      "topoRank": 216,
+      "topoRank": 215,
       "edgeCountOut": 3,
       "targetLessonId": "5-1",
       "termAliases": [
@@ -9164,7 +9156,7 @@
       "knowledgeClass": "程序性",
       "definition": "工程抗饱和逻辑（Clamping）：实时监测控制器输出是否越过饱和限幅且当前误差与控制量同号（继续加深饱和），一旦同时满足即暂停积分器累加（遇限只削弱不累加），辅以积分输出上下限钳位。",
       "topoLevel": 18,
-      "topoRank": 240,
+      "topoRank": 237,
       "edgeCountOut": 0,
       "targetLessonId": "5-1",
       "termAliases": [
@@ -9200,7 +9192,7 @@
       "knowledgeClass": "程序性",
       "definition": "动态抗饱和补偿（Back-calculation）将执行器真实饱和输出u_sat与控制器指令u之差(u_sat-u)经跟踪时间常数增益1/Tt连续负反馈注入积分器输入端（Tt常取√(Ti·Td)或略小于Ti），在线性区静默无扰、饱和区动态平滑泄放多余积分（PID且Td>0时可取√(TiTd)；纯PI不得代入该式，须独立整定正常数Tt>0）。",
       "topoLevel": 18,
-      "topoRank": 241,
+      "topoRank": 238,
       "edgeCountOut": 1,
       "targetLessonId": "5-1",
       "termAliases": [
@@ -9450,7 +9442,7 @@
       "knowledgeClass": "概念性",
       "definition": "按位置误差门控测速反馈（|e|>0.42 断开额外测速反馈 3.8v、|e|≤0.42 投入 3.8v）构成非线性变阻尼控制，使大偏差阶段轻阻尼高速响应、接近目标进入小偏差阶段投入强阻尼抑制超调；双积分对象满幅继电控制在相平面沿抛物线开关线切换一次即达时间最优。",
       "topoLevel": 20,
-      "topoRank": 271,
+      "topoRank": 266,
       "edgeCountOut": 1,
       "targetLessonId": "5-2",
       "termAliases": [
@@ -9627,7 +9619,7 @@
       "knowledgeClass": "概念性",
       "definition": "卢里（Lur'e）绝对稳定性研究满足扇区约束k1≤φ(e)/e≤k2的任意无记忆非线性均使闭环全局渐近稳定的严格充分条件：当k2>k1>0且G(s)稳定时，圆判据要求G(jω)完全避开且不包围以负实轴[-1/k1,-1/k2]为直径的临界圆盘。",
       "topoLevel": 17,
-      "topoRank": 220,
+      "topoRank": 219,
       "edgeCountOut": 1,
       "targetLessonId": "5-2",
       "termAliases": [
@@ -9660,7 +9652,7 @@
       "knowledgeClass": "概念性",
       "definition": "针对扇区[0,k]定常单值非线性，波波夫（Popov）判据要求存在实数q使修正频率轨迹W(jω)=Re[G(jω)]+jω·Im[G(jω)]严格位于过(-1/k,j0)斜率1/q的波波夫直线右侧；与描述函数谐波近似法不同，圆判据与波波夫判据提供无高次谐波漏判的严格充分保障。",
       "topoLevel": 18,
-      "topoRank": 245,
+      "topoRank": 242,
       "edgeCountOut": 1,
       "targetLessonId": "5-2",
       "termAliases": [
@@ -9731,7 +9723,7 @@
       "knowledgeClass": "程序性",
       "definition": "对相对阶为α的可逆非线性对象y=θ(u)，对输出y连续求导α次显含控制u后反解出α阶积分逆系统u=φ(y,…,y^(α))，令y^(α)=v串联于对象前端即得传递函数为1/s^α的伪线性积分器串，外环即可直接套用线性PID或状态反馈综合。",
       "topoLevel": 18,
-      "topoRank": 239,
+      "topoRank": 236,
       "edgeCountOut": 1,
       "targetLessonId": "5-2",
       "termAliases": [
@@ -9770,7 +9762,7 @@
       "knowledgeClass": "程序性",
       "definition": "在Simulink中搭建含饱和、死区、齿隙、继电开关与Anti-windup的多回路非线性模型，合理选取变步长刚性/非刚性积分器（ode45/ode15s）与过零检测（Zero-crossing），仿真复核描述函数预测的极限环幅频误差及大扰动过渡品质。",
       "topoLevel": 19,
-      "topoRank": 255,
+      "topoRank": 251,
       "edgeCountOut": 2,
       "targetLessonId": "5-2",
       "termAliases": [
@@ -10484,7 +10476,7 @@
       "knowledgeClass": "程序性",
       "definition": "线性定常连续系统dx/dt=Ax渐近稳定的充要条件是：对任意给定的对称正定阵Q（或CᵀC且(A,C)能观），代数李雅普诺夫方程AᵀP+PA=-Q存在唯一对称正定解矩阵P；离散系统x(k+1)=Gx(k)渐近稳定充要条件为GᵀPG-P=-Q存在唯一正定解P。",
       "topoLevel": 17,
-      "topoRank": 227,
+      "topoRank": 226,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10593,7 +10585,7 @@
       "knowledgeClass": "程序性",
       "definition": "单输入能控系统无需显式化标准型，可直接由阿克曼（Ackermann）公式K=[0,…,0,1]·Qc⁻¹·α*(A)一步算出状态反馈增益行向量（α*(A)为将期望闭环特征多项式中的s替换为矩阵A）；对偶地，单输出观测器增益L=α_e*(A)·Qo⁻¹·[0,…,0,1]ᵀ。",
       "topoLevel": 17,
-      "topoRank": 228,
+      "topoRank": 227,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10625,7 +10617,7 @@
       "knowledgeClass": "程序性",
       "definition": "标准状态反馈u=Nr·r-Kx仅改造闭环极点而不自动保证单位稳态直流增益；对无积分器的渐近稳定闭环，选取参考前馈缩放增益Nr=-1/[C(A-BK)⁻¹B]可令名义闭环直流增益G_cl(0)=1，消除参考阶跃输入的名义稳态偏差。",
       "topoLevel": 17,
-      "topoRank": 229,
+      "topoRank": 228,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10652,9 +10644,7 @@
       "postrequisites": [
         "海洋自主航行器感知-规划-控制分层链路"
       ],
-      "related": [
-        "内模原理与鲁棒内模控制（IMC）结构"
-      ],
+      "related": [],
       "tags": [
         "创造",
         "重点",
@@ -10663,7 +10653,7 @@
       "knowledgeClass": "程序性",
       "definition": "为克服前馈增益Nr对对象参数摄动和常值负载外扰脆弱的缺陷，根据内模原理增设输出跟踪误差积分状态dxI/dt=r-y构成n+1维增广状态空间，当(A,B)能控且G(0)非奇异（无原点零点）时一次性配置n+1个极点实现鲁棒无静差跟踪。",
       "topoLevel": 18,
-      "topoRank": 251,
+      "topoRank": 248,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10700,7 +10690,7 @@
       "knowledgeClass": "程序性",
       "definition": "针对m输入m输出强耦合多变量（MIMO）系统，可通过串联/前馈动态补偿器Gc(s)使闭环传递函数矩阵Φ(s)=diag(φ1(s),…,φm(s))对角化，或在解耦判别矩阵B*非奇异充要条件下引入状态反馈加输入变换u=Fx+Gv实现各通道一对一无耦合独立控制。",
       "topoLevel": 17,
-      "topoRank": 230,
+      "topoRank": 229,
       "edgeCountOut": 2,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10735,7 +10725,7 @@
       "knowledgeClass": "程序性",
       "definition": "当内部状态x不可全测时，以受控对象模型副本加输出估计残差校正构建全维龙伯格（Luenberger）观测器dx_hat/dt=(A-LC)x_hat+Bu+Ly：估计误差e=x-x_hat满足de/dt=(A-LC)e，(A,C)完全能观充要保证(A-LC)特征根任意配置（工程取控制器极点实部的2~5倍）。",
       "topoLevel": 18,
-      "topoRank": 250,
+      "topoRank": 247,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10768,7 +10758,7 @@
       "knowledgeClass": "概念性",
       "definition": "当m维输出y=Cx（rankC=m）已能由低噪声传感器直接精确测出m个独立状态分量时，无须对其重复估计，仅需构造n-m维动态降维观测器重构其余不可测状态，降低实时补偿器阶次并减少相位滞后。",
       "topoLevel": 19,
-      "topoRank": 263,
+      "topoRank": 258,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10804,7 +10794,7 @@
       "knowledgeClass": "概念性",
       "definition": "分离特性定理证明：以观测器估计状态x_hat代替真实状态实施反馈u=v-K·x_hat时，2n阶组合闭环系统特征多项式严格分裂为det(sI-A+BK)·det(sI-A+LC)，故状态反馈阵K与观测器阵L可互不干扰独立设计，整体对外等效为n阶动态输出反馈补偿器。",
       "topoLevel": 20,
-      "topoRank": 275,
+      "topoRank": 268,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10840,7 +10830,7 @@
       "knowledgeClass": "概念性",
       "definition": "最优控制由状态方程、容许控制集U与性能泛函J=Φ(x(tf))+∫L(x,u,t)dt构成：无控制约束下由变分法欧拉-拉格朗日方程与终端横截条件求解；控制幅值有界|u|≤Umax下由庞特里亚金极小值原理最小化哈密顿函数H，导出时间最优Bang-Bang开关控制。",
       "topoLevel": 17,
-      "topoRank": 214,
+      "topoRank": 213,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10874,7 +10864,7 @@
       "knowledgeClass": "程序性",
       "definition": "单输入定常LQR泛函J=∫(ρ·y²+u²)dt对应的哈密顿2n阶特征根满足关于实轴与虚轴同时对称的对称根轨迹（SRL）方程1+ρ·G(-s)G(s)=0（G(0)>0时呈0°根轨迹）：严格选取位于左半s平面的n个稳定根即得随权重比ρ演化的LQR最优闭环极点。",
       "topoLevel": 18,
-      "topoRank": 233,
+      "topoRank": 230,
       "edgeCountOut": 1,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10912,7 +10902,7 @@
       "knowledgeClass": "程序性",
       "definition": "无限时域定常线性二次型调节器（LQR）最小化J=∫₀^∞(xᵀQx+uᵀRu)dt（Q=Qᵀ≥0，R=Rᵀ>0）：当(A,B)能控且(A,√Q)能观时，代数黎卡提（Riccati）方程AᵀP+PA-PBR⁻¹BᵀP+Q=0存在唯一对称正定解P=Pᵀ>0，最优控制律u*=-R⁻¹BᵀPx必使闭环全局渐近稳定。",
       "topoLevel": 19,
-      "topoRank": 253,
+      "topoRank": 249,
       "edgeCountOut": 3,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -10921,13 +10911,13 @@
     },
     {
       "kpId": "KP-270",
-      "rowNum": 381,
+      "rowNum": 382,
       "name": "灵敏度与补灵敏度恒等式及频段分离",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "灵敏度守恒极限与频域回路成形设计",
       "l3": "灵敏度恒等约束与Bode水床效应",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "灵敏度守恒极限与频域回路成形设计",
         "灵敏度恒等约束与Bode水床效应"
       ],
@@ -10937,7 +10927,7 @@
       "postrequisites": [
         "Bode灵敏度积分水床效应与性能极限",
         "最大灵敏度峰值Ms与临界点最短距离",
-        "结构化参数摄动与乘性未建模动态",
+        "参数漂移、未建模动态与工程鲁棒验证边界",
         "开环Bode图低中高三频段塑造原理"
       ],
       "related": [],
@@ -10958,13 +10948,13 @@
     },
     {
       "kpId": "KP-271",
-      "rowNum": 382,
+      "rowNum": 383,
       "name": "Bode灵敏度积分水床效应与性能极限",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "灵敏度守恒极限与频域回路成形设计",
       "l3": "灵敏度恒等约束与Bode水床效应",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "灵敏度守恒极限与频域回路成形设计",
         "灵敏度恒等约束与Bode水床效应"
       ],
@@ -10995,13 +10985,13 @@
     },
     {
       "kpId": "KP-272",
-      "rowNum": 383,
+      "rowNum": 384,
       "name": "不稳定极点与非最小相位零点带宽边界",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "灵敏度守恒极限与频域回路成形设计",
       "l3": "灵敏度恒等约束与Bode水床效应",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "灵敏度守恒极限与频域回路成形设计",
         "灵敏度恒等约束与Bode水床效应"
       ],
@@ -11029,13 +11019,13 @@
     },
     {
       "kpId": "KP-273",
-      "rowNum": 385,
+      "rowNum": 386,
       "name": "最大灵敏度峰值Ms与临界点最短距离",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "灵敏度守恒极限与频域回路成形设计",
       "l3": "最大灵敏度峰值与频域回路成形",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "灵敏度守恒极限与频域回路成形设计",
         "最大灵敏度峰值与频域回路成形"
       ],
@@ -11045,7 +11035,8 @@
       ],
       "postrequisites": [
         "频域回路成形（Loop Shaping）设计",
-        "乘性不确定性下的小增益鲁棒稳定判据"
+        "参数漂移、未建模动态与工程鲁棒验证边界",
+        "磁盘磁头精密定位多阶段综合设计案例"
       ],
       "related": [],
       "tags": [
@@ -11054,8 +11045,8 @@
       "knowledgeClass": "概念性",
       "definition": "最大灵敏度峰值Ms=max|S(jω)|的倒数1/Ms=min|1+L(jω)|等于开环奈奎斯特曲线距临界点(-1,j0)的最短欧氏几何距离：Ms单一指标同时给相角裕度γ≥2arcsin(1/(2Ms))与幅值裕度h≥Ms/(Ms-1)兜底，工程鲁棒设计常约束Ms≤1.4~2.0。",
       "topoLevel": 18,
-      "topoRank": 244,
-      "edgeCountOut": 2,
+      "topoRank": 241,
+      "edgeCountOut": 3,
       "targetLessonId": "4-2",
       "termAliases": [
         "最大灵敏度峰值Ms与临界点最短距离"
@@ -11063,13 +11054,13 @@
     },
     {
       "kpId": "KP-274",
-      "rowNum": 386,
+      "rowNum": 387,
       "name": "频域回路成形（Loop Shaping）设计",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "灵敏度守恒极限与频域回路成形设计",
       "l3": "最大灵敏度峰值与频域回路成形",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "灵敏度守恒极限与频域回路成形设计",
         "最大灵敏度峰值与频域回路成形"
       ],
@@ -11079,7 +11070,8 @@
       ],
       "postrequisites": [
         "LQR返回差恒等式与LQG鲁棒裕度恢复",
-        "船舶减摇鳍与稳定平台抗浪数字控制"
+        "船舶减摇鳍与稳定平台抗浪数字控制",
+        "海洋自主航行器感知-规划-控制分层链路"
       ],
       "related": [
         "期望对数特性综合法（典型I与II型）"
@@ -11092,8 +11084,8 @@
       "knowledgeClass": "程序性",
       "definition": "回路成形直接雕塑开环增益|L(jω)|=|Gc(jω)Gp(jω)|：在低频工作带令|L|高于跟踪与抗扰指标下界包络，在高频带令|L|低于测量噪声抑制与乘性未建模动态上界包络，并在0dB穿越中频区塑造-20dB/dec平缓斜率以限制Ms峰值。",
       "topoLevel": 19,
-      "topoRank": 257,
-      "edgeCountOut": 2,
+      "topoRank": 253,
+      "edgeCountOut": 3,
       "targetLessonId": "4-2",
       "termAliases": [
         "频域回路成形（Loop Shaping）设计"
@@ -11101,23 +11093,21 @@
     },
     {
       "kpId": "KP-275",
-      "rowNum": 387,
+      "rowNum": 378,
       "name": "LQR返回差恒等式与LQG鲁棒裕度恢复",
-      "l1": "鲁棒控制与综合工程案例",
-      "l2": "灵敏度守恒极限与频域回路成形设计",
-      "l3": "最大灵敏度峰值与频域回路成形",
+      "l1": "线性系统状态空间分析与设计",
+      "l2": "状态反馈、解耦控制、观测器与LQR最优控制",
+      "l3": "状态观测器、分离原理与LQR最优控制",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
-        "灵敏度守恒极限与频域回路成形设计",
-        "最大灵敏度峰值与频域回路成形"
+        "线性系统状态空间分析与设计",
+        "状态反馈、解耦控制、观测器与LQR最优控制",
+        "状态观测器、分离原理与LQR最优控制"
       ],
       "prerequisites": [
         "LQR最优调节器与代数黎卡提方程",
         "频域回路成形（Loop Shaping）设计"
       ],
-      "postrequisites": [
-        "海洋自主航行器感知-规划-控制分层链路"
-      ],
+      "postrequisites": [],
       "related": [],
       "tags": [
         "理解"
@@ -11125,9 +11115,9 @@
       "knowledgeClass": "概念性",
       "definition": "单输入全状态反馈LQR满足卡尔曼返回差恒等式|1+K(jωI-A)⁻¹B|≥1，天生具备Ms=1、无穷大幅值裕度、[1/2,∞)减益裕度与至少±60°相角裕度；但引入状态观测器构成LQG输出反馈后该裕度保证彻底丧失，需借助回路传递恢复（LTR）或H∞混合灵敏度设计。",
       "topoLevel": 20,
-      "topoRank": 267,
-      "edgeCountOut": 1,
-      "targetLessonId": "4-2",
+      "topoRank": 261,
+      "edgeCountOut": 0,
+      "targetLessonId": "ext-6-1",
       "termAliases": [
         "LQR返回差恒等式与LQG鲁棒裕度恢复"
       ]
@@ -11135,233 +11125,54 @@
     {
       "kpId": "KP-276",
       "rowNum": 390,
-      "name": "结构化参数摄动与乘性未建模动态",
-      "l1": "鲁棒控制与综合工程案例",
-      "l2": "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-      "l3": "不确定性表征与鲁棒稳定充要判据",
+      "name": "参数漂移、未建模动态与工程鲁棒验证边界",
+      "l1": "回路成形、工程鲁棒与综合案例",
+      "l2": "工程鲁棒边界与模型失配验证",
+      "l3": "参数漂移、未建模动态与工程失配边界",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "不确定性表征与鲁棒稳定充要判据"
+        "回路成形、工程鲁棒与综合案例",
+        "工程鲁棒边界与模型失配验证",
+        "参数漂移、未建模动态与工程失配边界"
       ],
       "prerequisites": [
         "高阶系统稳态增益保持低阶简化",
-        "灵敏度与补灵敏度恒等式及频段分离"
+        "灵敏度与补灵敏度恒等式及频段分离",
+        "最大灵敏度峰值Ms与临界点最短距离"
       ],
       "postrequisites": [
-        "区间多项式卡里托诺夫鲁棒稳定定理",
-        "乘性不确定性下的小增益鲁棒稳定判据",
-        "内模原理与鲁棒内模控制（IMC）结构"
+        "超前、滞后、滞后-超前与PID选型决策",
+        "控制硬约束多目标权衡与Pareto前沿",
+        "AI辅助校正设计提示与工程合规复核",
+        "磁盘磁头精密定位多阶段综合设计案例",
+        "经典鲁棒控制与数据驱动策略安全性选型"
       ],
       "related": [],
       "tags": [
-        "理解"
-      ],
-      "knowledgeClass": "概念性",
-      "definition": "模型不确定性分为质量、阻尼、增益有界漂移的结构化参数不确定性，以及忽略高频弹性模态与寄生时滞的非结构化未建模动态；后者常表为乘性摄动族Gp(s)=G0(s)[1+Wm(s)Δ(s)]（||Δ||_∞≤1），其中权函数|Wm(jω)|在低频很小、高频随频率急剧上升越过1。",
-      "topoLevel": 17,
-      "topoRank": 210,
-      "edgeCountOut": 3,
-      "targetLessonId": "4-5",
-      "termAliases": [
-        "结构化参数摄动与乘性未建模动态"
-      ]
-    },
-    {
-      "kpId": "KP-277",
-      "rowNum": 391,
-      "name": "区间多项式卡里托诺夫鲁棒稳定定理",
-      "l1": "鲁棒控制与综合工程案例",
-      "l2": "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-      "l3": "不确定性表征与鲁棒稳定充要判据",
-      "categoryPath": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "不确定性表征与鲁棒稳定充要判据"
-      ],
-      "prerequisites": [
-        "应用劳斯判据求参数稳定区间",
-        "闭环特征根灵敏度与重根点脆弱性",
-        "结构化参数摄动与乘性未建模动态"
-      ],
-      "postrequisites": [],
-      "related": [],
-      "tags": [
-        "分析",
-        "难点",
-        "考点"
-      ],
-      "knowledgeClass": "程序性",
-      "definition": "卡里托诺夫（Kharitonov）定理指出：对于次数固定且各项系数ai在独立闭区间[ai⁻,ai⁺]内任意取值的包含无穷多个成员的有限维区间特征多项式族，全族100%渐近稳定的充要条件仅需由系数上下界交替组合成的4个极端顶点多项式全部通过劳斯判据（若系数受同一物理参数耦合，则四顶点通过仅属充分判据）。",
-      "topoLevel": 18,
-      "topoRank": 231,
-      "edgeCountOut": 0,
-      "targetLessonId": "4-5",
-      "termAliases": [
-        "区间多项式卡里托诺夫鲁棒稳定定理"
-      ]
-    },
-    {
-      "kpId": "KP-278",
-      "rowNum": 392,
-      "name": "乘性不确定性下的小增益鲁棒稳定判据",
-      "l1": "鲁棒控制与综合工程案例",
-      "l2": "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-      "l3": "不确定性表征与鲁棒稳定充要判据",
-      "categoryPath": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "不确定性表征与鲁棒稳定充要判据"
-      ],
-      "prerequisites": [
-        "最大灵敏度峰值Ms与临界点最短距离",
-        "结构化参数摄动与乘性未建模动态"
-      ],
-      "postrequisites": [
-        "定量反馈理论（QFT）不确定模板思想",
-        "磁盘磁头精密定位多阶段综合设计案例"
-      ],
-      "related": [
-        "前馈模型失配过补偿与闭环兜底边界"
-      ],
-      "tags": [
-        "分析",
-        "重点",
-        "难点"
-      ],
-      "knowledgeClass": "概念性",
-      "definition": "在名义闭环渐近稳定且摄动不改变开环右半平面极点数前提下，奈奎斯特图各频点以G0(jω)L为心、|WmL|为半径的不确定圆盘不覆盖(-1,j0)等价于全频段小增益鲁棒稳定充要条件：|Wm(jω)T(jω)|<1（∀ω），要求高频补灵敏度|T|在|Wm|>1频段前迅速滚降。",
-      "topoLevel": 19,
-      "topoRank": 258,
-      "edgeCountOut": 2,
-      "targetLessonId": "4-5",
-      "termAliases": [
-        "乘性不确定性下的小增益鲁棒稳定判据"
-      ]
-    },
-    {
-      "kpId": "KP-279",
-      "rowNum": 394,
-      "name": "内模原理与鲁棒内模控制（IMC）结构",
-      "l1": "鲁棒控制与综合工程案例",
-      "l2": "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-      "l3": "鲁棒内模控制（IMC）与定量反馈理论",
-      "categoryPath": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "鲁棒内模控制（IMC）与定量反馈理论"
-      ],
-      "prerequisites": [
-        "提高稳态精度措施与稳准折中权衡",
-        "结构化参数摄动与乘性未建模动态"
-      ],
-      "postrequisites": [
-        "基于IMC单参数λ的鲁棒PID解析整定"
-      ],
-      "related": [
-        "按扰动补偿复合控制与全补偿不变性",
-        "状态反馈跟踪误差积分增广无静差设计",
-        "数字控制器振铃成因与静态增益消振"
-      ],
-      "tags": [
         "理解",
-        "难点"
+        "重点"
       ],
       "knowledgeClass": "概念性",
-      "definition": "内模原理指出闭环无静差抗扰跟踪必须将外部持续信号发生器模型嵌入控制器内部；对开环稳定对象，内模控制（IMC）将名义对象模型G0(s)与实际对象并联，仅把模型失配误差与未知外扰残差回馈至Q(s)，名义无失配时退化为纯开环而天然渐近稳定。",
-      "topoLevel": 18,
-      "topoRank": 232,
-      "edgeCountOut": 1,
-      "targetLessonId": "4-5",
-      "termAliases": [
-        "内模原理与鲁棒内模控制（IMC）结构"
-      ]
-    },
-    {
-      "kpId": "KP-280",
-      "rowNum": 395,
-      "name": "基于IMC单参数λ的鲁棒PID解析整定",
-      "l1": "鲁棒控制与综合工程案例",
-      "l2": "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-      "l3": "鲁棒内模控制（IMC）与定量反馈理论",
-      "categoryPath": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "鲁棒内模控制（IMC）与定量反馈理论"
-      ],
-      "prerequisites": [
-        "比例微分（PD）与PID三项协同规律",
-        "内模原理与鲁棒内模控制（IMC）结构"
-      ],
-      "postrequisites": [
-        "经典鲁棒控制与数据驱动策略安全性选型"
-      ],
-      "related": [
-        "齐格勒-尼科尔斯阶跃反应曲线整定",
-        "定量反馈理论（QFT）不确定模板思想"
-      ],
-      "tags": [
-        "创造",
-        "重点",
-        "难点",
-        "技能点"
-      ],
-      "knowledgeClass": "程序性",
-      "definition": "将名义对象分解为全通非最小相位部与最小相位可逆部G0=G0⁺·G0⁻，令IMC控制器Q(s)=(G0⁻)⁻¹/(λs+1)^r，再经经典反馈等效Gc=Q/(1-Q·G0)代数化为一阶/二阶对象的解析PID公式，仅凭单一滤波时间常数λ透明调节闭环响应速度与鲁棒稳定裕度的权衡。",
+      "definition": "真实被控对象常存在两类模型不确定性：随工况变化的结构化参数漂移（如船舶吃水、载荷导致的增益与时间常数变化），以及低阶模型忽略的高频未建模动态与寄生滞后（如舵机小惯性、采样与通信延时）。工程设计须在标称闭环稳定基础上控制高频闭环增益滚降、预留充足相角裕度与灵敏度距离，并通过独立验证模型或实测数据开展多工况失配与虚实残差校核。",
       "topoLevel": 19,
-      "topoRank": 252,
-      "edgeCountOut": 1,
+      "topoRank": 254,
+      "edgeCountOut": 5,
       "targetLessonId": "4-5",
       "termAliases": [
-        "基于IMC单参数λ的鲁棒PID解析整定"
-      ]
-    },
-    {
-      "kpId": "KP-281",
-      "rowNum": 396,
-      "name": "定量反馈理论（QFT）不确定模板思想",
-      "l1": "鲁棒控制与综合工程案例",
-      "l2": "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-      "l3": "鲁棒内模控制（IMC）与定量反馈理论",
-      "categoryPath": [
-        "鲁棒控制与综合工程案例",
-        "不确定系统鲁棒稳定判据与鲁棒控制器设计",
-        "鲁棒内模控制（IMC）与定量反馈理论"
-      ],
-      "prerequisites": [
-        "对数幅相图（Nichols图）与M、N圆",
-        "二自由度前置预滤波跟踪架构",
-        "乘性不确定性下的小增益鲁棒稳定判据"
-      ],
-      "postrequisites": [
-        "经典鲁棒控制与数据驱动策略安全性选型"
-      ],
-      "related": [
-        "基于IMC单参数λ的鲁棒PID解析整定"
-      ],
-      "tags": [
-        "理解",
-        "难点"
-      ],
-      "knowledgeClass": "概念性",
-      "definition": "定量反馈理论（QFT）在Nichols对数幅相图上将有界参数摄动对象族在离散频点绘为二维幅相不确定性模板，结合跟踪上下界与Ms鲁棒稳定圆映射出各频点增益禁区边界线，先整定环路补偿器满足全族稳定抗扰，再用前置预滤波器整定参考跟踪带宽。",
-      "topoLevel": 20,
-      "topoRank": 269,
-      "edgeCountOut": 1,
-      "targetLessonId": "4-5",
-      "termAliases": [
-        "定量反馈理论（QFT）不确定模板思想"
+        "参数漂移",
+        "未建模动态",
+        "工程鲁棒",
+        "结构化参数摄动"
       ]
     },
     {
       "kpId": "KP-282",
-      "rowNum": 399,
+      "rowNum": 393,
       "name": "船舶航向PID超前校正与舵机抗饱和案例",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "船海装备、精密机电与航宇全链条案例",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "船海装备、精密机电与航宇全链条案例"
       ],
@@ -11383,7 +11194,7 @@
       "knowledgeClass": "程序性",
       "definition": "面向船舶自动舵智能航行任务，串联贯通Nomoto模型辨识、海浪流常值/周期扰动稳态偏差与裕度核算、航向PD/超前与PID参数整定，以及液压舵机最大舵角（±35°）与最大转舵速率限幅下的回算抗饱和Simulink闭环验证。",
       "topoLevel": 21,
-      "topoRank": 279,
+      "topoRank": 271,
       "edgeCountOut": 1,
       "targetLessonId": "5-3",
       "termAliases": [
@@ -11392,13 +11203,13 @@
     },
     {
       "kpId": "KP-283",
-      "rowNum": 400,
+      "rowNum": 394,
       "name": "船舶减摇鳍与稳定平台抗浪数字控制",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "船海装备、精密机电与航宇全链条案例",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "船海装备、精密机电与航宇全链条案例"
       ],
@@ -11420,7 +11231,7 @@
       "knowledgeClass": "程序性",
       "definition": "针对船舶横摇减摇鳍与船载精密稳定平台在有色海浪谱主频段强干扰工况，综合运用频域回路成形抬升波浪遭遇频段抗扰增益、c2d预畸变Tustin与增广w'域Bode数字控制器离散实现，保障深远海科考与作业平稳性。",
       "topoLevel": 23,
-      "topoRank": 286,
+      "topoRank": 282,
       "edgeCountOut": 0,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -11429,13 +11240,13 @@
     },
     {
       "kpId": "KP-284",
-      "rowNum": 401,
+      "rowNum": 395,
       "name": "磁盘磁头精密定位多阶段综合设计案例",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "船海装备、精密机电与航宇全链条案例",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "船海装备、精密机电与航宇全链条案例"
       ],
@@ -11443,7 +11254,8 @@
         "观测状态反馈分离原理与等效补偿器",
         "有限字长量化、舍入死区与数字极限环",
         "连续对象c2d离散化与混合采样仿真",
-        "乘性不确定性下的小增益鲁棒稳定判据"
+        "参数漂移、未建模动态与工程鲁棒验证边界",
+        "最大灵敏度峰值Ms与临界点最短距离"
       ],
       "postrequisites": [],
       "related": [
@@ -11457,7 +11269,7 @@
       "knowledgeClass": "程序性",
       "definition": "完整剖析硬盘音圈电机磁头微米级寻道驻留控制链：双质量悬臂柔性谐振机理建模、陷波器压平高频机械谐振峰、二自由度预滤波消除超调、状态观测器重构速度与扰动，以及c2d离散最少拍与有限字长量化极限环抑制。",
       "topoLevel": 23,
-      "topoRank": 287,
+      "topoRank": 283,
       "edgeCountOut": 0,
       "targetLessonId": "ext-5-3",
       "termAliases": [
@@ -11466,13 +11278,13 @@
     },
     {
       "kpId": "KP-285",
-      "rowNum": 402,
+      "rowNum": 396,
       "name": "飞行器俯仰与卫星姿态多回路设计案例",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "船海装备、精密机电与航宇全链条案例",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "船海装备、精密机电与航宇全链条案例"
       ],
@@ -11497,7 +11309,7 @@
       "knowledgeClass": "程序性",
       "definition": "融合飞行器速率陀螺增阻尼内环加俯仰角PI保持外环的分步根轨迹设计，以及航天器刚体姿态系统在喷气推力器开关相平面抛物线制动、全状态LQR能量最优调节与大角度逆系统伪线性化控制间的多方案综合对比。",
       "topoLevel": 21,
-      "topoRank": 280,
+      "topoRank": 275,
       "edgeCountOut": 0,
       "targetLessonId": "ext-6-1",
       "termAliases": [
@@ -11506,21 +11318,21 @@
     },
     {
       "kpId": "KP-286",
-      "rowNum": 404,
+      "rowNum": 398,
       "name": "海洋自主航行器感知-规划-控制分层链路",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "经典控制边界与自主系统、MPC及RL迁移",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "经典控制边界与自主系统、MPC及RL迁移"
       ],
       "prerequisites": [
         "状态反馈跟踪误差积分增广无静差设计",
         "多变量系统前馈与状态反馈解耦控制",
-        "LQR返回差恒等式与LQG鲁棒裕度恢复",
-        "船舶航向PID超前校正与舵机抗饱和案例"
+        "船舶航向PID超前校正与舵机抗饱和案例",
+        "频域回路成形（Loop Shaping）设计"
       ],
       "postrequisites": [],
       "related": [],
@@ -11531,24 +11343,22 @@
       "knowledgeClass": "概念性",
       "definition": "无人艇（USV）与自主水下航行器（AUV）采用“环境感知与状态估计—制导与轨迹规划（Guidance）—底层多变量解耦与鲁棒伺服控制（Control）”分层架构，高频确定性的经典与状态空间内环是整套自主系统抗浪镇定的物理执行基石。",
       "topoLevel": 22,
-      "topoRank": 283,
+      "topoRank": 277,
       "edgeCountOut": 0,
       "targetLessonId": "5-3",
       "termAliases": [
-        "海洋自主航行器感知-规划-控制分层链路",
-        "海上自主水面船舶（MASS）感知-规划-控制分层链路",
-        "海上自主水面船舶（MASS）感知—估计—规划—控制分层链路"
+        "海洋自主航行器感知-规划-控制分层链路"
       ]
     },
     {
       "kpId": "KP-287",
-      "rowNum": 405,
+      "rowNum": 399,
       "name": "多变量硬约束模型预测控制（MPC）迁移",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "经典控制边界与自主系统、MPC及RL迁移",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "经典控制边界与自主系统、MPC及RL迁移"
       ],
@@ -11567,8 +11377,8 @@
       ],
       "knowledgeClass": "概念性",
       "definition": "当工业过程或动力定位系统同时存在多输入多输出强耦合、大纯滞后，且执行器幅值/速率与状态安全边界硬约束频繁激活时，无约束线性LQR与静态解耦触及边界，工程上自然迁移至每个采样拍滚动求解带约束二次规划的模型预测控制（MPC）。",
-      "topoLevel": 20,
-      "topoRank": 272,
+      "topoLevel": 21,
+      "topoRank": 273,
       "edgeCountOut": 1,
       "targetLessonId": "5-3",
       "termAliases": [
@@ -11577,13 +11387,13 @@
     },
     {
       "kpId": "KP-288",
-      "rowNum": 406,
+      "rowNum": 400,
       "name": "弱模型数据驱动控制与强化学习进入条件",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "经典控制边界与自主系统、MPC及RL迁移",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "经典控制边界与自主系统、MPC及RL迁移"
       ],
@@ -11600,8 +11410,8 @@
       ],
       "knowledgeClass": "概念性",
       "definition": "仅当受控系统具有高维非结构化强非线性、第一性原理建模代价极高且具备低成本海量交互数据或高保真数字孪生沙盒时，无模型自适应控制与深度强化学习（RL）方显优势；且在安全关键工程部署中还须配套物理安全屏障兜底。对低阶机理清晰对象，经典与鲁棒控制远更高效透明。",
-      "topoLevel": 20,
-      "topoRank": 273,
+      "topoLevel": 21,
+      "topoRank": 274,
       "edgeCountOut": 1,
       "targetLessonId": "5-3",
       "termAliases": [
@@ -11610,23 +11420,23 @@
     },
     {
       "kpId": "KP-289",
-      "rowNum": 407,
+      "rowNum": 401,
       "name": "经典鲁棒控制与数据驱动策略安全性选型",
-      "l1": "鲁棒控制与综合工程案例",
+      "l1": "回路成形、工程鲁棒与综合案例",
       "l2": "综合工程控制案例与前沿方法边界迁移",
       "l3": "经典控制边界与自主系统、MPC及RL迁移",
       "categoryPath": [
-        "鲁棒控制与综合工程案例",
+        "回路成形、工程鲁棒与综合案例",
         "综合工程控制案例与前沿方法边界迁移",
         "经典控制边界与自主系统、MPC及RL迁移"
       ],
       "prerequisites": [
         "绿色可持续控制与安全优先伦理",
         "AI辅助校正设计提示与工程合规复核",
-        "基于IMC单参数λ的鲁棒PID解析整定",
-        "定量反馈理论（QFT）不确定模板思想",
         "多变量硬约束模型预测控制（MPC）迁移",
-        "弱模型数据驱动控制与强化学习进入条件"
+        "弱模型数据驱动控制与强化学习进入条件",
+        "参数漂移、未建模动态与工程鲁棒验证边界",
+        "超前、滞后、滞后-超前与PID选型决策"
       ],
       "postrequisites": [],
       "related": [],
@@ -11637,8 +11447,8 @@
       ],
       "knowledgeClass": "元认知",
       "definition": "安全关键控制系统选型准则：经典与现代鲁棒控制具备解析可证明的稳定裕度、水床极限可解释性与微秒级确定性算力保障；引入神经网络或强化学习策略时，须防范分布外（OOD）泛化失稳风险，以李雅普诺夫控制屏障或鲁棒伺服内环实施安全兜底。",
-      "topoLevel": 24,
-      "topoRank": 288,
+      "topoLevel": 23,
+      "topoRank": 281,
       "edgeCountOut": 0,
       "targetLessonId": "5-3",
       "termAliases": [

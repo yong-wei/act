@@ -1,5 +1,27 @@
 # 决策日志
 
+## 2027-01-02 | 第四单元本科难度再平衡、经典控制两讲拆分与 2026 知识图谱精简（289 → 284）
+
+### 已确认决策
+
+- **不改校级大纲学时与考核，重构卷四理论课负荷分布（OpenSpec `rebalance-vol4-curriculum-and-prune-robust-kg`）**：
+  - 保持 2026 版校级正式大纲 `64` 课内 + `16` 课外、第四单元 `18h`（`12h` 讲授 + `6h` 一体化 / `4-1`～`4-9`）及全部既有 `routeSegment`/`presetKey` 身份不变；
+  - 将原 `4-4` 单讲 17 KP 严重超载的经典控制拆为两讲：**`4-4` 经典串联校正设计（10 KP，含从 `4-6` 调入的 `KP-179` 典型 I/II 型期望特性）** + **`4-5` 实用 PID 工程整定、选型矩阵与参数漂移/未建模动态失配边界（9 KP，含轻量化改写后的 `KP-276`）**；
+  - **`4-6` 提纯为前沿工程设计范式（3 KP）**：聚焦从多目标约束优化视角补齐经典整定缺失直觉、多工况参数漂移硬约束（工程鲁棒优化思路）、可行热启动与 AI 四道合规复核闸门（修复原 `KP-182 (ext-4-6) → KP-183 (4-6)` 先修倒挂）；
+  - **`4-2` 去除前置倒挂**：将 `KP-275`（LQR 返回差恒等式与 LQG/LTR）由 `4-2` 迁移至 `ext-6-1`（紧接先修 `KP-269`）；`4-1` 将连续无差拍表与双积分长推导收进 `:::deepdive`。
+- **方案 A：裁撤本科图谱中过深的研究生级鲁棒控制理论并同步导出超星表**：
+  - 从 `kg-v2026.json`、`lesson-kp-bindings.json` 及作者/运行态卡片库中裁撤 `KP-277`（卡里托诺夫）、`KP-278`（小增益判据）、`KP-279`/`KP-280`（IMC 结构与 $\lambda$ 整定）、`KP-281`（QFT 模板）及空三级分类「鲁棒内模控制（IMC）与定量反馈理论」，保留后续节点 `KP-282..289` 编号稳定不挪号；
+  - 全课图谱收敛为 **`115` 分类、`284` 知识点（主线 `217` + 拓展 `67`）、`524` 对称边、`0` 环、卷四内部 `0` 反向先修边**；
+  - 在仓库内导出超星同步包 `course-content/authoring/knowledge-graph-v2026/自动控制原理-课程知识点_2026精简鲁棒对齐版.xlsx`（不覆写仓库外坚果云原文件），并附 `pruning-diff-2026.md` 变更明细供同步超星/未来学习中心。
+- **阶段 2 三方围读门禁升级**：
+  - 保留「主作者 + Astra 6.3（`use-codex`）+ Kimi 3.1 Pro（`use-kimi`）」大纲与正文两轮围读机制，但在评审指令中增设「不得超纲回流、严守 2 学时认知负荷、工程直觉优先」三项 P0 一票否决条款。
+
+### 影响范围
+
+- `course-content/authoring/knowledge-graph-v2026/`、`.agents/skills/lesson/scripts/kg_prereq_guard.py`、`course-content/authoring/knowledge/cards/`
+- `course-content/syllabus-refactor/{module-skeletons.md,unit-design-details/module4.md,unit-design-details/module6.md,handout-interactive-refactor-plan.md,homework-framework.md,blueprint.md,decisions.md}`
+- `course-content/authoring/lessons/{4-1,4-2,4-4,4-5,4-6,6-1,ext-6-1}/` 及对应运行态、互动课堂与测试
+
 ## 2026-12-16 | 对齐 2026 版正式大纲（64 课内 + 16 课外实践）、31→32 讲重排、Car Lab 成熟平台对接与双轨测验作业体系
 
 ### 已确认决策

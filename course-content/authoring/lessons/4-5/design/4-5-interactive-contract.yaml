@@ -1,7 +1,7 @@
 {
   "contract_version": 2,
   "lesson_id": "4-5",
-  "course_title": "4-5 鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板",
+  "course_title": "4-5 实用 PID 控制、经典整定、工程失配边界与选型决策",
   "course_route_segment": "unit-4-5-constraint-aware-parameter-optimization",
   "preview_mode": {
     "default_entry": "student_demo",
@@ -29,8 +29,8 @@
   ],
   "steps": {
     "step-01": {
-      "title": "名义模型失灵：为什么桌面满分却上船/上车振荡？",
-      "subtitle": "从乘性不确定性、区间族稳定性检验、IMC 单参数整定到 QFT 模板与虚实残差归因",
+      "title": "理想公式碰壁：为何 PID 上真机抖动、换工况就振荡？",
+      "subtitle": "从实用 PID 三道防护、经典整定初值、参数漂移与寄生滞后失配走到五维经典选型矩阵",
       "boppps_stage": "Bridge-in",
       "stage_duration_sec": 300,
       "stage_layout": "hero-media-bridge",
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "label": "第 1 拍：三段防线",
-          "cue": "不确定性刻画与区间判据 → IMC 整定与小增益/QFT → 虚实残差归因",
+          "cue": "PID 零极点与三道防护 → 经典整定与滤波复核 → 失配演化与五维选型矩阵",
           "visible_module_ids": [
             "s01-hero",
             "s01-bridge"
@@ -50,7 +50,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：核心追问",
-          "cue": "为什么名义模型上漂亮达标的方案，一换真实工况就可能失稳？",
+          "cue": "为什么课本理想 PID 上真机立刻发抖，名义整定达标换工况又裕度崩塌？",
           "visible_module_ids": [
             "s01-hero",
             "s01-bridge"
@@ -61,25 +61,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "统一标杆对象与双实体校核范围",
+        "title": "4-5 工程主线与标杆对象",
         "sections": [
           {
             "id": "s01-intro",
-            "title": "统一二阶摄动族",
-            "body": "名义 G0(s)=2/[(2s+1)(0.5s+1)]，乘性摄动 Gp=G0·k/(1+τs)，k∈[0.8,1.2]、τ∈[0,0.25s]；收束段纳入邮轮、驱逐舰与 Car Lab 实测残差对比。"
+            "title": "贯穿同一实用滤波 PID 的完整工程闭环",
+            "body": "以三阶对象 P3(s)=1/[s(s+1)(0.5s+1)] 贯穿三道防护、频域整定、N=10 滤波复核及 +30% 漂移/寄生惯性/纯延时三阶段失配测试，最终汇合 4-4 串联网络建立五维选型矩阵。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "从桌面名义模型与真船真车残差的落差切入，明确本课建立不确定性下的鲁棒防线。"
+          "用两盆工业冷水（理想 PID 上机发抖 + 名义参数上船上车晃荡）制造清晰动机。"
         ],
         "board_cues": [
-          "乘性包络 Wm ｜ 区间族判稳 ｜ IMC λ PID ｜ 小增益/QFT"
+          "三道防护 ｜ Z-N 与频域整定 ｜ 漂移/惯性/延时 ｜ 五维选型矩阵"
         ],
         "timing_hint": "5 分钟",
         "misconception_watch": [
-          "误以为只要名义模型留一点阻尼裕度就能自动免疫所有未建模高频动态。"
+          "误以为把理想 PID 公式原样敲进单片机即可稳定运行。"
         ]
       },
       "layout": {
@@ -98,66 +98,66 @@
           "region": "stage",
           "kind": "content.figure",
           "must_be_visible": true,
-          "title": "鲁棒控制基石与工程虚实校核主线",
+          "title": "实用 PID 与工程失配边界主线",
           "payload": {
-            "caption": "4-5 知识主线：不确定性建模与区间判稳 → IMC 单参数整定 → 小增益/QFT 与虚实残差归因",
+            "caption": "4-5 主线：PID 三道防护 → 经典整定与滤波复核 → 工程失配边界与五维选型",
             "diagramSpec": {
               "kind": "pipeline",
               "rows": [
                 {
                   "id": "r1",
-                  "header": "建模判稳",
+                  "header": "三道防护",
                   "tone": "accent",
                   "nodes": [
                     {
-                      "label": "乘性包络",
-                      "sub": "低频漂移 + 高频动态"
+                      "label": "不完全微分",
+                      "sub": "低通滤波封顶噪放"
                     },
                     {
-                      "label": "区间判稳",
-                      "sub": "极端参数组合检查"
+                      "label": "微分先行",
+                      "sub": "消除设定阶跃冲激"
                     },
                     {
-                      "label": "耦合边界",
-                      "sub": "非独立仅作充分判据"
+                      "label": "遇限停积前导",
+                      "sub": "防止积分过度累积"
                     }
                   ]
                 },
                 {
                   "id": "r2",
-                  "header": "内模整定",
+                  "header": "经典整定",
                   "tone": "amber",
                   "nodes": [
                     {
-                      "label": "IMC 结构",
-                      "sub": "并联模型反馈残差"
+                      "label": "Z-N 经验法",
+                      "sub": "无模型热启动初值"
                     },
                     {
-                      "label": "单参数 λ",
-                      "sub": "速度与鲁棒透明折中"
+                      "label": "频域解析 PID",
+                      "sub": "补足 Ti=4Td 唯一解"
                     },
                     {
-                      "label": "慢极点提醒",
-                      "sub": "输入扰动留存 -0.5"
+                      "label": "滤波闭环复核",
+                      "sub": "N=10 裕度 50°→34.9°"
                     }
                   ]
                 },
                 {
                   "id": "r3",
-                  "header": "频域校核",
+                  "header": "失配与选型",
                   "tone": "stable",
                   "nodes": [
                     {
-                      "label": "小增益判据",
-                      "sub": "圆盘避开临界点"
+                      "label": "参数漂移",
+                      "sub": "+30% 增益惯性压缩裕度"
                     },
                     {
-                      "label": "QFT 模板",
-                      "sub": "加密扫频防漏判"
+                      "label": "寄生滞后延时",
+                      "sub": "−arctan(ωTa) 与 −ωτd"
                     },
                     {
-                      "label": "虚实归因",
-                      "sub": "偏差 vs 实测残差"
+                      "label": "五维选型矩阵",
+                      "sub": "汇合 4-4 串联与 PID"
                     }
                   ]
                 }
@@ -171,19 +171,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "进入本课前先思考两个工程问题：",
+            "summary": "工业九成以上单回路落脚 PID，但真正用好它需跨越三道工程关：",
             "items": [
               {
-                "id": "q1",
-                "tag": "问题 1",
-                "title": "参数漂移怎么量化？",
-                "text": "增益上下浮动与寄生惯性滞后能否放进同一个随频率变化的误差上界？"
+                "id": "b1",
+                "tag": "结构防护",
+                "title": "理想 PID 不可直接上真机",
+                "text": "须补全不完全微分、微分先行与幅值受限遇限停积三道防护。"
               },
               {
-                "id": "q2",
-                "tag": "问题 2",
-                "title": "模型偏差等于实测残差吗？",
-                "text": "高保真仿真的曲线差异和真实蓝牙遥测波动应该怎样分类归因？"
+                "id": "b2",
+                "tag": "整定复核",
+                "title": "理想公式后重验实际滤波",
+                "text": "Z-N 偏激进宜作初值；解析 PID 加入 N=10 滤波后裕度明显收缩。"
+              },
+              {
+                "id": "b3",
+                "tag": "失配边界",
+                "title": "看清裕度如何被吃光",
+                "text": "同一滤波 PID 叠加 +30% 漂移、0.15s 寄生惯性与 0.15s 纯延时逐步滑向失稳。"
               }
             ]
           }
@@ -221,7 +227,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "从理想 PID 上真机抖动与名义达标换工况失稳的落差引出实用防护与失配主线。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-01",
@@ -241,7 +248,7 @@
         {
           "id": "b1",
           "label": "第 1 拍：四阶段路径",
-          "cue": "建模判稳 → IMC 整定 → 小增益/QFT → 虚实残差归因",
+          "cue": "三道防护 → 经典整定 → 失配演化与虚实界 → 五维选型矩阵",
           "visible_module_ids": [
             "s02-map",
             "s02-goals"
@@ -264,12 +271,12 @@
         }
       ],
       "handout_drawer": {
-        "title": "科学边界提示",
+        "title": "4-5 课堂目标与两大工程纪律",
         "sections": [
           {
-            "id": "s02-b",
-            "title": "严禁拿教学曲线冒充实测",
-            "body": "本课右轴 Car Lab 数据取自真实蓝牙平衡遥测摘录（6.105 s / 30 帧），与左轴二阶教学验证偏差来源严格分开。"
+            "id": "s02-rules",
+            "title": "先物理机理、再定量复核",
+            "body": "纪律一：带滤波 PID 必带实际滤波器重算闭环裕度；纪律二：严格区分船舶高保真模型验证偏差与 Car Lab 实测虚实残差。"
           }
         ]
       },
@@ -282,7 +289,7 @@
         ],
         "timing_hint": "4 分钟",
         "misconception_watch": [
-          "忽视小增益与卡里托诺夫的充分/充要区别。"
+          "忽视理想 PID 公式加装低通滤波器后必须闭环重验裕度，或混淆模型验证偏差与实测虚实残差。"
         ]
       },
       "layout": {
@@ -303,56 +310,39 @@
           "must_be_visible": true,
           "title": "4-5 四阶段路线图",
           "payload": {
-            "caption": "鲁棒控制基石与工程虚实校核的四阶递进路线",
+            "caption": "实用 PID 防护、经典整定、工程失配与选型决策四阶段路线图",
             "diagramSpec": {
               "kind": "roadmap",
               "stages": [
                 {
-                  "title": "1. 建模与区间判稳",
-                  "name": "Wm 与边界检查",
-                  "sub": "全频包络与极端组合",
+                  "title": "1. 实用防护",
+                  "name": "PI/PD/PID 改造",
+                  "sub": "不完全微分/先行/停积",
                   "group": 0,
                   "tone": "accent"
                 },
                 {
-                  "title": "2. IMC 整定",
-                  "name": "单参数 λ PID",
-                  "sub": "速度与鲁棒透明折中",
+                  "title": "2. 经典整定",
+                  "name": "经验与解析对照",
+                  "sub": "Z-N1 手算 + 频域切片",
                   "group": 0,
                   "tone": "amber"
                 },
                 {
-                  "title": "3. 小增益/QFT",
-                  "name": "圆盘与模板",
-                  "sub": "加密扫频防频间越界",
+                  "title": "3. 工程失配",
+                  "name": "漂移与延时侵蚀",
+                  "sub": "三阶段退化 + 虚实残差",
                   "group": 1,
-                  "tone": "stable"
+                  "tone": "warning"
                 },
                 {
-                  "title": "4. 虚实归因",
-                  "name": "邮轮/舰艇/Car Lab",
-                  "sub": "偏差与实测严格分开",
-                  "group": 1,
-                  "tone": "violet"
-                }
-              ],
-              "pillars": [
-                {
-                  "label": "判据严谨纪律",
-                  "desc": "查前提 · 扫连续频",
-                  "group": 0,
-                  "tone": "accent"
-                },
-                {
-                  "label": "虚实诚实纪律",
-                  "desc": "分来源 · 报 RMSE",
+                  "title": "4. 选型矩阵",
+                  "name": "串联与 PID 汇合",
+                  "sub": "五维工程首轮匹配",
                   "group": 1,
                   "tone": "stable"
                 }
-              ],
-              "bottomTitle": "视角升级：从名义桌面单点达标，走向全族鲁棒稳定与真实残差归因",
-              "beforeLabel": "名义单点设计",
-              "afterLabel": "全族鲁棒校核"
+              ]
             }
           }
         },
@@ -367,26 +357,26 @@
               {
                 "id": "g1",
                 "tag": "目标 1",
-                "title": "建立乘性包络与区间检验",
-                "text": "求最坏相对误差与 Wm(s)，检验独立区间特征多项式族稳定性。"
+                "title": "PID 零极点与三道工业防护",
+                "text": "解释 PI 提型消差、PD/PID 阻尼协同，以及不完全微分、微分先行与遇限停积动机。"
               },
               {
                 "id": "g2",
                 "tag": "目标 2",
-                "title": "完成 IMC 单参数 PID 解析",
-                "text": "推导等效滤波 PID 公式，说明输入扰动慢极点留存效应。"
+                "title": "Z-N 手算与频域解析整定复核",
+                "text": "完成 Z-N1 完整手算与频域 PID 解析切片，核验 N=10 滤波后的实际相角裕度。"
               },
               {
                 "id": "g3",
                 "tag": "目标 3",
-                "title": "判别小增益与 QFT 模板",
-                "text": "区分充要/充分边界，说明离散模板后为何仍需连续扫频。"
+                "title": "失配侵蚀与虚实证据边界",
+                "text": "区分参数漂移、寄生惯性与纯延时扣角机理，划清模型验证偏差与实测虚实残差。"
               },
               {
                 "id": "g4",
                 "tag": "目标 4",
-                "title": "区分验证偏差与虚实残差",
-                "text": "用统一 RMSE 口径完成三类实体的物理归因与应对指引。"
+                "title": "经典控制器五维选型决策",
+                "text": "汇合 4-4 串联网络与本节实用 PID，按五类现场条件给出首轮匹配并声明代价。"
               }
             ]
           }
@@ -424,7 +414,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "明确四项学习目标与两大工程复核纪律。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-02",
@@ -435,16 +426,16 @@
       ]
     },
     "step-03": {
-      "title": "随堂前测：直觉基线诊断（3 题）",
-      "subtitle": "开放式摸底不确定性包络、区间多项式稳定与内模结构前置直觉",
+      "title": "随堂前测：PID 防护与失配直觉诊断（3 题）",
+      "subtitle": "摸底理想微分跳变、无模型经验整定与寄生延时侵蚀直觉",
       "boppps_stage": "Pre-assessment",
       "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：前测 1——权函数频段形状",
-          "cue": "思考低频增益漂移与高频未建模动态对应的误差幅值特征",
+          "label": "第 1 拍：前测 1——理想微分跳变",
+          "cue": "思考设定值阶跃瞬间理想微分对执行器的冲击机制",
           "visible_module_ids": [
             "s03-quiz"
           ],
@@ -454,8 +445,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：前测 2——名义稳定与摄动族",
-          "cue": "思考参数范围中点满足条件对边界组合的蕴涵关系",
+          "label": "第 2 拍：前测 2——无模型经验整定",
+          "cue": "思考缺乏精确传函时如何通过响应试验拿到首轮 PID 初值",
           "visible_module_ids": [
             "s03-quiz"
           ],
@@ -465,8 +456,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：前测 3——内模名义无失配回路",
-          "cue": "观察并联模型输出与实际对象输出相减后的信号流",
+          "label": "第 3 拍：前测 3——寄生延时相角侵蚀",
+          "cue": "观察纯延时在高带宽截止频率处如何改变开环幅相特性",
           "visible_module_ids": [
             "s03-quiz"
           ],
@@ -476,25 +467,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "前测作答说明（中性提示）",
+        "title": "前测作答须知（中立提示）",
         "sections": [
           {
             "id": "s03-tip",
-            "title": "凭已有概念独立判断",
-            "body": "本测验用于了解班级前置认知，不计入总评；请根据传递函数与反馈框图独立选择后再提交。"
+            "title": "聚焦物理直觉，不查后文结论",
+            "body": "请凭已有频域与时域直觉完成三道诊断题，教师闭票后再结合图 4-5-1 与 4-5-2 核对。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "前测仅收集班级分布，闭票前不提前透露答案。"
+          "开放匿名摸底，收集学生对微分冲激、无模型整定和延时相角扣减的前置直觉。"
         ],
         "board_cues": [
-          "前测诊断 · 闭票前不揭示答案"
+          "微分冲激 ｜ 经验热启动 ｜ 延时扣角 −ωτd"
         ],
         "timing_hint": "6 分钟",
         "misconception_watch": [
-          "误以为中心点劳斯裕度大就足够保证区间多项式全稳。"
+          "把纯延时误认为会改变开环幅频曲线或与频率无关。"
         ]
       },
       "layout": {
@@ -527,93 +518,81 @@
         "activity_cards": [
           {
             "id": "pre-1",
-            "title": "前测 1：乘性不确定性权函数典型形状",
-            "prompt": "工程中用来包络低频参数漂移与高频未建模动态的乘性权函数 |Wm(jω)|，典型幅频趋势是？",
+            "prompt": "当理想微分环节直接对误差信号 e(t)=r(t)−y(t) 求导时，设定值 r(t) 突然发生阶跃跳变会引发什么现象？",
             "options": [
               {
                 "value": "A",
-                "label": "低频幅值较大且高频迅速衰减趋近零",
-                "misconception_tag": "wm_inverted_trend"
+                "label": "控制输出在跳变瞬间产生剧烈微分冲激，易冲击执行机构并放大超调"
               },
               {
                 "value": "B",
-                "label": "低频幅值较小而高频上升并越过单位",
-                "misconception_tag": "none"
+                "label": "控制器积分项在零时刻自动清零，使闭环系统失去消除阶跃稳态误差的能力"
               },
               {
                 "value": "C",
-                "label": "全频段保持常值数值且与频率无关",
-                "misconception_tag": "constant_uncertainty_myth"
+                "label": "被控对象的自然惯性时间常数瞬间缩小十倍，导致传感器零偏被彻底抵消"
               },
               {
                 "value": "D",
-                "label": "仅在单一谐振点非零其余频段归零",
-                "misconception_tag": "narrowband_only_myth"
+                "label": "闭环开环穿越频率向左大幅移动，使相角裕度自动上升至七十度以上"
               }
             ],
-            "reference_answer": "B",
-            "explanation": "低频名义模型相对准确故 |Wm| 较小（如 0.22）；高频未建模动态使相对误差增大（本课有限频段内恒小于 1，如 ωx 处 Emax=0.4662），所选权函数幅值上升并越过 1。",
-            "response_kind": "choice.single"
+            "reference_answer": "A",
+            "explanation": "A 正确：阶跃跳变瞬间误差导数为冲激，理想微分会产生极大瞬时控制尖峰，因此工业现场采用不完全微分与微分先行防护。",
+            "response_kind": "choice.single",
+            "title": "当理想微分环节直接对误差信号 e(t)=r(t)"
           },
           {
             "id": "pre-2",
-            "title": "前测 2：区间多项式中心点与全族稳定",
-            "prompt": "对于系数在独立闭区间内取值的三阶首一特征多项式族，若仅知中心点劳斯裕度大于零，可断定？",
+            "prompt": "在工业现场缺乏被控对象精确微分方程与传递函数时，工程师获取首轮可用 PID 参数的常见做法是？",
             "options": [
               {
                 "value": "A",
-                "label": "全参数盒内各项组合自然渐近稳定",
-                "misconception_tag": "center_implies_box_myth"
+                "label": "直接套用固定不变的通用参数组合，无需进行任何现场阶跃或响应观测测试"
               },
               {
                 "value": "B",
-                "label": "仅需再验全上界和全下界两个点",
-                "misconception_tag": "minmax_corners_myth"
+                "label": "借开环阶跃反应曲线或安全允许的临界振荡试验提取特征量做经验整定"
               },
               {
                 "value": "C",
-                "label": "仍可能存在失稳顶点，须验四顶点",
-                "misconception_tag": "none"
+                "label": "把微分时间常数设为极大值以强行抵消未知惯性，再逐步调小积分时间"
               },
               {
                 "value": "D",
-                "label": "中心点劳斯裕度超过十就能免复核",
-                "misconception_tag": "large_margin_myth"
-              }
-            ],
-            "reference_answer": "C",
-            "explanation": "中心点稳定并不蕴涵全盒稳定；需检验卡里托诺夫四个交替顶点多项式。",
-            "response_kind": "choice.single"
-          },
-          {
-            "id": "pre-3",
-            "title": "前测 3：开环稳定对象 IMC 无失配特征",
-            "prompt": "当被控对象开环稳定、名义模型精确且外扰为零时，标准并联 IMC 结构的反馈通道信号为？",
-            "options": [
-              {
-                "value": "A",
-                "label": "反馈通道就等于输入信号 r(t) 本身",
-                "misconception_tag": "confuse_imc_with_unity_fb"
-              },
-              {
-                "value": "B",
-                "label": "反馈通道等于零，回路退化为前向支路",
-                "misconception_tag": "none"
-              },
-              {
-                "value": "C",
-                "label": "反馈通道随时间发散引发内部振荡",
-                "misconception_tag": "imc_unstable_myth"
-              },
-              {
-                "value": "D",
-                "label": "反馈通道只保留高频噪声并滤除误差",
-                "misconception_tag": "imc_highpass_myth"
+                "label": "先随意将比例增益调高到执行器持续剧烈发抖，再保留该参数长期运行"
               }
             ],
             "reference_answer": "B",
-            "explanation": "Gp=G0 且 d=0 时失配残差 y−ŷ=(Gp−G0)u+d=0，闭环退化为 T=G0Q。",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：无精确机理模型时，可测取开环 S 形反应曲线（Z-N1）或在设备安全允许下测临界振荡（Z-N2）获得经验初值，再结合现场精调。",
+            "response_kind": "choice.single",
+            "title": "在工业现场缺乏被控对象精确微分方程与传递函数时，"
+          },
+          {
+            "id": "pre-3",
+            "prompt": "通信或采样引入的纯时间滞后 τd 叠加到高带宽闭环回路中时，对开环频率特性的典型影响是？",
+            "options": [
+              {
+                "value": "A",
+                "label": "显著抬高高频段开环幅频曲线，但对各频率点处的相位曲线几乎不产生影响"
+              },
+              {
+                "value": "B",
+                "label": "不改开环幅值，但在截止频率处扣除与频率成正比相角，压缩闭环相角裕度"
+              },
+              {
+                "value": "C",
+                "label": "仅在低频稳态段扣除固定五度相角，在高频穿越区对相角裕度影响可以忽略"
+              },
+              {
+                "value": "D",
+                "label": "自动抑制传感器高频测量噪声并扩大带宽，使高增益闭环更加平稳快速收敛"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "B 正确：纯延时 e^(-τds) 幅值恒为 1，但附加负相角为 -ωτd（弧度），截止频率 ωc 越高，被扣掉的相角裕度越大。",
+            "response_kind": "choice.single",
+            "title": "通信或采样引入的纯时间滞后 τd 叠加到高带宽闭"
           }
         ]
       },
@@ -646,7 +625,8 @@
         "tools": [
           "hint_only"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "摸底理想微分跳变、无模型经验整定与寄生延时侵蚀；闭票前防剧透。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-03",
@@ -657,16 +637,16 @@
       ]
     },
     "step-04": {
-      "title": "三条鲁棒基石方程逐行装配",
-      "subtitle": "乘性权函数包络、卡里托诺夫四顶点与小增益鲁棒稳定判据",
+      "title": "PID 零极点机理与三道工业防护核心式",
+      "subtitle": "逐行装配不完全微分、微分先行与寄生惯性/纯延时相角侵蚀表达式",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 420,
+      "stage_duration_sec": 600,
       "stage_layout": "formula-assembly-theater",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：乘性摄动与权函数包络",
-          "cue": "Gp=G0(1+WmΔ)，||Δ||_∞≤1，低频小高频越过 1",
+          "label": "第 1 拍：不完全微分封顶噪放",
+          "cue": "引入滤波系数 N（常取 8~20），把高频微分增益封顶在 Kp(1+N)",
           "visible_module_ids": [
             "s04-formula",
             "s04-hint"
@@ -683,8 +663,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：卡里托诺夫四顶点",
-          "cue": "次数固定且系数独立变化时，仅需检验 K1..K4 四个极端多项式",
+          "label": "第 2 拍：微分先行消跳变冲激",
+          "cue": "微分支路改接被控输出 y(t)，保持闭环特征多项式与抗扰能力不变",
           "visible_module_ids": [
             "s04-formula",
             "s04-hint"
@@ -701,8 +681,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：小增益圆盘判据",
-          "cue": "不确定圆盘避开 (-1,j0) 等价于全频 |Wm(jω)T(jω)| < 1",
+          "label": "第 3 拍：寄生滞后与纯延时扣角",
+          "cue": "小惯性扣 −arctan(ωTa)，纯延时扣 −ωτd，带宽越宽裕度侵蚀越剧烈",
           "visible_module_ids": [
             "s04-formula",
             "s04-hint"
@@ -719,25 +699,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "充要与充分逻辑区分",
+        "title": "三道工业防护与两条易混误区",
         "sections": [
           {
-            "id": "s04-l",
-            "title": "看清定理前提",
-            "body": "卡里托诺夫仅在系数独立且不降阶时充要；小增益 ||WmT||_∞<1 对完整非结构化复圆盘族充要，对低维实参数盒属保守充分判据。"
+            "id": "s04-note",
+            "title": "注意 Ti=4Td 的适用范围",
+            "body": "Ti=4Td 作为重实零点分界仅针对理想 PID，不可原样套用于带滤波器的实际 PID；微分先行改变前向参考零点而不改闭环极点。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "逐拍强调三条方程各自的适用边界，不剧透第 6 幕快投数值。"
+          "逐拍装配实用 PID 三道防护公式与寄生滞后扣角公式，为第 5 幕图证与第 6 幕快投做铺垫。"
         ],
         "board_cues": [
-          "|Em|≤|Wm| ｜ K1..K4 劳斯 ｜ ||WmT||_∞<1"
+          "N=10 滤波 ｜ 微分先行 U(s) ｜ Δφ = −arctan(ωTa) − ωτd"
         ],
-        "timing_hint": "7 分钟",
+        "timing_hint": "10 分钟",
         "misconception_watch": [
-          "混淆非结构化复圆盘充要性与有限实参数盒充分性。"
+          "把理想 PID 的重实零点判别式 Ti=4Td 直接套到滤波 PID 上。"
         ]
       },
       "layout": {
@@ -757,57 +737,29 @@
           "kind": "content.formula",
           "must_be_visible": true,
           "payload": {
-            "title": "鲁棒稳定分析三条核心结构式",
-            "formula": "$$G_0(s)=\\frac{2}{(2s+1)(0.5s+1)}$$",
+            "title": "实用 PID 防护与失配扣角三条核心式",
+            "formula": "$$U(s) = K_p\\!\\left(1+\\frac{1}{T_i s}\\right)E(s) - K_p\\frac{T_d s}{1+(T_d/N)s}Y(s)$$",
             "formulaLines": [
               {
                 "id": "f1",
-                "label": "① 乘性包络",
-                "note": "覆盖参数漂移与高频未建模动态，全频满足 |Em|≤|Wm|",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "G_p=G_0(1+W_m\\Delta)",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "t2",
-                    "latex": "\\|\\Delta\\|_\\infty\\le 1",
-                    "colorRole": "result"
-                  }
-                ]
+                "label": "不完全微分滤波传递函数",
+                "latex": "C_f(s) = K_p\\!\\left(1 + \\frac{1}{T_i s} + \\frac{T_d s}{1 + (T_d/N)s}\\right)",
+                "note": "一阶低通封顶高频噪声放大至有限值，避免传感器毛刺打抖执行器"
               },
               {
                 "id": "f2",
-                "label": "② 四顶点判据",
-                "note": "次数固定、系数独立区间；交替上下界组合 K1..K4",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "P(s)=\\sum a_i s^i",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "t4",
-                    "latex": "K_1,K_2,K_3,K_4\\;\\text{稳}",
-                    "colorRole": "result"
-                  }
-                ]
+                "label": "微分先行控制律结构",
+                "latex": "U(s) = K_p\\!\\left(1+\\frac{1}{T_i s}\\right)E(s) - K_p\\frac{T_d s}{1+(T_d/N)s}Y(s)",
+                "note": "设定值阶跃瞬间初始控制量从 25.57 压低至 2.32，超调从 37.5% 降至 18.1%"
               },
               {
                 "id": "f3",
-                "label": "③ 小增益条件",
-                "note": "互联良定且 Δ 稳定正则；高频 |T| 须在 |Wm|>1 前滚降",
-                "tokens": [
-                  {
-                    "id": "t5",
-                    "latex": "\\|W_m(j\\omega)T(j\\omega)\\|_\\infty<1",
-                    "colorRole": "target"
-                  }
-                ]
+                "label": "未建模寄生惯性与纯延时扣角",
+                "latex": "\\Delta\\varphi(\\omega) = -\\arctan(\\omega T_a) - \\omega\\tau_d",
+                "note": "高频小惯性与通信延时在截止频率 ωc 处叠加扣角，高带宽系统尤脆弱"
               }
             ],
-            "insight": "鲁棒稳定就是让不确定集合始终远离临界失稳边界。"
+            "insight": "先守住执行器与噪声物理底线，再用频域裕度量化工程失配安全带。"
           }
         },
         {
@@ -816,19 +768,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "两条必须核对的适用前提：",
+            "summary": "公式装配时紧扣三条现场直觉：",
             "items": [
               {
                 "id": "h1",
-                "tag": "独立性",
-                "title": "系数耦合时四顶点仅充分",
-                "text": "若多个系数受同一物理参数联动，四顶点通过往往偏保守。"
+                "tag": "防护一",
+                "title": "N=10 压低尖峰近四倍",
+                "text": "滤波系数越大越接近理想微分，但对传感器高频毛刺越敏感。"
               },
               {
                 "id": "h2",
-                "tag": "不降阶",
-                "title": "区间内多项式次数须固定",
-                "text": "首项系数不可跨零，避免系统阶次发生退化或突变。"
+                "tag": "防护二与三",
+                "title": "微分先行 + 遇限停积前导",
+                "text": "微分先行护设定值跳变；幅值受限时冻结积分防超调从 11.5% 涨至 25.3%。"
+              },
+              {
+                "id": "h3",
+                "tag": "裕度侵蚀",
+                "title": "带宽拉高放大延时扣角",
+                "text": "纯延时扣角与 ωc 呈线性增长，名义设计须为现场延时预留充沛安全带。"
               }
             ]
           }
@@ -866,7 +824,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "逐拍讲解 PI/PD/PID 零极点、不完全微分、微分先行及寄生惯性/纯延时相角扣减。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-04",
@@ -877,69 +836,69 @@
       ]
     },
     "step-05": {
-      "title": "图 4-5-1 揭晓：乘性包络与卡里托诺夫四顶点",
-      "subtitle": "核验 Wm(s) 全频包络上确界 0.9091 与 K3 右半平面极点 +0.0372±j2.0560",
+      "title": "图 4-5-1 揭晓：三道工程防护与经典 PID 整定对比",
+      "subtitle": "核验 N=10 抑噪、微分先行降初值、幅值受限遇限停积与 Z-N/频域 PID 阶跃对照",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 360,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：子图 (a) Wm 包络",
-          "cue": "ωx=1.9040 rad/s 穿 0 dB，全局上确界 0.20/0.22=0.9091 位于 ω=0",
+          "label": "第 1 拍：不完全微分与微分先行",
+          "cue": "子图 (a)：N=10 比 N=40 压低尖峰近 4 倍；微分先行将初值从 25.57 降至 2.32",
           "visible_module_ids": [
             "s05-fig",
             "s05-list"
           ],
           "focus_module_ids": [
-            "p1"
+            "f1"
           ]
         },
         {
           "id": "b2",
-          "label": "第 2 拍：子图 (b) 四顶点极点",
-          "cue": "中心(+12.5)与 K1/K2/K4 全稳，唯独 K3(3,4,13) 越界失稳",
+          "label": "第 2 拍：幅值受限与遇限停积前导",
+          "cue": "子图 (b)：|u|≤0.8 时遇限停积将超调由 25.31% 压至 11.53%、调节时间由 16.09s 缩至 15.02s",
           "visible_module_ids": [
             "s05-fig",
             "s05-list"
           ],
           "focus_module_ids": [
-            "p2"
+            "f2"
           ]
         },
         {
           "id": "b3",
-          "label": "第 3 拍：子图 (c) IMC 结构预览",
-          "cue": "并联名义模型反馈失配残差，下一节展开 λ 整定表",
+          "label": "第 3 拍：Z-N 与频域 PID 阶跃对比",
+          "cue": "子图 (c)：Z-N1(53.1%)/Z-N2(42.7%) 偏激进宜作初值；频域微分先行 PID 稳健降至 18.10%",
           "visible_module_ids": [
             "s05-fig",
             "s05-list"
           ],
           "focus_module_ids": [
-            "p3"
+            "f3"
           ]
         }
       ],
       "handout_drawer": {
-        "title": "表 4-5-1 四顶点劳斯临界量速查",
+        "title": "图 4-5-1 复算指标核对",
         "sections": [
           {
-            "id": "s05-t",
-            "title": "a2·a1 − a0 对照",
-            "body": "中心(4,5.5,9.5): +12.5；K1(5,4,6): +14.0；K2(3,7,13): +8.0；K3(3,4,13): −1.0（极点 +0.0372±j2.0560 失稳）；K4(5,7,6): +29.0。"
+            "id": "s05-data",
+            "title": "三道防护与经典整定实测数据",
+            "body": "微分先行控制初值 25.57→2.32，超调 37.52%→18.10%；|u|≤0.8 遇限停积超调 25.31%→11.53%，±2% 调节时间 16.09s→15.02s；Z-N1 超调 53.07%，Z-N2 超调 42.73%。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "强调全局最紧包络出现在直流 ω=0（0.20/0.22=0.9091）；K3 是唯一失稳顶点。"
+          "用统一三联图 4-5-1 把三道工业防护与经典整定阶跃表现一次看清。"
         ],
         "board_cues": [
-          "sup|Em/Wm|=0.9091 ｜ ωx=1.9040 ｜ K3: +0.0372±j2.0560"
+          "25.57→2.32 ｜ 25.31%→11.53% ｜ Z-N1 53.1% vs 频域 PID 18.1%"
         ],
-        "timing_hint": "9 分钟",
+        "timing_hint": "6 分钟",
         "misconception_watch": [
-          "误以为只有全最小或全最大参数角点才是危险边界。"
+          "误以为 Z-N 整定可直接交付高舒适度或低超调工程现场。"
         ]
       },
       "layout": {
@@ -959,10 +918,11 @@
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "imageSrc": "4-5-fig-01-uncertainty-and-kharitonov.webp",
+            "imageSrc": "4-5-fig-01-practical-pid-and-tuning.webp",
             "badge": "图 4-5-1 揭晓",
-            "caption": "图 4-5-1：（a）乘性误差与 Wm 包络；（b）卡里托诺夫四顶点极点分布；（c）IMC 结构与 λ 阶跃折中"
-          }
+            "caption": "图 4-5-1：（a）不完全微分与微分先行对比；（b）幅值受限遇限停积前导；（c）Z-N1/Z-N2 与频域解析 PID 阶跃"
+          },
+          "title": "图 4-5-1：实用 PID 三道防护与经典整定对照"
         },
         {
           "id": "s05-list",
@@ -970,25 +930,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "三幅子图关键核验数据：",
+            "summary": "图 4-5-1 三幅子图直击工业 PID 从纸面走向真机的必经改造：",
             "items": [
               {
-                "id": "p1",
-                "tag": "子图 (a)",
-                "title": "权函数 Wm=(0.55s+0.22)/(0.2s+1)",
-                "text": "低频 0.22、高频渐近 2.75，0 dB 交越 1.9040 rad/s，sup=0.9091≤1。"
+                "id": "f1",
+                "tag": "防护一与二",
+                "title": "抑噪封顶 + 消阶跃冲激",
+                "text": "N=10 压制高频毛刺；微分先行令控制初值直降 11 倍，超调减半。"
               },
               {
-                "id": "p2",
-                "tag": "子图 (b)",
-                "title": "三阶区间族唯一失稳顶点 K3",
-                "text": "K3=(3,4,13) 劳斯临界量 −1.0，右半平面极点 +0.0372±j2.0560。"
+                "id": "f2",
+                "tag": "防护三前导",
+                "title": "执行器受限时冻结积分",
+                "text": "在 25s 完整观察窗下，遇限停积将超调由 25.31% 压至 11.53%。"
               },
               {
-                "id": "p3",
-                "tag": "子图 (c)",
-                "title": "IMC 并联失配残差",
-                "text": "仅反馈 (Gp−G0)u+d，下节定量展开单参数 λ PID。"
+                "id": "f3",
+                "tag": "整定定位",
+                "title": "经验法给初值 · 解析法控裕度",
+                "text": "Z-N 反应快但超调逾 40%，须结合微分先行与闭环裕度复核落地。"
               }
             ]
           }
@@ -1026,66 +986,67 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "核验 N=10 滤波、微分先行压低初值、遇限停积前导与 Z-N/频域 PID 阶跃对比。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-05",
         "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "仅挂载 4-5-fig-01，与 verify_4_5_kharitonov.csv 一致"
+        "仅挂载 4-5-fig-01，数值与 generate_2026_figures.m 一致"
       ]
     },
     "step-06": {
-      "title": "课堂快投：为什么仅查中心点会漏判失稳？",
-      "subtitle": "在区间族 a2∈[3,5], a1∈[4,7], a0∈[6,13] 中识别 K3 失稳的代数机理",
+      "title": "课堂快投：微分先行改接输出端为何不改变闭环极点？",
+      "subtitle": "从特征多项式与前向通道零点视角辨析微分先行对跟踪与抗扰的分工",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 360,
+      "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
           "label": "第 1 拍：发起快投",
-          "cue": "检查劳斯临界量 a2·a1 − a0 的最坏取值组合",
+          "cue": "将微分环节从误差端改接至反馈输出端 y(t)，闭环极点与抗扰性是否改变？",
           "visible_module_ids": [
             "s06-vote"
           ],
           "focus_module_ids": [
-            "vote-4-5-kharitonov"
+            "vote-4-5-deriv-on-y"
           ]
         },
         {
           "id": "b2",
           "label": "第 2 拍：闭票讲评",
-          "cue": "对照 a2 取下界、a1 取下界、a0 取上界时的 −1.0",
+          "cue": "写开环回差 1+P(s)C_f(s)=0，确认仅消去参考通道分子微分零点",
           "visible_module_ids": [
             "s06-vote"
           ],
           "focus_module_ids": [
-            "vote-4-5-kharitonov"
+            "vote-4-5-deriv-on-y"
           ]
         }
       ],
       "handout_drawer": {
-        "title": "辨析提示（中性）",
+        "title": "投票提示（不含答案）",
         "sections": [
           {
-            "id": "s06-hint",
-            "title": "核对三阶劳斯判据",
-            "body": "写出首一三阶多项式 s³+a2s²+a1s+a0 的稳定条件，分析各系数同时朝哪一端偏移会使稳定裕度最小。"
+            "id": "s06-tip",
+            "title": "写出从 r(t) 与扰动 d(t) 出发的闭环分母",
+            "body": "比较误差型 PID 与微分先行 PID 的闭环特征方程 1+P(s)C(s)=0 是否发生变化，再看分子中哪些零点消失了。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "闭票后展示 K3=(3,4,13) 令 a2a1−a0=12−13=−1<0，强化“极端交错组合”直觉。"
+          "引导学生写回差方程 1+P(s)[Kp+Ki/s+Kd s/(Tf s+1)]=0，自己发现闭环极点与抗扰通道不变。"
         ],
         "board_cues": [
-          "3×4−13=−1<0 ｜ 四顶点交替最坏组合"
+          "特征方程不变 → 极点与抗扰不变 ｜ 仅消去 r→y 分子微分零点"
         ],
-        "timing_hint": "6 分钟",
+        "timing_hint": "5 分钟",
         "misconception_watch": [
-          "误把所有系数同时取下界当成最危险角点。"
+          "误以为微分先行把微分移出误差通道就会削弱对负载外扰的抑制能力。"
         ]
       },
       "layout": {
@@ -1104,7 +1065,7 @@
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "课堂快投（1 题）",
+          "title": "课堂快投：微分先行机理辨析（1 题）",
           "payload": {
             "mode": "anonymous_poll",
             "antiSpoilerLock": true
@@ -1117,34 +1078,30 @@
         "student_task": "选出最准确的失稳机理并提交。",
         "activity_cards": [
           {
-            "id": "vote-4-5-kharitonov",
-            "title": "课堂辨析：三阶区间多项式 K3 失稳原因",
-            "prompt": "标杆区间族中心点劳斯裕度达 +12.5 却仍失格，最核心的代数原因是哪一项？",
+            "id": "vote-4-5-deriv-on-y",
+            "prompt": "将带滤波的微分环节从误差端改接至被控输出端构成微分先行结构后，闭环动态特性会发生什么变化？",
             "options": [
               {
                 "value": "A",
-                "label": "各项系数同时取下界令系统降阶从而失稳",
-                "misconception_tag": "all_min_myth"
+                "label": "闭环特征极点大幅向左移动，但对外加负载扰动的动态抑制能力显著削弱"
               },
               {
                 "value": "B",
-                "label": "乘积取小而常数项取大使劳斯差值转负",
-                "misconception_tag": "none"
+                "label": "闭环特征方程与抗扰特性保持不变，仅消除了参考通道设定值跳变冲激"
               },
               {
                 "value": "C",
-                "label": "各项系数同时取上界令特征根移向右半面",
-                "misconception_tag": "all_max_myth"
+                "label": "闭环系统稳态型别降低一阶，导致单位阶跃跟踪出现较大的常值静差"
               },
               {
                 "value": "D",
-                "label": "中心点复根虚部过大触发高频采样混叠",
-                "misconception_tag": "aliasing_confusion"
+                "label": "前向高频测量噪声放大倍数额外翻倍，使执行器更容易产生高频颤振"
               }
             ],
             "reference_answer": "B",
-            "explanation": "三阶首一劳斯条件为 a2a1−a0>0；K3=(3,4,13) 令 3×4−13=−1<0，出现右半平面极点 +0.0372±j2.0560。",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：微分先行只改变参考输入 r(t) 接入点，反馈回差 1+P(s)C_f(s) 不变，因此闭环极点与负载抗扰特性保持不变，同时消除了设定值阶跃引起的控制量瞬时跳变。",
+            "response_kind": "choice.single",
+            "title": "将带滤波的微分环节从误差端改接至被控输出端构成微"
           }
         ]
       },
@@ -1177,7 +1134,8 @@
         "tools": [
           "hint_only"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "辨析前向零点消除与闭环特征方程不变的物理机理；闭票前防剧透。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-06",
@@ -1188,16 +1146,16 @@
       ]
     },
     "step-07": {
-      "title": "内模原理与单参数 λ 鲁棒 PID 整定",
-      "subtitle": "将参考性能与模型失配解耦，对照 λ=0.25/0.50/1.00 三组参数与小增益范数",
+      "title": "经典 PID 整定主线：经验热启动 vs 模型解析与滤波复核",
+      "subtitle": "对照 Z-N1 完整手算、Z-N2 适用边界、频域解析 PID 切片及 N=10 滤波后裕度落差",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 960,
       "stage_layout": "dual-compare-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：IMC 等效公式与前提",
-          "cue": "Gc=Q/(1−QG0)；对象开环稳定且 Q 稳定正则时标称内稳成立",
+          "label": "第 1 拍：经验法（Z-N1 手算 + Z-N2 边界）",
+          "cue": "P1 阶跃拐点 τ=0.778s, T=4.309s→PID 超调 53.1%；Z-N2 须存有限临界振荡且高风险设备慎用",
           "visible_module_ids": [
             "s07-cmp",
             "s07-note"
@@ -1208,8 +1166,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：三组 λ 权衡表（表 4-5-2）",
-          "cue": "λ 越大速度越慢，但 ||WmT||_∞ 从 0.9135 降至 0.2962",
+          "label": "第 2 拍：模型解析与 N=10 滤波复核",
+          "cue": "频域 PID 补 Ti=4Td 解出 50.00° 裕度，补 N=10 滤波后骤降至 34.90°、Ms 升至 2.183",
           "visible_module_ids": [
             "s07-cmp",
             "s07-note"
@@ -1220,25 +1178,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "输入负载扰动慢极点提醒",
+        "title": "四大经典整定法数值核对（表 4-5-1）",
         "sections": [
           {
-            "id": "s07-pole",
-            "title": "−0.5 极点并未真正消失",
-            "body": "名义参考通道 T(s)=1/(λs+1)² 对消了 −0.5 与 −2.0，但输入端负载扰动通道 Y/Du=G0(1−G0Q) 仍保留慢极点 −0.5，且未约简内部闭环特征多项式始终保留原对象两枚极点。"
+            "id": "s07-tab",
+            "title": "经验初值与解析设计关键参数",
+            "body": "Z-N1 (P1): Kp=6.6464, Ti=1.5561, Td=0.3890 (53.07%)；Z-N2 (P2): Ku=8, Tu=3.6276s, Kp=4.8, Ti=1.8138, Td=0.4534 (42.73%)；频域 PID (P3): Kp=2.3246, Ki=0.4427, Kd=3.0516；N=10 后 γ: 50.00°→34.90°。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "对照表 4-5-2 强调单参数 λ 的透明物理意义与分母因子 2 易漏陷阱。"
+          "全板演 Z-N1 拐点切线法；表读 Z-N2 强调有限临界振荡前提；切片讲频域 PID 并重点揭晓 N=10 掉 15.10° 裕度！"
         ],
         "board_cues": [
-          "Kp=2.5/(4λ), Ki=Kd=1/(4λ), Tf=λ/2 ｜ ||WmT||: 0.914→0.296"
+          "Z-N1: τ=0.778, T=4.309 ｜ 频域 PID: 50.00° → N=10 实测 34.90°"
         ],
-        "timing_hint": "9 分钟",
+        "timing_hint": "16 分钟",
         "misconception_watch": [
-          "误以为减小 λ 可以同时加速响应并增强高频鲁棒性。"
+          "以为理想公式算出 50° 裕度后加个 N=10 滤波只是微小修饰。"
         ]
       },
       "layout": {
@@ -1261,26 +1219,26 @@
             "columns": [
               {
                 "id": "left",
-                "title": "IMC 架构与解析化简",
-                "badge": "概念解耦",
-                "tone": "accent",
+                "title": "经验整定（Z-N1 唯一手算 + Z-N2 边界）",
+                "badge": "热启动初值",
+                "tone": "amber",
                 "points": [
-                  "名义无失配：T=G0Q，Y/D=1−G0Q，Y/Du=G0(1−G0Q)",
-                  "二阶标杆 r=2：Q=(2s+1)(0.5s+1)/[2(λs+1)²]",
-                  "等效滤波 PID：Kp=2.5/(4λ)，Ki=Kd=1/(4λ)，Tf=λ/2",
-                  "前提：对象开环稳定（不稳定对象不可直接套开环化）"
+                  "Z-N1（P1=1/[(2s+1)(s+1)(0.5s+1)]）：最大斜率切线得 τ=0.7781s, T=4.3094s",
+                  "Z-N1 PID：Kp=6.6464, Ti=1.5561s, Td=0.3890s；N=10 实测超调 53.07%",
+                  "Z-N2 前提：纯比例闭环须存在可达到的有限临界振荡点（如三阶 P2）",
+                  "Z-N2 PID（Ku=8, Tu=3.628s）：超调 42.73%，大舵角/反应釜高风险设备慎用"
                 ]
               },
               {
                 "id": "right",
-                "title": "表 4-5-2：单参数 λ 权衡",
-                "badge": "全族稳定",
+                "title": "模型解析 PID 与实际滤波闭环复核",
+                "badge": "精准设计+复核",
                 "tone": "stable",
                 "points": [
-                  "λ=0.25 s：Kp=2.500，||WmT||_∞=0.9135，最坏实部 −1.2606",
-                  "λ=0.50 s：Kp=1.250，||WmT||_∞=0.5280，最坏实部 −1.0916",
-                  "λ=1.00 s：Kp=0.625，||WmT||_∞=0.2962，最坏实部 −0.5528",
-                  "未约简隐含极点均保留 (−0.5, −2.0)，确保内部稳定"
+                  "频域 PID（P3=1/[s(s+1)(0.5s+1)]）：目标 ωc'=2, γ=50°，补 Ti=4Td 唯一解",
+                  "解析参数：Kp=2.3246, Ki=0.4427, Kd=3.0516（理想公式精确命中 50.00°）",
+                  "关键滤波复核：补 N=10 低通滤波后，实测相角裕度直跌至 34.90°、Ms=2.183",
+                  "根轨迹 PID：一对主导极点仅给两方程，须补第三实极点或固定一零点（细算入深潜）"
                 ]
               }
             ]
@@ -1292,19 +1250,19 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "两条易错细节：",
+            "summary": "经典整定的两条核心工程纪律：",
             "items": [
               {
                 "id": "n1",
-                "tag": "因子 2",
-                "title": "保留名义静态增益因子 2",
-                "text": "化简 Gc=Q/(1−QG0) 时切勿遗漏分母的静态增益 2。"
+                "tag": "滤波复核",
+                "title": "理想算完带滤波器重算",
+                "text": "本例微分支路滤波相移约 −15.27°、完整回路净失裕度 15.10°，不可省略复核。"
               },
               {
                 "id": "n2",
-                "tag": "扰动衰减",
-                "title": "输入负载扰动留存慢极点 −0.5",
-                "text": "参考跟踪无超调不代表输入端扰动衰减速度同样仅由 λ 决定。"
+                "tag": "方法局限",
+                "title": "单点/经验法的视野缺口",
+                "text": "经典公式高效直白，但尚未同时约束执行器变化率、能耗与多工况漂移。"
               }
             ]
           }
@@ -1342,27 +1300,28 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "对照 Z-N1 完整手算、Z-N2 适用边界、频域解析 PID 及 N=10 滤波后裕度落差。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-07",
         "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "与 verify_4_5_imc_sg.csv 逐项一致"
+        "与表 4-5-1 及 generate_2026_figures.m 数值逐项一致"
       ]
     },
     "step-08": {
-      "title": "QFT 标称对象增益折衷实时探索（4 拍）",
-      "subtitle": "在 P0(s)=2/[s(s+1)] 上对比 CB=0.5 与 CA=1.0 及更高增益的裕度变化",
+      "title": "积分惯性对象增益漂移与裕度退化实时探索（4 拍）",
+      "subtitle": "在 P0(s)=2k/[s(s+1)] 上切换增益倍率 k=0.50/1.00/1.50/2.00，实测带宽外扩如何侵蚀裕度",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 420,
       "stage_layout": "compute-lab-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：k=0.50（稳健方案 CB）",
-          "cue": "ωc=0.786 rad/s，γ=51.83°，σ%=16.30%",
+          "label": "第 1 拍：k=0.50（裕量充沛）",
+          "cue": "ωc=0.79 rad/s，γ=51.83°，σ%=16.30%（对漂移与延时留有安全带）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1376,8 +1335,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：k=1.00（标称 CA）",
-          "cue": "ωc=1.250 rad/s，γ=38.67°，σ%=30.50%",
+          "label": "第 2 拍：k=1.00（名义折中）",
+          "cue": "ωc=1.25 rad/s，γ=38.67°，σ%=30.50%（速度与裕量折中）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1391,8 +1350,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：k=1.50（接近 K=3 最坏）",
-          "cue": "ωc=1.594 rad/s，γ=32.10°，σ%=38.78%",
+          "label": "第 3 拍：k=1.50（增益上漂）",
+          "cue": "ωc=1.59 rad/s，γ=32.10°，σ%=38.78%（裕度持续收窄）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1406,8 +1365,8 @@
         },
         {
           "id": "b4",
-          "label": "第 4 拍：k=2.00（激进增益）",
-          "cue": "ωc=1.879 rad/s，γ=28.02°，σ%=44.41%",
+          "label": "第 4 拍：k=2.00（失配预警）",
+          "cue": "ωc=1.88 rad/s，γ=28.02°，σ%=44.41%（叠加微小延时极易失稳）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1421,25 +1380,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "与第 9 幕 QFT 模板衔接",
+        "title": "增益漂移实时实验对照",
         "sections": [
           {
-            "id": "s08-q",
-            "title": "为何 CB=0.5 能全族守住 Ms≤2？",
-            "body": "增益下调到 0.5 将整个参数盒模板移出 Nichols 禁区，再靠环外前置预滤波器 F(s)=1/(1+0.5s) 整定跟踪包络 [0.7761, 1.2127]。"
+            "id": "s08-tab",
+            "title": "L(s)=2k/[s(s+1)] 四拍实测读数",
+            "body": "k 从 0.50 增至 2.00 时，截止频率从 0.79 外扩至 1.88 rad/s，相角裕度从 51.83° 被压缩至 28.02°，超调升至 44.41%。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "4 张指南卡恰好落入模板容量，k=0.50 直接对应下幕 QFT 达标方案 CB=0.5。"
+          "用与讲义内嵌实验台完全一致的对象 P0=2/[s(s+1)] 展示增益上漂如何吃掉相角裕度。"
         ],
         "board_cues": [
-          "k: 0.5→2.0 ｜ γ: 51.8°→28.0° ｜ σ%: 16.3%→44.4%"
+          "k=0.5→51.8° ｜ k=1.0→38.7° ｜ k=2.0→28.0°"
         ],
-        "timing_hint": "9 分钟",
+        "timing_hint": "7 分钟",
         "misconception_watch": [
-          "误以为只在名义对象 k=1.0 下超调可接受就足以扛住 K=3 漂移。"
+          "误以为放大比例增益即可兼得快跟踪与抗漂移鲁棒性。"
         ]
       },
       "layout": {
@@ -1458,7 +1417,7 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "QFT 积分惯性标称对象 P0(s)=2k/[s(s+1)] 实时折衷台",
+          "title": "积分惯性对象增益漂移实时实验台",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "bode_nyquist_lab",
@@ -1481,7 +1440,7 @@
               "gain": 0.5
             },
             "showControls": true,
-            "submitLabel": "提交 QFT 增益鲁棒折衷快照"
+            "submitLabel": "提交增益漂移与裕度退化快照"
           }
         },
         {
@@ -1490,27 +1449,31 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "mission": "依次切换四个增益工况，观察裕度与超调代价：",
+            "mission": "依次拖动增益倍率 k=0.50 / 1.00 / 1.50 / 2.00，观察截止频率外扩、相角裕度压缩与超调攀升。",
             "items": [
               {
                 "id": "g1",
-                "title": "1. k = 0.50",
-                "text": "ωc=0.79 rad/s，γ=51.83°，σ%=16.30%。"
+                "tag": "k=0.50",
+                "title": "裕量充沛基线",
+                "text": "ωc=0.79 rad/s，γ=51.83°，超调 16.30%。"
               },
               {
                 "id": "g2",
-                "title": "2. k = 1.00",
-                "text": "ωc=1.25 rad/s，γ=38.67°，σ%=30.50%。"
+                "tag": "k=1.00",
+                "title": "名义折中工况",
+                "text": "ωc=1.25 rad/s，γ=38.67°，超调 30.50%。"
               },
               {
                 "id": "g3",
-                "title": "3. k = 1.50",
-                "text": "ωc=1.59 rad/s，γ=32.10°，σ%=38.78%。"
+                "tag": "k=1.50",
+                "title": "增益上漂收缩",
+                "text": "ωc=1.59 rad/s，γ=32.10°，超调 38.78%。"
               },
               {
                 "id": "g4",
-                "title": "4. k = 2.00",
-                "text": "ωc=1.88 rad/s，γ=28.02°，σ%=44.41%。"
+                "tag": "k=2.00",
+                "title": "高增益失配预警",
+                "text": "ωc=1.88 rad/s，γ=28.02°，超调 44.41%。"
               }
             ]
           }
@@ -1551,7 +1514,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "引导对比 k=0.50/1.00/1.50/2.00 下相角裕度压缩与超调攀升。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-08",
@@ -1562,74 +1526,69 @@
       ]
     },
     "step-09": {
-      "title": "图 4-5-2 揭晓：小增益圆盘与 QFT 模板",
-      "subtitle": "对照圆盘避开临界点、离散模板漏判 ω=1.4839 与两步解耦达标 CB+F",
+      "title": "图 4-5-2 揭晓：工程失配三阶段退化与虚实残差边界",
+      "subtitle": "追踪同一实用滤波 PID 依次叠加 +30% 参数漂移、一阶寄生惯性与纯延时后的失稳演化",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 600,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：子图 (a) 小增益圆盘",
-          "cue": "λ=0.25、ω=1 处圆心距临界点 2.1086 > 圆盘半径 1.1528",
+          "label": "第 1 拍：三阶段 Bode 裕度侵蚀",
+          "cue": "子图 (a)：γ 由 34.90°→28.40°→12.44°→−5.36°（Kg=−0.98 dB）逐步归零转负",
           "visible_module_ids": [
             "s09-fig",
             "s09-list"
           ],
           "focus_module_ids": [
-            "e1"
+            "f1"
           ]
         },
         {
           "id": "b2",
-          "label": "第 2 拍：子图 (b) 离散漏判与 CB+F",
-          "cue": "CA=1 频点间 ω=1.4839 越界 Ms=2.3909；CB=0.5 压至 1.8554≤2",
+          "label": "第 2 拍：闭环阶跃失稳演化",
+          "cue": "子图 (b)：阶段 2 强振（28.54%），阶段 3 叠加 τd=0.15s 纯延时后增幅发散",
           "visible_module_ids": [
             "s09-fig",
             "s09-list"
           ],
           "focus_module_ids": [
-            "e2"
+            "f2"
           ]
         },
         {
           "id": "b3",
-          "label": "第 3 拍：子图 (c) 偏差与残差预览",
-          "cue": "左轴二阶教学偏差 RMSE=0.0631；右轴 Car Lab 实测残差 RMSE=1.9741°",
+          "label": "第 3 拍：模型验证偏差 vs 实测虚实残差",
+          "cue": "子图 (c)：左轴模型间 6s 窗 RMSE=0.0878 vs 右轴 Car Lab 实车 30 帧 RMSE=1.9741°",
           "visible_module_ids": [
             "s09-fig",
             "s09-list"
           ],
           "focus_module_ids": [
-            "e3"
+            "f3"
           ]
         }
       ],
       "handout_drawer": {
-        "title": "离散采样与全局角点依据",
+        "title": "表 4-5-2 与表 4-5-3 证据分级",
         "sections": [
           {
-            "id": "s09-edge",
-            "title": "为何本例全局峰值位于 K=3, T=1.5？",
-            "body": "令 g=CKT、x=(ωT)²，则 |S|²=x(x+1)/[(g−x)²+x]，极值点 x*=(g+√(g²+2g))/2>g，故全局峰值随 g 单调递增并在 K,T 上界处取得；但在固定频点（如 ω=2.0）下最坏点可落在参数盒内边 (K=3, T=1.0)。"
-          },
-          {
-            "id": "s09-cav",
-            "title": "子图 (c) 右轴标注口径说明",
-            "body": "图内「实测延时/启动阈值引起往复波动」仅示意候选物理因素（IMU 偏置噪声、PWM 启动阈值 3.18%、机械间隙延时与 2S 压降），具体分量贡献须在 4-8 全序列实验中剥离。"
+            "id": "s09-ev",
+            "title": "严禁把模型间偏差冒充实测曲线",
+            "body": "阶段 1 (+30% K,T1): γ=28.40°, Ms=2.524；阶段 2 (+Ta=0.15s): γ=12.44°, Ms=5.759；阶段 3 (+τd=0.15s): γ=−5.36°, Kg=−0.98 dB 失稳。邮轮/驱逐舰属模型间验证偏差，Car Lab 蓝牙遥测属物理链路虚实残差。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "对比小增益充分判据与 QFT 两步分工（环路保鲁棒、预滤定跟踪）。"
+          "用同一实用滤波 PID 把参数漂移、寄生惯性与纯延时串成直观退化链，再借图 4-5-2(c) 双轴分清两类残差证据。"
         ],
         "board_cues": [
-          "d=2.109>r=1.153 ｜ CA: Ms=2.391 越界 ｜ CB+F: Ms=1.855, [0.776,1.213]"
+          "34.9°→28.4°→12.4°→−5.36° ｜ 模型偏差 0.0878 vs 实车 1.974°"
         ],
-        "timing_hint": "9 分钟",
+        "timing_hint": "10 分钟",
         "misconception_watch": [
-          "误以为只检查 3 个离散频点与参数四角点就足够通过验收。"
+          "把高保真仿真比对和实车物理遥测混为一谈。"
         ]
       },
       "layout": {
@@ -1649,10 +1608,11 @@
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "imageSrc": "4-5-fig-02-small-gain-and-qft-templates.webp",
+            "imageSrc": "4-5-fig-02-mismatch-and-sim2real-residuals.webp",
             "badge": "图 4-5-2 揭晓",
-            "caption": "图 4-5-2：（a）小增益与 Nyquist 不确定圆盘；（b）Nichols QFT 模板与频点间越界；（c）模型偏差与实测残差"
-          }
+            "caption": "图 4-5-2：（a）失配三阶段 Bode 裕度退化；（b）阶跃强振与发散；（c）模型间验证偏差 vs Car Lab 实车虚实残差"
+          },
+          "title": "图 4-5-2：三阶段工程失配退化与双轴残差对照"
         },
         {
           "id": "s09-list",
@@ -1660,25 +1620,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "三幅子图关键复核结果：",
+            "summary": "以同一滤波 PID 实测失配边界，并划清两类工程验证证据：",
             "items": [
               {
-                "id": "e1",
-                "tag": "子图 (a)",
-                "title": "小增益圆盘避开 (−1, j0)",
-                "text": "|T| 压于 1/|Wm| 下方；λ=0.25、ω=1 处距 2.1086 > 半径 1.1528。"
+                "id": "f1",
+                "tag": "漂移+惯性",
+                "title": "34.90° → 28.40° → 12.44°",
+                "text": "+30% 漂移与 Ta=0.15s 小惯性分别压低裕度，Ms 攀升至 5.759、超调 28.54%。"
               },
               {
-                "id": "e2",
-                "tag": "子图 (b)",
-                "title": "QFT 加密扫频与两步解耦",
-                "text": "CA=1 在 ω=1.4839 越界 Ms=2.3909；CB=0.5+F 满足 Ms=1.8554 且跟踪 [0.7761,1.2127]。"
+                "id": "f2",
+                "tag": "纯延时致命",
+                "title": "τd=0.15s 扣角 −17.80°",
+                "text": "相角裕度跌破零线至 −5.36°、幅值裕度 −0.98 dB，闭环增幅发散。"
               },
               {
-                "id": "e3",
-                "tag": "子图 (c)",
-                "title": "严格区分左右双轴来源",
-                "text": "左轴教学参数偏差 RMSE=0.0631；右轴真实 Car Lab 遥测 RMSE=1.9741°。"
+                "id": "f3",
+                "tag": "证据分级",
+                "title": "模型偏差 ≠ 实测残差",
+                "text": "船舶高保真对标属模型间偏差，Car Lab 遥测（RMSE=1.9741°）含零偏/间隙/压降等物理因素。"
               }
             ]
           }
@@ -1716,27 +1676,28 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "追踪同一滤波 PID 叠加 +30% 漂移、一阶寄生惯性与纯延时后的失稳演化及表 4-5-3 证据分级。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-09",
         "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "仅挂载 4-5-fig-02，与 verify_4_5_qft.csv 一致"
+        "仅挂载 4-5-fig-02，数值与 generate_2026_figures.m 及 Car Lab CSV 一致"
       ]
     },
     "step-10": {
-      "title": "双实体（船舶/Car Lab）虚实残差归因",
-      "subtitle": "对照表 4-5-3 严密区分“模型间验证偏差”与“仿真—实测虚实残差”",
+      "title": "经典控制器五维选型决策矩阵（表 4-5-4）",
+      "subtitle": "汇合 4-4 串联网络与 4-5 实用 PID，按五类现场主导矛盾完成首轮匹配并声明代价",
       "boppps_stage": "Participatory",
       "stage_duration_sec": 420,
       "stage_layout": "dual-compare-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：船舶模型间验证偏差",
-          "cue": "邮轮看低频载荷漂移；驱逐舰看高频未建模动态与舵率余量",
+          "label": "第 1 拍：通用串联网络（场景 A–D）",
+          "cue": "提速选超前、降频避噪选滞后、兼得选滞后-超前、定点谐振配陷波器",
           "visible_module_ids": [
             "s10-cmp",
             "s10-rule"
@@ -1747,8 +1708,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：Car Lab 仿真—实测虚实残差",
-          "cue": "偏置 −2.012°、PWM 阈值 3.18%、间隙延时与 2S 压降",
+          "label": "第 2 拍：实用 PID（场景 E）与向 4-6 过渡",
+          "cue": "模型不精/现场微调/执行器防护选实用 PID；宽漂移多约束权衡衔接 4-6 优化框架",
           "visible_module_ids": [
             "s10-cmp",
             "s10-rule"
@@ -1759,25 +1720,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "统一残差与 RMSE 口径",
+        "title": "五维选型原则与 4-6 衔接桥梁",
         "sections": [
           {
-            "id": "s10-r",
-            "title": "ry(t)=y_val(t)−y_nom(t)",
-            "body": "Car Lab 摘录自实测平衡段前 6.105 s 共 30 帧，倾角介于 −3.951°~+3.873°，相对直立偏置 −2.012° 的实测 RMSE=1.9741°。"
+            "id": "s10-mat",
+            "title": "选型必须同步报出代价",
+            "body": "每个经典方案都伴随物理代价（噪声放大、响应变慢、频漂失稳或单点整定难兼顾多约束），建设性引出 4-6 多目标约束优化视角。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "严禁拿理想教学曲线冒充实测数据；遇到延时与死区切忌猛拉 PID 比例增益掩盖。"
+          "汇合两节经典控制成果，用建设性语气指出经典整定的工程价值及其在多约束显式权衡上的缺口。"
         ],
         "board_cues": [
-          "模型偏差→查 Wm/参数盒 ｜ 实测残差→查零偏/死区/延时/压降"
+          "场景 A–D 串联网络 ｜ 场景 E 实用 PID ｜ 缺口 → 4-6 显式约束优化"
         ],
         "timing_hint": "7 分钟",
         "misconception_watch": [
-          "误以为猛拉 PID 比例增益能消除传动间隙延时与 PWM 启动死区。"
+          "把经典整定贬低为碰运气，或认为选出结构后无需声明代价。"
         ]
       },
       "layout": {
@@ -1800,26 +1761,26 @@
             "columns": [
               {
                 "id": "left",
-                "title": "模型间验证偏差（船舶场景）",
-                "badge": "仿真 vs 高保真",
+                "title": "场景 A–D：通用串联校正网络（衔接 4-4）",
+                "badge": "频段与谐振",
                 "tone": "accent",
                 "points": [
-                  "邮轮航向（主场景）：平滑低频偏移，源于载荷吃水漂移",
-                  "应对：收紧 QFT 低频模板下界或适度放宽 IMC λ",
-                  "驱逐舰机动（迁移）：γ、Ms 与高频舵率峰值先恶化",
-                  "应对：复核高频未建模区 ||WmT||_∞<1 与舵率余量"
+                  "场景 A（稳态达标须扩带宽、噪声可控）：串联超前（代价：高频渐近 +20lg a）",
+                  "场景 B（低频静差不足且高频强噪）：串联滞后或 PI（代价：响应变慢、长尾拖尾）",
+                  "场景 C（高低频兼得且模型较可信）：滞后-超前网络（代价：二阶四转折耦合）",
+                  "场景 D（存在已知频率轻阻尼谐振峰）：定点陷波器（代价：模态大幅漂移易再失稳）"
                 ]
               },
               {
                 "id": "right",
-                "title": "仿真—实测虚实残差（Car Lab）",
-                "badge": "真实蓝牙遥测",
+                "title": "场景 E：实用 PID 与向 4-6 优化升级",
+                "badge": "工业主力与演进",
                 "tone": "stable",
                 "points": [
-                  "摘录段 6.105 s（30 帧）：倾角 −3.951°~+3.873°",
-                  "相对直立偏置 −2.012°：实测 RMSE = 1.9741°",
-                  "候选归因：IMU 偏置噪声、PWM 启动阈值 3.18%",
-                  "另含机械传动间隙延时与 2S 电池压降"
+                  "场景 E（模型不精、存在温和漂移、须现场微调）：实用 PID（三道防护齐备）",
+                  "核心优势：物理直觉清晰、可现场在线微调并兼容执行器防冲激/停积保护",
+                  "显性代价：低通滤波引入额外相移；宽范围漂移与多约束难靠单点手算兼顾",
+                  "建设性演进：4-6 把本节实用滤波 PID 放入多目标约束优化与 AI 四道闸门框架"
                 ]
               }
             ]
@@ -1831,19 +1792,19 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "实机排障两条红线：",
+            "summary": "首轮工程论证两条硬规范：",
             "items": [
               {
                 "id": "r1",
-                "tag": "红线 1",
-                "title": "不冒充实测数据",
-                "text": "教学二阶曲线与真实蓝牙遥测必须双轴分列、清晰标注来源。"
+                "tag": "显式报代价",
+                "title": "有选型必有代价预警",
+                "text": "每项推荐结构都应同步声明噪声、带宽、频漂或失配风险边界。"
               },
               {
                 "id": "r2",
-                "tag": "红线 2",
-                "title": "不用猛拉比例掩盖延时",
-                "text": "优先校准零偏、前馈补偿启动死区，再逐项剥离采样延时与压降。"
+                "tag": "承上启下",
+                "title": "经典初设托底现代优化",
+                "text": "4-5 产出可靠物理初值与失配直觉，直接为 4-6 约束寻优提供热启动种子。"
               }
             ]
           }
@@ -1881,7 +1842,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "汇合 4-4 串联网络与实用 PID 在五类场景完成首轮匹配并诚实声明代价。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-10",
@@ -1893,15 +1855,15 @@
     },
     "step-11": {
       "title": "GNU Octave 独立复算工作坊（10 行脚本）",
-      "subtitle": "一键复算 Wm 上确界、K3 失稳极点、λ=0.25 小增益范数与 QFT 全局 Ms",
+      "subtitle": "复算 Z-N1 整定、频域 PID 理想 vs N=10 滤波裕度落差与失配退化链",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 360,
+      "stage_duration_sec": 240,
       "stage_layout": "code-walkthrough-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：Wm 与 K3 极点（第 1–4 行）",
-          "cue": "复算 sup=0.9091 与 K3 右半平面实部 +0.0372",
+          "label": "第 1 拍：Z-N1 开环切线参数",
+          "cue": "提取 P1 最大斜率拐点 τ=0.778s, T=4.309s 与 Z-N1 超调 53.07%",
           "visible_module_ids": [
             "s11-code",
             "s11-out"
@@ -1918,8 +1880,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：IMC 小增益范数（第 5–7 行）",
-          "cue": "核验 λ=0.25 时 ||WmT||_∞ = 0.9135 < 1",
+          "label": "第 2 拍：频域 PID 滤波前后复核",
+          "cue": "复现理想 PID 50.00° 与加入 N=10 滤波后跌至 34.90°",
           "visible_module_ids": [
             "s11-code",
             "s11-out"
@@ -1935,8 +1897,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：QFT 全局 Ms 与打印（第 8–10 行）",
-          "cue": "复算 CA=2.3909 越界与 CB=1.8554 达标",
+          "label": "第 3 拍：漂移与寄生惯性失配",
+          "cue": "输出阶段 1（28.40°）与阶段 2（12.44°）相角裕度退化",
           "visible_module_ids": [
             "s11-code",
             "s11-out"
@@ -1952,25 +1914,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "完整脚本见讲义附录",
+        "title": "完整复现脚本位置",
         "sections": [
           {
-            "id": "s11-app",
-            "title": "lab4_5_robust_benchmark.m",
-            "body": "讲义附录另包含四角点极点扫描、三离散频点模板计算与前置滤波器 F(s) 包络校验。"
+            "id": "s11-run",
+            "title": "配套工程复算脚本",
+            "body": "全量复算（含 Z-N2、微分先行峰值、25s 遇限停积与阶段 3 纯延时 75 拍仿真）见 media/raw/generate_2026_figures.m。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "建议课后运行附录完整脚本核对每个鲁棒判据数值。"
+          "用 10 行紧凑脚本演示如何在 Octave 中快速复核 Z-N1、N=10 掉角与失配退化。"
         ],
         "board_cues": [
-          "sup=0.9091 ｜ rK3=+0.0372 ｜ wt25=0.9135 ｜ MsA=2.3909 / MsB=1.8554"
+          "ZN1 OS=53.07% ｜ PID 50.0°→34.9° ｜ Stage1 28.4° → Stage2 12.4°"
         ],
-        "timing_hint": "6 分钟",
+        "timing_hint": "4 分钟",
         "misconception_watch": [
-          "忽视 fminbnd 连续扫频而只看离散网格点。"
+          "只算理想 PID 裕度却忘了把 Tf=Td/N 滤波器带回闭环复核。"
         ]
       },
       "layout": {
@@ -1991,25 +1953,25 @@
           "must_be_visible": true,
           "payload": {
             "language": "MATLAB",
-            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end; s = tf('s');\nWm = (0.55*s + 0.22)/(0.2*s + 1);\nsup_w0 = 0.20 / 0.22;\nrK3 = max(real(roots([1 3 4 13])));\nG0 = 2 / ((2*s + 1)*(0.5*s + 1)); w = logspace(-3, 3, 20001);\nGc25 = (s^2 + 2.5*s + 1)/(2*(0.25^2*s^2 + 0.5*s));\nwt25 = max(abs(squeeze(freqresp(minreal(Wm*feedback(Gc25*G0, 1), 1e-6), w))));\n[~, mCA] = fminbnd(@(ww) -abs(1/(1 + 3/(1i*ww*(1.5*1i*ww+1)))), 0.5, 3, optimset('TolX', 1e-12));\n[~, mCB] = fminbnd(@(ww) -abs(1/(1 + 0.5*3/(1i*ww*(1.5*1i*ww+1)))), 0.5, 3, optimset('TolX', 1e-12));\nprintf('sup=%.4f rK3=%+.4f wt25=%.4f MsA=%.4f MsB=%.4f\\n', sup_w0, rK3, wt25, -mCA, -mCB);",
+            "source": "if exist('OCTAVE_VERSION','builtin'); pkg load control; end; s = tf('s');\nP1 = 1/((2*s+1)*(s+1)*(0.5*s+1)); tf1 = (0:0.001:8)'; y1 = step(P1, tf1);\n[Rm, ix] = max(diff(y1)./diff(tf1)); tau = tf1(ix)-y1(ix)/Rm; T = 1/Rm;\nKp1=1.2*T/tau; C1=Kp1*(1+1/(2*tau*s)+0.5*tau*s/(1+0.05*tau*s)); os1=(max(step(feedback(C1*P1,1),0:0.01:20))-1)*100;\nP3 = 1/(s*(s+1)*(0.5*s+1)); Cj = exp(-1i*130*pi/180)/(1/(2i*(1+2i)*(1+1i)));\nKp=real(Cj); im=imag(Cj); Kd=(im/2+sqrt((im/2)^2+Kp^2/4))/2; Ki=Kp^2/(4*Kd);\nTf=Kd/(Kp*10); Cf=Kp+Ki/s+Kd*s/(Tf*s+1); [~,pm_id]=margin((Kp+Ki/s+Kd*s)*P3); [~,pm_f]=margin(Cf*P3);\nP3d = 1.3/(s*(1.3*s+1)*(0.5*s+1)); [~,pm1]=margin(Cf*P3d);\n[~,pm2] = margin(Cf*P3d/(0.15*s+1));\nfprintf('ZN1=%.2f%% | ID=%.2f N10=%.2f | S1=%.2f S2=%.2f\\n',os1,pm_id,pm_f,pm1,pm2);",
             "items": [
               {
                 "id": "c1",
-                "tag": "建模判稳",
-                "title": "1. 第 1–4 行：Wm 上确界与 K3 极点",
-                "text": "计算直流紧包络比值与卡里托诺夫失稳顶点实部。"
+                "tag": "1–4 行",
+                "title": "Z-N1 拐点与超调",
+                "text": "自动寻取最大斜率拐点并验证 Z-N1 滤波 PID 超调 53.07%。"
               },
               {
                 "id": "c2",
-                "tag": "小增益",
-                "title": "2. 第 5–7 行：IMC λ=0.25 范数",
-                "text": "频扫检验 ||WmT||_∞ 小于 1 鲁棒条件。"
+                "tag": "5–7 行",
+                "title": "频域 PID 滤波落差",
+                "text": "同口径对比理想 50.00° 与 N=10 实际滤波 34.90°。"
               },
               {
                 "id": "c3",
-                "tag": "QFT",
-                "title": "3. 第 8–10 行：连续极值与统一打印",
-                "text": "用 fminbnd 精确捕获 CA 越界与 CB 达标峰值。"
+                "tag": "8–10 行",
+                "title": "失配退化链",
+                "text": "复现 +30% 漂移（28.40°）与叠加 0.15s 寄生惯性（12.44°）。"
               }
             ]
           }
@@ -2020,13 +1982,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "GNU Octave 实测终端输出：",
+            "summary": "GNU Octave 实跑预期终端核对输出：",
             "items": [
               {
                 "id": "o1",
-                "tag": "输出",
-                "title": "sup=0.9091 rK3=+0.0372 wt25=0.9135 MsA=2.3909 MsB=1.8554",
-                "text": "与讲义表 4-5-1/4-5-2 及图 4-5-1/4-5-2 逐项一致。"
+                "tag": "Z-N1 核验",
+                "title": "OS = 53.07%",
+                "text": "确认开环反应曲线法偏激进，适合热启动而非直接交付。"
+              },
+              {
+                "id": "o2",
+                "tag": "滤波复核",
+                "title": "50.00° → 34.90°",
+                "text": "印证加入实际低通滤波器后必须重验裕度。"
+              },
+              {
+                "id": "o3",
+                "tag": "失配退化",
+                "title": "S1=28.40° / S2=12.44°",
+                "text": "再叠 0.15s 纯延时则滑落至 −5.36° 失稳（见工程全量脚本）。"
               }
             ]
           }
@@ -2065,7 +2039,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "讲解 10 行独立复算脚本与终端指标对账。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-11",
@@ -2076,16 +2051,16 @@
       ]
     },
     "step-12": {
-      "title": "随堂后测：新工况独立迁移验收（3 题）",
-      "subtitle": "检验新区间多项式顶点判稳、IMC λ 参数计算与小增益/QFT 适用边界",
+      "title": "随堂后测：实用 PID 与失配边界迁移验收（3 题）",
+      "subtitle": "检验微分先行初值计算、纯延时相角扣减与虚实证据分级判断",
       "boppps_stage": "Post-assessment",
-      "stage_duration_sec": 480,
+      "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：后测 1——新区间族顶点劳斯",
-          "cue": "独立判断 a2∈[2,4], a1∈[3,5], a0∈[5,7] 的最坏顶点",
+          "label": "第 1 拍：后测 1——初值对比",
+          "cue": "计算 Kp=3, N=10 时误差型不完全微分与微分先行的初始控制输出",
           "visible_module_ids": [
             "s12-quiz"
           ],
@@ -2095,8 +2070,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：后测 2——IMC λ 调参方向",
-          "cue": "计算 λ=0.80 s 时标杆二阶对象的等效滤波常数 Tf 与趋势",
+          "label": "第 2 拍：后测 2——延时风险",
+          "cue": "估算 ωc=4 rad/s 处 Ta=0.10s 与 τd=0.08s 扣角及结论边界",
           "visible_module_ids": [
             "s12-quiz"
           ],
@@ -2106,8 +2081,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：后测 3——小增益与 QFT 分工",
-          "cue": "区分前置预滤波器 F(s) 对闭环稳定裕度与跟踪包络的作用",
+          "label": "第 3 拍：后测 3——虚实归因",
+          "cue": "区分邮轮高保真验证模型偏差与 Car Lab 实车平衡遥测虚实残差",
           "visible_module_ids": [
             "s12-quiz"
           ],
@@ -2117,25 +2092,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "后测作答须知（中性提示）",
+        "title": "后测作答提示（不含答案）",
         "sections": [
           {
             "id": "s12-ref",
-            "title": "独立完成新工况计算",
-            "body": "请在草稿纸上列出劳斯条件、IMC 参数式及回路结构后再作答提交。"
+            "title": "独立完成新工况计算与归因",
+            "body": "请在草稿纸上列出不完全微分初值、寄生滞后与纯延时相角扣减式及证据分级判据后再提交。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "闭票后重点讲解 2×3−7=−1 失稳、Tf=λ/2=0.40 与环外预滤不改变环路 Ms。"
+          "收卷后重点讲评第 2 题“单频点估算只能给出重大风险预警，实际裕度须以完整模型重求穿越频率”。"
         ],
         "board_cues": [
-          "2×3−7=−1<0 ｜ Tf=λ/2=0.40 ｜ F(s) 环外整形跟踪"
+          "33.0 vs 3.0 ｜ −21.8°−18.3° 风险预警 ｜ 模型偏差 ≠ 实测残差"
         ],
-        "timing_hint": "8 分钟",
+        "timing_hint": "6 分钟",
         "misconception_watch": [
-          "误以为环外前置预滤波器 F(s) 能改善闭环稳定裕度 Ms。"
+          "仅凭原截止频率处单点相位扣减就直接断定新实际相角裕度的精确值。"
         ]
       },
       "layout": {
@@ -2168,93 +2143,81 @@
         "activity_cards": [
           {
             "id": "post-1",
-            "title": "后测 1：新三阶区间多项式稳定判别",
-            "prompt": "首一三阶区间多项式 s³+a2s²+a1s+a0 满足 a2∈[2,4], a1∈[3,5], a0∈[5,7]（系数独立），其稳定性结论是？",
+            "prompt": "已知实用 PID 取 Kp=3.0、N=10，对单位阶跃设定值跳变，误差型不完全微分与微分先行在零时刻的控制输出初值分别是？",
             "options": [
               {
                 "value": "A",
-                "label": "中心点劳斯裕度为正，全参数族稳定",
-                "misconception_tag": "center_implies_box_myth"
+                "label": "两者初值同为 3.0，因为一阶低通滤波器已经滤除了零时刻微分跳变"
               },
               {
                 "value": "B",
-                "label": "存在顶点劳斯临界量负一，全族失格",
-                "misconception_tag": "none"
+                "label": "误差型初值为 33.0、微分先行初值为 3.0，后者将初始冲击压低十一倍"
               },
               {
                 "value": "C",
-                "label": "全上界劳斯裕度十三，故全参数稳定",
-                "misconception_tag": "all_max_myth"
+                "label": "误差型初值为 30.0、微分先行初值为 0.0，因比例项在零时刻尚未起效"
               },
               {
                 "value": "D",
-                "label": "全下界劳斯裕度为正一，故全族稳定",
-                "misconception_tag": "all_min_myth"
+                "label": "误差型初值为 13.0、微分先行初值为 3.0，差值仅取决于积分时间常数 Ti"
               }
             ],
             "reference_answer": "B",
-            "explanation": "中心点 (3,4,6) 为 12−6=+6>0，但 K3=(2,3,7) 劳斯临界量 2×3−7=−1<0，存在右半平面极点，故全族失稳。",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：误差型不完全微分 u(0+)=Kp(1+N)=3×11=33.0；微分先行因输出 y(0+)=0 微分项为零，仅比例项贡献 u(0+)=Kp=3.0。",
+            "response_kind": "choice.single",
+            "title": "已知实用 PID 取 Kp=3.0、N=10，对"
           },
           {
             "id": "post-2",
-            "title": "后测 2：IMC 单参数 λ=0.80 s 滤波常数与权衡",
-            "prompt": "对标杆二阶对象取 IMC 滤波时间常数 λ=0.80 s（对比 λ=0.50 s），等效 PID 的滤波常数 Tf 与鲁棒趋势为？",
+            "prompt": "某闭环标称 ωc=4 rad/s、γ=42°，若新增小惯性 Ta=0.10s 与纯延时 τd=0.08s，在原截止频率处估算扣角约 40.1°，合理的工程判断是？",
             "options": [
               {
                 "value": "A",
-                "label": "Tf=0.40 s，响应变慢但高频鲁棒增强",
-                "misconception_tag": "none"
+                "label": "单频点剩余角仅约 1.9° 发出重大裕度风险预警，应以完整模型重求穿越频率复核"
               },
               {
                 "value": "B",
-                "label": "Tf=0.40 s，响应加快且高频鲁棒减弱",
-                "misconception_tag": "lambda_direction_error"
+                "label": "由于一阶小惯性会同时抬高开环幅值，新增惯性与延时反而能提升闭环相角裕度"
               },
               {
                 "value": "C",
-                "label": "Tf=1.60 s，响应变慢且高频鲁棒减弱",
-                "misconception_tag": "wrong_tf_formula"
+                "label": "无需获取完整开环幅相模型，单凭原频率相角相减就能得出精确最终实际相角裕度"
               },
               {
                 "value": "D",
-                "label": "Tf=0.80 s，响应加快且高频鲁棒增强",
-                "misconception_tag": "confuse_tf_with_lambda"
+                "label": "由于标称截止频率低于 5 rad/s，该延时与小惯性不会对闭环稳定裕度构成风险威胁"
               }
             ],
             "reference_answer": "A",
-            "explanation": "Tf=λ/2=0.40 s；增大 λ 降低带宽，响应变慢，高频 ||WmT||_∞ 下降从而鲁棒稳定裕度增强。",
-            "response_kind": "choice.single"
+            "explanation": "A 正确：原 ωc 处扣角 -arctan(0.4)-0.32 rad≈-40.14°，余量仅剩约 1.86° 表明存在重大风险；但因小惯性也会压低幅值、移动新穿越频率，最终实际裕度应结合完整开环模型重算。",
+            "response_kind": "choice.single",
+            "title": "某闭环标称 ωc=4 rad/s、γ=42°，若"
           },
           {
             "id": "post-3",
-            "title": "后测 3：QFT 环外前置预滤波器职责",
-            "prompt": "在 QFT 两步设计中，将一阶前置预滤波器 F(s)=1/(1+0.5s) 串联在闭环参考输入外侧，它的主要作用是？",
+            "prompt": "面对邮轮高保真水动力验证模型偏差与 Car Lab 实车平衡遥测残差两份数据，符合工程证据分级规范的表述是？",
             "options": [
               {
                 "value": "A",
-                "label": "改变闭环特征根，降低灵敏度峰值 Ms",
-                "misconception_tag": "prefilter_changes_poles"
+                "label": "两份数据物理来源相同，将邮轮验证模型残差直接标注为真实海洋实船海试曲线"
               },
               {
                 "value": "B",
-                "label": "整定参考跟踪幅值包络，不改环路极点",
-                "misconception_tag": "none"
+                "label": "前者反映名义与高保真模型间验证偏差，后者反映含硬件零偏间隙的实测虚实残差"
               },
               {
                 "value": "C",
-                "label": "消除对象右半平面零点，拓展鲁棒带宽",
-                "misconception_tag": "impossible_rhp_cancel"
+                "label": "实车出现往复波动时通过把比例增益翻十倍，就能消除传感器零偏与机械传动间隙"
               },
               {
                 "value": "D",
-                "label": "替代反馈控制器，单独实现扰动抑制",
-                "misconception_tag": "ff_replaces_fb_myth"
+                "label": "当名义模型阶跃响应超调低于十个百分点时，实车部署前可跳过虚实残差检查环节"
               }
             ],
             "reference_answer": "B",
-            "explanation": "前置预滤波器位于反馈环外，不改变闭环特征方程与 Ms，专门用于将参考跟踪包络收束至目标带内。",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：船舶高保真模型对标属于模型间验证偏差，Car Lab 蓝牙遥测属于物理硬件链路实测虚实残差，二者必须严格分列标注。",
+            "response_kind": "choice.single",
+            "title": "面对邮轮高保真水动力验证模型偏差与 Car La"
           }
         ]
       },
@@ -2287,7 +2250,8 @@
         "tools": [
           "hint_only"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "引导独立完成滤波复核、微分先行特征根判断与纯延时相角扣减；闭票前防剧透。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-12",
@@ -2298,16 +2262,16 @@
       ]
     },
     "step-13": {
-      "title": "单元总结与 4-6 结构编码衔接",
+      "title": "单元总结与 4-6 多目标约束优化衔接",
       "subtitle": "四大鲁棒支柱收束全课，严守虚实残差归因并衔接后续结构边界编码",
       "boppps_stage": "Summary",
-      "stage_duration_sec": 300,
+      "stage_duration_sec": 240,
       "stage_layout": "summary-infograph-hub",
       "beats": [
         {
           "id": "b1",
           "label": "第 1 拍：四大鲁棒支柱",
-          "cue": "乘性包络与四顶点 · IMC λ PID · 小增益与 QFT · 虚实残差归因",
+          "cue": "三道工业防护 · 经典整定与滤波复核 · 失配演化边界 · 五维选型矩阵",
           "visible_module_ids": [
             "s13-info",
             "s13-take"
@@ -2319,7 +2283,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：衔接后续课程",
-          "cue": "完成讲义文末自测，带着鲁棒边界意识进入固定结构边界编码",
+          "cue": "带着实用滤波 PID 与失配直觉，进入 4-6 多目标约束优化与 AI 合规复核",
           "visible_module_ids": [
             "s13-info",
             "s13-take"
@@ -2330,25 +2294,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "下节衔接说明",
+        "title": "4-5 核心收束与 4-6 预告",
         "sections": [
           {
-            "id": "s13-next",
-            "title": "走向结构边界与实机验证",
-            "body": "本课建立了不确定性边界、鲁棒稳定判据与虚实归因框架；后续课程将进一步展开结构边界编码与全序列虚实剥离实验。"
+            "id": "s13-bridge",
+            "title": "从经典初设走向现代显式约束寻优",
+            "body": "本节实用滤波 PID 与五维选型矩阵奠定了可靠的工程起点；4-6 将把参数漂移与执行器速率写进硬约束集合，打通 Pareto 权衡、可行热启动与 AI 四道闸门。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "提醒学生完成讲义文末自测题，强化“坦诚面对不确定与残差”的工程纪律。"
+          "肯定经典整定的直觉与初值价值，建设性引出 4-6 如何用显式约束优化补齐多目标与多工况权衡。"
         ],
         "board_cues": [
-          "Wm 包络 ｜ K1..K4 ｜ IMC λ ｜ 小增益/QFT ｜ 虚实归因"
+          "三道防护 · 经典整定 · 失配边界 · 五维选型 → 4-6 优化与 AI 合规"
         ],
-        "timing_hint": "5 分钟",
+        "timing_hint": "4 分钟",
         "misconception_watch": [
-          "遗漏虚实残差中的零点偏置与死区归因。"
+          "误以为学了现代数值优化就可以丢弃经典 PID 物理直觉。"
         ]
       },
       "layout": {
@@ -2369,34 +2333,34 @@
           "must_be_visible": true,
           "title": "4-5 四象限知识总览",
           "payload": {
-            "caption": "4-5 鲁棒控制基石与工程虚实校核四象限总览",
+            "caption": "4-5 实用 PID 控制、经典整定、工程失配边界与五维选型总览",
             "diagramSpec": {
               "kind": "infograph",
               "hubTop": "4-5",
-              "hubBottom": "鲁棒基石",
+              "hubBottom": "实用PID",
               "quadrants": [
                 {
-                  "title": "1. 建模/顶点",
-                  "formula": "Wm · K1..K4",
-                  "desc": "包络与极端检查",
+                  "title": "1. 三道防护",
+                  "formula": "不完全/先行/停积",
+                  "desc": "护噪放、消冲激、防积分过累",
                   "tone": "accent"
                 },
                 {
-                  "title": "2. IMC 整定",
-                  "formula": "Gc=Q/(1-QG0)",
-                  "desc": "单参数 λ 折中",
+                  "title": "2. 经典整定",
+                  "formula": "Z-N 与频域 PID",
+                  "desc": "经验给初值，加滤波必重算",
                   "tone": "amber"
                 },
                 {
-                  "title": "3. 小增益/QFT",
-                  "formula": "||WmT||<1",
-                  "desc": "圆盘与模板扫频",
-                  "tone": "violet"
+                  "title": "3. 失配边界",
+                  "formula": "34.9°→−5.36°",
+                  "desc": "漂移/惯性/延时逐步吃光裕度",
+                  "tone": "warning"
                 },
                 {
-                  "title": "4. 虚实归因",
-                  "formula": "RMSE 对照",
-                  "desc": "偏差与实测分开",
+                  "title": "4. 五维选型",
+                  "formula": "串联网络 + PID",
+                  "desc": "场景匹配报代价，衔接 4-6 寻优",
                   "tone": "stable"
                 }
               ]
@@ -2409,25 +2373,31 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "带走三条鲁棒工程准则：",
+            "summary": "四大工程支柱收束经典实用 PID 控制，并衔接前沿优化设计：",
             "items": [
               {
                 "id": "t1",
-                "tag": "准则 1",
-                "title": "不迷信名义单点",
-                "text": "区间族需查卡里托诺夫四顶点，耦合或实参数盒分清充要与充分。"
+                "tag": "防护底线",
+                "title": "三道工业防护齐备",
+                "text": "不完全微分抑噪、微分先行消跳变、遇限停积防受限积分累积。"
               },
               {
                 "id": "t2",
-                "tag": "准则 2",
-                "title": "离散快照须加密",
-                "text": "QFT 离散模板可能漏掉频点间或内边峰值，定稿前务必连续扫频。"
+                "tag": "整定纪律",
+                "title": "滤波后闭环重验",
+                "text": "Z-N 适合作初值；解析 PID 必须带实际滤波系数复核相角裕度。"
               },
               {
                 "id": "t3",
-                "tag": "准则 3",
-                "title": "虚实残差严归因",
-                "text": "严禁拿教学曲线冒充实测；面对死区与延时勿盲拉比例增益。"
+                "tag": "失配直觉",
+                "title": "分清两类残差证据",
+                "text": "高带宽遇延时更脆弱；严格区分模型间验证偏差与实车虚实残差。"
+              },
+              {
+                "id": "t4",
+                "tag": "下节衔接",
+                "title": "迈向 4-6 约束优化",
+                "text": "将本节滤波 PID 与参数漂移接入多目标硬约束寻优与 AI 四道合规闸门。"
               }
             ]
           }
@@ -2465,7 +2435,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "收束实用 PID 与失配边界四大支柱，建设性引出 4-6 优化视角与 AI 合规复核。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-5-constraint-aware-parameter-optimization/student/demo?step=step-13",

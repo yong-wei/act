@@ -3,19 +3,19 @@
   "graph_version": "2026",
   "groups": [
     {
-      "group_id": "pareto-desired-bode",
-      "title": "Pareto 权衡与期望特性",
+      "group_id": "pareto-and-robust-constraints",
+      "title": "多目标约束权衡与多工况鲁棒边界",
       "step_ids": [
+        "step-04",
         "step-05"
       ],
       "node_ids": [
-        "KP-180",
-        "KP-179"
+        "KP-180"
       ]
     },
     {
-      "group_id": "warm-start-opt",
-      "title": "可行热启动与约束寻优",
+      "group_id": "warmstart-opt",
+      "title": "固定结构数值寻优与经典可行热启动",
       "step_ids": [
         "step-07"
       ],
@@ -25,9 +25,10 @@
     },
     {
       "group_id": "ai-compliance",
-      "title": "AI 合规复核四道闸门",
+      "title": "AI 辅助提示契约与四道工程合规复核闸门",
       "step_ids": [
-        "step-09"
+        "step-09",
+        "step-10"
       ],
       "node_ids": [
         "KP-183"
@@ -41,7 +42,6 @@
       ],
       "node_ids": [
         "KP-180",
-        "KP-179",
         "KP-181",
         "KP-183"
       ]
@@ -49,7 +49,6 @@
   ],
   "card_order": [
     "KP-180",
-    "KP-179",
     "KP-181",
     "KP-183"
   ]

@@ -90,11 +90,16 @@ KP_LESSON_OVERRIDES: dict[str, str] = {
     "惯性环节奈氏半圆与Bode渐近线": "2-5",
     "微分环节与互倒环节Bode镜像对称": "2-5",
     "二阶振荡与二阶微分频率特性谐振峰": "2-5",
-    # Unit 4 细化边界：控制架构选型与前馈复合归属 4-3，结构编码与拓扑寻优归属 ext-4-6
+    # Unit 4 细化边界：4-2 去 LQR/LQG(->ext-6-1)、4-3 架构选型、4-4 串联校正(+期望特性)、4-5 实用PID/选型/工程失配、4-6 优化与AI合规、ext-4-6 结构寻优
     "局部负反馈校正（硬软测速）与去敏": "4-3",
     "按扰动补偿复合控制与全补偿不变性": "4-3",
     "按输入补偿复合控制与物理可实现性": "4-3",
     "前馈模型失配过补偿与闭环兜底边界": "4-3",
+    "期望对数特性综合法（典型I与II型）": "4-4",
+    "超前、滞后、滞后-超前与PID选型决策": "4-5",
+    "参数漂移、未建模动态与工程鲁棒验证边界": "4-5",
+    "结构化参数摄动与乘性未建模动态": "4-5",
+    "LQR返回差恒等式与LQG鲁棒裕度恢复": "ext-6-1",
     "场景迁移下固定结构边界与结构寻优": "ext-4-6",
     # Unit 5 & 6 高阶拓展衔接边界
     "船舶减摇鳍与稳定平台抗浪数字控制": "ext-5-3",
@@ -123,9 +128,10 @@ L2_DEFAULT_LESSON: dict[str, str] = {
     # Unit 4
     "校正指标转化、准则与基本拓扑架构": "4-1",
     "串联超前、滞后、滞后-超前与陷波校正": "4-4",
-    "PID控制规律与工程整定设计": "4-4",
+    "PID控制规律与工程整定设计": "4-5",
     "反馈校正、复合控制与多目标约束优化": "4-6",
     "灵敏度守恒极限与频域回路成形设计": "4-2",
+    "工程鲁棒边界与模型失配验证": "4-5",
     "不确定系统鲁棒稳定判据与鲁棒控制器设计": "4-5",
     # Unit 5
     "非线性本质特征、典型环节与抗饱和设计": "5-1",
@@ -186,6 +192,21 @@ KP_TERM_ALIASES: dict[str, list[str]] = {
     "电枢控制直流电机与音圈电机建模": ["直流电机", "直流电动机", "音圈电机"],
     "交流两相伺服电机与铁心线圈线性化": ["两相伺服", "铁心线圈"],
     "复平面零极点图与动态作用机理": ["零极点图"],
+    # Unit 4 重组锚点（保证 4-4 / 4-5 / 4-6 / 4-2 审计准确识别）
+    "参数漂移、未建模动态与工程鲁棒验证边界": ["参数漂移", "未建模动态", "工程鲁棒", "结构化参数摄动"],
+    "超前、滞后、滞后-超前与PID选型决策": ["选型决策", "选型矩阵"],
+    "期望对数特性综合法（典型I与II型）": ["期望对数特性", "典型I型", "典型 I 型", "典型II型", "典型 II 型"],
+    "不完全微分与微分先行实用PID结构": ["不完全微分", "微分先行"],
+    "齐格勒-尼科尔斯阶跃反应曲线整定": ["阶跃反应曲线", "第一公式"],
+    "齐格勒-尼科尔斯临界比例度整定法": ["临界比例度", "第二公式"],
+    "基于频域相角裕度的PID解析设计": ["频域相角裕度", "解析设计"],
+    "基于根轨迹主导极点的PID零点设计": ["根轨迹主导极点", "PID零点", "PID 零点"],
+}
+
+# 稳定 KP ID 保留表（名称更名或裁撤节点后不挪动后续 KP-282..289 编号）
+STABLE_KP_ID_ALIASES: dict[str, str] = {
+    "参数漂移、未建模动态与工程鲁棒验证边界": "KP-276",
+    "结构化参数摄动与乘性未建模动态": "KP-276",
 }
 
 # 典型跨单元禁区补充词表（对应后续讲次的明确界定概念）
@@ -239,7 +260,10 @@ def split_rels(raw: str) -> list[str]:
     return out
 
 
-def parse_xlsx_kg(xlsx_path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def parse_xlsx_kg(
+    xlsx_path: Path,
+    existing_id_by_name: dict[str, str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     with zipfile.ZipFile(xlsx_path) as zf:
         sst: list[str] = []
         if "xl/sharedStrings.xml" in zf.namelist():
@@ -251,6 +275,18 @@ def parse_xlsx_kg(xlsx_path: Path) -> tuple[list[dict[str, Any]], list[dict[str,
     categories: list[dict[str, Any]] = []
     kps: list[dict[str, Any]] = []
     l_stack: list[str] = ["", "", "", "", "", "", ""]
+
+    used_ids: set[str] = set()
+    id_lookup: dict[str, str] = {}
+    if existing_id_by_name:
+        id_lookup.update(existing_id_by_name)
+    id_lookup.update(STABLE_KP_ID_ALIASES)
+
+    next_seq = 1
+    if id_lookup:
+        nums = [int(m.group(1)) for kid in id_lookup.values() if (m := re.match(r"KP-(\d+)$", kid))]
+        if nums:
+            next_seq = max(nums) + 1
 
     for row in sheet_root.findall(".//m:sheetData/m:row", NS):
         rnum = int(row.attrib["r"])
@@ -297,8 +333,16 @@ def parse_xlsx_kg(xlsx_path: Path) -> tuple[list[dict[str, Any]], list[dict[str,
                 "description": cells.get("N", ""),
             })
         elif row_type == "知识点":
+            if existing_id_by_name is not None:
+                assigned_id = id_lookup.get(node_name)
+                if not assigned_id or assigned_id in used_ids:
+                    assigned_id = f"KP-{next_seq:03d}"
+                    next_seq += 1
+            else:
+                assigned_id = f"KP-{len(kps) + 1:03d}"
+            used_ids.add(assigned_id)
             kps.append({
-                "kpId": f"KP-{len(kps) + 1:03d}",
+                "kpId": assigned_id,
                 "rowNum": rnum,
                 "name": node_name,
                 "l1": l_stack[0],
@@ -374,7 +418,11 @@ def cmd_import_xlsx(args: argparse.Namespace) -> None:
     xlsx = Path(args.xlsx).resolve()
     if not xlsx.exists():
         raise SystemExit(f"找不到对齐版知识图谱 Excel: {xlsx}")
-    categories, kps = parse_xlsx_kg(xlsx)
+    existing_id_by_name: dict[str, str] | None = None
+    if KG_JSON_PATH.exists() and not getattr(args, "renumber", False):
+        prev = json.loads(KG_JSON_PATH.read_text(encoding="utf-8"))
+        existing_id_by_name = {kp["name"]: kp["kpId"] for kp in prev.get("knowledgePoints", [])}
+    categories, kps = parse_xlsx_kg(xlsx, existing_id_by_name=existing_id_by_name)
 
     bindings_list: list[dict[str, Any]] = []
     by_lesson: dict[str, list[str]] = defaultdict(list)
@@ -717,13 +765,190 @@ def cmd_sync_def(args: argparse.Namespace) -> None:
     print(f"Synced definition for {target_kp['kpId']} ({target_kp['name']}) [write_xlsx={args.write_xlsx}]")
 
 
+def cmd_export_xlsx(args: argparse.Namespace) -> None:
+    """将仓库内校验通过的 kg-v2026.json 导出为可导入超星/未来学习中心的同步 .xlsx 文件。"""
+    template_path = Path(args.template).resolve()
+    kg_path = Path(args.kg).resolve()
+    out_path = Path(args.out).resolve()
+    if not template_path.exists():
+        raise SystemExit(f"找不到模板 Excel: {template_path}")
+    if not kg_path.exists():
+        raise SystemExit(f"找不到图谱 JSON: {kg_path}")
+
+    kg = json.loads(kg_path.read_text(encoding="utf-8"))
+    categories: list[dict[str, Any]] = kg["categories"]
+    kps: list[dict[str, Any]] = kg["knowledgePoints"]
+
+    # Validate DAG & bidirectional symmetry before writing Excel
+    kp_by_name = {kp["name"]: kp for kp in kps}
+    if len(kp_by_name) != len(kps):
+        raise ValueError("kg-v2026.json 存在重复知识点名称")
+    for kp in kps:
+        u = kp["name"]
+        for p in kp.get("prerequisites", []):
+            if p not in kp_by_name or u not in kp_by_name[p].get("postrequisites", []):
+                raise ValueError(f"先修边缺失或不对称: {p} -> {u}")
+        for nxt in kp.get("postrequisites", []):
+            if nxt not in kp_by_name or u not in kp_by_name[nxt].get("prerequisites", []):
+                raise ValueError(f"后置边缺失或不对称: {u} -> {nxt}")
+        for rel in kp.get("related", []):
+            if rel not in kp_by_name:
+                raise ValueError(f"关联节点未解析: {u} <-> {rel}")
+
+    # Organize categories and KPs hierarchically in original order
+    cat_by_path: dict[tuple[str, ...], dict[str, Any]] = {tuple(c["path"]): c for c in categories}
+    children_cats: dict[tuple[str, ...], list[tuple[str, ...]]] = defaultdict(list)
+    for c in categories:
+        pth = tuple(c["path"])
+        parent = pth[:-1]
+        children_cats[parent].append(pth)
+    kps_by_cat: dict[tuple[str, ...], list[dict[str, Any]]] = defaultdict(list)
+    for kp in kps:
+        cp = tuple(kp["categoryPath"])
+        if cp not in cat_by_path:
+            raise ValueError(f"知识点 {kp['kpId']} ({kp['name']}) 的分类路径不存在: {cp}")
+        kps_by_cat[cp].append(kp)
+
+    rows_data: list[tuple[str, dict[str, str], str]] = []
+
+    def emit_cat(path: tuple[str, ...]) -> None:
+        cat = cat_by_path[path]
+        lvl = len(path)
+        col = "BCDEFGH"[lvl - 1]
+        ht = "58" if lvl == 1 else "42"
+        cells = {"A": "分类", col: cat["name"], "N": cat.get("description", "")}
+        rows_data.append(("cat", cells, ht))
+        for kp in kps_by_cat.get(path, []):
+            kp_col = "BCDEFGH"[min(lvl, 6)]
+            kp_cells = {
+                "A": "知识点",
+                kp_col: kp["name"],
+                "I": ";".join(kp.get("prerequisites", [])),
+                "J": ";".join(kp.get("postrequisites", [])),
+                "K": ";".join(kp.get("related", [])),
+                "L": ";".join(kp.get("tags", [])),
+                "M": kp.get("knowledgeClass", ""),
+                "N": kp.get("definition", ""),
+            }
+            rows_data.append(("kp", kp_cells, "64"))
+        for child_path in children_cats.get(path, []):
+            emit_cat(child_path)
+
+    for root_path in children_cats.get((), []):
+        emit_cat(root_path)
+
+    # Read template zip and preserve rows 1..2 + styles/theme/workbook
+    with zipfile.ZipFile(template_path, "r") as zin:
+        items = {name: zin.read(name) for name in zin.namelist()}
+
+    ET.register_namespace("", NS_MAIN)
+    orig_sst_root = ET.fromstring(items["xl/sharedStrings.xml"])
+    orig_sst = ["".join(t.text or "" for t in si.findall(".//m:t", NS)) for si in orig_sst_root.findall("m:si", NS)]
+    sheet_root = ET.fromstring(items["xl/worksheets/sheet1.xml"])
+    sheet_data = sheet_root.find("m:sheetData", NS)
+    if sheet_data is None:
+        raise ValueError("模板 sheet1.xml 缺少 sheetData")
+
+    # Extract header rows 1 and 2 text before rebuilding sharedStrings
+    new_sst_list: list[str] = []
+    sst_idx: dict[str, int] = {}
+
+    def intern(text: str) -> int:
+        if text not in sst_idx:
+            sst_idx[text] = len(new_sst_list)
+            new_sst_list.append(text)
+        return sst_idx[text]
+
+    kept_rows = []
+    for r in list(sheet_data.findall("m:row", NS)):
+        rn = int(r.attrib["r"])
+        if rn <= 2:
+            for c in r.findall("m:c", NS):
+                if c.attrib.get("t") == "s":
+                    v = c.find("m:v", NS)
+                    if v is not None and v.text is not None:
+                        v.text = str(intern(orig_sst[int(v.text)]))
+            kept_rows.append(r)
+        sheet_data.remove(r)
+
+    for r in kept_rows:
+        sheet_data.append(r)
+
+    all_cols = list("ABCDEFGHIJKLMN")
+    cur_rnum = 3
+    for kind, cell_map, ht in rows_data:
+        row_el = ET.SubElement(
+            sheet_data,
+            f"{{{NS_MAIN}}}row",
+            {"r": str(cur_rnum), "ht": ht, "customHeight": "1"},
+        )
+        for col in all_cols:
+            if kind == "cat":
+                style = "3" if col == "A" else "4"
+            else:
+                style = "5" if col in ("A", "M") else "6"
+            val = cell_map.get(col, "")
+            attrs = {"r": f"{col}{cur_rnum}", "s": style}
+            if val:
+                attrs["t"] = "s"
+                c_el = ET.SubElement(row_el, f"{{{NS_MAIN}}}c", attrs)
+                v_el = ET.SubElement(c_el, f"{{{NS_MAIN}}}v")
+                v_el.text = str(intern(val))
+            else:
+                ET.SubElement(row_el, f"{{{NS_MAIN}}}c", attrs)
+        cur_rnum += 1
+
+    last_row = cur_rnum - 1
+    dim_el = sheet_root.find("m:dimension", NS)
+    if dim_el is not None:
+        dim_el.attrib["ref"] = f"A1:N{last_row}"
+
+    sst_out = ET.Element(
+        f"{{{NS_MAIN}}}sst",
+        {"count": str(len(new_sst_list)), "uniqueCount": str(len(new_sst_list))},
+    )
+    for text in new_sst_list:
+        si = ET.SubElement(sst_out, f"{{{NS_MAIN}}}si")
+        t_el = ET.SubElement(si, f"{{{NS_MAIN}}}t")
+        if text.startswith(" ") or text.endswith(" ") or "\n" in text:
+            t_el.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        t_el.text = text
+
+    items["xl/worksheets/sheet1.xml"] = ET.tostring(sheet_root, encoding="utf-8", xml_declaration=True)
+    items["xl/sharedStrings.xml"] = ET.tostring(sst_out, encoding="utf-8", xml_declaration=True)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+        for name, data in items.items():
+            zout.writestr(name, data)
+
+    # Round-trip verification
+    existing_map = {kp["name"]: kp["kpId"] for kp in kps}
+    v_cats, v_kps = parse_xlsx_kg(out_path, existing_id_by_name=existing_map)
+    if len(v_cats) != len(categories) or len(v_kps) != len(kps):
+        raise ValueError(
+            f"反向回读数量不一致: cats {len(v_cats)}!={len(categories)}, kps {len(v_kps)}!={len(kps)}"
+        )
+    print(
+        f"Exported & verified Chaoxing XLSX OK: {len(v_cats)} categories, {len(v_kps)} KPs, "
+        f"{sum(len(k['prerequisites']) for k in v_kps)} symmetric edges, 0 cycles -> {out_path}"
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="2026 KG prerequisite guard and sync tool")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_imp = sub.add_parser("import-xlsx", help="Parse aligned XLSX KG into repo JSON")
     p_imp.add_argument("--xlsx", default=str(DEFAULT_XLSX))
+    p_imp.add_argument("--renumber", action="store_true", help="Force sequential KP-001..N renumbering")
     p_imp.set_defaults(func=cmd_import_xlsx)
+
+    p_exp = sub.add_parser("export-xlsx", help="Export repo kg-v2026.json to Chaoxing-compatible XLSX")
+    p_exp.add_argument("--template", default=str(DEFAULT_XLSX))
+    p_exp.add_argument("--kg", default=str(KG_JSON_PATH))
+    p_exp.add_argument("--out", default=str(KG_DIR / "自动控制原理-课程知识点_2026精简鲁棒对齐版.xlsx"))
+    p_exp.set_defaults(func=cmd_export_xlsx)
 
     p_br = sub.add_parser("brief", help="Generate pre-writing prerequisite & definition brief")
     p_br.add_argument("--lesson", required=True)

@@ -30,15 +30,15 @@
   "steps": {
     "step-01": {
       "title": "守恒极限入口：拿掉限幅后性能自由吗？",
-      "subtitle": "从灵敏度恒等式、水床积分到卡尔曼圆盘，建立线性反馈的频域物理边界",
+      "subtitle": "从灵敏度恒等式、Bode 水床积分、Ms 禁区圆盘到三频段频域回路成形",
       "boppps_stage": "Bridge-in",
-      "stage_duration_sec": 180,
+      "stage_duration_sec": 240,
       "stage_layout": "hero-media-bridge",
       "beats": [
         {
           "id": "b1",
           "label": "第 1 拍：三段主线",
-          "cue": "聚焦三步管线：恒等分离 → 水床与夹逼 → 回路成形与圆盘",
+          "cue": "灵敏度守恒与水床效应 → 带宽夹逼与 Ms 圆盘 → 三频段回路成形与四灵敏度校核",
           "visible_module_ids": [
             "s01-hero",
             "s01-bridge"
@@ -50,7 +50,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：核心追问",
-          "cue": "思考即使去掉执行器幅值限制，抗扰与抑噪为何仍受约束",
+          "cue": "去掉执行器限幅后，为何线性反馈依然无法全频段压低误差？",
           "visible_module_ids": [
             "s01-hero",
             "s01-bridge"
@@ -66,16 +66,16 @@
           {
             "id": "s01-intro",
             "title": "硬件边界之外还有数学守恒律",
-            "body": "4-1 讨论了执行器物理限幅对截止频率的硬封顶；本讲进一步指出，即使理想线性无限制通道，也会受 S+T≡1 与 Bode 水床积分约束。"
+            "body": "围绕四灵敏度恒等分离、Bode 水床积分、RHP 零极点带宽夹逼、Ms 双裕度兜底与三频段回路成形，建立线性单回路设计不可逾越的频域守恒边界。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "衔接 4-1 物理限幅，引出纯线性回路的三大守恒与边界：S+T≡1、水床积分与 Ms 圆盘。"
+          "从 4-1 物理幅值限幅过渡到纯线性反馈守恒律，明确本节三条核心主线。"
         ],
         "board_cues": [
-          "S+T≡1 ｜ 水床面积守恒 ｜ Ms 与圆盘禁区"
+          "S+T≡1 ｜ Bode 水床 ｜ Ms 双裕度 ｜ 三频段 Loop Shaping"
         ],
         "timing_hint": "3 分钟",
         "misconception_watch": [
@@ -100,7 +100,7 @@
           "must_be_visible": true,
           "title": "灵敏度守恒极限与回路成形主线",
           "payload": {
-            "caption": "4-2 知识主线：四灵敏度频段分离 → Bode 水床与零极点夹逼 → 回路成形与返回差圆盘",
+            "caption": "4-2 主线：四灵敏度守恒 → 水床与夹逼界 → 三频段回路成形联合校核",
             "diagramSpec": {
               "kind": "pipeline",
               "rows": [
@@ -144,20 +144,20 @@
                 },
                 {
                   "id": "r3",
-                  "header": "成形与破缺",
+                  "header": "回路成形",
                   "tone": "stable",
                   "nodes": [
                     {
-                      "label": "回路成形",
-                      "sub": "包络与四函数校核"
+                      "label": "低频抗扰",
+                      "sub": "高增益压低 |S|"
                     },
                     {
-                      "label": "全状态圆盘",
-                      "sub": "LQR 守住 |1+L|≥1"
+                      "label": "中频穿越",
+                      "sub": "−20 dB/dec 守裕度"
                     },
                     {
-                      "label": "观测器警示",
-                      "sub": "LQG 裕度可退化"
+                      "label": "高频滚降",
+                      "sub": "压低 |T| 与 |CS|"
                     }
                   ]
                 }
@@ -171,19 +171,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "带着两个工程追问进入本讲：",
+            "summary": "去掉硬件限幅后，单回路线性反馈依然受到三道频域守恒硬边界制约：",
             "items": [
               {
-                "id": "q1",
-                "tag": "追问一",
-                "title": "低频压低误差后代价去哪了",
-                "text": "压低低频扰动放大率时，中高频段灵敏度曲线会怎样变化？"
+                "id": "b1",
+                "tag": "同频冲突",
+                "title": "S(jω)+T(jω)≡1",
+                "text": "同一频率处抗扰与抑噪不可兼得，必须按频段分离指标。"
               },
               {
-                "id": "q2",
-                "tag": "追问二",
-                "title": "双侧带宽窗何时彻底闭合",
-                "text": "对象同时含不稳定极点与右半零点时，为何会存在无法靠调参跨越的下界？"
+                "id": "b2",
+                "tag": "跨频守恒",
+                "title": "Bode 水床积分",
+                "text": "压低低频灵敏度会在中高频出现抬峰，不稳定极点额外抬高总面积。"
+              },
+              {
+                "id": "b3",
+                "tag": "工程落点",
+                "title": "三频段回路成形",
+                "text": "用开环包络统筹低/中/高频需求，并联合校核四灵敏度与三档增益权衡。"
               }
             ]
           }
@@ -222,7 +228,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "区分物理幅值限幅与纯线性反馈守恒律，引出本节三条频域设计边界主线。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-01",
@@ -236,7 +243,7 @@
       "title": "学习目标与四阶段路线",
       "subtitle": "明确恒等分离、水床积分、Ms 兜底与 Loop Shaping 四项核心产出",
       "boppps_stage": "Objective",
-      "stage_duration_sec": 180,
+      "stage_duration_sec": 240,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
@@ -270,13 +277,13 @@
           {
             "id": "s02-link",
             "title": "先修与拓展边界",
-            "body": "复用 3-5/3-6 的扰动噪声冲突、纯滞后与双裕度基线，衔接 4-3 结构选型与高阶拓展专题（黎卡提方程与最优调节器）。"
+            "body": "四阶段依次打通四灵敏度矩阵、Bode 水床积分与带宽夹逼、Ms 圆盘双裕度兜底以及三频段 Loop Shaping。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "向学生强调 4-2 只关注给定反馈律下的频域形状与极限，不提前讲黎卡提方程求解。"
+          "说明四阶段递进目标，明确本节聚焦经典频域单回路设计极限。"
         ],
         "board_cues": [
           "四灵敏度 → 水床积分 → Ms 兜底 → 回路成形/圆盘"
@@ -330,11 +337,11 @@
                   "tone": "stable"
                 },
                 {
-                  "title": "4. 成形破缺",
-                  "name": "成形/LQG",
-                  "sub": "包络与圆盘对照",
+                  "title": "4. 回路成形",
+                  "name": "四灵敏度校核",
+                  "sub": "三频段包络与增益折中",
                   "group": 1,
-                  "tone": "violet"
+                  "tone": "stable"
                 }
               ],
               "pillars": [
@@ -386,8 +393,8 @@
               {
                 "id": "g4",
                 "tag": "目标 4",
-                "title": "联合校核回路",
-                "text": "按三频段包络验收 Loop Shaping 并识别 LQG 圆盘破缺。"
+                "title": "三频段回路成形与增益权衡",
+                "text": "围绕三阶航向标杆完成低/中/高频包络设计，并联合校核四灵敏度与 0.5C/1.0C/2.0C 折中。"
               }
             ]
           }
@@ -426,7 +433,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "明确四项递进学习目标及频域回路成形与后续经典校正的分工。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-02",
@@ -440,7 +448,7 @@
       "title": "先修基线测试（3 题）",
       "subtitle": "复核扰动与噪声冲突、纯滞后判稳及双裕度联合判稳基线",
       "boppps_stage": "Pre-assessment",
-      "stage_duration_sec": 300,
+      "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
       "beats": [
         {
@@ -662,7 +670,7 @@
       "title": "四灵敏度恒等式与三大守恒律预览",
       "subtitle": "建立 Gang of Four 映射，预览本讲三条结构性核心公式（不含具体算例答案）",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 420,
+      "stage_duration_sec": 480,
       "stage_layout": "formula-assembly-theater",
       "beats": [
         {
@@ -726,13 +734,13 @@
           {
             "id": "s04-g4",
             "title": "三路输入与两路输出",
-            "body": "Y = TR + PSD − TN，U = CSR − TD − CSN；工程设计需联合校核 S、T、PS、CS 四个传递通道。"
+            "body": "同步掌握 S+T≡1 同频互补、线性角频率轴 Bode 水床积分前提与最大灵敏度峰值 Ms 的双裕度兜底关系。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "逐拍点亮三条核心守恒公式，提醒学生仅预览结构形式，不提前透露第 6 幕观测器算例结论。"
+          "逐拍装配三条守恒公式，提醒第 6 幕投票前不剧透对数坐标面积结论。"
         ],
         "board_cues": [
           "S+T≡1 ｜ ∫ln|S|dω=π∑Re(pᵢ) ｜ γ≥2arcsin(1/2Ms)"
@@ -875,7 +883,8 @@
           "explain_concept",
           "provide_guidance"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "逐行解释四灵敏度互补、水床积分与 Ms 双裕度三条公式，不提前剧透投票结论。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-04",
@@ -889,7 +898,7 @@
       "title": "图 4-2-1 精读：水床积分、夹逼与圆盘",
       "subtitle": "对照三幅核心图，定量检验 A/B 标杆水床面积、倒立摆冲突区与 1/Ms 禁区圆",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 600,
+      "stage_duration_sec": 660,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
@@ -1045,8 +1054,8 @@
       ]
     },
     "step-06": {
-      "title": "随堂预测：观测器反馈能继承圆盘吗？",
-      "subtitle": "在揭晓曲线与实时实验前，先对增益下跌 k=0.52 下的闭环稳定性进行投票预测",
+      "title": "随堂预测：对数横轴目测面积为何错判水床？",
+      "subtitle": "在展开频域回路成形前，先判断常规 Bode 对数坐标与水床积分横轴的本质差异",
       "boppps_stage": "Participatory",
       "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
@@ -1054,7 +1063,7 @@
         {
           "id": "b1",
           "label": "第 1 拍：提出预测场景",
-          "cue": "已知全状态反馈满足 k∈(1/2, ∞)，改为含观测器输出反馈",
+          "cue": "常规 Bode 图横轴按对数频率 lg ω 刻度，纵轴按分贝 20 lg|S| 刻度",
           "visible_module_ids": [
             "s06-vote"
           ],
@@ -1065,7 +1074,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：锁定并收集投票",
-          "cue": "停顿等待全班投票，暂不公布曲线与极点计算结果",
+          "cue": "独立投票判断为何不能在常规 Bode 图上直接目测正负面积相等",
           "visible_module_ids": [
             "s06-vote"
           ],
@@ -1079,21 +1088,21 @@
         "sections": [
           {
             "id": "s06-tip",
-            "title": "分离原理保证了什么，没保证什么？",
-            "body": "分离原理仅保证了标称闭环极点由控制器与观测器各自决定，并未直接约束开环 Nyquist 曲线与单位圆盘的距离。"
+            "title": "比较微元 dω 与 d(lg ω)",
+            "body": "请比较区间 [0.1, 1] 与 [1, 10] rad/s 在对数横轴上的宽度与在线性角频率轴上的实际宽度差异。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "强调分离原理只管标称极点位置，引导学生思考观测器滞后对频域路径的影响。"
+          "引导从 dω 与 d(lg ω) 权重差别切入，避免直接口播结论。"
         ],
         "board_cues": [
-          "标称极点相同 ≠ 鲁棒圆盘相同"
+          "∫ ln|S(jω)| dω ｜ 线性频率轴 vs 对数横轴"
         ],
         "timing_hint": "5 分钟",
         "misconception_watch": [
-          "误认为只要标称闭环极点相同，鲁棒稳定裕度就必然等价。"
+          "误以为对数横轴上低频谷面积与高频峰视觉面积相等就代表水床守恒。"
         ]
       },
       "layout": {
@@ -1112,7 +1121,7 @@
           "region": "stage",
           "kind": "activity.panel",
           "must_be_visible": true,
-          "title": "投票预测：加装状态观测器后的增益下跌",
+          "title": "随堂投票：水床积分坐标辨析（1 题）",
           "payload": {
             "mode": "anonymous_poll",
             "antiSpoilerLock": true
@@ -1126,33 +1135,29 @@
         "activity_cards": [
           {
             "id": "pred-1",
-            "title": "随堂预测：观测器反馈面对增益下跌的表现",
-            "prompt": "保持标称闭环极点稳定，但把全状态反馈替换为含状态观测器的输出反馈。仅凭当前条件，关于 k=0.52 时的鲁棒保证判断准确的是？",
+            "prompt": "在常规 Bode 图（对数横轴 lg ω、分贝纵轴）上直接目测低频负面积与高频正面积，为何容易错判 Bode 水床面积关系？",
             "options": [
               {
-                "label": "因标称闭环极点不变，减益稳定界仍与全状态反馈一致且不变",
                 "value": "A",
-                "misconception_tag": "concept_mismatch"
+                "label": "因为分贝纵轴与自然对数纵轴符号相反，导致正负面积互换"
               },
               {
-                "label": "观测器相位滞后可致轨迹侵入单位圆盘，减益下可能失稳",
                 "value": "B",
-                "misconception_tag": ""
+                "label": "因为对数横轴压缩高频段实际宽度，水床积分应在线性角频率轴计算"
               },
               {
-                "label": "加入观测器等效提升高频抑噪，低频减益裕度将自动翻倍",
                 "value": "C",
-                "misconception_tag": "concept_mismatch"
+                "label": "因为水床积分只在相位裕度高于六十度的一阶纯积分系统中才成立"
               },
               {
-                "label": "系统在正增益摄动下会退化为无超调纯一阶响应",
                 "value": "D",
-                "misconception_tag": "concept_mismatch"
+                "label": "因为对数横轴会改变灵敏度模值大小，使高频段曲线脱离真实幅频值"
               }
             ],
             "reference_answer": "B",
-            "explanation": "将在第 8–10 幕揭晓：H=3 观测器使 Nyquist 轨迹扎入单位圆（Ms=1.5119），减益门槛收紧至 k>5/9，k=0.52 时闭环极点升至 +0.0785 失稳。",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：Bode 水床积分以线性角频率 ω 为积分变量，对数横轴把高十倍频程压缩到与低十倍频程等宽，视觉面积并不等于线性轴积分；纵轴分贝与 ln|S| 仅差正常数倍率，不改变零点正负号。",
+            "response_kind": "choice.single",
+            "title": "在常规 Bode 图（对数横轴 lg ω、分贝纵"
           }
         ]
       },
@@ -1185,7 +1190,8 @@
         "tools": [
           "provide_guidance"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "投票期间防剧透，仅引导比较线性角频率微元 dω 与对数刻度宽度。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-06",
@@ -1199,7 +1205,7 @@
       "title": "双栏对比：经验带宽夹逼 vs 最大灵敏度兜底界",
       "subtitle": "区分经验估算尺度与内插下界，掌握 Ms=1.6 与 Ms=2.0 的双裕度门槛",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 480,
+      "stage_duration_sec": 540,
       "stage_layout": "dual-compare-stage",
       "beats": [
         {
@@ -1248,7 +1254,7 @@
       },
       "speaker_notes": {
         "talking_points": [
-          "强调 Ms 越接近 1 越稳健；多次穿越负实轴或单位圆时须核查最严交越点。"
+          "清晰区分经验估算带宽与严格内插下界 Ms≥(p+z)/|p-z|，再用表 4-2-2 说明 Ms 与双裕度底线。"
         ],
         "board_cues": [
           "Ms=1.6: γ≥36.42°, h≥2.67 ｜ Ms=2.0: γ≥28.96°, h≥2.00"
@@ -1333,27 +1339,28 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "双栏对比经验夹逼尺度、严格内插下界与 Ms 双裕度兜底表。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-07",
         "supports_guest_demo": true
       },
       "acceptance_checks": [
-        "不含 4-2-fig-02 与 LQG 最终数值"
+        "清晰区分经验夹逼尺度、内插定理下界与表 4-2-2 Ms 双裕度兜底"
       ]
     },
     "step-08": {
-      "title": "标量 LQG 增益摄动实时探索（5 拍）",
-      "subtitle": "拖动倍乘增益 k∈[0.40, 1.40]，实测观测器回路 L=9/[(s−1)(s+5)] 的临界点包围演化",
+      "title": "三阶航向标杆增益折衷实时探索（5 拍）",
+      "subtitle": "拖动增益倍率 k∈[0.40, 2.20]，实时观测 L(s)=14.625k/[s(s+2)(s+6)] 的带宽、Ms 与超调权衡",
       "boppps_stage": "Participatory",
       "stage_duration_sec": 660,
       "stage_layout": "compute-lab-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：k=0.52（失稳破缺）",
-          "cue": "闭环发散（maxRe=+0.0785），落在全状态 LQR 理论减益区间内却失稳",
+          "label": "第 1 拍：保守 0.50C",
+          "cue": "ωc=0.582 rad/s，γ=68.22°，Ms=1.289，超调 1.49%（裕量宽裕但偏慢）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1362,13 +1369,13 @@
             "g1"
           ],
           "plot_state": {
-            "gain": 0.52
+            "gain": 0.5
           }
         },
         {
           "id": "b2",
-          "label": "第 2 拍：k=0.60（勉强稳住）",
-          "cue": "刚跨过门限 k>5/9，γ=17.18°，直流处 Ms 飙升至 12.50",
+          "label": "第 2 拍：稳健 0.75C",
+          "cue": "ωc=0.835 rad/s，γ=59.40°，Ms=1.429，超调 8.46%（稳健过渡档）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1377,13 +1384,13 @@
             "g2"
           ],
           "plot_state": {
-            "gain": 0.6
+            "gain": 0.75
           }
         },
         {
           "id": "b3",
-          "label": "第 3 拍：k=0.80（过渡偏紧）",
-          "cue": "ωc=0.997 rad/s，γ=33.64°，Ms=2.27 仍超过 2.0 门槛",
+          "label": "第 3 拍：标称 1.00C",
+          "cue": "ωc=1.060 rad/s，γ=52.05°，Ms=1.576，超调 15.81%（四项指标均衡达标）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1392,13 +1399,13 @@
             "g3"
           ],
           "plot_state": {
-            "gain": 0.8
+            "gain": 1.0
           }
         },
         {
           "id": "b4",
-          "label": "第 4 拍：k=1.00（标称工况）",
-          "cue": "标称极点 −2, −2，ωc=1.414 rad/s，γ=38.94°，Ms=1.512",
+          "label": "第 4 拍：偏激进 1.50C",
+          "cue": "ωc=1.442 rad/s，γ=40.70°，Ms=1.899，超调 28.59%（裕度明显收缩）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1407,13 +1414,13 @@
             "g4"
           ],
           "plot_state": {
-            "gain": 1.0
+            "gain": 1.5
           }
         },
         {
           "id": "b5",
-          "label": "第 5 拍：k=1.30（增益上浮）",
-          "cue": "ωc=1.939 rad/s，γ=41.52°，Ms=1.513 依然平稳",
+          "label": "第 5 拍：高增益 2.00C",
+          "cue": "ωc=1.757 rad/s，γ=32.37°，Ms=2.281，超调 39.06%（水床峰陡升）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1422,30 +1429,30 @@
             "g5"
           ],
           "plot_state": {
-            "gain": 1.3
+            "gain": 2.0
           }
         }
       ],
       "handout_drawer": {
-        "title": "为何阶跃终值不是 1.0？",
+        "title": "三阶航向标杆增益折衷核对表",
         "sections": [
           {
-            "id": "s08-dc",
-            "title": "纯调节模型无前置预滤波",
-            "body": "L(s)=9k/[(s−1)(s+5)] 为含不稳定极点的纯调节回路，闭环直流增益 T(0)=9k/(9k−5)（如 k=1 时为 2.25），本实验关注稳定性与 (−1, j0) 包围距离。"
+            "id": "s08-table",
+            "title": "L(s)=14.625k/[s(s+2)(s+6)] 五拍读数",
+            "body": "k=0.50→Ms=1.29/σ%=1.5%；k=0.75→Ms=1.43/σ%=8.5%；k=1.00→Ms=1.58/σ%=15.8%；k=1.50→Ms=1.90/σ%=28.6%；k=2.00→Ms=2.28/σ%=39.1%。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "带着学生对照第 6 幕投票结果，亲手把 k 从 0.52 拉到 1.00 观察 Nyquist 轨迹跨越 (−1, j0) 与相角裕度恢复。"
+          "用与图 4-2-2(c) 完全一致的三阶标杆演示增益外扩如何把 Ms 从 1.29 推高至 2.28。"
         ],
         "board_cues": [
-          "k>5/9≈0.556 ｜ k=0.52 失稳 ｜ k=0.60 γ=17.18° ｜ k=1.00 γ=38.94°"
+          "0.5C: Ms=1.29 ｜ 1.0C: Ms=1.58 ｜ 2.0C: Ms=2.28"
         ],
         "timing_hint": "11 分钟",
         "misconception_watch": [
-          "误把调节回路直流终值 2.25 当作数值计算错误。"
+          "误以为放大比例增益可以只提速而不抬高灵敏度水床峰。"
         ]
       },
       "layout": {
@@ -1464,29 +1471,30 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "标量 LQG（H=3）增益摄动 Bode / Nyquist 实时实验台",
+          "title": "三阶航向标杆 Loop Shaping 实时实验台",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "bode_nyquist_lab",
             "plantNumerator": [
-              9
+              14.625
             ],
             "plantDenominator": [
               1,
-              4,
-              -5
+              8,
+              12,
+              0
             ],
             "gainRange": [
               0.4,
-              1.4,
-              0.02
+              2.2,
+              0.05
             ],
             "timeHorizonSec": 12,
             "initialParams": {
-              "gain": 0.52
+              "gain": 1.0
             },
             "showControls": true,
-            "submitLabel": "提交 LQG 增益摄动探索快照"
+            "submitLabel": "提交三频段回路成形增益折衷快照"
           }
         },
         {
@@ -1495,32 +1503,37 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "mission": "依次切换五个倍乘增益工况，观察稳定状态与裕度演化：",
+            "mission": "依次拖动增益倍率 k 经历 0.50 → 0.75 → 1.00 → 1.50 → 2.00，对照 Nyquist 距 (−1,j0) 最近距离与阶跃超调。",
             "items": [
               {
                 "id": "g1",
-                "title": "1. k = 0.52",
-                "text": "失稳（maxRe=+0.0785），击穿 LQR 减益印象。"
+                "tag": "0.50C",
+                "title": "保守低增益",
+                "text": "ωc=0.58 rad/s，γ=68.2°，Ms=1.29，超调 1.5%。"
               },
               {
                 "id": "g2",
-                "title": "2. k = 0.60",
-                "text": "刚过临界 5/9，γ=17.18°，Ms=12.50。"
+                "tag": "0.75C",
+                "title": "稳健过渡",
+                "text": "ωc=0.84 rad/s，γ=59.4°，Ms=1.43，超调 8.5%。"
               },
               {
                 "id": "g3",
-                "title": "3. k = 0.80",
-                "text": "ωc=0.997，γ=33.64°，Ms=2.27 偏紧。"
+                "tag": "1.00C",
+                "title": "标称达标",
+                "text": "ωc=1.06 rad/s，γ=52.1°，Ms=1.58，超调 15.8%。"
               },
               {
                 "id": "g4",
-                "title": "4. k = 1.00",
-                "text": "标称工况，ωc=1.414，γ=38.94°，Ms=1.512。"
+                "tag": "1.50C",
+                "title": "裕度收缩",
+                "text": "ωc=1.44 rad/s，γ=40.7°，Ms=1.90，超调 28.6%。"
               },
               {
                 "id": "g5",
-                "title": "5. k = 1.30",
-                "text": "ωc=1.939，γ=41.52°，Ms=1.513。"
+                "tag": "2.00C",
+                "title": "水床抬峰",
+                "text": "ωc=1.76 rad/s，γ=32.4°，Ms=2.28，超调 39.1%。"
               }
             ]
           }
@@ -1561,7 +1574,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "引导学生通过 5 拍增益微调体会三阶标杆中带宽外扩、Ms 抬升与阶跃超调的守恒折中。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-08",
@@ -1573,9 +1587,9 @@
     },
     "step-09": {
       "title": "图 4-2-2 揭晓：回路成形与四灵敏度",
-      "subtitle": "对照三阶航向标杆 L=14.625/[s(s+2)(s+6)] 检验包络约束与 Gang of Four 联合指标",
+      "subtitle": "检验三阶标杆低/中/高频包络、Gang of Four 全谱与 0.5C/1.0C/2.0C 权衡",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 600,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
@@ -1605,7 +1619,7 @@
         {
           "id": "b3",
           "label": "第 3 拍：子图 (b) 四灵敏度联合校核",
-          "cue": "ω=1.6742 处 Ms=1.5760≤1.6 且 |CS|=1.9207 见顶，高频 |T|=0.0124",
+          "cue": "子图 (c) 对照 0.5C/1.0C/2.0C 灵敏度峰 Ms=1.29/1.58/2.28 与超调 1.5%/15.8%/39.1%",
           "visible_module_ids": [
             "s09-fig",
             "s09-list"
@@ -1654,9 +1668,9 @@
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "imageSrc": "4-2-fig-02-loop-shaping-and-kalman-disk.webp",
+            "imageSrc": "4-2-fig-02-loop-shaping-and-gang-of-four.webp",
             "badge": "图 4-2-2 揭晓",
-            "caption": "图 4-2-2：（a）三频段包络约束；（b）Gang of Four 联合校核；（c）卡尔曼返回差圆盘破缺与恢复"
+            "caption": "图 4-2-2：（a）三频段开环包络成形；（b）四灵敏度矩阵全谱；（c）0.5C/1.0C/2.0C 增益折中对比"
           }
         },
         {
@@ -1678,9 +1692,10 @@
                 "text": "ωc=1.0603 rad/s，局部斜率 −24.99 dB/dec，γ=52.05°、h_up=6.564。"
               },
               {
-                "id": "e3",
-                "title": "Gang of Four 峰值",
-                "text": "ω=1.6742 处 Ms=1.5760≤1.6 且 |CS|=1.9207；高频 |T(10)|=0.0124。"
+                "id": "f3",
+                "tag": "增益权衡",
+                "title": "0.5C / 1.0C / 2.0C",
+                "text": "子图 (c) 展示拉高增益虽略提速，但 Ms 从 1.29 跳至 2.28、超调飙至 39.1%，水床效应立现。"
               }
             ]
           }
@@ -1719,7 +1734,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "围绕图 4-2-2 三幅子图完成三频段包络、四灵敏度与三档增益权衡核验。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-09",
@@ -1730,16 +1746,16 @@
       ]
     },
     "step-10": {
-      "title": "卡尔曼圆盘破缺与恢复代价",
-      "subtitle": "揭晓第 6 幕投票：对比全状态 LQR、观测器 LQG（H=3）与高增益恢复（H=30）",
+      "title": "四灵敏度全谱特征点对账（表 4-2-3）",
+      "subtitle": "逐频点核验低频抗扰边、截止频率、Ms 峰点与高频抑噪边的四通道指标",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 360,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：全状态 LQR 退避单位圆",
-          "cue": "L=3/(s−1) 满足 |1+L|≥1，Ms=1，γ=70.53°，k=0.52 时极点 −0.56 稳定",
+          "label": "第 1 拍：低频抗扰边 ω=0.20",
+          "cue": "|S|=0.1612 (−15.85 dB)，|T|=0.9854，低频抗扰与跟踪同步达标",
           "visible_module_ids": [
             "s10-fig",
             "s10-list"
@@ -1750,8 +1766,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：LQG（H=3）圆盘破缺",
-          "cue": "L=9/[(s−1)(s+5)] 扎入单位圆（Ms=1.512, γ=38.94°），k=0.52 极点 +0.0785 失稳",
+          "label": "第 2 拍：中频穿越与 Ms 峰点",
+          "cue": "ωc=1.0603 处 γ=52.05°；ω=1.6739 处 Ms=1.5760、|T|=0.8475、|PS|=0.6954",
           "visible_module_ids": [
             "s10-fig",
             "s10-list"
@@ -1762,8 +1778,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：LTR（H=30）恢复与噪声代价",
-          "cue": "Ms 回落至 1.078、γ=64.42°，但高频 |CS(j100)| 由 0.0900 升至 0.8643",
+          "label": "第 3 拍：高频抑噪边 ω=10.0",
+          "cue": "|T|=0.0124 (−38.13 dB) 且 |CS|=1.8257，避开传感器噪声放大失控",
           "visible_module_ids": [
             "s10-fig",
             "s10-list"
@@ -1774,25 +1790,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "高增益观测器恢复有何适用边界？",
+        "title": "为什么不能只看 |S| 和 |T|？",
         "sections": [
           {
-            "id": "s10-ltr",
-            "title": "不可盲目推广至非最小相位高阶对象",
-            "body": "LTR 在此最小相位标量例中趋近 LQR 回路，但代价是高频噪声放大近 10 倍，且不能无条件推广至非最小相位或高阶系统。"
+            "id": "s10-gof",
+            "title": "四通道联合检查纪律",
+            "body": "输入扰动通道 PS 与噪声至执行器通道 CS 若被忽视，可能出现输出看似平稳、但内部执行器剧烈抖动或扰动放大隐患。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "点明图 4-2-2(c) 中紫色临界点 −1/k=−1.923：H=3 红线未包围该点即失稳。"
+          "逐行对照表 4-2-3 四个特征频点，强调高频必须同时查 |T| 与控制灵敏度 |CS|。"
         ],
         "board_cues": [
-          "LQR: Ms=1 ｜ H=3: Ms=1.512 (k=0.52失稳) ｜ H=30: |CS|×9.6"
+          "ω=0.20: |S|=-15.85dB ｜ ω=1.67: Ms=1.576 ｜ ω=10: |T|=-38.1dB, |CS|=1.83"
         ],
-        "timing_hint": "9 分钟",
+        "timing_hint": "6 分钟",
         "misconception_watch": [
-          "误以为把观测器增益调高没有代价。"
+          "只关注跟踪传函 T 而漏查输入扰动 PS 与噪声放大 CS。"
         ]
       },
       "layout": {
@@ -1812,10 +1828,11 @@
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "imageSrc": "4-2-fig-02-loop-shaping-and-kalman-disk.webp",
+            "imageSrc": "4-2-fig-02-loop-shaping-and-gang-of-four.webp",
             "badge": "图 4-2-2(c) 破缺对照",
-            "caption": "关注子图 (c)：−1/k = −1.923 临界点相对 LQR（绿）、H=3（红）与 H=30（蓝）轨迹的包围关系"
-          }
+            "caption": "复用图 4-2-2(b)(c) 核对表 4-2-3 四个特征频点与三档增益表现"
+          },
+          "title": "图 4-2-2：四灵敏度全谱与增益折中对照"
         },
         {
           "id": "s10-list",
@@ -1823,25 +1840,29 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "同一对象（A=B=C=1, K=3）三种架构对照：",
+            "summary": "三阶标杆 L(s)=14.625/[s(s+2)(s+6)] 对应 1.0C 回路的四通道特征频点：",
             "items": [
               {
                 "id": "k1",
-                "title": "全状态 LQR",
-                "text": "Ms=1，γ=70.53°，k>1/3 稳定；k=0.52 极点 −0.56。"
+                "tag": "低频抗扰",
+                "title": "ω=0.20 rad/s",
+                "text": "|S|=0.1612 (−15.85 dB)，|T|=0.9854，低频外扰被大幅衰减。"
               },
               {
                 "id": "k2",
-                "title": "LQG（H=3）",
-                "text": "Ms=1.5119，γ=38.94°，k>5/9；k=0.52 极点 +0.0785（失稳）。"
+                "tag": "中频峰点",
+                "title": "ω=1.6739 rad/s",
+                "text": "Ms=1.5760（距临界点 0.6345），|T|=0.8475，|PS|=0.6954，平稳落于安全带内。"
               },
               {
                 "id": "k3",
-                "title": "LTR（H=30）",
-                "text": "Ms=1.0779，γ=64.42°，但 |CS(j100)| 从 0.0900 升至 0.8643。"
+                "tag": "高频抑噪",
+                "title": "ω=10.0 rad/s",
+                "text": "|T|=0.0124 (−38.13 dB)，|CS|=1.8257，高频测量噪声未过度击穿执行器。"
               }
             ]
-          }
+          },
+          "title": "表 4-2-3 四灵敏度全谱核验要点"
         }
       ],
       "content_blocks": {},
@@ -1877,7 +1898,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "逐频点核对表 4-2-3 四灵敏度矩阵指标并强调 CS 与 PS 的联合检查意义。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-10",
@@ -1889,9 +1911,9 @@
     },
     "step-11": {
       "title": "软件实操预览：MATLAB/GNU Octave 双兼容 10 行核心脚本",
-      "subtitle": "复算水床积分、Loop Shaping 裕度与 LQR/LQG 摄动极点",
+      "subtitle": "复算水床积分、三阶 Loop Shaping 裕度与三档增益灵敏度峰值 Ms",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 360,
+      "stage_duration_sec": 300,
       "stage_layout": "code-walkthrough-stage",
       "beats": [
         {
@@ -1931,8 +1953,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：第 8–10 行——k=0.52 极点对比",
-          "cue": "同口径输出 LQR、LQG(H=3) 与 LTR(H=30) 最右闭环极点实部",
+          "label": "第 3 拍：第 8–10 行——三档增益 Ms 扫查",
+          "cue": "循环对比 0.5C、1.0C、2.0C 的最大灵敏度峰值 Ms=1.289/1.576/2.281",
           "visible_module_ids": [
             "s11-code",
             "s11-out"
@@ -1953,16 +1975,16 @@
           {
             "id": "s11-run",
             "title": "运行环境与输出文件",
-            "body": "运行 media/raw/generate_2026_figures.m 即可在终端打印核验结果并导出 3 份 CSV 至 generated-data/。"
+            "body": "运行 media/raw/generate_4_2_figures.py 或附录 10 行 Octave 脚本即可复现全部水床积分与三档增益指标。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "强调 integral(...) 在 MATLAB 与 GNU Octave 下兼容，鼓励课后改 H=6 自行验算后测第 3 题。"
+          "展示 10 行 MATLAB/GNU Octave 双兼容核心脚本，分别核验水床积分与三档增益 Ms。"
         ],
         "board_cues": [
-          "1–4 行：积分 ｜ 5–7 行：裕度 ｜ 8–10 行：摄动极点"
+          "intA≈0 ｜ wc=1.0603, PM=52.05° ｜ Ms=1.289 / 1.576 / 2.281"
         ],
         "timing_hint": "6 分钟",
         "misconception_watch": [
@@ -1987,25 +2009,25 @@
           "must_be_visible": true,
           "payload": {
             "language": "MATLAB",
-            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end\ns = tf('s');\nlnSA_w = @(w) 0.5 .* log((w.^4 + 10*w.^2 + 9) ./ (w.^4 - 6*w.^2 + 121));\nlnSA_u = @(u) 0.5 .* log1p((16*u.^2 - 112*u.^4) ./ (1 - 6*u.^2 + 121*u.^4)) ./ (u.^2 + (u == 0));\nint_A = integral(lnSA_w, 0, 1, 'AbsTol', 1e-14) + integral(lnSA_u, 1e-12, 1, 'AbsTol', 1e-14) + 8e-12;\nL = 14.625 / (s * (s + 2) * (s + 6));\n[gm, pm, wg, wc] = margin(L);\nL_lqr = 3/(s-1); L_lqg = 9/((s-1)*(s+5)); L_ltr = 90/((s-1)*(s+32)); k = 0.52;\nfprintf('intA=%.2e, wc=%.4f, pm=%.2f deg, gm=%.4f\\n', int_A, wc, pm, gm);\nfprintf('k=0.52 maxRe: LQR=%.4f, LQG=%.6f, LTR30=%.6f\\n', max(real(pole(feedback(k*L_lqr,1)))), max(real(pole(feedback(k*L_lqg,1)))), max(real(pole(feedback(k*L_ltr,1)))));",
+            "source": "if exist('OCTAVE_VERSION','builtin'); pkg load control; end; s = tf('s');\nlnSA = @(w) 0.5*log((w.^4+10*w.^2+9)./(w.^4-6*w.^2+121));\nlnSU = @(u) 0.5*log1p((16*u.^2-112*u.^4)./(1-6*u.^2+121*u.^4))./(u.^2+(u==0));\nintA = integral(lnSA,0,1,'AbsTol',1e-12)+integral(lnSU,1e-12,1,'AbsTol',1e-12)+8e-12;\nL = 14.625 / (s*(s+2)*(s+6));\n[gm, pm, ~, wc] = margin(L);\nw = logspace(-2, 2, 4000);\nMs05 = max(abs(squeeze(freqresp(1/(1+0.5*L), w))));\nMs10 = max(abs(squeeze(freqresp(1/(1+1.0*L), w)))); Ms20 = max(abs(squeeze(freqresp(1/(1+2.0*L), w))));\nfprintf('intA=%.1e wc=%.4f PM=%.2f GM=%.2f Ms=%.3f/%.3f/%.3f\\n',intA,wc,pm,20*log10(gm),Ms05,Ms10,Ms20);",
             "items": [
               {
                 "id": "c1",
-                "tag": "积分建模",
-                "title": "1. 第 1–4 行：环境判断与水床积分函数",
-                "text": "条件加载 control 包并构造分段积分匿名函数。"
+                "tag": "1–4 行",
+                "title": "模型 A 水床分段积分",
+                "text": "分拆 [0,1] 与倒数换元 u=1/ω 积分，复现净面积近似 0。"
               },
               {
                 "id": "c2",
-                "tag": "裕度读取",
-                "title": "2. 第 5–7 行：水床积分与标杆裕度",
-                "text": "完成高精度积分并调用 margin(L) 读出 wc 与双裕度。"
+                "tag": "5–7 行",
+                "title": "三阶标杆双裕度",
+                "text": "调用 margin(L) 验证 wc=1.0603 rad/s、PM=52.05°、GM=16.34 dB。"
               },
               {
                 "id": "c3",
-                "tag": "极点对比",
-                "title": "3. 第 8–10 行：k=0.52 三架构极点打印",
-                "text": "同口径输出 LQR、LQG(H=3) 与 LTR(H=30) 最右极点实部。"
+                "tag": "8–10 行",
+                "title": "三档增益 Ms 对比",
+                "text": "直接输出 0.5C/1.0C/2.0C 对应 Ms=1.289 / 1.576 / 2.281。"
               }
             ]
           }
@@ -2016,13 +2038,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "GNU Octave 实测终端输出：",
+            "summary": "GNU Octave 实跑预期终端核对输出：",
             "items": [
               {
                 "id": "o1",
-                "tag": "输出",
-                "title": "intA≈0.00e+00 wc=1.0603 pm=52.05 deg gm=6.5641 | k=0.52 maxRe: LQR=-0.5600 LQG=0.078461 LTR30=-0.485007",
-                "text": "与讲义表 4-2-1、表 4-2-3 及图 4-2-2 逐项一致。"
+                "tag": "水床核验",
+                "title": "intA ≈ 0.0e+00",
+                "text": "无不稳定极点且相对阶 ≥2 时全频段正负面积严格抵消。"
+              },
+              {
+                "id": "o2",
+                "tag": "标称裕度",
+                "title": "wc=1.0603, PM=52.05°, GM=16.34 dB",
+                "text": "低/中/高频三段包络指标同时满足工程要求。"
+              },
+              {
+                "id": "o3",
+                "tag": "增益水床",
+                "title": "Ms = 1.289 / 1.576 / 2.281",
+                "text": "与图 4-2-2(c) 三条灵敏度曲线峰值逐位吻合。"
               }
             ]
           }
@@ -2061,7 +2095,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "解释 10 行双兼容脚本如何复算水床积分、三阶标杆裕度与三档增益 Ms 峰值。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-11",
@@ -2073,9 +2108,9 @@
     },
     "step-12": {
       "title": "随堂后测：新工况独立迁移验收（3 题）",
-      "subtitle": "综合检验内插定理下界、Ms 双裕度换算与新参数 H=6 观测器减益门槛",
+      "subtitle": "综合检验内插定理下界、Ms 双裕度换算与水床积分适用前提",
       "boppps_stage": "Post-assessment",
-      "stage_duration_sec": 480,
+      "stage_duration_sec": 360,
       "stage_layout": "live-poll-arena",
       "beats": [
         {
@@ -2102,8 +2137,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：后测 3——H=6 减益",
-          "cue": "计算新观测器增益 H=6 下稳定门限与 k=0.40/0.52 表现",
+          "label": "第 3 拍：后测 3——水床前提",
+          "cue": "辨析相对阶为 1 的积分环节为何不直接套用零面积水床守恒",
           "visible_module_ids": [
             "s12-quiz"
           ],
@@ -2127,11 +2162,11 @@
           "教师放行后测并留出 8 分钟演算时间，收卷后按错误率针对性讲评。"
         ],
         "board_cues": [
-          "(2+3)/|2-3|=5 ｜ 2arcsin(1/3)=38.94° ｜ 18k>8 → k>4/9"
+          "(2+3)/|2-3|=5 ｜ 2arcsin(1/3)=38.94° ｜ 相对阶 ≥2 前提"
         ],
         "timing_hint": "8 分钟",
         "misconception_watch": [
-          "后测第 3 题容易错把标量对象减益门限写成 1/2 而未解特征方程。"
+          "忽略 Bode 水床积分要求开环相对阶不小于 2 的前提条件。"
         ]
       },
       "layout": {
@@ -2224,33 +2259,29 @@
           },
           {
             "id": "post-3",
-            "title": "后测 3：新观测器增益 H=6 减益边界",
-            "prompt": "沿用标量对象 A=B=C=1 与 K=3，若将观测器增益调至 H=6 得 L(s)=18/[(s−1)(s+8)]，下列判别准确的是？",
+            "prompt": "若某标称内部稳定闭环系统的开环传函为 L(s)=K/s（相对阶为 1），关于其灵敏度峰值与 Bode 水床面积的判断正确的是？",
             "options": [
               {
-                "label": "稳定下界为 k>1/3，在 k=0.40 与 k=0.52 下稳定",
                 "value": "A",
-                "misconception_tag": "concept_mismatch"
+                "label": "仍可直接套用零面积水床公式，因为闭环极点位于左半平面"
               },
               {
-                "label": "稳定下界为 k>5/9，在 k=0.52 下仍出现发散极点",
                 "value": "B",
-                "misconception_tag": "concept_mismatch"
+                "label": "高频滚降不足使相对阶仅为 1，不满足零面积水床积分前提"
               },
               {
-                "label": "稳定下界为 k>4/9，k=0.52 稳定而 k=0.40 失稳",
                 "value": "C",
-                "misconception_tag": ""
+                "label": "其最大灵敏度峰值大于 2.0，因为积分环节在中频引入额外相位"
               },
               {
-                "label": "稳定下界为 k>1/2，在 k=0.52 时处于临界振荡",
                 "value": "D",
-                "misconception_tag": "concept_mismatch"
+                "label": "继续调大开环增益 K，就能在线性频率轴上产生负净水床面积"
               }
             ],
-            "reference_answer": "C",
-            "explanation": "特征方程 s²+7s+(18k−8)=0 要求 k>8/18=4/9≈0.4444；故 k=0.52 稳定（maxRe=−0.2000）而 k=0.40 失稳（+0.1125）。",
-            "response_kind": "choice.single"
+            "reference_answer": "B",
+            "explanation": "B 正确：Bode 水床积分公式要求开环传函相对阶不小于 2；L(s)=K/s 相对阶为 1，|S(jω)|=ω/√(ω²+K²)≤1，不出现大于 1 的抬峰，因此不能套用零面积守恒。",
+            "response_kind": "choice.single",
+            "title": "若某标称内部稳定闭环系统的开环传函为 L(s)="
           }
         ]
       },
@@ -2283,7 +2314,8 @@
         "tools": [
           "provide_guidance"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "后测锁定期间防剧透，仅提示公式方向与适用前提。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-12",
@@ -2297,13 +2329,13 @@
       "title": "总结回顾：四象限全景图与 4-3 衔接",
       "subtitle": "汇总四大核心约束规律，衔接 4-3 结构选型与讲义随堂核对题",
       "boppps_stage": "Summary",
-      "stage_duration_sec": 360,
+      "stage_duration_sec": 300,
       "stage_layout": "summary-infograph-hub",
       "beats": [
         {
           "id": "b1",
           "label": "第 1 拍：四象限知识全景",
-          "cue": "收束恒等分离、水床守恒、Ms 几何界与 LQR/LQG 破缺",
+          "cue": "四灵敏度恒等 · 水床与夹逼界 · Ms 圆盘兜底 · 三频段 Loop Shaping",
           "visible_module_ids": [
             "s13-info",
             "s13-take"
@@ -2331,20 +2363,20 @@
           {
             "id": "s13-n",
             "title": "走向结构选型与串联校正",
-            "body": "带着本讲的四灵敏度验收口径与 Ms 门槛，下一课 4-3 将系统展开控制器结构选型与补偿方案对比。"
+            "body": "总结四灵敏度矩阵、水床积分、Ms 双裕度兜底与三频段回路成形，衔接 4-3 前馈与串级架构选型。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "用四象限收束守恒思想：工程上没有免费性能，先守边界、诚实交代频段代价。"
+          "收束四大频域物理边界，自然预告 4-3 如何借前馈与串级架构突破单回路局限。"
         ],
         "board_cues": [
-          "S+T≡1 ｜ 水床守恒 ｜ Ms 兜底 ｜ 圆盘警示"
+          "四灵敏度 · 水床效应 · Ms 双裕度 · 三频段 Loop Shaping"
         ],
         "timing_hint": "6 分钟",
         "misconception_watch": [
-          "遗漏高频噪声代价或误将 LQR 裕度推广给任意 LQG 回路。"
+          "遗漏高频控制灵敏度 CS 代价或将经验带宽界误作绝对硬门槛。"
         ]
       },
       "layout": {
@@ -2390,9 +2422,9 @@
                   "tone": "violet"
                 },
                 {
-                  "title": "4. 成形破缺",
-                  "formula": "Loop/LQG",
-                  "desc": "H=3破缺防噪声代价",
+                  "title": "4. 回路成形",
+                  "formula": "0.5C/1.0C/2.0C",
+                  "desc": "三频段包络与四通道联合校核",
                   "tone": "stable"
                 }
               ]
@@ -2409,23 +2441,27 @@
             "items": [
               {
                 "id": "t1",
-                "title": "恒等分离纪律",
-                "text": "同一频率处抗扰与抑噪不可兼得，须高低频段分工。"
+                "tag": "守恒律",
+                "title": "同频互补与跨频水床",
+                "text": "S+T≡1 决定频段分离；相对阶≥2 时低频深抑必然伴随中高频抬峰。"
               },
               {
                 "id": "t2",
-                "title": "水床面积守恒",
-                "text": "必须在线性角频率轴对自然对数灵敏度求面积。"
+                "tag": "带宽界",
+                "title": "RHP 零极点双向夹逼",
+                "text": "内插下界 Ms≥(p+z)/|p-z| 划定任何单回路线性控制器无法突破的硬界。"
               },
               {
                 "id": "t3",
-                "title": "圆盘几何兜底",
-                "text": "Ms 峰值直接限定 γ 与 h_up 保底边界，小于 1.4 更充裕。"
+                "tag": "安全圆",
+                "title": "Ms 统一换算双裕度",
+                "text": "1/Ms 对应距 (−1,j0) 最近距离，Ms 越小代表稳定裕量越充裕。"
               },
               {
                 "id": "t4",
-                "title": "观测器鲁棒警示",
-                "text": "全状态圆盘保证不自动延至输出反馈，高增益恢复抬升噪声。"
+                "tag": "下节衔接",
+                "title": "走向 4-3 架构选型",
+                "text": "单回路遇天花板或可测外扰时，须升级前馈、串级与二自由度架构。"
               }
             ]
           }
@@ -2464,7 +2500,8 @@
         "tools": [
           "summarize_takeaways",
           "explain_concept"
-        ]
+        ],
+        "page_goal": "四象限收束频域设计极限与回路成形，衔接 4-3 控制架构选型。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-2-controller-selection-first-start/student/demo?step=step-13",

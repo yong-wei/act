@@ -562,7 +562,7 @@ describe('interactive runtime manifest', () => {
     }
     expect(step01Html).toContain('两难权衡与合规防线');
     expect(step04Html).toContain('约束综合与优化热启动三条核心式');
-    expect(step05Html).toContain('4-6-fig-01-pareto-desired-bode-and-opt.webp');
+    expect(step05Html).toContain('4-6-fig-01-pareto-multiscenario-and-opt.webp');
     expect(step13Html).toContain('单元总结与 4-7 衔接');
   });
 
@@ -2826,7 +2826,7 @@ describe('interactive runtime manifest', () => {
       expect(source, kind).not.toContain(`'${kind}':`);
     }
     expect(html).not.toContain('data-manifest-render-error');
-    expect(html).toContain('经典控制器破局');
+    expect(html).toContain('串联校正破局');
     expect(html).toContain('三大串联校正网络标准化传函');
   });
 
@@ -2862,7 +2862,7 @@ describe('interactive runtime manifest', () => {
       expect(source, kind).not.toContain(`'${kind}':`);
     }
 
-    expect(manifest.steps.find((step) => step.id === 'step-04')?.modules.find((mod) => mod.id === 's04-formula')?.payload.title).toBe('鲁棒稳定分析三条核心结构式');
+    expect(manifest.steps.find((step) => step.id === 'step-04')?.modules.find((mod) => mod.id === 's04-formula')?.payload.title).toBe('实用 PID 防护与失配扣角三条核心式');
     const posttestStep = manifest.steps.find((step) => step.id === 'step-12');
     expect(posttestStep?.contentBlocks.posttest_q3).toBeUndefined();
     expect(posttestStep?.interactionSpec.activityCards?.map((card) => card.id)).toEqual(['post-1', 'post-2', 'post-3']);

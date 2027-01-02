@@ -12,9 +12,10 @@ import {
 export const UNIT_4_2_CONTROLLER_SELECTION_FIRST_START_PRESET: PresetLessonConfig = {
   key: UNIT_4_2_PRESET_KEY,
   title: UNIT_4_2_COURSE_TITLE,
-  description: '围绕结构工具箱、三频段职责、双案例首轮起步与前馈边界，把任务表达卡推进成单结构首轮起步卡的精品互动课堂。',
+  description:
+    '围绕四灵敏度恒等分离、Bode 水床积分守恒、RHP 零极点夹逼、Ms 圆盘双裕度兜底与频域回路成形边界建立线性反馈设计底线。',
   totalDuration: 90,
-  tags: ['精品课程', '模块4', '控制器选型', '结构工具箱', '前馈边界'],
+  tags: ['精品课程', '模块4', '灵敏度', '水床效应', '回路成形'],
   items: UNIT_4_2_LESSON_STEPS.map((step, index) => ({
     stage: UNIT_4_2_STAGE_MAP[step.stage],
     order: index + 1,

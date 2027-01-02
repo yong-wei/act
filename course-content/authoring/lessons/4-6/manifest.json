@@ -1,13 +1,12 @@
 {
   "lesson_id": "4-6",
-  "title": "4-6 约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核",
+  "title": "4-6 前沿工程设计范式：多目标约束权衡、热启动寻优与 AI 合规复核",
   "layer": "层4",
   "unit_type": "理论",
   "hours": 2,
   "knowledge_type": "P+M",
   "graph_version": "2026",
   "focus_node_ids": [
-    "KP-179",
     "KP-180",
     "KP-181",
     "KP-183"
@@ -17,26 +16,24 @@
     "KP-157",
     "KP-162",
     "KP-174",
-    "KP-175"
+    "KP-276"
   ],
   "entry_nodes": [
     "KP-180",
-    "KP-179"
+    "KP-181"
   ],
   "summary_nodes": [
     "KP-180",
-    "KP-179",
     "KP-181",
     "KP-183"
   ],
   "card_order": [
     "KP-180",
-    "KP-179",
     "KP-181",
     "KP-183"
   ],
   "preceding_lesson": "4-5",
   "following_lesson": "4-7",
   "refinement_units": [],
-  "ideological_point": "智能工具只能加速构思，不能替代工程责任：严守物理执行器红线、拒绝表面假稳定与因果越界，才是可靠控制工程师的职业底线。"
+  "ideological_point": "优化求解与 AI 工具是放大工程判断的杠杆，绝非替代责任的黑箱：用经典直觉定起点、用硬约束守红线、用反例核验把关，才是人机协同的工程底线。"
 }

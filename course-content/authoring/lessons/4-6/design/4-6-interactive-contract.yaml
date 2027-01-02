@@ -1,7 +1,7 @@
 {
   "contract_version": 2,
   "lesson_id": "4-6",
-  "course_title": "4-6 约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核",
+  "course_title": "4-6 前沿工程设计范式：多目标约束权衡、多工况热启动寻优与 AI 合规复核",
   "course_route_segment": "unit-4-6-fixed-structure-boundary-structural-encoding",
   "preview_mode": {
     "default_entry": "student_demo",
@@ -30,7 +30,7 @@
   "steps": {
     "step-01": {
       "title": "两难权衡与合规防线：为什么误差小仍可能失格？",
-      "subtitle": "从硬约束 Pareto 权衡、期望对数特性、可行热启动到智能工具合规复核",
+      "subtitle": "从多目标硬约束 Pareto 权衡、代表性多工况鲁棒筛选、可行热启动到 AI 四道合规闸门",
       "boppps_stage": "Bridge-in",
       "stage_duration_sec": 360,
       "stage_layout": "hero-media-bridge",
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "label": "第 1 拍：三段主线",
-          "cue": "硬约束权衡与期望原型 → 数值寻优热启动 → 工具合规复核闸门",
+          "cue": "硬约束多目标权衡 → 多工况参数漂移筛选 → 可行热启动寻优 → AI 四道合规闸门",
           "visible_module_ids": [
             "s01-hero",
             "s01-bridge"
@@ -50,7 +50,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：核心追问",
-          "cue": "把误差指标压到更小后，还要检查哪些物理边界与内部通道？",
+          "cue": "名义超调越界、速率超限 2.3 倍与 AI 非因果隐患如何一站式拦截？",
           "visible_module_ids": [
             "s01-hero",
             "s01-bridge"
@@ -66,7 +66,7 @@
           {
             "id": "s01-intro",
             "title": "统一三阶标杆与光滑参考",
-            "body": "P(s)=1/[s(s+1)(0.2s+1)]，带一阶低通滤波 PID（Tf=0.05s），光滑单位阶跃参考 r(t)=1−e^(−2t)；末尾衔接高阶结构编码拓展。"
+            "body": "沿用 4-5 实用滤波 PID 架构，升级至敏捷三阶积分对象 P0(s)=1/[s(s+1)(0.2s+1)]（Tf=0.05s），并增设重载 S+ 与轻载 S- 代表性漂移工况开展多工况约束筛选与 AI 合规复核。"
           }
         ]
       },
@@ -100,64 +100,64 @@
           "must_be_visible": true,
           "title": "约束多目标权衡、期望综合与合规复核主线",
           "payload": {
-            "caption": "4-6 知识主线：硬约束权衡与期望原型 → 非凸寻优热启动 → 智能辅助合规复核",
+            "caption": "4-6 主线：多目标 Pareto → 多工况硬约束筛选 → 可行热启动 → AI 四道合规闸门",
             "diagramSpec": {
               "kind": "pipeline",
               "rows": [
                 {
                   "id": "r1",
-                  "header": "权衡综合",
+                  "header": "多目标与工况",
                   "tone": "accent",
                   "nodes": [
                     {
-                      "label": "硬边界筛选",
-                      "sub": "约束与目标先分离"
+                      "label": "硬约束边界",
+                      "sub": "稳定/双裕度/Ms/速率"
+                    },
+                    {
+                      "label": "多工况筛选",
+                      "sub": "{S0, S+, S-} 联合校验"
                     },
                     {
                       "label": "Pareto 前沿",
-                      "sub": "误差与能耗折中"
-                    },
-                    {
-                      "label": "期望 Bode",
-                      "sub": "典型 I/II 型原型"
+                      "sub": "ITAE 与 Ju 折中"
                     }
                   ]
                 },
                 {
                   "id": "r2",
-                  "header": "寻优启动",
+                  "header": "热启动寻优",
                   "tone": "amber",
                   "nodes": [
                     {
-                      "label": "非凸约束域",
-                      "sub": "起点决定收敛去向"
+                      "label": "经典可行种子",
+                      "sub": "P2 三工况全过线"
                     },
                     {
-                      "label": "可行种子",
-                      "sub": "稳定不等于可行"
+                      "label": "非凸约束寻优",
+                      "sub": "SLSQP 6 步降幅 29.84%"
                     },
                     {
-                      "label": "结构拓展",
-                      "sub": "边界闭合需升维"
+                      "label": "示范留余解",
+                      "sub": "P_rob 严守 28.0 速率线"
                     }
                   ]
                 },
                 {
                   "id": "r3",
-                  "header": "合规复核",
+                  "header": "AI 合规签核",
                   "tone": "stable",
                   "nodes": [
                     {
                       "label": "五要素提示",
-                      "sub": "锁定对象与限幅"
+                      "sub": "对象/工况/约束/采样"
                     },
                     {
-                      "label": "四道闸门",
-                      "sub": "逐项核验物理边界"
+                      "label": "四道硬闸门",
+                      "sub": "正则/禁消/抑噪/离散"
                     },
                     {
-                      "label": "离散重检",
-                      "sub": "防粗步长伪稳定"
+                      "label": "逐项留痕",
+                      "sub": "一票否决高危候选"
                     }
                   ]
                 }
@@ -171,19 +171,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "进入本课前先思考两个工程问题：",
+            "summary": "进入现代前沿工程设计后，经典单点手算面临三类新挑战：",
             "items": [
               {
-                "id": "q1",
-                "tag": "问题 1",
-                "title": "误差最小就最优吗？",
-                "text": "当稳态误差和稳定裕度都达标时，还可能忽略哪些执行器物理代价值？"
+                "id": "b1",
+                "tag": "速率越界",
+                "title": "误差极小却毁执行器",
+                "text": "E_viol 的 ITAE 仅 3.04，但光滑变化率峰值高达 64.50（限幅 28.0 的 2.3 倍）。"
               },
               {
-                "id": "q2",
-                "tag": "问题 2",
-                "title": "表面收敛就安全吗？",
-                "text": "辅助工具给出一个纸面传递函数后，交由现场执行前该核验哪些要素？"
+                "id": "b2",
+                "tag": "工况失配",
+                "title": "名义最优换工况出局",
+                "text": "P4 在名义 S0 满足 19.90% 超调，进入重载 S+ 立刻越过 25% 红线（26.09%）。"
+              },
+              {
+                "id": "b3",
+                "tag": "AI 隐患",
+                "title": "智能候选暗藏非因果与内不稳",
+                "text": "未经五要素约束与四道闸门留痕复核的 AI 参数不可直接上机。"
               }
             ]
           }
@@ -219,7 +225,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "从误差最小化、载荷漂移越界与 AI 伪稳定风险切入，引出约束筛选与合规复核主线。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-01",
@@ -239,7 +246,7 @@
         {
           "id": "b1",
           "label": "第 1 拍：四阶段路线",
-          "cue": "Pareto 权衡 → 期望 Bode → 可行热启动 → 合规四闸门",
+          "cue": "Pareto 权衡 → 多工况筛选 → 可行热启动 → 合规四闸门",
           "visible_module_ids": [
             "s02-road",
             "s02-goals"
@@ -312,9 +319,9 @@
                   "tone": "accent"
                 },
                 {
-                  "title": "2. 期望 Bode",
-                  "name": "典型 I/II 型",
-                  "sub": "由期望曲线反推",
+                  "title": "2. 多工况筛选",
+                  "name": "{S0,S+,S-} 包络",
+                  "sub": "剔除漂移越界伪优解",
                   "group": 0,
                   "tone": "amber"
                 },
@@ -370,8 +377,8 @@
               {
                 "id": "g2",
                 "tag": "目标 2",
-                "title": "运用典型 I/II 型期望特性法",
-                "text": "按给定指标计算交越频率、相角裕度与适用边界。"
+                "title": "多工况代表集合鲁棒筛选",
+                "text": "用 {S0, S+, S-} 联合校验候选解，在缩减可行域上重算非支配前沿并认清有限抽检边界。"
               },
               {
                 "id": "g3",
@@ -419,7 +426,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "明确四项学习目标与两大工程纪律。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-02",
@@ -522,81 +530,81 @@
         "activity_cards": [
           {
             "id": "pre-1",
-            "prompt": "将无滤波理想微分环节直接作用在理想单位阶跃输入上，控制器输出端会出现什么现象？",
+            "prompt": "在检验带一阶滤波微分项的 PID 控制器全过程变化率峰值时，为何不宜直接注入理想阶跃信号？",
             "options": [
               {
                 "value": "A",
-                "label": "初始时刻出现无界冲激，物理无法实现"
+                "label": "因为理想阶跃会让带滤波微分器在零时刻产生幅值跳变，导数趋于无穷"
               },
               {
                 "value": "B",
-                "label": "稳态阶段自动衰减为零，响应更加平滑"
+                "label": "因为理想阶跃会使积分器失去稳态消差功能，导致最终输出停在零值附近"
               },
               {
                 "value": "C",
-                "label": "高频测量噪声被大幅压低，裕度显著增大"
+                "label": "因为理想阶跃下开环幅频曲线会整体向下平移，使截止频率难以准确读取"
               },
               {
                 "value": "D",
-                "label": "输出幅值保持在单位值内，仅延迟半个周期"
+                "label": "因为理想阶跃下闭环传递函数的特征根会改变位置，引发伪不稳定判定"
               }
             ],
             "reference_answer": "A",
-            "explanation": "理想阶跃在 t=0 发生跃变，无滤波微分对应理想冲激导数，且高频增益随频率无限增长，物理执行器无法实现；工程上需加一阶低通滤波或采用光滑参考。",
-            "misconception_tag": "ideal_deriv_jump",
-            "response_kind": "choice.single"
+            "explanation": "A 正确：带滤波微分在理想阶跃 t=0+ 处产生有限跳变 u(0+)=Kp+Kd/Tf，其连续导数在零时刻为冲激无穷大，因此工程中应使用光滑参考输入检验全过程变化率峰值。",
+            "response_kind": "choice.single",
+            "misconception_tag": "ideal_deriv_jump"
           },
           {
             "id": "pre-2",
-            "prompt": "某候选控制方案的稳态误差与稳定双裕度都已满足要求，为什么仍需核查执行器变化率？",
+            "prompt": "若某组 PID 参数在名义模型 S0 下满足超调与裕度约束，当对象进入增益加重的重载漂移工况 S+ 时会出现什么情况？",
             "options": [
               {
                 "value": "A",
-                "label": "因为变化率决定低频稳态增益误差的大小"
+                "label": "因为名义模型已留有相角裕度，进入重载漂移工况后各项指标会自动同步改善"
               },
               {
                 "value": "B",
-                "label": "因为指令突变超限会引发饱和失真与磨损"
+                "label": "可行性不会自动延续，可能因带宽外扩与裕度压缩而突破漂移工况的超调红线"
               },
               {
                 "value": "C",
-                "label": "因为变化率越大系统阻尼比就越接近最优"
+                "label": "当控制器参数保持固定不变时，载荷变化不会影响闭环特征根分布与超调表现"
               },
               {
                 "value": "D",
-                "label": "因为变化率指标能替代幅值裕度进行判稳"
+                "label": "进入重载工况后把采样步长缩短一半，便能让连续域超调量顺利回落到红线内"
               }
             ],
             "reference_answer": "B",
-            "explanation": "稳定裕度反映小信号线性鲁棒性，而过大的初始控制变化率会使物理执行器触及速率限幅，导致实际闭环偏离线性设计并损伤机械结构。",
-            "misconception_tag": "ignore_rate_limit",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：名义可行不等价于多工况可行；对象增益与时间常数增大后，开环相角裕度被侵蚀，原名义留余解（如 P4）在重载下超调越过 25% 线。",
+            "response_kind": "choice.single",
+            "misconception_tag": "ignore_rate_limit"
           },
           {
             "id": "pre-3",
-            "prompt": "约简后的参考跟踪传递函数 T(s) 极点全在左半平面，能否据此确认闭环内部稳定？",
+            "prompt": "若控制器分子中特意配置零点去抵消对象右半平面的不稳定极点，化简后的参考跟踪传递函数表面稳定，此时系统状态如何？",
             "options": [
               {
                 "value": "A",
-                "label": "能，因为参考跟踪极点代表了整套闭环"
+                "label": "参考跟踪与扰动抑制两路闭环同时稳定，可按正常流程通过合规复核并交付上线"
               },
               {
                 "value": "B",
-                "label": "能，因为相角裕度大于四十五度就足够"
+                "label": "系统处于内部不稳定状态，外扰或初值偏差仍会激发右半平面不稳定模态发散"
               },
               {
                 "value": "C",
-                "label": "不能，须核验其他通道是否残留右半极点"
+                "label": "仅在高频测量噪声幅值较大时才会振荡，低频静态工作点下具备长期内部稳定"
               },
               {
                 "value": "D",
-                "label": "不能，因为左半平面复极点会引发指数发散"
+                "label": "把比例增益调小一半就能消除对消留下的不稳定极点，无需调整控制器零极点"
               }
             ],
-            "reference_answer": "C",
-            "explanation": "若存在不稳定零极点对消，约简后的 T(s) 会掩盖右半平面模态，但扰动至输出通道仍会保留该不稳定极点并引起内部发散。",
-            "misconception_tag": "reduced_tf_illusion",
-            "response_kind": "choice.single"
+            "reference_answer": "B",
+            "explanation": "B 正确：抵消对象右半平面不稳定极点违反内部稳定性原则，输入扰动通道 PS 仍完整保留该不稳定极点，受到一般扰动即指数发散。",
+            "response_kind": "choice.single",
+            "misconception_tag": "reduced_tf_illusion"
           }
         ]
       },
@@ -634,7 +642,8 @@
         "tools": [
           "provide_guidance"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "摸底光滑参考变化率、多工况延拓与内部稳定直觉；闭票前防剧透。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-03",
@@ -645,10 +654,10 @@
       ]
     },
     "step-04": {
-      "title": "三条核心结构式逐行装配",
-      "subtitle": "光滑参考初值变化率、典型 II 型参数关系与归一化双目标代价函数",
+      "title": "约束综合与优化热启动三条核心式",
+      "subtitle": "逐行装配光滑参考变化率、多工况硬约束集合与归一化双目标代价函数",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 420,
+      "stage_duration_sec": 480,
       "stage_layout": "formula-assembly-theater",
       "beats": [
         {
@@ -671,8 +680,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：典型 II 型关系",
-          "cue": "中频宽度 h=τ/T 决定最大相角裕度与增益 K",
+          "label": "第 2 拍：多工况可行域交集",
+          "cue": "候选参数须在 {S0, S+, S-} 全部三工况逐项过线，可行域缩小或不变",
           "visible_module_ids": [
             "s04-formula",
             "s04-hint"
@@ -750,54 +759,21 @@
             "formulaLines": [
               {
                 "id": "f1",
-                "label": "① 变化率初值",
-                "note": "光滑参考 r(t)=1−e^(−2t) 下滤波 PID（Tf=0.05s）初值导数有限可算",
-                "tokens": [
-                  {
-                    "id": "t1",
-                    "latex": "\\dot{u}(0^+)=\\lim_{s\\to\\infty} s^2 U(s)",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "t2",
-                    "latex": "2(K_p+20K_d)",
-                    "colorRole": "result"
-                  }
-                ]
+                "label": "光滑参考初始变化率",
+                "latex": "\\dot{u}(0^+) = 2(K_p + 20K_d) \\le 28.0",
+                "note": "采用光滑指令 r(t)=1-exp(-2t) 避免阶跃冲激，再核验全过程 max|u'(t)|"
               },
               {
                 "id": "f2",
-                "label": "② 典型 II 型",
-                "note": "中频宽度 h=τ/T 决定最大相角裕度与开环增益",
-                "tokens": [
-                  {
-                    "id": "t3",
-                    "latex": "\\sin\\gamma_m=\\frac{h-1}{h+1}",
-                    "colorRole": "transform"
-                  },
-                  {
-                    "id": "t4",
-                    "latex": "K=\\frac{1}{T^2 h^{3/2}}",
-                    "colorRole": "result"
-                  }
-                ]
+                "label": "多工况硬约束可行域",
+                "latex": "\\Omega_{\\mathrm{multi}} = \\Omega(S_0) \\cap \\Omega(S_+) \\cap \\Omega(S_-)",
+                "note": "每工况逐项校验稳定、γ≥45°、Kg≥6dB、Ms≤1.65、超调与幅值/变化率上限"
               },
               {
                 "id": "f3",
-                "label": "③ 归一化代价",
-                "note": "先用硬约束筛出可行域，再比较误差 ITAE 与能耗 Ju 的加权折中",
-                "tokens": [
-                  {
-                    "id": "t5",
-                    "latex": "J(\\theta)=0.6\\frac{\\mathrm{ITAE}}{5.0}",
-                    "colorRole": "known"
-                  },
-                  {
-                    "id": "t6",
-                    "latex": "+0.4\\frac{J_u}{3.0}",
-                    "colorRole": "result"
-                  }
-                ]
+                "label": "名义归一化双目标代价",
+                "latex": "J(\\theta) = 0.6\\,\\frac{\\mathrm{ITAE}_{\\mathrm{nom}}(\\theta)}{5.0} + 0.4\\,\\frac{J_{u,\\mathrm{nom}}(\\theta)}{3.0}",
+                "note": "在多工况可行域内权衡跟踪误差与控制能耗，热启动点 P2→P_rob 净降 29.84%"
               }
             ],
             "insight": "三式分别对应物理速率可核验、期望曲线可直推与多目标可量化比较。"
@@ -812,16 +788,22 @@
             "summary": "装配前提与硬约束门槛：",
             "items": [
               {
-                "id": "n1",
-                "tag": "光滑参考",
-                "title": "为何加光滑参考？",
-                "text": "消除理想阶跃 t=0 处微分冲激，令导数上限 ≤28.0 严格可解析检验。"
+                "id": "h1",
+                "tag": "速率检验",
+                "title": "光滑参考避免冲激",
+                "text": "用 r(t)=1−e^(−2t) 给出有限精确初值变化率，再全程复核峰值。"
               },
               {
-                "id": "n2",
-                "tag": "硬边界",
-                "title": "六项硬约束门槛",
-                "text": "γ≥45°、Kg≥6 dB、Ms≤1.65、σ%≤20%、|u|≤4.0、|u'|≤28.0。"
+                "id": "h2",
+                "tag": "多工况交集",
+                "title": "可行域只缩不扩",
+                "text": "加入重载 S+ 与轻载 S− 后，名义可行点 P4 因 26.09% 超调被筛出。"
+              },
+              {
+                "id": "h3",
+                "tag": "抽检边界",
+                "title": "有限集不等价全证明",
+                "text": "三工况全通过属于工程抽检防线，高风险场合仍需加密角点复核。"
               }
             ]
           }
@@ -857,7 +839,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "逐拍讲解光滑参考变化率、多工况约束集合与归一化代价。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-04",
@@ -868,46 +851,46 @@
       ]
     },
     "step-05": {
-      "title": "图 4-6-1 揭晓：Pareto 前沿、期望 Bode 与热启动",
-      "subtitle": "对照越界淘汰解 E_viol、典型 I/II 型开环形状与 SLSQP 可行收敛轨迹",
+      "title": "图 4-6-1 揭晓：名义/多工况 Pareto 前沿与热启动",
+      "subtitle": "对照越界解 E_viol、S+ 淘汰解 P4 与 P2 热启动 6 步收敛示范解 P_rob",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 600,
       "stage_layout": "split-visual-explain",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：子图 (a) 离散非支配集",
-          "cue": "P1~P4 在候选集内互不支配；E_viol 因 u'(0+)=64.50>28 淘汰",
+          "label": "第 1 拍：名义 vs 多工况前沿",
+          "cue": "子图 (a)：P4 在名义 S0 留存，但在多工况筛选中退出；前沿重算为 {P1,P2,P3,P_rob}",
           "visible_module_ids": [
             "s05-fig",
             "s05-list"
           ],
           "focus_module_ids": [
-            "e1"
+            "f1"
           ]
         },
         {
           "id": "b2",
-          "label": "第 2 拍：子图 (b) 期望 Bode",
-          "cue": "典型 I 型 γ=65.53°（σ%=4.32%）；典型 II 型 h=5 时 γ=41.81°",
+          "label": "第 2 拍：三工况阶跃包络",
+          "cue": "子图 (b)：P4 在 S+ 冲破 25% 线（26.09%），P_rob 在三工况全线过关（24.85%）",
           "visible_module_ids": [
             "s05-fig",
             "s05-list"
           ],
           "focus_module_ids": [
-            "e2"
+            "f2"
           ]
         },
         {
           "id": "b3",
-          "label": "第 3 拍：子图 (c) 热启动轨迹",
-          "cue": "从可行种子 P2 启动寻优，四位小数终点略超限（σ%=20.0030%），签收采用留余代表解 P4（−32.41%）",
+          "label": "第 3 拍：可行热启动收敛",
+          "cue": "子图 (c)：P2 热启动 6 步 SLSQP 压低代价 29.84%，对比失稳坏初值与 Z-N 违规初值",
           "visible_module_ids": [
             "s05-fig",
             "s05-list"
           ],
           "focus_module_ids": [
-            "e3"
+            "f3"
           ]
         }
       ],
@@ -950,9 +933,9 @@
           "kind": "content.figure",
           "must_be_visible": true,
           "payload": {
-            "imageSrc": "4-6-fig-01-pareto-desired-bode-and-opt.webp",
+            "imageSrc": "4-6-fig-01-pareto-multiscenario-and-opt.webp",
             "badge": "图 4-6-1 揭晓",
-            "caption": "图 4-6-1：（a）Pareto 非支配前沿与 E_viol 淘汰；（b）典型 I/II 型期望 Bode；（c）SLSQP 热启动收敛 vs 失稳坏初值"
+            "caption": "图 4-6-1：（a）名义与多工况重算 Pareto 前沿；（b）三工况漂移包络检验；（c）热启动 SLSQP 收敛轨迹"
           }
         },
         {
@@ -961,25 +944,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "三幅子图逐拍精读：",
+            "summary": "图 4-6-1 三幅子图把经典整定放进“硬约束 + 多工况 + 寻优”坐标系：",
             "items": [
               {
-                "id": "e1",
+                "id": "f1",
                 "tag": "子图 (a)",
-                "title": "先筛硬约束再权衡",
-                "text": "离散集 P1→P4 上 ITAE 从 17.71 降至 6.72，Ju 从 0.55 升至 1.22；E_viol 变化率超限 2.3 倍被一票淘汰。"
+                "title": "多工况重算非支配前沿",
+                "text": "表列有限候选集中，E_viol 因变化率 64.50 淘汰，P4 因 S+ 超调 26.09% 退出。"
               },
               {
-                "id": "e2",
+                "id": "f2",
                 "tag": "子图 (b)",
-                "title": "期望曲线直推校正",
-                "text": "典型 I 型 ωc=2.28 rad/s, γ=65.53°；典型 II 型 h=5 时 ωm=4.47 rad/s, γ=41.81°<45°。"
+                "title": "三工况包络全项复核",
+                "text": "P_rob=(1.0457, 0.1909, 0.6465) 在 S0/S+/S− 超调为 19.52%/24.85%/17.50%，全项达标。"
               },
               {
-                "id": "e3",
+                "id": "f3",
                 "tag": "子图 (c)",
-                "title": "起点决定非凸寻优",
-                "text": "坏初值 30s 窗 J=4890.60（由稳定约束拦截）；从 P2 启动寻优，四位小数终点 σ%=20.0030% 略超限，签收采用 P4（−32.41%）。"
+                "title": "热启动 vs 坏初值",
+                "text": "从可行种子 P2 启动 6 步将 J 从 1.4340 压至 1.0060（−29.84%）；随机坏初值极点 +0.1739 失稳。"
               }
             ]
           }
@@ -1016,7 +999,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "对照 E_viol 淘汰、P4 在 S+ 越界出局与 P2 热启动收敛至 P_rob。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-05",
@@ -1027,8 +1011,8 @@
       ]
     },
     "step-06": {
-      "title": "课堂快投：Z-N 经典初值的热启动评估",
-      "subtitle": "匿名投票判断临界比例度初值在多约束体系下的适用性",
+      "title": "课堂快投：为何名义最优 P4 在多工况筛选中出局？",
+      "subtitle": "结合 {S0, S+, S-} 硬约束集合与有限抽检边界做出工程判断",
       "boppps_stage": "Participatory",
       "stage_duration_sec": 300,
       "stage_layout": "live-poll-arena",
@@ -1036,7 +1020,7 @@
         {
           "id": "b1",
           "label": "第 1 拍：发起快投",
-          "cue": "结合六项硬约束，独立评估经典公式初值的可行性",
+          "cue": "P4 在名义工况满足 19.90% 超调，加入重载与轻载漂移工况后应如何裁决？",
           "visible_module_ids": [
             "s06-vote"
           ],
@@ -1047,7 +1031,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：闭票剖析",
-          "cue": "教师闭票后统一核验裕度、超调、控制幅值与变化率结果",
+          "cue": "闭票后核对 P4 越界数值并明确有限抽检不等价连续区间证明",
           "visible_module_ids": [
             "s06-vote"
           ],
@@ -1057,25 +1041,25 @@
         }
       ],
       "handout_drawer": {
-        "title": "Z-N 临界参数信息",
+        "title": "投票前思考提示（不含答案）",
         "sections": [
           {
-            "id": "s06-zn",
-            "title": "Ku=6.0, Pu=2.8099s",
-            "body": "代入经典临界比例度公式得 PID 初值 (3.6000, 2.5624, 1.2645)；请结合本课六项硬约束独立判断其能否直接充当可行热启动，闭票后揭晓实测指标。"
+            "id": "s06-tip",
+            "title": "区分名义可行、多工况可行与连续区间证明",
+            "body": "新增代表性工况约束后，可行域会发生什么变化？三个离散工况全部通过意味着什么边界？"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "纠正常见误区：闭环稳定只是可行域的必要条件之一，远不等价于严格可行热启动。"
+          "引导辨析名义可行≠多工况可行，以及离散三工况抽检不等于数学全空间证明。"
         ],
         "board_cues": [
-          "Kg=20.39✓ |u|=3.00✓ ｜ γ=21.6°✗ Ms=2.69✗ σ%=46.0%✗ u'=57.8✗"
+          "Ω_multi = Ω(S0) ∩ Ω(S+) ∩ Ω(S−) ｜ 有限抽检边界"
         ],
         "timing_hint": "5 分钟",
         "misconception_watch": [
-          "误以为 Z-N 公式算出的 PID 参数天然满足现代鲁棒与速率约束，或误以为正比例缩放能修好相角裕度。"
+          "误以为三工况全通过就等于整个连续参数盒子内无任何失稳点。"
         ]
       },
       "layout": {
@@ -1108,29 +1092,29 @@
         "activity_cards": [
           {
             "id": "vote-4-6-zn-seed",
-            "prompt": "对三阶标杆用 Z-N 临界比例度算出闭环稳定的 PID 初值后，能否直接作为可行热启动？",
+            "prompt": "将重载 S+ 与轻载 S− 纳入硬约束后，名义留余解 P4 被淘汰且 P_rob 在三工况通过，关于该筛选的合理理解是？",
             "options": [
               {
                 "value": "A",
-                "label": "可以，因为闭环稳定与幅值裕度达标就够"
+                "label": "三工况通过意味着连续参数区间内未抽检点在数学上已获得严格稳定证明"
               },
               {
                 "value": "B",
-                "label": "不行，虽稳但多项动态与速率约束已越界"
+                "label": "新增工况会缩减可行域并须重算前沿，但三工况抽检仍属有限离散核验项"
               },
               {
                 "value": "C",
-                "label": "可以，因为临界公式针对该对象留足裕度"
+                "label": "因为 P4 在名义工况代价更低，实际工程交付时可忽略重载超调越界记录"
               },
               {
                 "value": "D",
-                "label": "不行，因为该组参数会让闭环立刻发散掉"
+                "label": "通过改用更小的数值积分步长，能让 P4 在重载漂移下的超调退回红线"
               }
             ],
             "reference_answer": "B",
-            "explanation": "该初值闭环渐近稳定且 Kg=20.39 dB、|u|max=2.9970 达标，但实算 γ=21.56°<45°、Ms=2.685>1.65、σ%=46.05%>20%、u'(0+)=57.78>28；正比例缩放 α·C_ZN 全频最大相角裕度仅 22.90°<45°，须重配比例或改选可行种子 P2。",
-            "misconception_tag": "stable_equals_feasible",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：新增代表性工况约束使可行域缩小或保持不变（P4 在 S+ 超调 26.09%>25% 出局），须重算非支配前沿；同时清醒认识有限离散抽检不等价于整个连续参数空间的严格证明。",
+            "response_kind": "choice.single",
+            "misconception_tag": "stable_equals_feasible"
           }
         ]
       },
@@ -1165,7 +1149,8 @@
         "tools": [
           "provide_guidance"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "结合多工况硬约束与有限抽检边界评估候选解；闭票前防剧透。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-06",
@@ -1176,10 +1161,10 @@
       ]
     },
     "step-07": {
-      "title": "Pareto 候选集与典型 I/II 型选型边界",
-      "subtitle": "双栏对照表 4-6-1 可行前沿数据与典型原型工程约束",
+      "title": "表 4-6-1 多工况核验与非凸热启动对比",
+      "subtitle": "双栏对照有限候选名义/多工况分列结果与三类寻优出发点对比",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 480,
+      "stage_duration_sec": 600,
       "stage_layout": "dual-compare-stage",
       "beats": [
         {
@@ -1197,7 +1182,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：右栏 I/II 型边界",
-          "cue": "典型 II 型若要求 γ≥45° 须 h≥5.8284；加预滤波会引入斜坡误差 τp",
+          "cue": "对比失稳坏初值、Z-N 四项违规初值与 P2 可行热启动 6 步收敛路径",
           "visible_module_ids": [
             "s07-cmp",
             "s07-note"
@@ -1246,33 +1231,33 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "text": "双栏对照表 4-6-1 离散候选集（P1~P4 与 E_viol）及典型 I/II 型原型边界声明。",
+            "text": "双栏对照表 4-6-1 有限候选多工况核验结果与三类数值寻优出发点对比。",
             "left": {
-              "title": "表 4-6-1：离散候选集 P1~P4 vs 淘汰解",
-              "badge": "硬约束优先",
-              "summary": "以下四组仅在给定离散集合内互不支配",
+              "title": "表 4-6-1：名义 S0 与最紧漂移 S+ 核验",
+              "badge": "多工况筛选",
+              "summary": "在表列有限候选集内先守硬边界再比名义软目标",
               "points": [
-                "P1 (0.70, 0.05, 0.25)：ITAE=17.71, Ju=0.55, u'(0+)=11.40（节能稳健）",
-                "P2 (1.00, 0.10, 0.50)：ITAE=10.95, Ju=0.90, J0=1.4340（热启动种子）",
-                "P3 (1.12, 0.14, 0.56)：ITAE=8.71, Ju=1.06, u'(0+)=24.64（均衡过渡）",
-                "P4 (1.2149, 0.1977, 0.6380)：ITAE=6.72, Ju=1.22, u'(0+)=27.95（留余代表解）",
-                "E_viol (2.25, 0.42, 1.50)：ITAE=3.04 更低但 u'(0+)=64.50>28（淘汰）"
+                "P1 (0.70, 0.05, 0.25)：S0 超调 15.55%、S+ 22.14%（多工况可行）",
+                "P2 (1.00, 0.10, 0.50)：J0=1.4340、S+ 21.90%（多工况可行热启动）",
+                "P3 (1.12, 0.14, 0.56)：ITAE=8.71、S+ 24.17%（多工况可行）",
+                "P_rob (1.0457, 0.1909, 0.6465)：J=1.0060、S+ 24.85%（示范留余解）",
+                "P4 (1.2149, 0.1977, 0.6380)：S+ 超调 26.09%>25%（多工况淘汰）"
               ],
-              "metric": "六项全过线：γ≥45° · Kg≥6dB · Ms≤1.65 · σ%≤20% · |u|≤4 · |u'|≤28"
+              "metric": "七项硬约束 + 高频 |CS|≤15 合共八项逐一核验"
             },
             "right": {
-              "title": "典型 I 型 vs 典型 II 型边界声明",
-              "badge": "原型综合",
-              "summary": "统一采用转折频率比 h=τ/T>1 定义中频宽度",
+              "title": "非凸参数地形下的三类寻优出发点",
+              "badge": "可行热启动",
+              "summary": "数值优化以经典设计可行解为起点，而非替代经典直觉",
               "points": [
-                "典型 I 型 (KT=1/2)：K=2.5, T=0.2 → ωc=2.275 rad/s, γ=65.53°, σ%=4.32%",
-                "典型 II 型原型 (h=5)：ωm=4.472 rad/s, γ=41.81°<45°, σ%=37.30%",
-                "满足 γ≥45° 门槛：h≥3+2√2≈5.8284（数值门禁宜取 5.8285）",
-                "预滤波代价：串入 1/(τps+1) 平滑超调，但单位斜坡稳态误差升为 τp"
+                "随机坏初值 (0.25, 0.80, 0.06)：名义最右极点 +0.1739 直接失稳",
+                "Z-N 经验初值 (3.6000, 2.5623, 1.2645)：γ=21.57°、Ms=2.69、速率 57.78 四项违规",
+                "可行热启动 P2：SLSQP 6 步收敛至 P_rob，综合代价净降 29.84%",
+                "展示解复核：四位小数取整后 u'(0+)=27.9514 仍严守正式红线 ≤28.0"
               ],
-              "metric": "Gc(s)=Ld(s)/G0(s) 须复核正则性（deg Nc ≤ deg Dc）"
+              "metric": "注：P_rob 为收紧寻优并取整后的工程示范可行解"
             },
-            "verdict": "先用六项硬约束筛选可行域，再按原型条件与目标权重决策。"
+            "verdict": "经典直觉造出安全可行热启动，数值寻优在非凸多工况可行域内精准挖潜。"
           }
         },
         {
@@ -1281,19 +1266,19 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "两条关键边界提醒：",
+            "summary": "多工况热启动与结构触顶提醒：",
             "items": [
               {
                 "id": "n1",
-                "tag": "可实现",
-                "title": "正则性与最小相位前提",
-                "text": "Gc(s)=Ld(s)/G0(s) 须满足分子阶次不高于分母阶次，且不抵消右半平面零极点。"
+                "tag": "有限前沿",
+                "title": "限定表列候选集",
+                "text": "表 4-6-1 的非支配关系针对表列有限集合，而非连续空间全局唯一极值。"
               },
               {
                 "id": "n2",
-                "tag": "升维",
-                "title": "可行域闭合时的出口",
-                "text": "固定阶次内无解时须升维至包含前馈、预滤波、陷波与增益调度的结构编码。"
+                "tag": "结构上限",
+                "title": "可行域坍塌信号",
+                "text": "若固定三参数结构在宽漂移下可行域变空，须升级前馈/陷波或分段调度。"
               }
             ]
           }
@@ -1330,7 +1315,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "对比表 4-6-1 名义/多工况核验与三类寻优出发点。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-07",
@@ -1341,16 +1327,16 @@
       ]
     },
     "step-08": {
-      "title": "典型 I 型开环增益折衷实时探索（4 拍）",
-      "subtitle": "在 Ld(s)=k/[s(0.2s+1)] 上对比 KT=0.20 / 0.50 / 1.00 / 1.60 的裕度与超调",
+      "title": "三阶标杆对象增益折衷与硬约束边界探索（4 拍）",
+      "subtitle": "在 P0(s)=k/[s(s+1)(0.2s+1)] 上拖动增益 k，直观体会纯比例推进如何触碰裕度与超调红线",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 540,
+      "stage_duration_sec": 420,
       "stage_layout": "compute-lab-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：k=1.0（KT=0.20）",
-          "cue": "ωc=0.981 rad/s，γ=78.90°，σ%=0.00%（过阻尼偏慢）",
+          "label": "第 1 拍：k=0.50（可行内点）",
+          "cue": "ωc=0.454 rad/s，γ=60.42°，Ms=1.39，σ%=7.71%（全项可行但偏慢）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1359,13 +1345,13 @@
             "g1"
           ],
           "plot_state": {
-            "gain": 1.0
+            "gain": 0.5
           }
         },
         {
           "id": "b2",
-          "label": "第 2 拍：k=2.5（KT=0.50 最佳）",
-          "cue": "ωc=2.275 rad/s，γ=65.53°，σ%=4.32%（典型 I 型最佳阻尼）",
+          "label": "第 2 拍：k=1.00（触碰红线）",
+          "cue": "ωc=0.779 rad/s，γ=43.21°<45°，Ms=1.77，σ%=25.37%（多指标越界）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1374,13 +1360,13 @@
             "g2"
           ],
           "plot_state": {
-            "gain": 2.5
+            "gain": 1.0
           }
         },
         {
           "id": "b3",
-          "label": "第 3 拍：k=5.0（KT=1.00）",
-          "cue": "ωc=3.931 rad/s，γ=51.83°，σ%=16.30%（接近超调上限）",
+          "label": "第 3 拍：k=1.50（剧烈超调）",
+          "cue": "ωc=1.026 rad/s，γ=32.68°，Ms=2.20，σ%=38.39%（阻尼明显恶化）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1389,13 +1375,13 @@
             "g3"
           ],
           "plot_state": {
-            "gain": 5.0
+            "gain": 1.5
           }
         },
         {
           "id": "b4",
-          "label": "第 4 拍：k=8.0（KT=1.60 越界）",
-          "cue": "ωc=5.423 rad/s，γ=42.68°<45°，σ%=25.87%>20%（越界）",
+          "label": "第 4 拍：k=2.50（逼近失稳）",
+          "cue": "ωc=1.400 rad/s，γ=19.91°，Ms=3.36，σ%=56.99%（严重越界）",
           "visible_module_ids": [
             "s08-lab",
             "s08-guide"
@@ -1404,30 +1390,30 @@
             "g4"
           ],
           "plot_state": {
-            "gain": 8.0
+            "gain": 2.5
           }
         }
       ],
       "handout_drawer": {
-        "title": "与典型 I 型最佳阻尼准则衔接",
+        "title": "三阶标杆纯比例增益折衷表",
         "sections": [
           {
-            "id": "s08-q",
-            "title": "为何 KT=0.5 是经典折中？",
-            "body": "Ld(s)=K/[s(Ts+1)] 闭环阻尼比 ζ=1/(2√(KT))；取 KT=0.5 得 ζ=√2/2≈0.7071、σ%=4.32%、γ=65.53°；继续拉高增益到 k=8.0 将同时越过 γ≥45° 与 σ%≤20% 两条硬边界。"
+            "id": "s08-tab",
+            "title": "为何需要引入三参数滤波 PID 寻优？",
+            "body": "在 P0=k/[s(s+1)(0.2s+1)] 上，仅靠纯比例 k=1.0 即出现 γ=43.2°<45°、σ%=25.4%>20%；必须借微分相位与约束寻优拓展可行域。"
           }
         ]
       },
       "speaker_notes": {
         "talking_points": [
-          "4 拍指南卡恰好完整显示，学生可直接观察 KT 从 0.2 到 1.6 时裕度与超调的反向拉锯。"
+          "通过 4 拍增益扫描让学生直观看到纯比例调节在三阶标杆上极早越过硬约束红线。"
         ],
         "board_cues": [
-          "k=2.5 → KT=0.5, γ=65.5° ｜ k=8.0 → γ=42.7°✗, σ%=25.9%✗"
+          "k=0.50 可行 ｜ k=1.00 γ=43.2° 越界 ｜ 须升格滤波 PID 多目标寻优"
         ],
-        "timing_hint": "9 分钟",
+        "timing_hint": "7 分钟",
         "misconception_watch": [
-          "误以为提高开环增益只会加快响应而不损失相角裕度。"
+          "误以为不改结构仅靠调高比例增益即可兼得快响应与低超调。"
         ]
       },
       "layout": {
@@ -1446,7 +1432,7 @@
           "region": "stage",
           "kind": "compute.panel",
           "must_be_visible": true,
-          "title": "典型 I 型开环对象 Ld(s)=k/[s(0.2s+1)] 实时折衷台",
+          "title": "三阶标杆增益折衷与硬约束探索台",
           "payload": {
             "capabilityRef": "control-stage-lab",
             "scene": "bode_nyquist_lab",
@@ -1455,21 +1441,21 @@
             ],
             "plantDenominator": [
               0.2,
+              1.2,
               1,
               0
             ],
-            "plantTemplate": "integrator_first_order",
             "gainRange": [
-              0.5,
-              9.0,
-              0.5
+              0.4,
+              3.0,
+              0.1
             ],
-            "timeHorizonSec": 8,
+            "timeHorizonSec": 15,
             "initialParams": {
-              "gain": 2.5
+              "gain": 1.0
             },
             "showControls": true,
-            "submitLabel": "提交典型 I 型增益折衷快照"
+            "submitLabel": "提交三阶标杆增益折衷与硬约束边界快照"
           }
         },
         {
@@ -1478,27 +1464,31 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "mission": "依次切换四个增益工况，定位最佳阻尼与越界阈值：",
+            "mission": "在三阶标杆 P0(s)=k/[s(s+1)(0.2s+1)] 上依次测试 k=0.50 / 1.00 / 1.50 / 2.50，识别相角裕度 45° 与超调 20% 红线。",
             "items": [
               {
                 "id": "g1",
-                "title": "1. k = 1.0 (KT=0.2)",
-                "text": "ωc=0.98 rad/s，γ=78.90°，σ%=0.00%。"
+                "tag": "k=0.50",
+                "title": "可行偏慢",
+                "text": "ωc=0.45 rad/s，γ=60.4°，Ms=1.39，超调 7.7%（守住底线）。"
               },
               {
                 "id": "g2",
-                "title": "2. k = 2.5 (KT=0.5)",
-                "text": "ωc=2.28 rad/s，γ=65.53°，σ%=4.32%。"
+                "tag": "k=1.00",
+                "title": "率先越界",
+                "text": "ωc=0.78 rad/s，γ=43.2°<45°，Ms=1.77，超调 25.4%（越过红线）。"
               },
               {
                 "id": "g3",
-                "title": "3. k = 5.0 (KT=1.0)",
-                "text": "ωc=3.93 rad/s，γ=51.83°，σ%=16.30%。"
+                "tag": "k=1.50",
+                "title": "振荡加深",
+                "text": "ωc=1.03 rad/s，γ=32.7°，Ms=2.20，超调 38.4%。"
               },
               {
                 "id": "g4",
-                "title": "4. k = 8.0 (KT=1.6)",
-                "text": "ωc=5.42 rad/s，γ=42.68°，σ%=25.87%。"
+                "tag": "k=2.50",
+                "title": "逼近失稳",
+                "text": "ωc=1.40 rad/s，γ=19.9°，Ms=3.36，超调 57.0%。"
               }
             ]
           }
@@ -1539,7 +1529,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "引导对比三阶标杆 k=0.5/1.0/1.5/2.5 的相角裕度、Ms 与超调越界规律。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-08",
@@ -1714,10 +1705,10 @@
       ]
     },
     "step-10": {
-      "title": "五要素提示模板与闸门处分标准",
-      "subtitle": "双栏对齐人机协同输入契约与表 4-6-2 四道输出复核准则",
+      "title": "五要素提示模板与闸门四项留痕核验",
+      "subtitle": "对齐结构化五要素输入契约与表 4-6-2 同一缺陷候选器四道复核留痕",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 420,
+      "stage_duration_sec": 480,
       "stage_layout": "dual-compare-stage",
       "beats": [
         {
@@ -1784,33 +1775,33 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "text": "双栏对齐五要素输入提示词模板与表 4-6-2 四道输出工程合规复核闸门。",
+            "text": "双栏对齐五要素结构化工程提示词与表 4-6-2 四道输出合规留痕。",
             "left": {
-              "title": "五要素输入提示词模板",
+              "title": "五要素结构化工程提示词契约",
               "badge": "输入契约",
-              "summary": "向 AI 发起控制器设计前须逐项锁定工程边界",
+              "summary": "向智能助手请求控制器设计前锁定五项边界",
               "points": [
-                "1. 精确被控对象传函（积分重数、增益与左右半平面零极点）",
-                "2. 明确不确定性范围（参数区间或权函数 Wm(s)）",
-                "3. 锁定采样周期 Ts=0.005s 与半拍计算保持延时 ≈0.5Ts",
-                "4. 幅值/速率限幅 |u|≤umax, |u'|≤vmax 与高频 |CS|≤15",
-                "5. 双裕度 γ≥45°, Kg≥6dB, Ms≤1.65 与能耗折中范围"
+                "1. 被控对象传函 P0(s) 与代表性漂移工况 {S+, S−} 参数范围",
+                "2. 允许控制器结构与阶次（带滤波 PID，限定分子阶次 ≤ 分母阶次）",
+                "3. 多工况硬约束：γ≥45°、Kg≥6dB、Ms≤1.65、超调与幅值/变化率上限",
+                "4. 冲突软目标偏好：ITAE 与控制能耗 Ju 的权衡侧重",
+                "5. 采样实现周期 Ts=0.005s 与高频控制灵敏度硬限 |CS|≤15"
               ],
-              "metric": "严禁无约束提问（如“帮我设计最好的控制器”）"
+              "metric": "严禁“帮我设计一个最好控制器”类空泛无约束提问"
             },
             "right": {
-              "title": "表 4-6-2：四道闸门处分标准",
+              "title": "表 4-6-2：四道强制闸门留痕（C_AI,1 vs P_rob）",
               "badge": "输出签核",
-              "summary": "对 AI 返回的任意候选传递函数逐闸一票否决",
+              "summary": "同一缺陷候选器 C_AI,1=2.5(s+1) 逐闸留痕对照 P_rob",
               "points": [
-                "一、因果与正则性：deg Nc≤deg Dc；非正则 PD 高频 250.32 → 补滤波",
-                "二、RHP 禁消律：禁消 RHP 零极点；PS 留数 +0.1170 → 直接否决",
-                "三、双裕度与抑噪：全频扫查 γ/Kg/Ms/|CS|；Z-N Ms=2.685 → 重配比例重搜",
-                "四、采样与步长鲁棒：Ts=0.005s 离散重检与半/双步长一致性复核"
+                "闸门一（正则性）：C_AI,1 分子阶次 1>0 驳回；P_rob m=n=2 通过",
+                "闸门二（RHP 禁消）：对消 s=+1 时 PS 留数 +0.1170，一票否决",
+                "闸门三（多工况抑噪）：C_AI,1 |CS(j100)|=250.32 驳回；P_rob 峰值 13.71 通过",
+                "闸门四（采样敏感度）：P_rob 在 2.5/5ms 达标（24.89%/24.93%），10ms 或一拍延迟越 25% 线（条件通过）"
               ],
-              "metric": "须同时核查 T / S / CS / PS 四条闭环通道"
+              "metric": "落地严守 Ts≤5 ms 并计入计算延迟余量"
             },
-            "verdict": "输入五要素锁住边界，输出四闸门守住因果、内稳与离散鲁棒底线。"
+            "verdict": "输入五要素锁住契约，输出四闸门逐项留痕守住因果、内稳与数字实现底线。"
           }
         },
         {
@@ -1867,7 +1858,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "对齐结构化五要素输入模板与表 4-6-2 四道输出留痕（含采样周期条件通过）。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-10",
@@ -1881,13 +1873,13 @@
       "title": "GNU Octave 核心复算工作坊",
       "subtitle": "10 行脚本一键复算 P4 合规指标、典型 I 型参数与两项违规反例",
       "boppps_stage": "Participatory",
-      "stage_duration_sec": 420,
+      "stage_duration_sec": 300,
       "stage_layout": "code-walkthrough-stage",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：对象与合规 P4",
-          "cue": "构造三阶标杆 P 与安全留余解 C4，读取双裕度",
+          "label": "第 1 拍：三工况模型与候选参数",
+          "cue": "构造 S0/S+/S− 三工况对象与 P2/P_rob/P4 候选控制器",
           "visible_module_ids": [
             "s11-code",
             "s11-out"
@@ -1904,8 +1896,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：典型 I 型与高频抑噪",
-          "cue": "复算典型 I 型 wc/PM 并对比合规与非正则 |CS(j100)|",
+          "label": "第 2 拍：多工况超调与高频抑噪",
+          "cue": "对比 P4 在 S+ 越界（26.09%）与 P_rob 全通过（24.85%）及 |CS(j100)|",
           "visible_module_ids": [
             "s11-code",
             "s11-out"
@@ -1921,8 +1913,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：PS 留数核验与输出",
-          "cue": "用 residue 提取 s=+1 不稳定留数 +0.117021",
+          "label": "第 3 拍：RHP 极点对消留数核验",
+          "cue": "用 residue 提取 PS 在 s=+1 处发散留数 +0.117021",
           "visible_module_ids": [
             "s11-code",
             "s11-out"
@@ -1977,25 +1969,25 @@
           "must_be_visible": true,
           "payload": {
             "language": "MATLAB",
-            "source": "if exist('OCTAVE_VERSION', 'builtin'); pkg load control; end; s = tf('s');\nP = 1/(s*(s+1)*(0.2*s+1));\nC4 = 1.2149 + 0.1977/s + 0.6380*s/(0.05*s+1);\n[gm4, pm4] = margin(P*C4);\nLd1 = 2.5/(s*(0.2*s+1)); [~, pm1, ~, wc1] = margin(Ld1);\ncs100_bad = abs(2.5*(100i+1)/(1+(2.5*(100i+1))/(100i*(100i+1)*(20i+1))));\ncs100_ok = abs(squeeze(freqresp(feedback(C4, P), 100)));\n[rp, pp] = residue([1 10 0], conv([1 -1], [1 13 40 40]));\nres1 = rp(abs(pp - 1) < 1e-8);\nprintf('P4: PM=%.2f GM=%.2fdB |CS|=%.4f | TypeI: wc=%.4f PM=%.2f | bad=%.4f | res=%+.6f\\n', pm4, 20*log10(gm4), cs100_ok, wc1, pm1, cs100_bad, res1);",
+            "source": "if exist('OCTAVE_VERSION','builtin'); pkg load control; end; s = tf('s');\nP0 = 1/(s*(s+1)*(0.2*s+1)); Pp = 1.2/(s*(1.3*s+1)*(0.2*s+1));\nCr = 1.0457 + 0.1909/s + 0.6465*s/(0.05*s+1);\nC4 = 1.2149 + 0.1977/s + 0.6380*s/(0.05*s+1);\nt = (0:0.002:30)'; r = 1 - exp(-2*t);\nos_r = (max(lsim(feedback(Cr*Pp,1),r,t))-1)*100; os_4 = (max(lsim(feedback(C4*Pp,1),r,t))-1)*100;\nCS_r = abs(evalfr(feedback(Cr,P0), 100i)); CS_pd = abs(evalfr(feedback(2.5*(s+1),P0), 100i));\n[res_ps, p_ps] = residue([1 10 0], conv([1 -1], [1 13 40 40]));\nr1 = res_ps(abs(p_ps - 1) < 1e-8);\nfprintf('S+ OS: P_rob=%.2f%% P4=%.2f%% | CS100: %.2f vs %.2f | Res=+%.6f\\n',os_r,os_4,CS_r,CS_pd,r1);",
             "items": [
               {
                 "id": "c1",
-                "tag": "合规 P4",
-                "title": "1. 第 1–4 行：标杆与 P4 双裕度",
-                "text": "构造三阶对象与安全留余解，核验 PM 与 GM。"
+                "tag": "1–4 行",
+                "title": "对象与多工况示范解",
+                "text": "定义标称 P0、重载 Pp 与多工况示范解 Cr 及名义解 C4。"
               },
               {
                 "id": "c2",
-                "tag": "高频抑噪",
-                "title": "2. 第 5–7 行：典型 I 型与 |CS|",
-                "text": "对比合规 P4 与非正则理想 PD 在 ω=100 处的放大倍数。"
+                "tag": "5–7 行",
+                "title": "重载超调与高频抑噪",
+                "text": "实算光滑参考下 S+ 超调（24.85% vs 26.09%）与 100 rad/s 噪声放大。"
               },
               {
                 "id": "c3",
-                "tag": "内部模态",
-                "title": "3. 第 8–10 行：PS 留数与打印",
-                "text": "用 residue 提取 s=+1 不稳定留数 +0.117021。"
+                "tag": "8–10 行",
+                "title": "RHP 对消留数核验",
+                "text": "用 residue 提取 PS 在 s=+1 处的发散留数 +0.117021。"
               }
             ]
           }
@@ -2006,19 +1998,25 @@
           "kind": "content.rich",
           "must_be_visible": true,
           "payload": {
-            "summary": "GNU Octave 实跑输出（EXIT 0）：",
+            "summary": "GNU Octave 实跑预期终端核对输出：",
             "items": [
               {
-                "id": "out1",
-                "tag": "合规解",
-                "title": "安全留余解 P4",
-                "text": "PM=53.50 deg, GM=29.24 dB, |CS(j100)|=13.7055 ≤ 15"
+                "id": "o1",
+                "tag": "多工况超调",
+                "title": "P_rob=24.85% vs P4=26.09%",
+                "text": "P_rob 守住 25% 红线，P4 在重载 S+ 超调越界出局。"
               },
               {
-                "id": "out2",
-                "tag": "反例",
-                "title": "典型 I 型与违规定量",
-                "text": "TypeI: wc=2.2754, PM=65.53 deg | bad |CS(j100)|=250.3246 | res(+1)=+0.117021"
+                "id": "o2",
+                "tag": "高频抑噪",
+                "title": "|CS(j100)|: 13.68 vs 250.32",
+                "text": "正则滤波 PID 守住 ≤15 硬限，非正则 PD 放大超限 16 倍。"
+              },
+              {
+                "id": "o3",
+                "tag": "内稳留数",
+                "title": "Res(s=+1) = +0.117021",
+                "text": "证明 RHP 极点对消导致内部扰动通道指数发散。"
               }
             ]
           }
@@ -2055,7 +2053,8 @@
         "tools": [
           "explain_concept",
           "provide_guidance"
-        ]
+        ],
+        "page_goal": "讲解 10 行独立复算脚本与终端指标核对。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-11",
@@ -2066,16 +2065,16 @@
       ]
     },
     "step-12": {
-      "title": "随堂后测：新工况迁移与合规判断（3 题）",
-      "subtitle": "匿名作答，检验典型 II 型裕度边界、正则抑噪与内部稳定判别",
+      "title": "随堂后测：多工况筛选与 AI 合规判断（3 题）",
+      "subtitle": "独立检验光滑参考变化率核验、多工况可行域边界与 AI 闸门二裁决",
       "boppps_stage": "Post-assessment",
-      "stage_duration_sec": 480,
+      "stage_duration_sec": 420,
       "stage_layout": "live-poll-arena",
       "beats": [
         {
           "id": "b1",
-          "label": "第 1 拍：后测 1——典型 II 型 h 边界",
-          "cue": "运用 sin γm=(h−1)/(h+1) 反解满足四十五度门槛的最小宽度",
+          "label": "第 1 拍：后测 1——变化率核验",
+          "cue": "计算 (1.5, 0.20, 0.80) 在光滑参考下的初始变化率并判断是否越界",
           "visible_module_ids": [
             "s12-quiz"
           ],
@@ -2085,8 +2084,8 @@
         },
         {
           "id": "b2",
-          "label": "第 2 拍：后测 2——非正则与高频抑噪",
-          "cue": "对照分子分母阶次与 [10,100] rad/s 控制灵敏度硬限",
+          "label": "第 2 拍：后测 2——多工况抽检",
+          "cue": "检验数字采样周期 Ts=10ms 与一拍延迟对闸门四条件通过的影响",
           "visible_module_ids": [
             "s12-quiz"
           ],
@@ -2096,8 +2095,8 @@
         },
         {
           "id": "b3",
-          "label": "第 3 拍：后测 3——对消方案评估",
-          "cue": "对比参考跟踪与扰动输出两个通道的极点特征",
+          "label": "第 3 拍：后测 3——闸门二裁决",
+          "cue": "对含 (s-0.5) 对消因子的 AI 候选控制器作出逐闸裁决",
           "visible_module_ids": [
             "s12-quiz"
           ],
@@ -2121,7 +2120,7 @@
           "闭票后重点复盘 sin γm=(h−1)/(h+1) 与 PS 通道留数核查。"
         ],
         "board_cues": [
-          "h≥5.8284 ｜ m≤n 且 |CS|≤15 ｜ 禁消 RHP 极点"
+          "2*(1.5+16)=35>28 ｜ 闸门四 Ts≤5ms ｜ 闸门二 RHP 禁消否决"
         ],
         "timing_hint": "8 分钟",
         "misconception_watch": [
@@ -2158,81 +2157,81 @@
         "activity_cards": [
           {
             "id": "post-1",
-            "prompt": "若典型 II 型对称最佳原型要求最大相角裕度不低于四十五度，中频宽度比 h 至少需取多大？",
+            "prompt": "对滤波 PID 式 (4-6-1)，候选参数 (Kp, Ki, Kd)=(1.5, 0.20, 0.80) 在光滑指令 r(t)=1−e^(−2t) 下的初始变化率与裁决是？",
             "options": [
               {
                 "value": "A",
-                "label": "取 h≈5.83，较示例的五更宽才能过线"
+                "label": "初始变化率为 17.5，低于 28.0 上限且满足执行器速率约束"
               },
               {
                 "value": "B",
-                "label": "取 h≈3.00，收窄中频可大幅提升裕度"
+                "label": "初始变化率为 35.0，超过 28.0 硬上限应被硬约束直接淘汰"
               },
               {
                 "value": "C",
-                "label": "取 h≈4.50，略小于五即能压过四十五"
+                "label": "初始变化率为 24.0，平稳落于名义与重载多工况安全带之内"
               },
               {
                 "value": "D",
-                "label": "取 h≈2.00，降低增益就能满足硬门槛"
-              }
-            ],
-            "reference_answer": "A",
-            "explanation": "由 sin γm=(h−1)/(h+1) 反解得 h=(1+sin45°)/(1−sin45°)=5.8284；示例 h=5 仅得 γ=41.81°<45°。",
-            "misconception_tag": "type2_h_bound_error",
-            "response_kind": "choice.single"
-          },
-          {
-            "id": "post-2",
-            "prompt": "某辅助工具推荐无滤波理想 PD 控制器，复核其高频控制灵敏度时哪项结论准确？",
-            "options": [
-              {
-                "value": "A",
-                "label": "分子高于分母无妨，只需低频增益够大"
-              },
-              {
-                "value": "B",
-                "label": "非正则引发高频噪声剧增，须补加滤波"
-              },
-              {
-                "value": "C",
-                "label": "若阶跃超调偏小，高频增益也无需限制"
-              },
-              {
-                "value": "D",
-                "label": "高频测量噪声会自动被纯微分衰减为零"
+                "label": "初始变化率为 19.0，通过调节积分增益可将其继续压低一半"
               }
             ],
             "reference_answer": "B",
-            "explanation": "C_bad1=2.5(s+1) 属非正则（m=1>n=0），高频 |CS| 在 [10,100] 飙升至 27.87~250.32，远超硬限 15，必须串入低通滤波转为正则/严格真分式。",
-            "misconception_tag": "improper_pd_pass",
-            "response_kind": "choice.single"
+            "explanation": "B 正确：代入 u'(0+)=2(Kp+20Kd)=2(1.5+16)=35.0 > 28.0，已突破执行器速率硬约束上限，直接淘汰。",
+            "response_kind": "choice.single",
+            "misconception_tag": "type2_h_bound_error"
           },
           {
-            "id": "post-3",
-            "prompt": "面对含 s=+1 不稳定极点的对象，采用零点对消后发现约简 T_red 稳定，应如何处置？",
+            "id": "post-2",
+            "prompt": "关于多工况示范解 P_rob 在闸门四（数字采样实现敏感度）中的状态空间离散核验结论，表述正确的是？",
             "options": [
               {
                 "value": "A",
-                "label": "予以放行，因为标称参考跟踪已稳定"
+                "label": "连续仿真通过后离散实现无敏感性，不同采样周期下实测超调维持在 24.85% 附近"
               },
               {
                 "value": "B",
-                "label": "微调采样周期，让对消点向原点靠拢"
+                "label": "2.5ms与5ms无延迟过线，10ms或一拍延迟越25%线须严控周期上限"
               },
               {
                 "value": "C",
-                "label": "保留原结构，只加前置预滤波平滑超调"
+                "label": "将采样周期放宽到20ms可滤除高频毛刺并使重载超调显著降低"
               },
               {
                 "value": "D",
-                "label": "一票否决，扰动通道仍残存发散模态"
+                "label": "由于连续步长 1/2/4ms 读数一致，数字控制器上机落地时无需预留计算延迟余量"
               }
             ],
-            "reference_answer": "D",
-            "explanation": "约简虽掩盖了 T_red 中的 s=+1，但负载扰动通道 PS 保留该右半平面极点（单位脉冲留数 +0.117021），可激发该模态的扰动即可令输出指数发散，必须一票否决。",
-            "misconception_tag": "rhp_cancel_accept",
-            "response_kind": "choice.single"
+            "reference_answer": "B",
+            "explanation": "B 正确：P_rob 在 S+ 下 2.5ms/5ms 无延迟超调为 24.89%/24.93%（通过），但 10ms 达 25.02%、5ms 叠一拍延迟达 25.11% 越过 25% 红线，因此闸门四判为条件通过。",
+            "response_kind": "choice.single",
+            "misconception_tag": "improper_pd_pass"
+          },
+          {
+            "id": "post-3",
+            "prompt": "智能助手针对不稳定对象 P(s)=2/[(s−0.5)(s+4)] 给出了分子含 (s−0.5) 的控制器 C(s)=3(s−0.5)(s+2)/s，审查裁决应为？",
+            "options": [
+              {
+                "value": "A",
+                "label": "通过四道合规闸门，因分母含积分环节可保证阶跃输入稳态无静差"
+              },
+              {
+                "value": "B",
+                "label": "在闸门一与闸门二同时触发违规（非正则且 RHP 对消），直接驳回"
+              },
+              {
+                "value": "C",
+                "label": "在闸门一通过，只需把采样周期调至 2.5ms 就能放行投入现场试运行"
+              },
+              {
+                "value": "D",
+                "label": "因 (s−0.5) 抵消后闭环特征根位于左半平面，可作为热启动种子保留"
+              }
+            ],
+            "reference_answer": "B",
+            "explanation": "B 正确：C(s) 分子二阶大于分母一阶（非正则，触发闸门一驳回），且用零点 s=+0.5 抵消对象不稳定极点（违背 RHP 禁消律，触发闸门二一票否决）。",
+            "response_kind": "choice.single",
+            "misconception_tag": "rhp_cancel_accept"
           }
         ]
       },
@@ -2270,7 +2269,8 @@
         "tools": [
           "provide_guidance"
         ],
-        "anti_spoiler": true
+        "anti_spoiler": true,
+        "page_goal": "引导完成变化率核验、多工况采样敏感度与禁消律判断；闭票前防剧透。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-12",
@@ -2290,7 +2290,7 @@
         {
           "id": "b1",
           "label": "第 1 拍：四象限全景收束",
-          "cue": "Pareto 权衡 · 期望 Bode · 可行热启动 · 合规四闸门",
+          "cue": "多目标 Pareto · 多工况硬约束 · 可行热启动 · AI 四道合规闸门",
           "visible_module_ids": [
             "s13-info",
             "s13-take"
@@ -2302,7 +2302,7 @@
         {
           "id": "b2",
           "label": "第 2 拍：衔接下一课 4-7",
-          "cue": "带着硬约束与复核清单进入驱逐舰高保真验证与扰动边界闭环",
+          "cue": "带着先独立初设留痕再调用 AI 的规范进入 4-7/4-8/4-9 一体化综合实践",
           "visible_module_ids": [
             "s13-info",
             "s13-take"
@@ -2352,35 +2352,35 @@
           "must_be_visible": true,
           "title": "4-6 四象限知识总览",
           "payload": {
-            "caption": "4-6 约束多目标权衡、期望综合、热启动与合规四闸门四象限总览",
+            "caption": "4-6 多目标约束权衡、多工况鲁棒筛选、可行热启动与 AI 合规四闸门总览",
             "diagramSpec": {
               "kind": "infograph",
               "hubTop": "4-6",
-              "hubBottom": "约束综合",
+              "hubBottom": "前沿寻优",
               "quadrants": [
                 {
-                  "title": "1. 离散前沿筛选",
+                  "title": "1. 硬约束前沿",
                   "formula": "ITAE vs Ju",
-                  "desc": "先过六项硬约束再折中",
+                  "desc": "七项底线筛选非支配解",
                   "tone": "accent"
                 },
                 {
-                  "title": "2. 期望 Bode",
-                  "formula": "h≥5.8285",
-                  "desc": "典型 I/II 型直推与正则复核",
+                  "title": "2. 多工况筛选",
+                  "formula": "{S0,S+,S−}",
+                  "desc": "P4 越界出局，明晰抽检边界",
                   "tone": "amber"
                 },
                 {
                   "title": "3. 可行热启动",
-                  "formula": "P2→P4 −32.4%",
-                  "desc": "稳定≠可行，重配胜缩放",
+                  "formula": "P2→P_rob −29.8%",
+                  "desc": "经典直觉托底非凸寻优",
                   "tone": "stable"
                 },
                 {
-                  "title": "4. 合规四闸门",
-                  "formula": "|CS|≤15 · PS",
-                  "desc": "正则/禁消/离散复核",
-                  "tone": "violet"
+                  "title": "4. AI 四闸门",
+                  "formula": "正则/内稳/采样",
+                  "desc": "五要素提示与逐项留痕签核",
+                  "tone": "warning"
                 }
               ]
             }
@@ -2396,21 +2396,27 @@
             "items": [
               {
                 "id": "t1",
-                "tag": "准则 1",
-                "title": "约束与目标先分离",
-                "text": "越界解即使误差再小也须一票淘汰，不入 Pareto 前沿。"
+                "tag": "硬边界",
+                "title": "先可行再折中",
+                "text": "用光滑参考变化率与七项约束剔除 E_viol 类伪优解。"
               },
               {
                 "id": "t2",
-                "tag": "准则 2",
-                "title": "起点决定非凸寻优",
-                "text": "Z-N 越界时正比例缩放未必有效，须重配比例或改选严格可行种子 P2。"
+                "tag": "多工况",
+                "title": "代表漂移联合校验",
+                "text": "重算多工况非支配前沿，同时不把有限抽检等同全空间证明。"
               },
               {
                 "id": "t3",
-                "tag": "准则 3",
-                "title": "衔接 4-7 验证闭环",
-                "text": "带着五要素提示与四道闸门进入驱逐舰高保真验证与扰动边界闭环。"
+                "tag": "热启动",
+                "title": "经典直觉对接寻优",
+                "text": "从多工况可行种子 P2 出发，6 步迭代将综合代价净降 29.84%。"
+              },
+              {
+                "id": "t4",
+                "tag": "合规底线",
+                "title": "衔接 4-7 独立留痕",
+                "text": "先独立完成选型与初算留痕，再以五要素提示与四闸门审查 AI 方案。"
               }
             ]
           }
@@ -2446,7 +2452,8 @@
         "delivery_mode": "hidden_page_context",
         "tools": [
           "explain_concept"
-        ]
+        ],
+        "page_goal": "收束四大支柱并衔接 4-7 先独立初设留痕再调用 AI 及 4-8/4-9 闭环。"
       },
       "preview_contract": {
         "demo_path": "/interactive-learning/courses/unit-4-6-fixed-structure-boundary-structural-encoding/student/demo?step=step-13",

@@ -1,100 +1,21 @@
-# 4-6 互动课页面蓝图（2026 版 Classroom 2.0）
+# 4-6 互动课页面蓝图（2026 精简重构版 Classroom 2.0）
 
-- **课次**：`4-6`（`unit-4-6-fixed-structure-boundary-structural-encoding`）
-- **标题**：`4-6 约束多目标权衡、期望特性综合、数值寻优热启动与 AI 合规复核`
-- **契约版本**：`contract_version: 2`（13 幕、`5400s`、23 模块、7 道合约题）
-- **已批准插图 SHA-256（未改动）**：
-  - `4-6-fig-01-pareto-desired-bode-and-opt.webp`: `63e90df74863be8b6b6256f7bfded1522b2eb5a29cf49b6a48d5b4794b55f328`
-  - `4-6-fig-01-pareto-desired-bode-and-opt.pdf`: `a5b751af065574aef1deab3eb371c3d429e6c8bfde1eda4a7ab758789f3283e4`
-  - `4-6-fig-02-ai-compliance-and-counterexamples.webp`: `0a943ea7aeb6bd35f3233b20ccc321fb106d29494e9138ff14eebe708a75c9ac`
-  - `4-6-fig-02-ai-compliance-and-counterexamples.pdf`: `72d238be27f06f081c719d01a4947f6d0c0fadb3780aaec59ba732a31692e70a`
+- **课次**：`4-6`（`unit-4-6-fixed-structure-boundary-structural-encoding`，既有路由保持不变）
+- **标题**：`4-6 前沿工程设计范式：多目标约束权衡、多工况热启动寻优与 AI 合规复核`
+- **契约版本**：`contract_version: 2`（13 幕、`5400s`、23 模块、7 道合约题 + 2 道讲义自测）
+- **归属 KP（3 项）**：`KP-180`, `KP-181`, `KP-183`（原 `KP-179` 典型 I/II 型已归位 `4-4`）
+- **已批准插图 SHA-256**：
+  - `4-6-fig-01-pareto-multiscenario-and-opt.webp`: `f86958a624d2f8b9c681a00f55fb0607c69558c577184548ec0e972eb25e245f`
+  - `4-6-fig-01-pareto-multiscenario-and-opt.pdf`: `a415546b5aa2dc108e9f544c825f9ac21039ef7ecfee41a6b159e7702371dd3e`
+  - `4-6-fig-02-ai-compliance-and-counterexamples.webp`: `2a64db5076c8ed4f1bb7cfc5a609fc80eca0f026d26d04188d334c33bc63c79a`
+  - `4-6-fig-02-ai-compliance-and-counterexamples.pdf`: `c37167062a6c071d46d64feee3cc3003a30fc58cd6c28fffaf0daa88fbbdf7a1`
 
 ## 讲义核心内容映射
 
 | handout_anchor | core_item_type | must_appear_content | target_step | page_mode | interaction_upgrade | media_or_table_ref | acceptance_note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `## 一、硬约束下的多目标权衡与 Pareto 最优前沿` | 概念+表格 | 光滑参考 `u'(0+)`、`P1..P4` 非支配前沿与 `E_viol` 淘汰 | `step-05` | `split-visual-explain` | 三拍精读子图 (a)(b)(c) | `4-6-fig-01` | 仅挂载 `4-6-fig-01` |
-| `## 二、期望对数特性综合法：典型 I 型与典型 II 型原型` | 方法对照 | 典型 I 型 `KT=1/2` 与典型 II 型 `h=5` / `h>=5.8284` 边界 | `step-07` | `dual-compare-stage` | 双栏对比 Pareto 表与 I/II 型边界 | 表 4-6-1 | 标明预滤波斜坡误差 `τp` |
-| `## 三、固定结构控制器数值寻优、可行热启动与拓展接口` | 数值寻优 | 坏初值失稳、Z-N 核验、可行代表解 `P4` | `step-06` | `live-poll-arena` | 匿名快投评估 Z-N 经典初值 | `vote-4-6-zn-seed` | 闭票后揭示越界数值与重配方案 |
-| `## 四、AI 辅助校正设计提示与四道工程合规复核闸门` | 闸门+反例 | 五要素模板、非正则 PD 与 RHP 对消 `PS` 留数 `+0.117021` | `step-09` | `split-visual-explain` | 三拍精读子图 (a)(b)(c) | `4-6-fig-02` | 仅挂载 `4-6-fig-02` |
-| `## 附录：GNU Octave 独立复算参考脚本` | 代码复算 | 10 行核心复算脚本与终端输出 | `step-11` | `code-walkthrough-stage` | 3 拍代码行高亮 | `lab4_6_opt_and_ai_audit.m` | Octave 实跑 EXIT 0 |
-
-> 注：在单调递增的讲义阅读序中，图 `4-6-1` 位于第 3 节推导后（对应 `step-07` 同步区段）、图 `4-6-2` 位于第 4.2 节反例说明后、表 `4-6-2` 前（对应 `step-10` 同步区段）；互动课堂分别提前在 `step-05`、`step-09` 挂载大图精读。
-
-## step-01｜两难权衡与合规防线导入
-### 静态承载内容
-从误差/能耗冲突与 AI 伪稳定风险引入三段式防线。
-### 互动升级点
-原生 `pipeline` 三行管线两拍高亮。
-
-## step-02｜学习目标与课堂路线图
-### 静态承载内容
-4 条学习目标与结构编码拓展边界。
-### 互动升级点
-原生四阶段 `roadmap` 图与两根工程纪律支柱。
-
-## step-03｜随堂前测（3 题）
-### 静态承载内容
-3 道前置诊断单选题。
-### 互动升级点
-匿名三题诊断，节拍提示与抽屉均中立防剧透。
-
-## step-04｜三条核心结构式逐行装配
-### 静态承载内容
-光滑阶跃初值变化率、典型 II 型 `sin γm` 与归一化代价 `J(θ)`。
-### 互动升级点
-3 拍逐行高亮公式剧场。
-
-## step-05｜图 4-6-1 Pareto、期望 Bode 与热启动
-### 静态承载内容
-Pareto 非支配前沿、典型 I/II 型 Bode 与 SLSQP 热启动收敛轨迹。
-### 互动升级点
-仅挂载 `4-6-fig-01` 三拍精读，绑定 `KP-180/179`（`KP-181` 移至 `step-07` 防快投前剧透）。
-
-## step-06｜课堂快投：Z-N 经典初值的热启动评估
-### 静态承载内容
-经典临界比例度公式初值参数及其约束核验入口。
-### 互动升级点
-匿名投票与防剧透锁定，闭票后揭示越界数值与重配路径。
-
-## step-07｜Pareto 候选与典型 I/II 型对比
-### 静态承载内容
-表 `4-6-1` 候选集与典型 I/II 型工程边界对照。
-### 互动升级点
-双栏对比可行前沿与原型选型条件。
-
-## step-08｜典型 I 型开环增益折衷实时实验
-### 静态承载内容
-`Ld(s)=k/[s(0.2s+1)]` 四组增益工况表。
-### 互动升级点
-`bode_nyquist_lab` 4 拍 `k=1.0/2.5/5.0/8.0` 实时验证。
-
-## step-09｜图 4-6-2 AI 合规四闸门与两项反例
-### 静态承载内容
-四道闸门流程、非正则 PD 噪声放大与 RHP 对消 `PS` 发散。
-### 互动升级点
-仅挂载 `4-6-fig-02` 三拍精读，绑定 `KP-183`。
-
-## step-10｜五要素提示模板与闸门处分标准
-### 静态承载内容
-结构化五要素输入模板与表 `4-6-2` 处分标准。
-### 互动升级点
-双栏对齐输入约束契约与输出验收判据。
-
-## step-11｜GNU Octave 复算工作坊
-### 静态承载内容
-10 行核心复算脚本与终端输出。
-### 互动升级点
-代码三拍行高亮，Octave 实跑 EXIT 0。
-
-## step-12｜随堂后测（3 题）
-### 静态承载内容
-3 道新工况迁移单选题。
-### 互动升级点
-匿名三题防剧透锁定与闭票讲评。
-
-## step-13｜单元总结与 4-7 衔接
-### 静态承载内容
-四大支柱收束与 `4-7` 驱逐舰高保真闭环衔接。
-### 互动升级点
-四象限原生矢量总结图（中心圆「约束综合」）。
+| `## 一、从经典整定到优化视角：现象先于术语` | 现象+公式 | 光滑参考变化率 `u'(0+)`、`E_viol` 速率越界与三条核心式 | `step-01` / `step-04` | `hero-media-bridge` / `formula-assembly-theater` | 3 拍公式装配 | `s04-formula` | 沿用滤波 PID 思路切换新对象 |
+| `## 二、硬约束 Pareto 前沿与多工况工程鲁棒筛选` | 表格+图像 | `{S0, S+, S-}` 联合筛选、`P4` 越界出局与有限抽检边界 | `step-05` / `step-06` | `split-visual-explain` / `live-poll-arena` | 图 `4-6-1` 三拍精读 + 快投 | `4-6-fig-01-pareto-multiscenario-and-opt.webp` | 仅挂载 `4-6-fig-01` |
+| `## 三、固定结构非凸寻优与经典可行热启动` | 双栏+实验 | 表 4-6-1 核验、`P2→P_rob` 6 步降幅 `29.84%`、三阶标杆 4 拍探索 | `step-07` / `step-08` | `dual-compare-stage` / `compute-lab-stage` | `left/right` 对照 + `bode_nyquist_lab` | 表 4-6-1 | 区分内部解与四位展示解 |
+| `## 四、AI 辅助控制设计五要素提示与四道合规复核闸门` | 图像+双栏 | 五要素契约、表 4-6-2 同一缺陷候选器四闸留痕、RHP 留数 `+0.1170` | `step-09` / `step-10` | `split-visual-explain` / `dual-compare-stage` | 图 `4-6-2` 三拍精读 + `left/right` | `4-6-fig-02-ai-compliance-and-counterexamples.webp` | 闸门四标明条件通过 |
+| `## 附录：GNU Octave 核心指标复算节选脚本` | 代码复算 | 10 行脚本复算多工况 `P_rob/P4`、`|CS|` 与 RHP 留数 | `step-11` | `code-walkthrough-stage` | 3 拍行高亮 | `lab4_6_multiscenario_and_ai_audit.m` | EXIT 0 |

@@ -1,3 +1,5 @@
+> status: superseded_pending_regeneration（第四单元重组后旧版转写已隔离，不参与活跃运行态投影与 AI 检索）
+
 # 4-5 音视频讲稿与 AI 上下文存档
 
 > 课次标题：4-5：不确定性建模、鲁棒稳定判据、QFT 与实车虚实残差

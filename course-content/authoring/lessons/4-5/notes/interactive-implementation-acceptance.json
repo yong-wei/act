@@ -4,7 +4,7 @@
   "route_segment": "unit-4-5-constraint-aware-parameter-optimization",
   "preset_key": "unit-4-5-constraint-aware-parameter-optimization-v1",
   "status": "accepted",
-  "accepted_at": "2026-12-19T14:24:00+08:00",
+  "accepted_at": "2027-01-02T16:55:00+08:00",
   "reviewed_runtime_artifacts": [
     "course-content/runtime/lessons/4-5/interactive-manifest.json",
     "course-content/runtime/lessons/4-5/interactive-handout.json",
@@ -50,8 +50,8 @@
         "step-13"
       ],
       "evidence": [
-        "step-08 挂载真实 bode_nyquist_lab（P0=2k/[s(s+1)]，4 拍 k=0.5/1.0/1.5/2.0 全显于 .slice(0,4) 指南卡）；step-02 使用 split-visual-explain + roadmap；step-05 仅展示 4-5-fig-01；step-09 仅展示 4-5-fig-02；step-11 10 行 Octave 脚本实跑 EXIT 0 且代码高亮生效；step-13 使用 s13-info + infograph/quadrants（中心圆「鲁棒基石」居中）。",
-        "8 项已批准 PNG/PDF 成品 SHA-256 均保持不变；7 张旧 PNG 与 4 项旧音视频已在 4-5-media.md 中隔离。4-5-fig-02(c) 候选物理归因边界在 4-5-media.md:8、4-5-handout.md:130/158-159、4-5-interactive-contract.yaml:1619/1821 显式注明。"
+        "step-08 挂载真实 bode_nyquist_lab（P0=2k/[s(s+1)]，4 拍 k=0.5/1.0/1.5/2.0 全显于 .slice(0,4) 指南卡，聚焦比例增益漂移与裕度边界）；step-05 仅展示重绘 4-5-fig-01-practical-pid-and-tuning.webp；step-09 仅展示重绘 4-5-fig-02-mismatch-and-sim2real-residuals.webp。",
+        "已彻底移除裁撤的卡里托诺夫/IMC/小增益/QFT 旧图与 CSV；旧版 Notebook 音视频与讲义课件已在 4-5-media.md 标记 superseded_pending_regeneration 并排除出 runtime/media 与 runtime/media-ai-context.json。"
       ]
     },
     "content_source_completeness": {
@@ -72,13 +72,13 @@
         "step-13"
       ],
       "evidence": [
-        "4-5-handout.md（13 个 step-sync、stepMap 13/13、1 道 quickcheck）、4-5-boppps.md、4-5-interactive-page.md、4-5-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、manifest.json（6 新建 KP-276..281 + 9 复用）、sequence.json（step-05/07/09/13）、graph（6 节点 14 条关系）、verify_4_5_*.csv、kg-v2026.json:11195（KP-277 有限维同步修正）、unit-4-5-course.ts（保留全部旧版导出，移除重复定义）与单测一致。",
-        "Astra R2 PASS_WITH_NOTES（0/0/0，1 非阻断注记）；Kimi R3 PASS（0/0/0）；浏览器 E2E 7/7 PASS（final_step_34.png，0 console/pageerror/HTTP>=400）；typecheck PASS（web 3119 + worker 505，0 错误）；Vitest 4/4（18/18 passed）。"
+        "4-5-handout.md（聚焦实用 PID 三道防护、经典整定、五维选型矩阵与工程失配边界，13 个 step-sync、2 道 quickcheck 均无偏无禁用词）、4-5-teacher-handout.md（已同步重写并导出 PDF）、4-5-boppps.md、4-5-interactive-page.md、4-5-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、manifest.json（9 节点：KP-158..164 + KP-174 + KP-276，已裁撤 KP-277..281）、unit-4-5-course.ts 与单测一致。",
+        "2026 卷四平衡化两轮三方围读（主作者 + Astra 6.3 xhigh + Kimi 3.1 Pro）收敛至 0 P0 / 0 P1，handout:validate 与 Vitest/typecheck 全部绿灯。"
       ]
     }
   },
   "notes": [
-    "2026 版 13 幕理论讲授课《4-5 鲁棒控制基石与工程虚实校核：不确定性建模、卡里托诺夫定理、内模整定与 QFT 模板》已完成实施、双审收敛（Astra 2 轮 + Kimi 3 轮，0 P0 / 0 P1 / 0 P2）、浏览器实机 7/7 验收与 Stage F 归档。",
-    "非阻断注记：4-5-fig-02(c) 原图保留批准哈希不变，单独复用时须同时携带候选物理归因说明（分量剥离在 4-8 展开）。"
+    "2026 平衡化修订版 13 幕理论讲授课《4-5 实用 PID 控制、经典整定、工程失配边界与选型决策》已完成两轮三方围读（0 P0 / 0 P1）、PDF 出版验收、旧鲁棒多模态隔离与运行态全链路校验。",
+    "已删除原超纲研究生鲁棒知识点 KP-277..281（卡里托诺夫/IMC/小增益 H∞/QFT），保留轻量工程化 KP-276 与选型矩阵 KP-174。"
   ]
 }

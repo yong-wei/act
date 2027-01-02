@@ -3,36 +3,41 @@
   "graph_version": "2026",
   "groups": [
     {
-      "group_id": "uncertainty-kharitonov",
-      "title": "乘性不确定性与卡里托诺夫",
+      "group_id": "pid-practical",
+      "title": "PI/PD/PID 协同与实用防护结构",
       "step_ids": [
+        "step-04",
         "step-05"
       ],
       "node_ids": [
-        "KP-276",
-        "KP-277"
+        "KP-158",
+        "KP-159",
+        "KP-160"
       ]
     },
     {
-      "group_id": "imc-pid",
-      "title": "内模原理与单参数 λ PID",
+      "group_id": "pid-tuning",
+      "title": "PID 经典整定方法与工程短板",
       "step_ids": [
         "step-07"
       ],
       "node_ids": [
-        "KP-279",
-        "KP-280"
+        "KP-161",
+        "KP-162",
+        "KP-163",
+        "KP-164"
       ]
     },
     {
-      "group_id": "small-gain-qft",
-      "title": "小增益判据与 QFT 模板",
+      "group_id": "selection-and-mismatch",
+      "title": "经典选型矩阵与参数漂移/虚实失配边界",
       "step_ids": [
-        "step-09"
+        "step-09",
+        "step-10"
       ],
       "node_ids": [
-        "KP-278",
-        "KP-281"
+        "KP-174",
+        "KP-276"
       ]
     },
     {
@@ -42,19 +47,23 @@
         "step-13"
       ],
       "node_ids": [
-        "KP-277",
-        "KP-280",
-        "KP-278",
-        "KP-281"
+        "KP-160",
+        "KP-162",
+        "KP-163",
+        "KP-174",
+        "KP-276"
       ]
     }
   ],
   "card_order": [
-    "KP-276",
-    "KP-277",
-    "KP-279",
-    "KP-280",
-    "KP-278",
-    "KP-281"
+    "KP-158",
+    "KP-159",
+    "KP-160",
+    "KP-161",
+    "KP-162",
+    "KP-163",
+    "KP-164",
+    "KP-174",
+    "KP-276"
   ]
 }

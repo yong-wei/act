@@ -3,30 +3,20 @@
   "graph_version": "2026",
   "groups": [
     {
-      "group_id": "bridge",
-      "title": "恒等约束与导入",
-      "step_ids": [
-        "step-01",
-        "step-02"
-      ],
-      "node_ids": [
-        "KP-270"
-      ]
-    },
-    {
-      "group_id": "waterbed",
-      "title": "水床积分与带宽夹逼",
+      "group_id": "gang-of-four-waterbed",
+      "title": "四灵敏度矩阵与水床守恒",
       "step_ids": [
         "step-04",
         "step-05"
       ],
       "node_ids": [
+        "KP-270",
         "KP-271"
       ]
     },
     {
-      "group_id": "squeeze-and-ms",
-      "title": "带宽夹逼与 Ms 兜底",
+      "group_id": "bandwidth-and-ms",
+      "title": "零极点带宽夹逼与 Ms 禁区圆",
       "step_ids": [
         "step-07"
       ],
@@ -37,7 +27,7 @@
     },
     {
       "group_id": "loop-shaping",
-      "title": "回路成形联合校核",
+      "title": "三频段期望开环回路成形",
       "step_ids": [
         "step-09"
       ],
@@ -46,27 +36,16 @@
       ]
     },
     {
-      "group_id": "lqr-lqg",
-      "title": "LQR/LQG 圆盘破缺与复算",
-      "step_ids": [
-        "step-10",
-        "step-11"
-      ],
-      "node_ids": [
-        "KP-275"
-      ]
-    },
-    {
       "group_id": "summary",
-      "title": "验收总结与衔接",
+      "title": "全课收束与衔接",
       "step_ids": [
         "step-13"
       ],
       "node_ids": [
         "KP-271",
+        "KP-272",
         "KP-273",
-        "KP-274",
-        "KP-275"
+        "KP-274"
       ]
     }
   ],
@@ -75,7 +54,6 @@
     "KP-271",
     "KP-272",
     "KP-273",
-    "KP-274",
-    "KP-275"
+    "KP-274"
   ]
 }

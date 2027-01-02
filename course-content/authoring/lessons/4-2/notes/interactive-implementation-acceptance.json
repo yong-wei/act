@@ -4,7 +4,7 @@
   "route_segment": "unit-4-2-controller-selection-first-start",
   "preset_key": "unit-4-2-controller-selection-first-start-v1",
   "status": "accepted",
-  "accepted_at": "2026-12-19T12:51:00+08:00",
+  "accepted_at": "2027-01-02T16:55:00+08:00",
   "reviewed_runtime_artifacts": [
     "course-content/runtime/lessons/4-2/interactive-manifest.json",
     "course-content/runtime/lessons/4-2/interactive-handout.json",
@@ -50,8 +50,8 @@
         "step-13"
       ],
       "evidence": [
-        "step-08 挂载 bode_nyquist_lab（L=9/[(s-1)(s+5)]，初始参数 k=0.52 失稳越界，5 拍含直流 Ms=12.50/2.27/1.512/1.513），经真实 buildControlStageLabRequest(..., undefined, config) + computeAnalysisServer 与浏览器 E2E 校验无 NaN。",
-        "step-05 仅展示 4-2-fig-01；4-2-fig-02 严格归位于 step-09/10；step-01/02/13 使用标准 diagramSpec 原生矢量图（step-13 中心圆「守恒极限」居中不超边）；step-04 精简公式剧场 3 拍逐行高亮无剧透；step-11 MATLAB/GNU Octave 双兼容 10 行脚本实跑 EXIT 0 且高亮 1-4/5-7/8-10 行；4 份已批准成品图 SHA-256 未变，18 张旧 PNG 与 4 项旧音视频已隔离。"
+        "step-08 挂载 bode_nyquist_lab（L=14.625k/[s(s+2)(s+6)]，5 拍 k=0.50/0.75/1.00/1.50/2.00），经真实 buildControlStageLabRequest + computeAnalysisServer 校验无 NaN。",
+        "step-05 仅展示 4-2-fig-01；step-09/10 切换为重绘后的 4-2-fig-02-loop-shaping-and-gang-of-four.webp（移除已迁至 ext-6-1 的 LQR/LQG 与卡尔曼返回差圆盘）；旧版 Notebook 音视频与讲义课件已在 4-2-media.md 标记 superseded_pending_regeneration 并排除出 runtime/media 与 runtime/media-ai-context.json。"
       ]
     },
     "content_source_completeness": {
@@ -72,8 +72,8 @@
         "step-13"
       ],
       "evidence": [
-        "4-2-handout.md（13 个 <!-- step-sync: step-XX --> 精确归属、step-04 含三组结构守恒式预览、step-05 含图 4-2-1、step-09 含图 4-2-2、qc-4-2-waterbed-ms-lqg 归属 step-13 且无偏无绝对词）、4-2-boppps.md、4-2-interactive-page.md、4-2-interactive-contract.yaml、manifest.json（6 新建 + 3 复用 KP-091/143/144、summary_nodes 对齐）、sequence.json（KP-274 从 step-09、KP-275 从 step-10 绑定，KP-270 清空提前 fig-01 引用）、graph（6 节点 9 关系，KP-271 补闭环内部稳定前提、KP-275 改开区间 (1/2,∞)）、unit-4-2-course.ts 与单测跨层一致。",
-        "Astra R2 PASS_WITH_NOTES（0 P0 / 0 P1）与 Kimi R2 PASS（0 P0 / 0 P1 / 0 P2）；浏览器全 13 幕 E2E 及 R2 定向复检通过（final_step_48.png、final_step_85.png 核验通过，0 console/pageerror/HTTP>=400）。"
+        "4-2-handout.md（13 个 <!-- step-sync: step-XX --> 精确归属、step-05 含图 4-2-1、step-09 含图 4-2-2、2 道 quickcheck 均无偏置无禁用词、KP-275 LQR/LQG/LTR 已迁移至 ext-6-1）、4-2-boppps.md、4-2-interactive-page.md、4-2-interactive-contract.yaml、manifest.json（5 节点，KP-270..274）、unit-4-2-course.ts 与单测跨层一致。",
+        "2026 卷四平衡化两轮三方围读（主作者 + Astra 6.3 xhigh + Kimi 3.1 Pro）收敛至 0 P0 / 0 P1，handout:validate 与 Vitest/typecheck 全部绿灯。"
       ]
     }
   },

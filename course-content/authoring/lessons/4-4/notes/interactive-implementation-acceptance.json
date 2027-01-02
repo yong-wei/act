@@ -4,7 +4,7 @@
   "route_segment": "unit-4-4-fixed-structure-optimization-modeling",
   "preset_key": "unit-4-4-fixed-structure-optimization-modeling-v1",
   "status": "accepted",
-  "accepted_at": "2026-12-19T14:03:00+08:00",
+  "accepted_at": "2027-01-02T16:55:00+08:00",
   "reviewed_runtime_artifacts": [
     "course-content/runtime/lessons/4-4/interactive-manifest.json",
     "course-content/runtime/lessons/4-4/interactive-handout.json",
@@ -50,8 +50,8 @@
         "step-13"
       ],
       "evidence": [
-        "step-08 挂载 bode_nyquist_lab（G0=10k/[s(0.5s+1)]，4 拍 k=0.35/0.55/1.00/1.80 全数落入 .slice(0,4) 指南卡），经真实 buildControlStageLabRequest + computeAnalysisServer 与浏览器 E2E 校验无 NaN。",
-        "step-02 使用 split-visual-explain + declarative roadmap 四阶段图；step-05 仅展示 4-4-fig-01；step-09 仅展示 4-4-fig-02；step-04 公式剧场 3 拍逐行高亮无剧透；step-11 10 行 Octave 脚本实跑 EXIT 0 且代码高亮生效；step-13 中心圆「串联整定」居中不超边；13 张旧 PNG 与 4 项旧音视频已隔离，processed/published 各份成品图 SHA-256 未变。"
+        "step-08 挂载 bode_nyquist_lab（G0=10k/[s(0.5s+1)]，4 拍 k=0.35/0.55/1.00/1.80 全数落入 .slice(0,4) 指南卡），经真实 buildControlStageLabRequest + computeAnalysisServer 校验无 NaN。",
+        "step-05 仅展示重绘 4-4-fig-01-series-networks-and-root-locus.webp；step-09 仅展示重绘 4-4-fig-02-bode-desired-and-notch.webp；旧版 Notebook 音视频与讲义课件已在 4-4-media.md 标记 superseded_pending_regeneration 并排除出 runtime/media 与 runtime/media-ai-context.json。"
       ]
     },
     "content_source_completeness": {
@@ -72,13 +72,13 @@
         "step-13"
       ],
       "evidence": [
-        "4-4-handout.md（13 个 step-sync 精确归属、fig-01 在 step-05、fig-02 在 step-09、qc-4-4-series-pid-selection 在 step-13 且无偏无绝对词、附录无 KP- 残留）、4-4-boppps.md、4-4-interactive-page.md、4-4-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、manifest.json（17 新建 KP-158..174 + 14 复用）、sequence.json（拓扑序 step-04/05/07/09/10/13）、graph（17 节点 41 关系）、verify_4_4_*.csv（非适用列置 NaN，补算真实 os_pct/gm_db）、unit-4-4-course.ts（保留全部 49/49 项旧版导出）与单测跨层一致。",
-        "Astra R2 PASS_WITH_NOTES（0 P0 / 0 P1）与 Kimi R2 PASS_WITH_NOTES（0 P0 / 0 P1），两处签收前 P2 已同步修正；浏览器 E2E R1+R2 全部通过（final_step_68.png 核验通过，0 console/HTTP>=400）。"
+        "4-4-handout.md（聚焦经典串联校正与典型 I/II 型期望特性 KP-179，13 个 step-sync 精确归属、fig-01 在 step-05、fig-02 在 step-09、2 道 quickcheck 无偏无禁用词、无 KP- 残留）、4-4-boppps.md、4-4-interactive-page.md、4-4-interactive-contract.yaml（13 幕/5400s/23 模块/7 题 bias=0/0/abs_hits=[]）、manifest.json（10 节点：KP-165..173 + KP-179）、unit-4-4-course.ts 与单测跨层一致。",
+        "2026 卷四平衡化两轮三方围读（主作者 + Astra 6.3 xhigh + Kimi 3.1 Pro）收敛至 0 P0 / 0 P1，handout:validate 与 Vitest/typecheck 全部绿灯。"
       ]
     }
   },
   "notes": [
-    "2026 版 13 幕理论讲授课《4-4 经典控制器设计与整定：串联网络、根轨迹配置、实用 PID 与选型矩阵》已完成实施、双模型两轮收敛审校、浏览器实机验收与 Stage F 归档。",
-    "数值口径备注：step-08 实时仿真超调读数（37.02%/48.61%/58.68%）与连续解析式（37.03%/48.64%/58.80%）相差 ≤0.12 个百分点，属采样口径差异，已在 step-08 抽屉说明；4-4-fig-02 PDF 在 processed/ 与 published/ 保留原件未覆写，两者 SHA-256 均已登记。"
+    "2026 平衡化修订版 13 幕理论讲授课《4-4 经典串联校正设计：校正网络机理、Bode 频域整形、期望特性与根轨迹配置》已完成两轮三方围读（0 P0 / 0 P1）、PDF 出版验收与运行态全链路校验。",
+    "数值口径备注：step-08 实时仿真超调读数与连续解析式差异 ≤0.12 个百分点，属采样口径差异，已在 step-08 抽屉说明。"
   ]
 }

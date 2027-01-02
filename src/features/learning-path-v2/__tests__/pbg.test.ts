@@ -23,7 +23,7 @@ describe('Pedagogical Backbone Graph (PBG v1)', () => {
     expect(pbg.foldingSummary.coreProjectedCoveredCount).toBe(
       pbg.foldingSummary.coreProjectedTotalCount,
     );
-    expect(() => validatePbgInvariants(pbg, 38, 638)).not.toThrow();
+    expect(() => validatePbgInvariants(pbg, 38, 637)).not.toThrow();
   });
 
   it('aligns key 2026 vol-2 and vol-3 skill units with their actual lesson topics (Kimi Round 1 P1)', () => {

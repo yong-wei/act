@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -69,19 +69,19 @@ describe('unit 4-5 interactive course (Classroom 2.0, 2026)', () => {
     // Figure separation: fig-01 in step-05 only, fig-02 in step-09 only
     const step05Fig = manifest!.steps.find((s) => s.id === 'step-05')!.modules.find((m) => m.kind === 'content.figure')!;
     const step09Fig = manifest!.steps.find((s) => s.id === 'step-09')!.modules.find((m) => m.kind === 'content.figure')!;
-    expect(step05Fig.payload?.imageSrc).toBe('4-5-fig-01-uncertainty-and-kharitonov.webp');
-    expect(step09Fig.payload?.imageSrc).toBe('4-5-fig-02-small-gain-and-qft-templates.webp');
+    expect(step05Fig.payload?.imageSrc).toBe('4-5-fig-01-practical-pid-and-tuning.webp');
+    expect(step09Fig.payload?.imageSrc).toBe('4-5-fig-02-mismatch-and-sim2real-residuals.webp');
 
-    // Handout stepMap, quickcheck bound to step-13, no KP- IDs in handout
+    // Handout stepMap, quickchecks bound cleanly, no KP- IDs in handout
     const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '4-5', markdown: rawHandout });
     expect(Object.keys(parsedHandout.stepMap)).toHaveLength(13);
     const qcBlocks = parsedHandout.sections.flatMap((s) => s.blocks.filter((b) => b.type === 'quickcheck'));
-    expect(qcBlocks).toHaveLength(1);
-    expect(qcBlocks[0]?.relatedStepId).toBe('step-13');
+    expect(qcBlocks).toHaveLength(2);
+    expect(qcBlocks.some((b) => b.relatedStepId === 'step-13')).toBe(true);
     expect(rawHandout.replace(/<!--[\s\S]*?-->/g, '').replace(/:::quickcheck[\s\S]*?:::/g, '')).not.toMatch(/step-0\d|step-1\d/);
     expect(rawHandout).not.toMatch(/KP-\d+/);
 
-    // Quiz bias & banned absolute words audit (7 activityCards + 1 quickcheck)
+    // Quiz bias & banned absolute words audit (7 activityCards + 2 quickchecks)
     const absWords = ['恒', '均', '完全', '一定', '全部', '任意', '恰好', '必然', '绝对', '总是', '永远', '唯一', '所有', '根本', '必须', '只能', '只要', '立即', '便严格', '即可', '皆能', '都构成', '各个'];
     let longestCorrect = 0;
     let shortestCorrect = 0;
@@ -92,8 +92,9 @@ describe('unit 4-5 interactive course (Classroom 2.0, 2026)', () => {
         const opts = card.options ?? [];
         const labels = opts.map((o) => o.label);
         for (const txt of [card.prompt, ...labels]) {
+          const clean = txt.replaceAll('不完全微分', '');
           for (const w of absWords) {
-            expect(txt, `${card.id} banned ${w}`).not.toContain(w);
+            expect(clean, `${card.id} banned ${w}`).not.toContain(w);
           }
         }
         const idx = opts.findIndex((o) => o.value === card.referenceAnswer);
@@ -108,24 +109,27 @@ describe('unit 4-5 interactive course (Classroom 2.0, 2026)', () => {
     }
     expect(totalQuizCards).toBe(7);
 
-    const qcMatch = rawHandout.match(/:::quickcheck[\s\S]*?:::/);
-    expect(qcMatch).not.toBeNull();
-    const qcText = qcMatch![0];
-    const qcPrompt = qcText.match(/^prompt:\s*(.+)$/m)![1]!;
-    const qcOpts = [...qcText.matchAll(/^option:\s*([A-D])\s*\|\s*(.+)$/gm)].map((m) => ({ value: m[1]!, label: m[2]! }));
-    const qcAns = qcText.match(/^answer:\s*([A-D])$/m)![1]!;
-    const qcLabels = qcOpts.map((o) => o.label);
-    for (const txt of [qcPrompt, ...qcLabels]) {
-      for (const w of absWords) {
-        expect(txt, `qc-4-5 banned ${w}`).not.toContain(w);
+    const qcMatches = [...rawHandout.matchAll(/:::quickcheck[\s\S]*?:::/g)];
+    expect(qcMatches).toHaveLength(2);
+    for (const [qcIdxNum, qcMatch] of qcMatches.entries()) {
+      const qcText = qcMatch[0];
+      const qcPrompt = qcText.match(/^prompt:\s*(.+)$/m)![1]!;
+      const qcOpts = [...qcText.matchAll(/^option:\s*([A-D])\s*\|\s*(.+)$/gm)].map((m) => ({ value: m[1]!, label: m[2]! }));
+      const qcAns = qcText.match(/^answer:\s*([A-D])$/m)![1]!;
+      const qcLabels = qcOpts.map((o) => o.label);
+      for (const txt of [qcPrompt, ...qcLabels]) {
+        const clean = txt.replaceAll('不完全微分', '');
+        for (const w of absWords) {
+          expect(clean, `qc-4-5#${qcIdxNum + 1} banned ${w}`).not.toContain(w);
+        }
       }
-    }
-    const qcIdx = qcOpts.findIndex((o) => o.value === qcAns);
-    for (const lens of [qcLabels.map((t) => t.length), qcLabels.map((t) => t.replace(/\s+/g, '').length)]) {
-      const mx = Math.max(...lens);
-      const mn = Math.min(...lens);
-      if (lens[qcIdx] === mx && lens.filter((l) => l === mx).length === 1) longestCorrect += 1;
-      if (lens[qcIdx] === mn && lens.filter((l) => l === mn).length === 1) shortestCorrect += 1;
+      const qcIdx = qcOpts.findIndex((o) => o.value === qcAns);
+      for (const lens of [qcLabels.map((t) => t.length), qcLabels.map((t) => t.replace(/\s+/g, '').length)]) {
+        const mx = Math.max(...lens);
+        const mn = Math.min(...lens);
+        if (lens[qcIdx] === mx && lens.filter((l) => l === mx).length === 1) longestCorrect += 1;
+        if (lens[qcIdx] === mn && lens.filter((l) => l === mn).length === 1) shortestCorrect += 1;
+      }
     }
     expect(longestCorrect).toBe(0);
     expect(shortestCorrect).toBe(0);
@@ -159,14 +163,17 @@ describe('unit 4-5 interactive course (Classroom 2.0, 2026)', () => {
       expect((res.result.stepResponse?.points ?? []).every((p) => Number.isFinite(p.y)), `k=${b.k}`).toBe(true);
     }
 
-    // Scientific refinements persisted across course metadata and KG cards
-    expect(UNIT_4_5_COURSE_DESCRIPTION).toContain('QFT');
-    const kp278 = readFileSync(join(process.cwd(), 'course-content/authoring/knowledge/cards/nodes/KP-278.md'), 'utf8');
-    expect(kp278).toContain('L0(jω)=Gc(jω)G0(jω)');
-    expect(kp278).not.toContain('G0(jω)L为心');
-    const kp277 = readFileSync(join(process.cwd(), 'course-content/authoring/knowledge/cards/nodes/KP-277.md'), 'utf8');
-    expect(kp277).toContain('包含无穷多个成员的有限维');
-    expect(kp277).not.toContain('无穷维');
+    // Scientific refinements persisted across course metadata and KG cards (KP-277..281 pruned; KP-276 & KP-174 active)
+    expect(UNIT_4_5_COURSE_DESCRIPTION).toContain('选型决策矩阵');
+    expect(UNIT_4_5_COURSE_DESCRIPTION).not.toMatch(/QFT|卡里托诺夫|Kharitonov|内模|IMC|小增益/);
+    const kp276 = readFileSync(join(process.cwd(), 'course-content/authoring/knowledge/cards/nodes/KP-276.md'), 'utf8');
+    expect(kp276).toContain('参数漂移');
+    expect(kp276).toContain('4-5');
+    const kp174 = readFileSync(join(process.cwd(), 'course-content/authoring/knowledge/cards/nodes/KP-174.md'), 'utf8');
+    expect(kp174).toContain('4-5');
+    for (const prunedId of ['KP-277', 'KP-278', 'KP-279', 'KP-280', 'KP-281']) {
+      expect(existsSync(join(process.cwd(), `course-content/authoring/knowledge/cards/nodes/${prunedId}.md`))).toBe(false);
+    }
 
     // Student projection cleanliness
     const studentProjection = stripTeacherOnlyManifestFields(manifest!);
@@ -177,7 +184,7 @@ describe('unit 4-5 interactive course (Classroom 2.0, 2026)', () => {
       ),
     ).toBe(true);
     const studentJson = JSON.stringify(studentProjection);
-    for (const forbidden of ['Rust', 'WASM', 'RK4', 'qc-4-5', 'ext-6-1', 'KP-']) {
+    for (const forbidden of ['Rust', 'WASM', 'RK4', 'qc-4-5', 'ext-6-1', 'KP-', '卡里托诺夫', 'Kharitonov', 'QFT', 'IMC', '内模', '小增益']) {
       expect(studentJson).not.toContain(forbidden);
     }
   }, 30000);

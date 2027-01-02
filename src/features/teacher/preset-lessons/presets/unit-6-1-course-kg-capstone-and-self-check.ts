@@ -13,7 +13,7 @@ export const UNIT_6_1_COURSE_KG_CAPSTONE_AND_SELF_CHECK_PRESET: PresetLessonConf
   key: UNIT_6_1_PRESET_KEY,
   title: UNIT_6_1_COURSE_TITLE,
   description:
-    '依托 289 项无环课程知识图谱与“五扇枢纽门”，打通闭卷 35/35/30 能力矩阵与十大止损自检清单，并衔接高阶拓展导航。',
+    '依托 284 项无环课程知识图谱与“五扇枢纽门”，打通闭卷 35/35/30 能力矩阵与十大止损自检清单，并衔接高阶拓展导航。',
   totalDuration: 90,
   tags: ['精品课程', '模块6', '知识图谱', '全局收束', '闭卷自诊'],
   items: UNIT_6_1_LESSON_STEPS.map((step, index) => ({

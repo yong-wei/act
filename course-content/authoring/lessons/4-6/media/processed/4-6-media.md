@@ -4,19 +4,28 @@
 
 # 4-6-course.mp4
 
-- 图解板书串讲微课（体系复盘与公式梳理）
+- status: superseded_pending_regeneration
+- 图解板书串讲微课（旧版含已调入 4-4 的典型 I/II 型期望特性，已隔离，待基于 2026 多目标约束优化与 AI 合规复核定稿讲义重制）
 
 # 4-6-audio.m4a
 
-- 《闲聊自控》双人伴读播客（洛嘉 × 思稳）
+- status: superseded_pending_regeneration
+- 《闲聊自控》双人伴读播客（旧版已隔离，待基于 2026 定稿讲义重制）
 
 # 4-6-slides.pdf
 
-- 图解课件讲义（PDF）
+- status: superseded_pending_regeneration
+- 图解课件讲义（PDF；旧版已隔离，待基于 2026 定稿讲义重制）
 
 # 4-6-info.webp
 
-- 一页知识总结信息图
+- status: superseded_pending_regeneration
+- 一页知识总结信息图（旧版已隔离，待基于 2026 定稿讲义重制）
+
+# 4-6-notebook-transcripts.md
+
+- status: superseded_pending_regeneration
+- 旧版 NotebookLM 音视频转写存档（已隔离，不纳入活跃运行态检索）
 
 # 4-6-cover-comic.webp
 

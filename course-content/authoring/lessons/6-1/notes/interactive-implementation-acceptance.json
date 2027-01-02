@@ -2,7 +2,7 @@
   "acceptance_version": 1,
   "lesson_id": "6-1",
   "status": "accepted",
-  "accepted_at": "2026-12-19T17:55:00+08:00",
+  "accepted_at": "2027-01-02T16:55:00+08:00",
   "review_mode": "subagent",
   "implementation_contract_source": "course-content/runtime/lessons/6-1/interactive-manifest.json",
   "reviewed_runtime_artifacts": [
@@ -26,7 +26,7 @@
       "step_ids": ["step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "step-09", "step-10", "step-11", "step-12", "step-13"],
       "evidence": [
         "13 steps, 5400s, 20 modules, 7 quiz cards (bias=0/0 incl. EAW, abs_hits=[]), all open_browse=teacher_toggle",
-        "289 KG nodes (116 categories, 531 edges, 0 cycles, 223 mainline + 66 extension = 1+32+33), 5 gates, 35/35/30 matrix (12+27+21=60), 10 self-checks verified",
+        "284 KG nodes (115 categories, 524 edges, 0 cycles, 217 mainline + 67 extension), 5 gates, 35/35/30 matrix (12+27+21=60), 10 self-checks verified",
         "step-11 language=Octave, strictly 10 lines EXIT 0 (Uncanceled roots: [-8 1], CL roots all LHP, Bode integral=6.28318536 vs 2*pi=6.28318531, diff=5.49e-08)",
         "New route unit-6-1-course-kg-capstone-and-self-check registered in module-6, presets, catalog, identity registry (6-1-v2026 / unit-6-1-kg-closure-2026), lesson-id-map.json, and review_lesson_content.py",
         "Browser E2E subagent 86d0d519-9f37-4457-a325-5bea2a9a051b passed all 13 steps (final_step_26.png) and R1 spot-check (final_step_47.png) with 0 console errors and 0 forbidden tokens"
@@ -36,7 +36,7 @@
       "status": "pass",
       "step_ids": [],
       "evidence": [
-        "Approved 6-1-fig-01/02 PNG/PDFs untouched; authoring/processed == runtime/media 8/8 bit-for-bit",
+        "Updated 6-1-fig-01-course-kg-architecture.webp/pdf synced to 284 KG nodes (SHA-256 refreshed in 6-1-interactive-contract.yaml); 6-1-fig-02 untouched",
         "step-08 uses real bode_nyquist_lab 4-beat simulation on G_cap(s)=4k/[s(s+1)(s+4)] with initialParams.T=1.0, allowSubmit=true, sole parameter.set card lab-6-1-capstone-margin"
       ]
     }

@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -17,9 +18,17 @@ os.makedirs(OUT_PROC, exist_ok=True)
 
 
 def save_fig(fig, name):
+    png_tmp = os.path.join(OUT_PUB, name + '.png')
+    fig.savefig(png_tmp, dpi=220, bbox_inches='tight')
     for d in (OUT_PROC, OUT_PUB):
-        fig.savefig(os.path.join(d, name + '.png'), dpi=220, bbox_inches='tight')
         fig.savefig(os.path.join(d, name + '.pdf'), bbox_inches='tight')
+        subprocess.run(['cwebp', '-q', '92', png_tmp, '-o', os.path.join(d, name + '.webp')],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if name == '6-1-fig-01-course-kg-architecture':
+        for ext in ('webp', 'pdf'):
+            with open(os.path.join(OUT_PROC, f'{name}.{ext}'), 'rb') as rf, \
+                 open(os.path.join(OUT_PROC, f'6-1-fig-01-textbook.{ext}'), 'wb') as wf:
+                wf.write(rf.read())
     plt.close(fig)
 
 

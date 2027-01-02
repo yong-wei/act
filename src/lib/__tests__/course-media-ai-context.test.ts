@@ -79,8 +79,13 @@ describe('course-media-ai-context', () => {
       }
       const ctx = await loadLessonMediaAIContext(meta.lessonId);
       expect(ctx?.lessonId).toBe(meta.lessonId);
-      expect(ctx?.media.course?.segments.length ?? 0).toBeGreaterThan(0);
-      expect(ctx?.media.podcast?.segments.length ?? 0).toBeGreaterThan(0);
+      if (ctx?.status === 'superseded_pending_regeneration') {
+        expect(selectRelevantMediaPromptContext(ctx, { query: '卡里托诺夫 QFT' })).toBe('');
+        expect(Object.keys(ctx.media)).toEqual([]);
+      } else {
+        expect(ctx?.media.course?.segments.length ?? 0).toBeGreaterThan(0);
+        expect(ctx?.media.podcast?.segments.length ?? 0).toBeGreaterThan(0);
+      }
     }
     expect(missing).toEqual([]);
   });

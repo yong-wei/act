@@ -67,27 +67,27 @@ describe('unit 4-2 interactive course (Classroom 2.0, 2026)', () => {
       expect(staticContract.aiDeliveryMode, `${step.id} aiDeliveryMode`).toBe(dynamicContract.aiDeliveryMode);
     }
 
-    // Verify step-04 does not leak step-06 LQG breach answer
+    // Verify step-04 does not leak step-06 / step-08 answers or pruned LQR/LQG terms
     const step04Json = JSON.stringify(manifest!.steps.find((s) => s.id === 'step-04')!.modules);
-    expect(step04Json).not.toContain('0.0785');
-    expect(step04Json).not.toContain('1.5119');
-    expect(step04Json).not.toContain('H=3');
+    expect(step04Json).not.toContain('卡尔曼圆盘');
+    expect(step04Json).not.toContain('LQR');
+    expect(step04Json).not.toContain('LQG');
 
     // Figure separation: step-05 uses fig-01 only, step-09 & step-10 reveal fig-02
     const step05Fig = manifest!.steps.find((s) => s.id === 'step-05')!.modules.find((m) => m.kind === 'content.figure')!;
     const step09Fig = manifest!.steps.find((s) => s.id === 'step-09')!.modules.find((m) => m.kind === 'content.figure')!;
     const step10Fig = manifest!.steps.find((s) => s.id === 'step-10')!.modules.find((m) => m.kind === 'content.figure')!;
     expect(step05Fig.payload?.imageSrc).toBe('4-2-fig-01-waterbed-and-bandwidth-squeeze.webp');
-    expect(step09Fig.payload?.imageSrc).toBe('4-2-fig-02-loop-shaping-and-kalman-disk.webp');
-    expect(step10Fig.payload?.imageSrc).toBe('4-2-fig-02-loop-shaping-and-kalman-disk.webp');
+    expect(step09Fig.payload?.imageSrc).toBe('4-2-fig-02-loop-shaping-and-gang-of-four.webp');
+    expect(step10Fig.payload?.imageSrc).toBe('4-2-fig-02-loop-shaping-and-gang-of-four.webp');
 
-    // Verify stepMap bindings & quickcheck bound to step-13
+    // Verify stepMap bindings & quickchecks bound cleanly
     const parsedHandout = parseInteractiveHandoutMarkdown({ lessonId: '4-2', markdown: rawHandout });
     expect(Object.keys(parsedHandout.stepMap)).toHaveLength(13);
     const qcBlocks = parsedHandout.sections.flatMap((s) => s.blocks.filter((b) => b.type === 'quickcheck'));
-    expect(qcBlocks).toHaveLength(1);
-    expect(qcBlocks[0]?.relatedStepId).toBe('step-13');
-    expect(rawHandout.replace(/<!--[\s\S]*?-->/g, '')).not.toMatch(/step-0\d|step-1\d/);
+    expect(qcBlocks).toHaveLength(2);
+    expect(qcBlocks.some((b) => b.relatedStepId === 'step-13')).toBe(true);
+    expect(rawHandout.replace(/<!--[\s\S]*?-->/g, '').replace(/:::quickcheck[\s\S]*?:::/g, '')).not.toMatch(/step-0\d|step-1\d/);
 
     // Verify handout step-05 holds fig-01, step-09 holds fig-02
     const s05Idx = rawHandout.indexOf('<!-- step-sync: step-05 -->');
@@ -124,36 +124,38 @@ describe('unit 4-2 interactive course (Classroom 2.0, 2026)', () => {
     }
     expect(totalQuizCards).toBe(7);
 
-    // Also audit handout quickcheck
-    const qcMatch = rawHandout.match(/:::quickcheck[\s\S]*?:::/);
-    expect(qcMatch).not.toBeNull();
-    const qcText = qcMatch![0];
-    const qcPrompt = qcText.match(/^prompt:\s*(.+)$/m)![1]!;
-    const qcOpts = [...qcText.matchAll(/^option:\s*([A-D])\s*\|\s*(.+)$/gm)].map((m) => ({ value: m[1]!, label: m[2]! }));
-    const qcAns = qcText.match(/^answer:\s*([A-D])$/m)![1]!;
-    const qcLabels = qcOpts.map((o) => o.label);
-    for (const txt of [qcPrompt, ...qcLabels]) {
-      for (const w of absWords) {
-        expect(txt, `qc-4-2 banned ${w}`).not.toContain(w);
+    // Also audit all handout quickchecks
+    const qcMatches = [...rawHandout.matchAll(/:::quickcheck[\s\S]*?:::/g)];
+    expect(qcMatches).toHaveLength(2);
+    for (const [qcIdxNum, qcMatch] of qcMatches.entries()) {
+      const qcText = qcMatch[0];
+      const qcPrompt = qcText.match(/^prompt:\s*(.+)$/m)![1]!;
+      const qcOpts = [...qcText.matchAll(/^option:\s*([A-D])\s*\|\s*(.+)$/gm)].map((m) => ({ value: m[1]!, label: m[2]! }));
+      const qcAns = qcText.match(/^answer:\s*([A-D])$/m)![1]!;
+      const qcLabels = qcOpts.map((o) => o.label);
+      for (const txt of [qcPrompt, ...qcLabels]) {
+        for (const w of absWords) {
+          expect(txt, `qc-4-2#${qcIdxNum + 1} banned ${w}`).not.toContain(w);
+        }
       }
-    }
-    const qcIdx = qcOpts.findIndex((o) => o.value === qcAns);
-    for (const lens of [qcLabels.map((t) => t.length), qcLabels.map((t) => t.replace(/\s+/g, '').length)]) {
-      const mx = Math.max(...lens);
-      const mn = Math.min(...lens);
-      if (lens[qcIdx] === mx && lens.filter((l) => l === mx).length === 1) longestCorrect += 1;
-      if (lens[qcIdx] === mn && lens.filter((l) => l === mn).length === 1) shortestCorrect += 1;
+      const qcIdx = qcOpts.findIndex((o) => o.value === qcAns);
+      for (const lens of [qcLabels.map((t) => t.length), qcLabels.map((t) => t.replace(/\s+/g, '').length)]) {
+        const mx = Math.max(...lens);
+        const mn = Math.min(...lens);
+        if (lens[qcIdx] === mx && lens.filter((l) => l === mx).length === 1) longestCorrect += 1;
+        if (lens[qcIdx] === mn && lens.filter((l) => l === mn).length === 1) shortestCorrect += 1;
+      }
     }
     expect(longestCorrect).toBe(0);
     expect(shortestCorrect).toBe(0);
 
-    // Real WASM verification for step-08 scalar LQG (H=3) 5 beats (incl. DC |S(0)|)
-    const expectedBeats: Array<{ k: number; stable: boolean; pmDeg?: number; wc?: number; ms?: number }> = [
-      { k: 0.52, stable: false },
-      { k: 0.6, stable: true, pmDeg: 17.18, wc: 0.3987, ms: 12.5 },
-      { k: 0.8, stable: true, pmDeg: 33.64, wc: 0.9971, ms: 2.273 },
-      { k: 1.0, stable: true, pmDeg: 38.94, wc: 1.4142, ms: 1.512 },
-      { k: 1.3, stable: true, pmDeg: 41.52, wc: 1.9391, ms: 1.513 },
+    // Real WASM verification for step-08 loop shaping L(s)=14.625k/[s(s+2)(s+6)] 5 beats
+    const expectedBeats: Array<{ k: number; stable: boolean; pmDeg: number; gmDb: number; wc: number; ms: number; mp: number }> = [
+      { k: 0.5, stable: true, pmDeg: 68.22, gmDb: 22.36, wc: 0.5823, ms: 1.289, mp: 1.49 },
+      { k: 0.75, stable: true, pmDeg: 59.4, gmDb: 18.84, wc: 0.8354, ms: 1.429, mp: 8.46 },
+      { k: 1.0, stable: true, pmDeg: 52.05, gmDb: 16.34, wc: 1.0603, ms: 1.576, mp: 15.81 },
+      { k: 1.5, stable: true, pmDeg: 40.7, gmDb: 12.82, wc: 1.4419, ms: 1.899, mp: 28.59 },
+      { k: 2.0, stable: true, pmDeg: 32.37, gmDb: 10.32, wc: 1.7573, ms: 2.281, mp: 39.06 },
     ];
     for (const b of expectedBeats) {
       const req = buildControlStageLabRequest(
@@ -161,9 +163,9 @@ describe('unit 4-2 interactive course (Classroom 2.0, 2026)', () => {
         { gain: b.k, T: 1.0, kp: 1, ki: 0, kd: 0, zeta: 0.7, wn: 2 },
         undefined,
         {
-          plantNumerator: [9],
-          plantDenominator: [1, 4, -5],
-          gainRange: [0.4, 1.4, 0.02],
+          plantNumerator: [14.625],
+          plantDenominator: [1, 8, 12, 0],
+          gainRange: [0.4, 2.2, 0.05],
           timeHorizonSec: 12,
         },
       );
@@ -171,22 +173,20 @@ describe('unit 4-2 interactive course (Classroom 2.0, 2026)', () => {
       const m = res.result.metrics;
       expect(m.closedLoopStable, `k=${b.k}`).toBe(b.stable);
       expect((res.result.stepResponse?.points ?? []).every((p) => Number.isFinite(p.y)), `k=${b.k}`).toBe(true);
-      if (b.stable) {
-        expect(m.phaseMarginDeg, `k=${b.k} pm`).toBeCloseTo(b.pmDeg!, 1);
-        expect(m.gainCrossoverRadPerSec, `k=${b.k} wc`).toBeCloseTo(b.wc!, 3);
-        // Exact analytical DC-included sup|S(jw)| for L(s)=9k/[(s-1)(s+5)]
-        const ws = [0, ...Array.from({ length: 2000 }, (_, i) => 10 ** (-4 + (6 * i) / 1999))];
-        const msVal = Math.max(
-          ...ws.map((w) => {
-            const reDen = -w * w + (9 * b.k - 5);
-            const imDen = 4 * w;
-            const reNum = -w * w - 5;
-            const imNum = 4 * w;
-            return Math.hypot(reNum, imNum) / Math.hypot(reDen, imDen);
-          }),
-        );
-        expect(msVal, `k=${b.k} Ms`).toBeCloseTo(b.ms!, 2);
-      }
+      expect(m.phaseMarginDeg, `k=${b.k} pm`).toBeCloseTo(b.pmDeg, 1);
+      expect(m.gainMarginDb, `k=${b.k} gm`).toBeCloseTo(b.gmDb, 1);
+      expect(m.gainCrossoverRadPerSec, `k=${b.k} wc`).toBeCloseTo(b.wc, 2);
+      expect(m.overshootPct, `k=${b.k} mp`).toBeCloseTo(b.mp, 1);
+      // Exact analytical sup|S(jw)| for L(s)=14.625k/[s(s+2)(s+6)]
+      const ws = Array.from({ length: 2000 }, (_, i) => 10 ** (-4 + (6 * i) / 1999));
+      const msVal = Math.max(
+        ...ws.map((w) => {
+          const reD = -8 * w * w;
+          const imD = w * (12 - w * w);
+          return Math.hypot(reD, imD) / Math.hypot(reD + 14.625 * b.k, imD);
+        }),
+      );
+      expect(msVal, `k=${b.k} Ms`).toBeCloseTo(b.ms, 2);
     }
 
     // Student projection cleanliness
@@ -198,7 +198,7 @@ describe('unit 4-2 interactive course (Classroom 2.0, 2026)', () => {
       ),
     ).toBe(true);
     const studentJson = JSON.stringify(studentProjection);
-    for (const forbidden of ['Rust', 'WASM', 'RK4', 'qc-4-2', 'ext-6-1', '饱和', '死区', '极限环', '抗积分饱和', 'Pareto']) {
+    for (const forbidden of ['Rust', 'WASM', 'RK4', 'qc-4-2', 'ext-6-1', 'LQR', 'LQG', 'LTR', '卡尔曼圆盘', '饱和', '死区', '极限环', '抗积分饱和', 'Pareto']) {
       expect(studentJson).not.toContain(forbidden);
     }
   }, 30000);
