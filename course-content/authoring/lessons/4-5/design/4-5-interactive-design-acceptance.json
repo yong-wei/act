@@ -2,7 +2,7 @@
   "acceptance_version": 1,
   "lesson_id": "4-5",
   "status": "accepted",
-  "accepted_at": "2026-12-19T14:24:00+08:00",
+  "accepted_at": "2027-01-02T19:05:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-5/design/4-5-interactive-page.md",
@@ -23,18 +23,11 @@
   "sequence_source": "interactive_design_2026",
   "subagent_reviews": [
     {
-      "reviewer": "gpt-6.3-astra (xhigh)",
-      "session_id": "01a28ced-52b1-78e2-b3a4-62c31529e457",
+      "reviewer": "gpt-6.3-astra (xhigh) + kimi-code/k3.1-pro (high) [2026 Vol4 Rebalance]",
+      "session_id": "01a2d561-c8b7-72c1-8bc0-f8753a3d3e19 / session_b0bb6ccf-ceb4-41bf-ba37-6dbfc5de46dc",
       "rounds": 2,
-      "verdict": "PASS_WITH_NOTES",
-      "summary": "R1 CHANGES_REQUESTED (0 P0 / 2 P1 / 3 P2) → R2 PASS_WITH_NOTES (0 P0 / 0 P1 / 0 P2)；6 项整改全部闭环，4-5-fig-02(c) 保留原图哈希并附媒体索引/讲义/抽屉三处边界说明（非阻断注记）。"
-    },
-    {
-      "reviewer": "kimi-code/k3.1-pro (high)",
-      "session_id": "session_436f4cf3-1b3d-4c10-b76b-89967bb644b0",
-      "rounds": 3,
-      "verdict": "PASS",
-      "summary": "R1 CHANGES_REQUESTED (0 P0 / 2 P1 / 0 P2) → R2 CHANGES_REQUESTED (0 P0 / 1 P1 / 0 P2) → R3 PASS (0 P0 / 0 P1 / 0 P2)；已同步修正 kg-v2026.json:11195 KP-277 有限维定义并全仓扫清正向残留。"
+      "verdict": "APPROVED",
+      "summary": "2027-01-02 卷四平衡化修订（裁撤超纲 KP-277..281 卡里托诺夫/IMC/小增益/QFT，重构为实用 PID 三道防护、经典整定、五维选型矩阵与工程失配边界，重写教师讲义与多模态清单并彻底隔离旧鲁棒 Notebook 资产）两轮三方围读 0 P0 / 0 P1 收敛。"
     }
   ],
   "issues": []

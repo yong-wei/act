@@ -2,7 +2,7 @@
   "acceptance_version": 1,
   "lesson_id": "4-6",
   "status": "accepted",
-  "accepted_at": "2026-12-19T15:03:00+08:00",
+  "accepted_at": "2027-01-02T19:05:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-6/design/4-6-interactive-page.md",
@@ -35,6 +35,13 @@
       "rounds": 3,
       "verdict": "PASS_WITH_NOTES",
       "summary": "R1 CHANGES_REQUESTED (0/1/0) → R2 PASS_WITH_NOTES (0/0/1) → R3 PASS_WITH_NOTES (0/0/2)；签收前已补齐“表格前”修正与 BadSeed 三点邻域 Ki=0.7999/0.8000/0.8001 复算循环。"
+    },
+    {
+      "reviewer": "gpt-6.3-astra (xhigh) + kimi-code/k3.1-pro (high) [2026 Vol4 Rebalance]",
+      "session_id": "01a2d561-c8b7-72c1-8bc0-f8753a3d3e19 / session_b0bb6ccf-ceb4-41bf-ba37-6dbfc5de46dc",
+      "rounds": 2,
+      "verdict": "APPROVED",
+      "summary": "2027-01-02 卷四平衡化修订（剥离 KP-179 至 4-4，新增优化视角补直觉与 {S0,S+,S-} 多工况硬约束筛选，重写教师讲义与多模态清单、清理契约残余文案并隔离旧 Notebook 资产）两轮三方围读 0 P0 / 0 P1 收敛。"
     }
   ],
   "issues": []

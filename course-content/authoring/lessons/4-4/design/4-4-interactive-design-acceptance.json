@@ -2,7 +2,7 @@
   "acceptance_version": 1,
   "lesson_id": "4-4",
   "status": "accepted",
-  "accepted_at": "2026-12-19T14:03:00+08:00",
+  "accepted_at": "2027-01-02T19:05:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-4/design/4-4-interactive-page.md",
@@ -35,6 +35,13 @@
       "rounds": 2,
       "verdict": "PASS_WITH_NOTES",
       "summary": "R2 限域复审 0 P0 / 0 P1 / 1 P2；唯一剩余的 step-12 教师讲评 −5.4241° 已于签收前同步修正并重导出；确认 unit-4-4-course.ts 旧版 49/49 导出完整保留。"
+    },
+    {
+      "reviewer": "gpt-6.3-astra (xhigh) + kimi-code/k3.1-pro (high) [2026 Vol4 Rebalance]",
+      "session_id": "01a2d561-c8b7-72c1-8bc0-f8753a3d3e19 / session_b0bb6ccf-ceb4-41bf-ba37-6dbfc5de46dc",
+      "rounds": 2,
+      "verdict": "APPROVED",
+      "summary": "2027-01-02 卷四平衡化修订（拆分为经典串联校正专讲、承接 KP-179 典型 I/II 型、重绘 4-4-fig-01/02、补齐教师讲义与多模态清单并隔离旧 Notebook 资产）两轮三方围读 0 P0 / 0 P1 收敛。"
     }
   ],
   "issues": []

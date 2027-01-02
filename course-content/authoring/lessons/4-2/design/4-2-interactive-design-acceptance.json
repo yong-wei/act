@@ -2,7 +2,7 @@
   "acceptance_version": 1,
   "lesson_id": "4-2",
   "status": "accepted",
-  "accepted_at": "2026-12-19T12:51:00+08:00",
+  "accepted_at": "2027-01-02T19:05:00+08:00",
   "review_mode": "subagent",
   "source_files": {
     "interactive_page": "course-content/authoring/lessons/4-2/design/4-2-interactive-page.md",
@@ -35,6 +35,13 @@
       "rounds": 2,
       "verdict": "PASS",
       "summary": "R2 限域复审 0 P0 / 0 P1 / 0 P2；R1 全部 3 P1 + 4 P2 闭环，图谱 KP-271/275 前提与开区间、卡片分离、AI pageType 与 ext-6-1 清理全部通过。"
+    },
+    {
+      "reviewer": "gpt-6.3-astra (xhigh) + kimi-code/k3.1-pro (high) [2026 Vol4 Rebalance]",
+      "session_id": "01a2d561-c8b7-72c1-8bc0-f8753a3d3e19 / session_b0bb6ccf-ceb4-41bf-ba37-6dbfc5de46dc",
+      "rounds": 2,
+      "verdict": "APPROVED",
+      "summary": "2027-01-02 卷四平衡化修订（移除 KP-275 LQR/LQG 至 ext-6-1、重绘 4-2-fig-02、隔离旧 Notebook 资产并同步新版教师讲义）两轮三方围读 0 P0 / 0 P1 收敛。"
     }
   ],
   "issues": []

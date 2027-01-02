@@ -1,78 +1,30 @@
-# 单元 4-5 多模态资源设计与采用清单
+# 4-5 多模态与媒体资产清单（2026 精简重构版）
 
-> **当前阶段目标**：围绕“无约束候选为什么不可交付”这一主线组织正式媒体，优先支撑越界证据、约束翻译、罚函数表达、求解记录和三方案比较，不把资源重心退回旧频域校正章的计算流程。
-> **命名前缀**：全部统一使用 `4-5-...`
+- **课次**：`4-5`（`unit-4-5-constraint-aware-parameter-optimization`）
+- **标题**：`4-5 实用 PID 控制、经典整定、工程失配边界与选型决策`
+- **更新口径**：2026 平衡化重构版 Classroom 2.0 课程正式媒体仅采用下列 2 组重绘教学成品图（4 份 WebP/PDF 文件），彻底清除已裁撤的卡里托诺夫/IMC/小增益/QFT 旧图与 CSV，并隔离旧版 Notebook 音视频/课件资产（`superseded_pending_regeneration`）。
 
-## 1. 资源融入评审单
+## 1. 2026 版正式使用成品图（SHA-256 锁定）
 
-| 候选资源路径 | 资源类型 | 计划落点 | 采用方式 | 采用级别 | 边界说明 |
-| --- | --- | --- | --- | --- | --- |
-| `course-content/resource-library/pptx/22串联校正/README.md` | `pptx` | 约束翻译段、结构职责解释 | 改写吸收 | 可选融入 | 只吸收“性能目标如何改写为频段动作”的表达骨架，不重回串联校正设计课的页序 |
-| `course-content/resource-library/pptx/23滞后超前/README.md` | `pptx` | PID 与超前结构对照、`4-6` 入口提示 | 改写吸收 | 可选融入 | 只服务“结构不同会把最优点带向不同区间”，不展开 PID 整定方法 |
-| `course-content/resource-library/ship-control-cases/sections/6.1-船舶航向控制频域校正.md` | `ship-case` | 主案例对象、任务背景、工程边界来源 | 改写吸收 | 必融入 | 作为本课主场景来源，但必须转译为“约束下的优化设计实践”，不照搬 legacy 校正步骤 |
-| `course-content/resource-library/ship-control-cases/sections/6.3-船载稳定平台控制系统校正设计.md` | `ship-case` | 结构差异与迁移伏笔 | 改写吸收 | 可选融入 | 只用于后段说明“结构变化会改写最优区间”，不把课堂拉成双对象完整设计题 |
+| 资产文件 | 用途 / 落点幕次 | SHA-256 |
+| --- | --- | --- |
+| `media/processed/4-5-fig-01-practical-pid-and-tuning.webp` | `step-05` 精读（实用 PID 三道工程防护：不完全微分 $N=10$、微分先行压低初值、遇限停积前导及 Z-N / 频域解析 PID 阶跃对比） | `540e41a424669576b6970c4302bc7efd2da7d7c18f95f3fbe64668917017aac7` |
+| `media/published/4-5-fig-01-practical-pid-and-tuning.pdf` | 讲义印刷矢量配套版（同 `fig-01`） | `f63da89b600f8131e8941ece049ea4242cb754cbd6bf2f2bb27d252a88b5ab0d` |
+| `media/processed/4-5-fig-02-mismatch-and-sim2real-residuals.webp` | `step-09` 揭晓（同一实用滤波 PID 叠加 $+30\%$ 增益漂移、一阶寄生惯性 $T_a=0.15\,\text{s}$ 与纯延时 $\tau_d=0.15\,\text{s}$ 的退化演化，以及大型邮轮高保真与 Car Lab 实车虚实残差对照） | `c6af05931f14f661363f10d35f48227c0fbeed4be4148b07a0af3d6b409b35e8` |
+| `media/published/4-5-fig-02-mismatch-and-sim2real-residuals.pdf` | 讲义印刷矢量配套版（同 `fig-02`） | `5c4d0b1ab43bbae0c7040a7fb1e70d3fb2f31f215165a93b5983ac4a01f0b6d9` |
 
----
+## 2. 生成与独立核验脚本
 
-## 2. 本课正式媒体总表
+- **成品出图与数值核验脚本**：`media/raw/generate_4_5_figures.py` 与 `media/raw/generate_4_5_data.m`（GNU Octave / Python 双复算，覆盖 Z-N1/Z-N2、频域 PID 滤波掉角 $50.00^\circ\to 34.90^\circ$、三阶段工程失配扣角至 $-5.36^\circ$ 发散与双实体残差标杆）。
+- **原生矢量组件与交互实验**：
+  - `step-02`：`roadmap` 四阶段路线图
+  - `step-04`：`content.formula` 实用 PID 防护与失配扣角三条核心式
+  - `step-08`：`compute.panel` 积分惯性对象 $P_0(s)=2k/[s(s+1)]$ 增益漂移与裕度退化实时实验台（`bode_nyquist_lab`，4 拍）
+  - `step-10`：`native-table` 经典控制器五维选型决策矩阵（表 4-5-4）
+  - `step-11`：`content.rich` GNU Octave 10 行核心复算脚本（`lab4_5_pid_and_mismatch.m`）
+  - `step-13`：`infograph` 四象限总结图
 
-| 编号 | 文件名 | 类型 | 状态 | 用途 |
-| :---: | --- | --- | --- | --- |
-| 1 | `4-5-ship-heading-unconstrained-failure-compare.png` | 代码直出数值图 | 已有 | 讲义与课堂导入，说明无约束候选为何不可直接交付 |
-| 2 | `4-5-ship-heading-constraint-closure-compare.png` | 代码直出数值图 | 已有 | 三方案前后证据对照 |
-| 3 | `4-5-ship-heading-same-weight-constraint-compare.png` | 代码直出数值图 | 已有 | 同一权重下，有无约束为何导出两组不同解 |
-| 4 | `4-5-weight-sweep-constrained-summary.png` | 代码直出数值图 | 已有 | 约束内权重重排收益分布 |
-| 5 | `4-5-ship-heading-pid-vs-leadlag-compare.png` | 代码直出数值图 | 已有 | 结构变化为何改写最优区间 |
-| 6 | `4-5-cover-comic-prompt.md` | 封面漫画提示词 | 新增 | 讲义封面漫画制作说明 |
-| 7 | `4-5-intro-video-prompts.md` | 导入视频提示词 | 重写 | 15 秒课程导入视频说明 |
-| 8 | `4-5-info.png` | 信息图占位 | 占位 | 讲义附录前的信息图保留资产 |
-| 9 | `4-5-media.md` | 媒体链接文档 | 新增 | 课程级媒体登记入口 |
+## 3. 已隔离的历史旧版资产（`superseded_pending_regeneration`）
 
----
-
-## 3. 原始脚本与生成入口
-
-### 3.1 数值数据生成
-
-- **Octave 脚本**：`media/raw/generate_constraint_data.m`
-- **用途**：
-  - 生成主案例的起始方案、无约束候选、带约束可用解数据；
-  - 生成同权重对比、权重扫掠和 PID/超前结构比较所需的数值结果；
-  - 保证全部指标统一由 `Octave` 与 `control` 包核验。
-
-### 3.2 最终排版出图
-
-- **Python 脚本**：`media/raw/render_constraint_figures.py`
-- **用途**：
-  - 将 `Octave` 导出的数据排版为课堂和讲义直接使用的比较图；
-  - 保持现有 `4-5` 五张核心数值图的一致风格与版面结构。
-
-### 3.3 当前数值产线说明
-
-- **说明文档**：`media/raw/README.md`
-- **用途**：
-  - 记录 `4-5` 的证据链和生成步骤；
-  - 说明本课为何需要用 lesson-local 图证，而不再回借 `4-4` 资产。
-
----
-
-## 4. 媒体设计约束
-
-1. 本课的正式媒体必须围绕“约束把候选解拉回可用区域”这一主线组织，不再重复 `4-4` 的目标函数建立与求解流程图。
-2. 五张现有数值图已经覆盖本课核心证据，当前轮次不再新增同类参数扫描图。
-3. `4-5-cover-comic.png` 与 `4-5-info.png` 都属于保留资产，当前阶段只交提示词与占位，不输出伪成品。
-4. PID 与超前结构的比较图只服务“固定结构边界已经出现”的结论，不在本课扩写为结构选型专题。
-5. `4-5-media.md` 中除导入视频节可补 1 句中文文案外，其余节默认留空，由后续人工回写正式链接。
-
----
-
-## 5. 当前建议补做的媒体
-
-- `4-5-cover-comic-prompt.md`
-  - 内容：四格漫画，分别表现无约束候选看似更优、控制动作冲线、三条硬约束被显性写出、带约束可用解回到可交付区域。
-- `4-5-intro-video.mp4`
-  - 状态：已完成。成品为 `media/processed/4-5-intro-video.mp4`。
-- `4-5-intro-video-prompts.md`
-  - 内容：原 15 秒提示词仍保留；当前成片已覆盖该导入任务。
-- `4-5-info.png`
-  - 内容建议：一张总览信息图，把“越界证据 -> 约束翻译 -> 罚函数/`nonlcon` -> 三方案比较 -> 剩余风险移交”压成一张图。
+- **旧版 Notebook 多模态资产**：`4-5-audio.m4a`、`4-5-course.mp4`、`4-5-slides.pdf`、`4-5-info.webp` 及 `4-5-notebook-transcripts.md`（原内容涉及已裁撤的卡里托诺夫/IMC/QFT，已在 `4-5-media.md` 标为 `superseded_pending_regeneration` 并彻底排除出运行态媒体与 AI 检索）。
+- **已删除/隔离的旧版图件与 CSV**：原 `4-5-fig-01-uncertainty-and-kharitonov.*`、`4-5-fig-02-small-gain-and-qft-templates.*`、`verify_4_5_{kharitonov,imc_sg,qft}.csv` 与早期历史 PNG 均已退出活跃路径。

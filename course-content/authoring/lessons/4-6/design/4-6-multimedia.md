@@ -1,81 +1,30 @@
-# 单元 4-6 多模态资源设计与采用清单
+# 4-6 多模态与媒体资产清单（2026 精简重构版）
 
-> **当前阶段目标**：围绕“场景迁移后固定结构边界为什么会暴露出来”这一主线组织正式媒体，优先支撑迁移场景对照、失配证据、结构编码入口、四类方案比较和组合结构专项验证，不把资源重心退回旧频域校正章节。
-> **命名前缀**：全部统一使用 `4-6-...`
+- **课次**：`4-6`（`unit-4-6-fixed-structure-boundary-structural-encoding`）
+- **标题**：`4-6 前沿工程设计范式：多目标约束权衡、多工况热启动寻优与 AI 合规复核`
+- **更新口径**：2026 平衡化重构版 Classroom 2.0 课程正式媒体仅采用下列 2 组已批准教学成品图（4 份 WebP/PDF 文件），并隔离全部历史旧版 PNG 与待重制 Notebook 音视频/课件资产（`superseded_pending_regeneration`）。
 
-## 1. 资源融入评审单
+## 1. 2026 版正式使用成品图（SHA-256 锁定）
 
-| 候选资源路径 | 资源类型 | 计划落点 | 采用方式 | 采用级别 | 边界说明 |
-| --- | --- | --- | --- | --- | --- |
-| `course-content/resource-library/pptx/22串联校正/README.md` | `pptx` | 固定结构迁移、结构边界解释 | 改写吸收 | 可选融入 | 只吸收“固定结构职责如何被写清”的表达骨架，不沿旧串联校正页序讲课 |
-| `course-content/resource-library/pptx/23滞后超前/README.md` | `pptx` | 结构编码中的候选结构家族 | 仅作灵感 | 可选融入 | 只服务候选结构命名和边界解释，不展开传统结构章节 |
-| `course-content/resource-library/ship-control-cases/sections/6.1-船舶航向控制频域校正.md` | `ship-case` | 客船主场景来源、固定结构可用解回收 | 改写吸收 | 必融入 | 仅保留客船航向保持的对象与证据，不照搬 legacy 校正步骤 |
-| `course-content/resource-library/ship-control-cases/sections/6.2-航向控制系统鲁棒性与性能指标权衡.md` | `ship-case` | 迁移场景的任务重排与筛选线变化 | 改写吸收 | 必融入 | 只吸收任务排序与证据语言，不把本课写成鲁棒性专题 |
-| `course-content/resource-library/ship-control-cases/sections/6.3-船载稳定平台控制系统校正设计.md` | `ship-case` | 结构编码入口、组合结构专项验证 | 改写吸收 | 可选融入 | 只服务“结构放开以后如何解释结果”，不把整课改成双对象综合设计 |
+| 资产文件 | 用途 / 落点幕次 | SHA-256 |
+| --- | --- | --- |
+| `media/processed/4-6-fig-01-pareto-multiscenario-and-opt.webp` | `step-05` 精读（名义可行 Pareto 前沿 vs $\{S_0,S_+,S_-\}$ 多工况筛选重算前沿、$P_4$ 漂移出局与 $P_2\to P_{\mathrm{rob}}$ SLSQP 热启动收敛轨迹） | `f86958a624d2f8b9c681a00f55fb0607c69558c577184548ec0e972eb25e245f` |
+| `media/published/4-6-fig-01-pareto-multiscenario-and-opt.pdf` | 讲义印刷矢量配套版（同 `fig-01`） | `a415546b5aa2dc108e9f544c825f9ac21039ef7ecfee41a6b159e7702371dd3e` |
+| `media/processed/4-6-fig-02-ai-compliance-and-counterexamples.webp` | `step-09` 揭晓（AI 辅助设计五要素输入契约与四道强制合规闸门，及非正则 PD 高频爆噪与 RHP 极点对消内部发散反例） | `2a64db5076c8ed4f1bb7cfc5a609fc80eca0f026d26d04188d334c33bc63c79a` |
+| `media/published/4-6-fig-02-ai-compliance-and-counterexamples.pdf` | 讲义印刷矢量配套版（同 `fig-02`） | `c37167062a6c071d46d64feee3cc3003a30fc58cd6c28fffaf0daa88fbbdf7a1` |
 
----
+## 2. 生成与独立核验脚本
 
-## 2. 本课正式媒体总表
+- **成品出图与寻优核验脚本**：`media/raw/generate_4_6_figures.py` 与 `media/raw/generate_4_6_data.m`（Python/SciPy SLSQP + GNU Octave 独立验证，覆盖光滑参考 $\dot{u}(0^+)$、$P_1\sim P_4$ 与 $P_{\mathrm{rob}}$ 在 $\{S_0,S_+,S_-\}$ 三工况七项硬约束校验、坏初值与 Z-N 初值越界分析、以及两项 AI 违规反例）。
+- **原生矢量组件与交互实验**：
+  - `step-02`：`roadmap` 四阶段路线图
+  - `step-04`：`content.formula` 约束综合与优化热启动三条核心式
+  - `step-08`：`compute.panel` 三阶积分标杆对象 $P_0(s)=k/[s(s+1)(0.2s+1)]$ 裕度与超调权衡实时实验台（`bode_nyquist_lab`，4 拍）
+  - `step-10`：`dual-compare` 缺陷 AI 候选器贯穿四道闸门留痕与合规留余解对照
+  - `step-11`：`content.rich` GNU Octave 10 行核心复算脚本（`lab4_6_multiscenario_and_ai_audit.m`）
+  - `step-13`：`infograph` 四象限总结图
 
-| 编号 | 文件名 | 类型 | 状态 | 用途 |
-| :---: | --- | --- | --- | --- |
-| 1 | `4-6-destroyer-mismatch-evidence.png` | 代码直出数值图 | 已有 | 迁移失配证据 |
-| 2 | `4-6-ship-heading-hybrid-search-comparison.png` | 代码直出数值图 | 已有 | 四类方案主比较图 |
-| 3 | `4-6-ship-heading-hybrid-search-convergence.png` | 代码直出数值图 | 已有 | `GA/PSO` 结构选择证据 |
-| 4 | `4-6-ship-heading-combo-probe.png` | 代码直出数值图 | 已有 | 组合结构专项验证的航向与航迹图 |
-| 5 | `4-6-ship-heading-combo-control-effects.png` | 代码直出数值图 | 已有 | 组合结构专项验证的控制效果图 |
-| 6 | `4-6-cover-comic-prompt.md` | 封面漫画提示词 | 新增 | 讲义封面漫画制作说明 |
-| 7 | `4-6-intro-video-prompts.md` | 导入视频提示词 | 修订 | 15 秒课程导入视频说明 |
-| 8 | `4-6-info.png` | 信息图占位 | 占位 | 讲义附录前的信息图保留资产 |
-| 9 | `4-6-media.md` | 媒体链接文档 | 新增 | 课程级媒体登记入口 |
+## 3. 已隔离的历史旧版资产（`superseded_pending_regeneration`）
 
----
-
-## 3. 原始脚本与生成入口
-
-### 3.1 数值数据生成
-
-- **Octave 脚本**：`media/raw/generate_structure_search_data.m`
-- **用途**：
-  - 生成客船/驱逐舰双场景、固定结构/变结构四类方案数据；
-  - 输出结构编码、收敛历史和航迹比较所需的数值结果；
-  - 保证全部主比较图由 `Octave` 与 `control` 包统一核验。
-
-### 3.2 最终排版出图
-
-- **Python 脚本**：`media/raw/render_structure_search_figures.py`
-- **用途**：
-  - 将双场景、四类方案和收敛历史排版成讲义直接使用的比较图；
-  - 保持 `4-6` 现有五张核心数值图的一致风格与版面结构。
-
-### 3.3 专项验证脚本
-
-- `media/raw/probe_combo_structure_search.py`
-- `media/raw/probe_feedforward_structure_search.py`
-
-**用途**：
-- 对“驱逐舰采用专用代价函数和变结构搜索”的代表候选做进一步探针验证；
-- 补充组合结构候选的航迹收益与控制效果读回。
-
----
-
-## 4. 媒体设计约束
-
-1. 本课媒体必须围绕“任务重排 -> 固定结构失配 -> 目标重排 -> 结构编码 -> 四类方案比较”这一链条组织，不再回到旧频域校正页序。
-2. 现有五张数值图已覆盖本课核心证据，当前轮次不再新增同类参数扫图。
-3. `4-6-cover-comic.png` 与 `4-6-info.png` 都属于保留资产，当前阶段只交提示词与占位，不输出伪成品。
-4. `GA/PSO` 相关媒体只承担“结构选择证据”职责，不扩写为算法横评海报。
-5. `4-6-media.md` 默认只建立课程级资源节名，其余链接由后续人工回写。
-
----
-
-## 5. 当前建议补做的媒体
-
-- `4-6-cover-comic-prompt.md`
-  - 内容：四格漫画，分别表现客船场景中的固定结构可用解、驱逐舰任务卡压下后的失配、结构编码入口、四类方案比较后的再判断。
-- `4-6-intro-video.mp4`
-  - 状态：已完成。成品为 `media/processed/4-6-intro-video.mp4`。
-- `4-6-intro-video-prompts.md`
-  - 内容：原 15 秒提示词仍保留；当前成片已覆盖该导入任务。
-- `4-6-info.png`
-  - 内容建议：一张总览信息图，把“任务重排 -> 失配信号 -> 新代价函数 -> 结构编码 -> 四类方案 -> 专项验证边界”压成一张图。
+- **旧版 Notebook 多模态资产**：`4-6-audio.m4a`、`4-6-course.mp4`、`4-6-slides.pdf`、`4-6-info.webp` 及 `4-6-notebook-transcripts.md`（原内容混有已迁往 `4-4` 的典型 I/II 型期望特性主讲段，已在 `4-6-media.md` 标为 `superseded_pending_regeneration` 并从活跃运行态与 AI 检索排除，待定稿后重制）。
+- **已删除/隔离的旧版图件**：原 `4-6-fig-01-pareto-desired-bode-and-opt.*` 与早期驱逐舰迁移/GA/PSO 历史 PNG 均不再挂载。
